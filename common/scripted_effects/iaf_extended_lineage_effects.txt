@@ -2079,7 +2079,10 @@ iaf_lineage_marriage_effect = {
 		$MOTHER$ = { iaf_lineage_release_partner_effect = yes }
 		# Elyse's original historical refusal is intentionally released for Tristan.
 		$MOTHER$ = { if = { limit = { iaf_is_canon_identity_trigger = { ID = IAF_Sunglass_2 } } remove_trait = refusing_marriage } }
-		$FATHER$ = { add_spouse = $MOTHER$ }
+		$FATHER$ = {
+			add_spouse = $MOTHER$
+			if = { limit = { NOT = { is_spouse_of = $MOTHER$ } is_married = no $MOTHER$ ?= { is_married = no } } marry = $MOTHER$ }
+		}
 	}
 
 	if = {
@@ -2469,7 +2472,10 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_23 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_23 } }
 		scope:iaf_match_m_23 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_23 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_23 MOTHER = scope:iaf_match_m_23 WEDDING = 8134.1.1 DONE = iaf_lineage_union_23 }
+		if = {
+			limit = { current_date >= 8127.1.1 }
+			iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_23 MOTHER = scope:iaf_match_m_23 WEDDING = 8134.1.1 DONE = iaf_lineage_union_23 }
+		}
 	}
 	if = {
 		limit = { current_date >= 8137.1.1 current_date < 8167.1.1 }

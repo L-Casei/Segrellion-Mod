@@ -1,3 +1,5 @@
 # Unicorn Riders lifecycle
 
 Historical anchors: academy I and order founded under Aeryn in 144; academy II in 160; III in 195 (chosen gameplay anchors); Rhaegar II disbands the order in 209, when his reign begins. The abandoned academy is a separate historical variant of level II with a single path back to III (4200 gold). Reinstatement costs 250 gold and 150 prestige. The historical AI progression does not overwrite another chosen custom duchy building or automatically disband a player-controlled Rhaegar II. Recruitment and captaincy are blocked while the dismantled variable is set. Existing live MaA regiment destruction is not implemented pending confirmation of the correct 1.19 regiment iteration syntax; historical start regiments need checking. Province add/remove building uses the same effects already used by the dragonpit. Validate actual duchy-slot assignment in game.
+
+Eldric and Daenerys's betrothal is not attempted until 127 AC and their marriage is due in 134. Alex's marriage history uses a single effect block. Historical academy upgrades are guarded against absent previous levels. No unverified empty-duchy-slot trigger was added.
