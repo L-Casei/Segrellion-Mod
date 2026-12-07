@@ -366,7 +366,7 @@ segrellion_try_force_later_canon_marriages_effect = {
 		}
 		if = {
 			limit = {
-				current_date < 8165.1.1
+				current_date < 8167.1.1
 				iaf_later_canon_identity_exists_trigger = { ID = Segrellion_19 }
 				iaf_later_canon_identity_exists_trigger = { ID = Segrellion_20 }
 			}
@@ -637,66 +637,11 @@ segrellion_try_force_later_canon_marriages_effect = {
 # =========================================================
 # TYANA BARATHEON - RUNTIME CONTINUITY FOR 106 AC CAMPAIGNS
 #
-# Character history does not spawn future historical people into
-# an already-running save. Create Tyana at her canonical birth
-# window so Aegon Dragonspear's second family can exist from a
-# White Shadow start. Later bookmarks continue using IAF_Baratheon_7.
+# Tyana is now born through Ammanda and Elys's canon pregnancy cycle.
+# Retain the identity alias and historical progression for earlier saves.
 # =========================================================
 segrellion_ensure_runtime_tyana_baratheon_effect = {
-	if = {
-		limit = {
-			has_game_rule = segrellion_canon_children_enabled
-			current_date >= 8178.3.5
-			current_date < 8200.1.1
-			NOT = {
-				character:IAF_Baratheon_7 ?= {
-					exists = yes
-					is_alive = yes
-				}
-			}
-			NOT = {
-				any_in_global_list = {
-					variable = agot_born_canon_children_scopes
-					has_character_flag = is_IAF_Baratheon_Tyana_1
-					is_alive = yes
-				}
-			}
-		}
-
-		create_character = {
-			name = Tyana
-			age = 0
-			random_traits = no
-			gender_female_chance = 100
-			faith = faith:fots_seven
-			culture = culture:stormlander_main
-			dynasty = none
-			save_scope_as = segrellion_runtime_tyana
-		}
-
-		scope:segrellion_runtime_tyana = {
-			set_house = dynasty:dynn_Baratheon.dynasty_founder.house
-			copy_inheritable_appearance_from = character:Dummy_IAF_Baratheon_Tyana_1
-			make_trait_inactive = scripted_appearance
-			add_character_flag = has_scripted_appearance
-			add_character_flag = canon_status_canon
-			iaf_init_IAF_Baratheon_Tyana_1 = yes
-			add_to_global_variable_list = {
-				name = agot_born_canon_children_scopes
-				target = this
-			}
-			make_unprunable = yes
-
-			add_trait = ambitious
-			add_trait = gregarious
-			add_trait = stubborn
-			add_trait = wrathful
-			add_trait = beauty_good_2
-
-			segrellion_try_force_later_canon_marriages_effect = yes
-		}
-	}
-
+	# Tyana is now born to Ammanda and Elys via their native canon story.
 	# Keep runtime Tyana's later historical progression aligned too.
 	agot_canon_children_get_character_scope_effect = {
 		TARGET = character:IAF_Baratheon_7
@@ -795,6 +740,20 @@ iaf_canon_children_Segrellion_12_start_valid_pregnancy_effect = {
 					}
 				}
 				agot_canon_children_life_cycle_effect = { MOTHER = scope:canon_mother FINAL_CHILD_ID = Segrellion_21 }
+			}
+			else_if = {
+				limit = {
+					has_game_rule = segrellion_canon_children_enabled
+					iaf_is_canon_identity_trigger = { ID = IAF_Baratheon_1 }
+					is_alive = yes
+					is_adult = yes
+					is_pregnant = no
+					scope:canon_father ?= { is_alive = yes is_adult = yes }
+				}
+				if = {
+					limit = { agot_canon_children_child_pregnancy_trigger = { ID = Starborn_1 BIRTH_YEAR = 8156 BIRTH_YEAR_MIN = 8155 } }
+					agot_canon_children_start_pregnancy_effect = { CHILD_ID = Starborn_1 BIRTH_FLAG = birth_will_go_smoothly }
+				}
 			}
 		}
 	}
@@ -922,17 +881,8 @@ iaf_canon_children_Segrellion_55_start_valid_pregnancy_effect = {
 
 				if = {
 					limit = { agot_canon_children_child_pregnancy_trigger = { ID = Segrellion_61 BIRTH_YEAR = 8279 BIRTH_YEAR_MIN = 8278 } }
-					agot_canon_children_start_pregnancy_effect = {
-						CHILD_ID = Segrellion_61
-						BIRTH_FLAG = birth_will_go_smoothly
-					}
-				}
-				else_if = {
-					limit = { agot_canon_children_child_pregnancy_trigger = { ID = Segrellion_62 BIRTH_YEAR = 8279 BIRTH_YEAR_MIN = 8279 } }
-					agot_canon_children_start_pregnancy_effect = {
-						CHILD_ID = Segrellion_62
-						BIRTH_FLAG = birth_will_go_smoothly
-					}
+					scope:canon_mother = { add_character_flag = { flag = iaf_lineage_native_twins months = 10 } }
+					agot_canon_children_start_pregnancy_twins_effect = { TWIN_ONE_ID = Segrellion_61 TWIN_TWO_ID = Segrellion_62 BIRTH_FLAG = birth_will_go_smoothly }
 				}
 				else_if = {
 					limit = { agot_canon_children_child_pregnancy_trigger = { ID = Segrellion_63 BIRTH_YEAR = 8282 BIRTH_YEAR_MIN = 8281 } }
@@ -1407,3 +1357,7 @@ segrellion_assign_later_canon_trait_from_identity_effect = {
 		segrellion_add_canon_modifier_effect = { MODIFIER = segrellion_canon_tyana_black_moon_modifier }
 	}
 }
+
+# Native twin dispatch for Aegon Reborn and Calla.
+agot_canon_children_Segrellion_61_birth_effect = { iaf_canon_children_Segrellion_61_birth_effect = yes }
+agot_canon_children_Segrellion_62_birth_effect = { iaf_canon_children_Segrellion_62_birth_effect = yes }
