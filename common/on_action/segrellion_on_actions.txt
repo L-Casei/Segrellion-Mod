@@ -22,6 +22,7 @@ monthly_global_pulse = {
 		segrellion_protect_hugh_vhal_from_stormflames
 		segrellion_hugh_rhae_marriage_progression
 		iaf_extended_lineage_monthly_progression
+		segrellion_unicorn_riders_history_progression
 		vladwyn_canon_story_progression
 		vladwyn_rhaenyra_court_positions_progression
 		segrellion_alex_children_parentage_progression
@@ -7859,3 +7860,28 @@ segrellion_house_relations_progression = {
 
 # Monthly, not a scan of all characters on birthdays.
 iaf_extended_lineage_monthly_progression = { effect = { iaf_lineage_monthly_effect = yes } }
+
+# The historical AI Rhaegar II withdraws the order's funding once. Never reset a later restoration.
+segrellion_unicorn_riders_history_progression = {
+	effect = {
+		if = {
+			limit = {
+				current_date >= 8209.9.24
+				has_global_variable = segrellion_unicorn_riders_created
+				NOT = { has_global_variable = segrellion_unicorn_riders_historical_disband_done }
+				title:b_castle_farring.holder ?= { is_alive = yes is_ai = yes iaf_is_canon_identity_trigger = { ID = Segrellion_25 } }
+			}
+			set_global_variable = { name = segrellion_unicorn_riders_historical_disband_done value = yes }
+			set_global_variable = { name = segrellion_unicorn_riders_dismantled value = yes }
+			province:4373 = {
+				if = {
+					limit = { OR = { has_building = segrellion_cavalry_academy_01 has_building = segrellion_cavalry_academy_02 has_building = segrellion_cavalry_academy_03 } }
+					if = { limit = { has_building = segrellion_cavalry_academy_03 } remove_building = segrellion_cavalry_academy_03 }
+					else_if = { limit = { has_building = segrellion_cavalry_academy_02 } remove_building = segrellion_cavalry_academy_02 }
+					else = { remove_building = segrellion_cavalry_academy_01 }
+					add_building = segrellion_cavalry_academy_abandoned
+				}
+			}
+		}
+	}
+}
