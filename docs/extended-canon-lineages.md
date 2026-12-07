@@ -34,3 +34,6 @@ Monthly and startup hooks register the new families; the old orphan-Tyana bootst
 
 ## Partner reservation
 Custom AI partners are reserved from age 12 while their known marriage is pending, using the existing refusing_marriage trait; only the trait owned by this system is cleaned up automatically. Native spouses are not reserved. Marriage never divorces an unrelated existing spouse. Existing late Segrellion marriages are also retried. The last child of Argella with Molden no longer ends her fertility before Hugh.
+
+## 144 AC QA additions
+Aerea and Hugh Correy's children Aeryn and Luke use provisional birth dates 139 and 141 AC and childhood deaths in 142 and 143. Maegor remains their only known surviving child. Aerea's traits are inferred from the chronicle's description of her devotion and resilience. Vhalyrax's 128 size repair applies the original prowess bonus before setting size; the base 60/display 78 calibration is inferred from the reported 97/75 multiplier and must be checked in game.
