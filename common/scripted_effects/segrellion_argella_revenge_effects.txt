@@ -17,6 +17,8 @@ segrellion_argella_revenge_start_effect = {
    start_war = { cb = segrellion_argella_revenge_war target = character:Segrellion_12 target_title = title:c_farring_cross }
   }
   character:Segrellion_12 = {
+   if = { limit = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes } NOT = { is_allied_to = character:IAF_Tully_Edmure_1 } } create_alliance = character:IAF_Tully_Edmure_1 }
+   if = { limit = { character:IAF_Baratheon_5 ?= { is_alive = yes is_landed = yes } NOT = { is_allied_to = character:IAF_Baratheon_5 } } create_alliance = character:IAF_Baratheon_5 }
    random_character_war = {
     limit = { using_cb = segrellion_argella_revenge_war }
     save_scope_as = segrellion_argella_war
@@ -30,7 +32,7 @@ segrellion_argella_revenge_start_effect = {
      men_at_arms = { type = armored_horsemen men = 100 }
      men_at_arms = { type = pikemen_unit men = 300 }
      inheritable = no uses_supply = yes
-     location = title:b_castle_farring.province origin = title:b_castle_farring.province
+     location = province:4373 origin = province:4373
      war = scope:segrellion_argella_war
     }
    }
@@ -43,9 +45,9 @@ segrellion_argella_deposition_effect = {
   limit = { character:IAF_Baratheon_5 ?= { is_alive = yes } NOT = { has_global_variable = segrellion_argella_deposed } }
   set_global_variable = { name = segrellion_argella_deposed value = yes }
   scope:attacker = {
-   create_title_and_vassal_change = { type = revoked save_scope_as = segrellion_rolland_grant add_claim_on_loss = yes }
+   create_title_and_vassal_change = { type = conquest save_scope_as = segrellion_rolland_grant add_claim_on_loss = yes }
    every_held_title = {
-    change_title_holder = { holder = character:IAF_Baratheon_5 change = scope:segrellion_rolland_grant }
+    change_title_holder_include_vassals = { holder = character:IAF_Baratheon_5 change = scope:segrellion_rolland_grant }
    }
    resolve_title_and_vassal_change = scope:segrellion_rolland_grant
   }
@@ -54,20 +56,23 @@ segrellion_argella_deposition_effect = {
 }
 segrellion_call_white_unicorn_oaths_effect = {
  save_scope_as = segrellion_oath_caller
+ if = { limit = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no NOT = { is_at_war_with = scope:segrellion_oath_caller } } NOT = { is_allied_to = character:IAF_Tully_Edmure_1 } } create_alliance = character:IAF_Tully_Edmure_1 }
+ if = { limit = { character:Arryn_90 ?= { is_alive = yes is_landed = yes is_imprisoned = no NOT = { is_at_war_with = scope:segrellion_oath_caller } } NOT = { is_allied_to = character:Arryn_90 } } create_alliance = character:Arryn_90 }
+ if = { limit = { character:Vladwyn_2 ?= { is_alive = yes is_landed = yes is_imprisoned = no NOT = { is_at_war_with = scope:segrellion_oath_caller } } NOT = { is_allied_to = character:Vladwyn_2 } } create_alliance = character:Vladwyn_2 }
  every_character_war = {
   limit = { OR = { primary_attacker = scope:segrellion_oath_caller primary_defender = scope:segrellion_oath_caller } }
   if = {
-     limit = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no } NOT = { is_participant = character:IAF_Tully_Edmure_1 } }
+     limit = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no NOT = { is_at_war_with = scope:segrellion_oath_caller } } NOT = { is_participant = character:IAF_Tully_Edmure_1 } }
      if = { limit = { primary_attacker = scope:segrellion_oath_caller } add_attacker = character:IAF_Tully_Edmure_1 }
      else = { add_defender = character:IAF_Tully_Edmure_1 }
     }
   if = {
-     limit = { character:Arryn_90 ?= { is_alive = yes is_landed = yes is_imprisoned = no } NOT = { is_participant = character:Arryn_90 } }
+     limit = { character:Arryn_90 ?= { is_alive = yes is_landed = yes is_imprisoned = no NOT = { is_at_war_with = scope:segrellion_oath_caller } } NOT = { is_participant = character:Arryn_90 } }
      if = { limit = { primary_attacker = scope:segrellion_oath_caller } add_attacker = character:Arryn_90 }
      else = { add_defender = character:Arryn_90 }
     }
   if = {
-     limit = { character:Vladwyn_2 ?= { is_alive = yes is_landed = yes is_imprisoned = no } NOT = { is_participant = character:Vladwyn_2 } }
+     limit = { character:Vladwyn_2 ?= { is_alive = yes is_landed = yes is_imprisoned = no NOT = { is_at_war_with = scope:segrellion_oath_caller } } NOT = { is_participant = character:Vladwyn_2 } }
      if = { limit = { primary_attacker = scope:segrellion_oath_caller } add_attacker = character:Vladwyn_2 }
      else = { add_defender = character:Vladwyn_2 }
     }
