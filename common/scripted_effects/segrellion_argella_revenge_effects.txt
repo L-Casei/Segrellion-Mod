@@ -1,0 +1,76 @@
+# Only the 144 bookmark starts the scenario. The victory is not forced.
+segrellion_argella_revenge_start_effect = {
+ if = {
+  limit = {
+   game_start_date = 8144.4.27
+   NOT = { has_global_variable = segrellion_argella_revenge_started }
+   character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes }
+   character:Segrellion_12 ?= { is_alive = yes has_title = title:c_farring_cross }
+  }
+  character:IAF_Baratheon_1 = {
+   add_pressed_claim = title:c_farring_cross
+   every_vassal = {
+    limit = { is_landed = yes }
+    if = { limit = { OR = { dynasty = dynasty:dynn_Errol dynasty = dynasty:dynn_Penrose } } add_opinion = { target = character:IAF_Baratheon_1 modifier = segrellion_argella_loyalist_opinion } }
+    else = { add_opinion = { target = character:IAF_Baratheon_1 modifier = segrellion_argella_rejected_opinion } }
+   }
+   start_war = { cb = segrellion_argella_revenge_war target = character:Segrellion_12 target_title = title:c_farring_cross }
+  }
+  character:Segrellion_12 = {
+   random_character_war = {
+    limit = { using_cb = segrellion_argella_revenge_war }
+    save_scope_as = segrellion_argella_war
+    if = { limit = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes } NOT = { is_participant = character:IAF_Tully_Edmure_1 } } add_defender = character:IAF_Tully_Edmure_1 }
+    if = { limit = { character:IAF_Baratheon_5 ?= { is_alive = yes is_landed = yes } NOT = { is_participant = character:IAF_Baratheon_5 } } add_defender = character:IAF_Baratheon_5 }
+   }
+   if = {
+    limit = { exists = scope:segrellion_argella_war character:IAF_Baratheon_5 ?= { is_alive = yes is_landed = no } }
+    spawn_army = {
+     name = segrellion_rolland_retainers
+     men_at_arms = { type = armored_horsemen men = 100 }
+     men_at_arms = { type = pikemen_unit men = 300 }
+     inheritable = no uses_supply = yes
+     location = title:b_castle_farring.province origin = title:b_castle_farring.province
+     war = scope:segrellion_argella_war
+    }
+   }
+   if = { limit = { exists = scope:segrellion_argella_war } set_global_variable = { name = segrellion_argella_revenge_started value = yes } }
+  }
+ }
+}
+segrellion_argella_deposition_effect = {
+ if = {
+  limit = { character:IAF_Baratheon_5 ?= { is_alive = yes } NOT = { has_global_variable = segrellion_argella_deposed } }
+  set_global_variable = { name = segrellion_argella_deposed value = yes }
+  scope:attacker = {
+   create_title_and_vassal_change = { type = revoked save_scope_as = segrellion_rolland_grant add_claim_on_loss = yes }
+   every_held_title = {
+    change_title_holder = { holder = character:IAF_Baratheon_5 change = scope:segrellion_rolland_grant }
+   }
+   resolve_title_and_vassal_change = scope:segrellion_rolland_grant
+  }
+  scope:defender = { trigger_event = { id = segrellion_argella_story.0001 days = 2 } }
+ }
+}
+segrellion_call_white_unicorn_oaths_effect = {
+ save_scope_as = segrellion_oath_caller
+ every_character_war = {
+  limit = { OR = { primary_attacker = scope:segrellion_oath_caller primary_defender = scope:segrellion_oath_caller } }
+  if = {
+     limit = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no } NOT = { is_participant = character:IAF_Tully_Edmure_1 } }
+     if = { limit = { primary_attacker = scope:segrellion_oath_caller } add_attacker = character:IAF_Tully_Edmure_1 }
+     else = { add_defender = character:IAF_Tully_Edmure_1 }
+    }
+  if = {
+     limit = { character:Arryn_90 ?= { is_alive = yes is_landed = yes is_imprisoned = no } NOT = { is_participant = character:Arryn_90 } }
+     if = { limit = { primary_attacker = scope:segrellion_oath_caller } add_attacker = character:Arryn_90 }
+     else = { add_defender = character:Arryn_90 }
+    }
+  if = {
+     limit = { character:Vladwyn_2 ?= { is_alive = yes is_landed = yes is_imprisoned = no } NOT = { is_participant = character:Vladwyn_2 } }
+     if = { limit = { primary_attacker = scope:segrellion_oath_caller } add_attacker = character:Vladwyn_2 }
+     else = { add_defender = character:Vladwyn_2 }
+    }
+ }
+ add_prestige = 100
+}
