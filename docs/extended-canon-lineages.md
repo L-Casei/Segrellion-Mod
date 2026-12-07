@@ -31,3 +31,6 @@ Supporting characters (29) are created once at their documented birth year if th
 
 ## Integration
 Monthly and startup hooks register the new families; the old orphan-Tyana bootstrap is retired. Existing later and Vladwyn cycles are retried by identity. Alex's two known bastards and Aeryn/Argella's Hugh use additional mother registrations rather than fictitious marriages. Aegon Reborn's twins use AGOT's native twin helper. The runtime public-cover paternity and later secret revelations of Alex's bastards still need validation; historical definitions are unchanged. Existing spouses are not automatically divorced, and dead parents are not resurrected. Both canon game rules retain their respective meanings.
+
+## Partner reservation
+Custom AI partners are reserved from age 12 while their known marriage is pending, using the existing refusing_marriage trait; only the trait owned by this system is cleaned up automatically. Native spouses are not reserved. Marriage never divorces an unrelated existing spouse. Existing late Segrellion marriages are also retried. The last child of Argella with Molden no longer ends her fertility before Hugh.
