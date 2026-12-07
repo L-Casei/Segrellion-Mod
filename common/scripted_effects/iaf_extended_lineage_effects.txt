@@ -1942,6 +1942,7 @@ iaf_lineage_supporting_births_effect = {
 				add_character_flag = canon_status_canon
 				add_to_global_variable_list = { name = agot_born_canon_children_scopes target = this }
 				make_unprunable = yes
+				segrellion_add_canon_modifier_effect = { MODIFIER = segrellion_canon_aerea_braavosi_modifier }
 
 			}
 			set_global_variable = { name = iaf_lineage_created_Segrellion_Aerea_Braavosi value = yes }
@@ -2053,6 +2054,8 @@ iaf_lineage_marriage_effect = {
 			$MOTHER$ ?= { is_alive = yes is_married = no is_betrothed = no }
 			OR = { $FATHER$ = { is_adult = no } $MOTHER$ = { is_adult = no } }
 		}
+		$FATHER$ = { iaf_lineage_release_partner_effect = yes }
+		$MOTHER$ = { iaf_lineage_release_partner_effect = yes }
 		$FATHER$ = { create_betrothal = $MOTHER$ }
 	}
 	if = {
@@ -2791,20 +2794,8 @@ iaf_lineage_arranged_marriages_effect = {
 		scope:iaf_match_m_56 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_56 } }
 		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_56 MOTHER = scope:iaf_match_m_56 WEDDING = 8282.1.1 DONE = iaf_lineage_union_56 }
 	}
-	# Alex's two canonical wives use the faith's existing polygamy model; never divorce either.
-	if = {
-		limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8107.1.1 current_date < 8110.1.1 }
-		character:Segrellion_1 ?= {
-			if = {
-				limit = { is_alive = yes is_adult = yes character:Segrellion_2 ?= { is_alive = yes is_adult = yes is_married = no } NOT = { is_spouse_of = character:Segrellion_2 } }
-				add_spouse = character:Segrellion_2
-			}
-			if = {
-				limit = { is_alive = yes is_adult = yes character:Segrellion_3 ?= { is_alive = yes is_adult = yes is_married = no } NOT = { is_spouse_of = character:Segrellion_3 } }
-				add_spouse = character:Segrellion_3
-			}
-		}
-	}
+	segrellion_repair_alex_canon_marriages_effect = yes
+	segrellion_repair_elyse_refusal_effect = yes
 }
 
 iaf_lineage_start_stories_effect = {
@@ -3425,6 +3416,8 @@ iaf_lineage_monthly_effect = {
 		iaf_lineage_historical_milestones_effect = yes
 	}
 
+	# Elyse's original historical refusal must also be cleared with either rule disabled.
+	segrellion_repair_elyse_refusal_effect = yes
 	# Release only the refusal trait this system added. A divergent marriage is never dissolved.
 	every_in_global_list = {
 		variable = iaf_lineage_reserved_scopes
@@ -3559,6 +3552,7 @@ iaf_lineage_reserve_partner_effect = {
 			is_ai = yes
 			age >= 12
 			is_married = no
+			is_betrothed = no
 			NOT = { has_character_flag = $DONE$ }
 			has_game_rule = segrellion_forced_canon_marriages_enabled
 		}
@@ -3577,5 +3571,41 @@ iaf_lineage_release_partner_effect = {
 		limit = { has_character_flag = iaf_lineage_owns_refusal }
 		remove_trait = refusing_marriage
 		remove_character_flag = iaf_lineage_owns_refusal
+	}
+}
+
+# Historical marriage repair uses the existing engine-valid second spouse helper.
+segrellion_repair_alex_canon_marriages_effect = {
+	if = {
+		limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8107.1.1 current_date < 8139.4.18 }
+		character:Segrellion_1 ?= {
+			if = {
+				limit = { is_alive = yes is_adult = yes character:Segrellion_2 ?= { is_alive = yes is_adult = yes is_married = no } NOT = { is_spouse_of = character:Segrellion_2 } }
+				if = {
+					limit = { is_married = no }
+					marry = character:Segrellion_2
+				}
+				else_if = {
+					limit = { is_spouse_of = character:Segrellion_3 number_of_spouses = 1 }
+					segrellion_force_second_wife_engine_marriage_effect = { SECOND_WIFE = character:Segrellion_2 }
+				}
+			}
+			if = {
+				limit = { is_alive = yes is_adult = yes character:Segrellion_3 ?= { is_alive = yes is_adult = yes is_married = no } NOT = { is_spouse_of = character:Segrellion_3 } }
+				if = { limit = { is_spouse_of = character:Segrellion_2 number_of_spouses = 1 } segrellion_force_second_wife_engine_marriage_effect = { SECOND_WIFE = character:Segrellion_3 } }
+			}
+			if = { limit = { is_alive = yes is_spouse_of = character:Segrellion_2 } set_primary_spouse = character:Segrellion_2 }
+		}
+	}
+}
+
+segrellion_repair_elyse_refusal_effect = {
+	character:IAF_Sunglass_2 ?= {
+		if = {
+			limit = { is_alive = yes OR = { is_married = yes is_betrothed = yes NOT = { has_game_rule = segrellion_forced_canon_marriages_enabled } NOT = { has_game_rule = segrellion_canon_children_enabled } current_date >= 8120.1.1 } }
+			remove_trait = refusing_marriage
+			remove_character_flag = iaf_lineage_owns_refusal
+			remove_character_flag = iaf_lineage_reservation_active
+		}
 	}
 }

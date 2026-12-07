@@ -1167,27 +1167,8 @@ segrellion_canon_dragon_riders_progression_effect = {
 	}
 
 
-	# Rhaenys Segrellion -> Silverwing
-	if = {
-
-		limit = {
-			current_date >= 8141.1.1
-			current_date < 8168.11.14
-
-			character:Segrellion_17 ?= {
-				is_alive = yes
-			}
-
-			character:dragon_silverwing ?= {
-				is_alive = yes
-			}
-		}
-
-		segrellion_force_canon_dragon_rider_effect = {
-			RIDER = character:Segrellion_17
-			DRAGON = character:dragon_silverwing
-		}
-	}
+	# Silverwing is handled once by the dedicated history effect.
+	segrellion_silverwing_canon_pairing_effect = yes
 }
 
 
@@ -1491,7 +1472,7 @@ segrellion_historical_dragons_progression_effect = {
 
 	if = {
 		limit = {
-			current_date >= 8174.9.17
+			current_date >= 8169.12.20
 
 			character:dragon_valor ?= {
 				is_alive = yes
@@ -1500,7 +1481,8 @@ segrellion_historical_dragons_progression_effect = {
 
 		character:dragon_valor = {
 			death = {
-				death_reason = death_segrellion_triarchy_nets_dragon
+				death_reason = death_segrellion_devoured_by_dragon
+				killer = character:dragon_cannibal
 			}
 		}
 	}
@@ -1508,7 +1490,7 @@ segrellion_historical_dragons_progression_effect = {
 
 	if = {
 		limit = {
-			current_date >= 8174.9.17
+			current_date >= 8173.9.17
 
 			character:Segrellion_19 ?= {
 				is_alive = yes
@@ -1517,7 +1499,7 @@ segrellion_historical_dragons_progression_effect = {
 
 		character:Segrellion_19 = {
 			death = {
-				death_reason = death_segrellion_triarchy_nets_rider
+				death_reason = death_ill
 			}
 		}
 	}
@@ -1760,115 +1742,7 @@ segrellion_historical_dragons_progression_effect = {
 	}
 
 
-	# ========================================================
-	# SILVERWING
-	#
-	# Alysanne -> no Ulf -> Rhaenys in 141 -> death in 168
-	# ========================================================
-
-
-	# AGOT canon may still attempt to pair Ulf and Silverwing.
-	# Undo it if that ever happens.
-
-	character:White_1 ?= {
-		if = {
-			limit = {
-				has_variable = current_dragon
-				var:current_dragon ?= character:dragon_silverwing
-			}
-
-			agot_untame_dragon = {
-				OWNER = this
-				DRAGON = character:dragon_silverwing
-			}
-		}
-	}
-
-
-	# 141 A.C. - Rhaenys claims Silverwing.
-
-	if = {
-		limit = {
-			current_date >= 8141.1.1
-			current_date < 8168.11.14
-
-			character:dragon_silverwing ?= {
-				is_alive = yes
-			}
-
-			character:Segrellion_17 ?= {
-				is_alive = yes
-			}
-		}
-
-		character:Segrellion_17 = {
-
-			if = {
-				limit = {
-					has_variable = current_dragon
-
-					NOT = {
-						var:current_dragon ?= character:dragon_silverwing
-					}
-				}
-
-				var:current_dragon = {
-					save_scope_as = rhaenys_previous_dragon
-				}
-			}
-		}
-
-		if = {
-			limit = {
-				exists = scope:rhaenys_previous_dragon
-			}
-
-			agot_untame_dragon = {
-				OWNER = character:Segrellion_17
-				DRAGON = scope:rhaenys_previous_dragon
-			}
-		}
-
-		character:Segrellion_17 = {
-			if = {
-				limit = {
-					OR = {
-						NOT = {
-							has_variable = current_dragon
-						}
-
-						NOT = {
-							var:current_dragon ?= character:dragon_silverwing
-						}
-					}
-				}
-
-				agot_tame_dragon = {
-					TAMER = this
-					DRAGON = character:dragon_silverwing
-				}
-			}
-		}
-	}
-
-
-	# 168.11.14 A.C. - Rhaenys and Silverwing die together in the civil war.
-
-	if = {
-		limit = {
-			current_date >= 8168.11.14
-
-			character:dragon_silverwing ?= {
-				is_alive = yes
-			}
-		}
-
-		character:dragon_silverwing = {
-			death = {
-				death_reason = death_battle_dragon
-			}
-		}
-	}
+	# Silverwing is handled by the dedicated canonical pairing effect above.
 }
 
 
@@ -2001,61 +1875,57 @@ segrellion_spawn_dream_chosen_dragon_effect = {
 # ============================================================
 
 segrellion_force_vhalyrax_128_size_repair_effect = {
-
-	character:dragon_vhalyrax ?= {
-
-		if = {
-			limit = {
-				is_alive = yes
-				has_trait = dragon
-				NOT = {
-					has_character_flag = segrellion_vhalyrax_128_size_repaired
-				}
-			}
-
-			set_variable = {
-				name = dragon_size_base
-				value = 75
-			}
-
-			set_variable = {
-				name = dragon_size
-				value = 75
-			}
-
-			add_character_flag = segrellion_vhalyrax_128_size_repaired
-		}
-	}
-
-
 	if = {
 		limit = {
-			character:dragon_vhalyrax ?= {
-				has_character_flag = segrellion_vhalyrax_128_size_repaired
-			}
-
-			any_in_global_list = {
-				variable = gl_dragon_variable_storage
-				var:dragon_id ?= character:dragon_vhalyrax
-			}
+			game_start_date = 8128.11.12
+			current_date < 8129.1.1
+			character:dragon_vhalyrax ?= { is_alive = yes NOT = { has_character_flag = segrellion_vhalyrax_size_78_v2 } }
+			any_in_global_list = { variable = gl_dragon_variable_storage var:dragon_id ?= character:dragon_vhalyrax }
 		}
-
+		character:dragon_vhalyrax = {
+			set_variable = { name = dragon_size_base value = 60 }
+			set_variable = { name = dragon_size value = 78 }
+			add_character_flag = segrellion_vhalyrax_size_78_v2
+			add_character_flag = segrellion_vhalyrax_128_size_repaired
+			add_character_flag = segrellion_vhalyrax_historical_growth_bonus_applied
+		}
 		random_in_global_list = {
 			variable = gl_dragon_variable_storage
+			limit = { var:dragon_id ?= character:dragon_vhalyrax }
+			set_variable = { name = dragon_size_base value = 60 }
+			set_variable = { name = dragon_size value = 78 }
+		}
+	}
+}
 
-			limit = {
-				var:dragon_id ?= character:dragon_vhalyrax
-			}
-
-			set_variable = {
-				name = dragon_size_base
-				value = 75
-			}
-
-			set_variable = {
-				name = dragon_size
-				value = 75
+# Silverwing: first rider Queen Alysanne, then Rhaenys Segrellion (144–168 AC).
+segrellion_silverwing_canon_pairing_effect = {
+	if = {
+		limit = { current_date < 8100.7.1 character:Targaryen_36 ?= { is_alive = yes } character:dragon_silverwing ?= { is_alive = yes } }
+		segrellion_force_canon_dragon_rider_effect = { RIDER = character:Targaryen_36 DRAGON = character:dragon_silverwing }
+	}
+	if = {
+		limit = { current_date >= 8100.7.1 current_date < 8168.11.14 character:dragon_silverwing ?= { is_alive = yes } }
+		character:White_1 ?= {
+			if = { limit = { var:current_dragon ?= character:dragon_silverwing } agot_untame_dragon = { OWNER = this DRAGON = character:dragon_silverwing } }
+		}
+	}
+	if = {
+		limit = { current_date >= 8144.4.27 current_date < 8168.11.14 character:dragon_silverwing ?= { is_alive = yes } }
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_17 ID = Segrellion_17 SCOPE = segrellion_silverwing_rhaenys }
+		scope:segrellion_silverwing_rhaenys ?= {
+			if = {
+				limit = { is_alive = yes is_adult = yes }
+				if = {
+					limit = { NOT = { var:current_dragon ?= character:dragon_silverwing } }
+					agot_remove_from_dragonpit_no_event = { DRAGON = character:dragon_silverwing DRAGONPIT_COUNTY = title:c_dragonstone }
+				}
+				segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = character:dragon_silverwing }
 			}
 		}
+	}
+	if = {
+		limit = { current_date >= 8168.11.14 character:dragon_silverwing ?= { is_alive = yes } }
+		character:dragon_silverwing = { death = { death_reason = death_battle_dragon } }
 	}
 }
