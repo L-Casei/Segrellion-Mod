@@ -1,11 +1,9 @@
 # Living Legacy of the Flamelands
 
-## Required map fix (AGOT 1.19)
-The duchy title history already uses set_capital_county. The actual duchy building slot is selected from the first county in the static landed title definition, not that history effect. The repository does not contain AGOT's source landed-title file. Run from this repository:
+## Beacon capital fix (CK3 1.19 / AGOT 0.5.2.1)
+AGOT's startup action was resetting the ducal seat to Greenpall for starts before 236 AC, after this mod's history had established the Beacon. The included version-matched `common/on_action/agot_on_actions/agot_game_start.txt` changes that cutoff to the Beacon's foundation on `8144.1.28`. Other AGOT startup behavior is unchanged.
 
-    python tools/patch_beacon_duchy_capital.py "C:\Program Files (x86)\Steam\steamapps\workshop\content\1158310\2962333032"
-
-Use the actual AGOT installation directory if different. The tool writes a version-matched copy to the identical relative path under this submod, moves c_farring_cross to first county in d_wendwater_forest and b_castle_farring to first barony, sets capital = c_farring_cross, preserves all other titles and refuses to overwrite an existing different override. Commit that generated file separately. Start a new campaign. Do not copy a newer 1.20 title file into a 1.19 install.
+The installed landed titles already put `c_farring_cross` and `b_castle_farring` first and declare the correct capital. The old `tools/patch_beacon_duchy_capital.py` only edits that static definition and is not the fix for this startup issue. See [beacon-duchy-capital-hotfix.md](beacon-duchy-capital-hotfix.md) for existing-save repair and validation.
 
 ## QA checklist
 - 144 AC: Beacon duchy slot; normal Academy 01 -> 02 -> 03; other four buildings unchanged.
