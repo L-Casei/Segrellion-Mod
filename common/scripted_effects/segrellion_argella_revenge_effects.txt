@@ -1,47 +1,124 @@
-# Only the 144 bookmark starts the scenario. The victory is not forced.
+# 144 AC: start the introduction, never a war on game start.
 segrellion_argella_revenge_start_effect = {
- if = {
-  limit = {
-   game_start_date = 8144.4.27
-   NOT = { has_global_variable = segrellion_argella_revenge_started }
-   character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes }
-   character:Segrellion_12 ?= { is_alive = yes has_title = title:c_farring_cross }
-  }
-  character:IAF_Baratheon_1 = {
-   every_vassal = {
-    limit = { is_landed = yes }
-    if = { limit = { OR = { dynasty = dynasty:dynn_Errol dynasty = dynasty:dynn_Penrose } } add_opinion = { target = character:IAF_Baratheon_1 modifier = segrellion_argella_loyalist_opinion } }
-    else = { add_opinion = { target = character:IAF_Baratheon_1 modifier = segrellion_argella_rejected_opinion } }
-   }
-   start_war = { cb = segrellion_argella_revenge_war target = character:Segrellion_12 }
-  }
-  character:Segrellion_12 = {
-   if = { limit = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes } NOT = { is_allied_to = character:IAF_Tully_Edmure_1 } } create_alliance = character:IAF_Tully_Edmure_1 }
-   if = { limit = { character:IAF_Baratheon_5 ?= { is_alive = yes exists = primary_title } NOT = { is_allied_to = character:IAF_Baratheon_5 } } create_alliance = character:IAF_Baratheon_5 }
-   random_character_war = {
-    limit = { using_cb = segrellion_argella_revenge_war }
-    save_scope_as = segrellion_argella_war
-    if = { limit = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes } NOT = { is_participant = character:IAF_Tully_Edmure_1 } } add_defender = character:IAF_Tully_Edmure_1 }
-    if = { limit = { character:IAF_Baratheon_5 ?= { is_alive = yes exists = primary_title } NOT = { is_participant = character:IAF_Baratheon_5 } } add_defender = character:IAF_Baratheon_5 }
-   }
-   if = {
-    limit = { exists = scope:segrellion_argella_war character:IAF_Baratheon_5 ?= { is_alive = yes NOT = { exists = primary_title } } }
-    spawn_army = {
-     name = segrellion_rolland_retainers
-     men_at_arms = { type = armored_horsemen men = 500 }
-     men_at_arms = { type = pikemen_unit men = 1500 }
-     inheritable = no uses_supply = yes
-     location = province:4373 origin = province:4373
-     war = scope:segrellion_argella_war
-    }
-   }
-   if = { limit = { exists = scope:segrellion_argella_war } set_global_variable = { name = segrellion_argella_revenge_started value = yes } }
-  }
- }
+	if = {
+		limit = {
+			game_start_date = 8144.4.27
+			NOT = { has_global_variable = stag_dragon_chain_started }
+			NOT = { has_global_variable = segrellion_argella_revenge_started }
+			character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes }
+			character:Segrellion_12 ?= { is_alive = yes has_title = title:c_farring_cross }
+		}
+		set_global_variable = { name = stag_dragon_chain_started value = yes }
+		character:Segrellion_12 = { trigger_event = { id = segrellion_stag_war.0001 days = 5 } }
+		character:IAF_Baratheon_1 = { trigger_event = { id = segrellion_stag_war.0101 days = 5 } }
+	}
+}
+# A single declaration point, only reached from Argella's final event.
+segrellion_stag_dragon_declare_effect = {
+	if = {
+		limit = {
+			has_global_variable = stag_dragon_chain_started
+			NOR = { has_global_variable = stag_dragon_crisis_resolved has_global_variable = segrellion_argella_revenge_started }
+			character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes }
+			character:Segrellion_12 ?= { is_alive = yes has_title = title:c_farring_cross }
+		}
+		character:IAF_Baratheon_1 = {
+			every_vassal = {
+				limit = { is_landed = yes }
+				if = { limit = { OR = { dynasty = dynasty:dynn_Errol dynasty = dynasty:dynn_Penrose } } add_opinion = { target = character:IAF_Baratheon_1 modifier = segrellion_argella_loyalist_opinion } }
+				else = { add_opinion = { target = character:IAF_Baratheon_1 modifier = segrellion_argella_rejected_opinion } }
+			}
+			set_global_variable = { name = stag_dragon_declaration_authorized value = yes }
+			start_war = { cb = segrellion_argella_revenge_war target = character:Segrellion_12 }
+		}
+		character:Segrellion_12 = {
+			random_character_war = {
+				limit = { using_cb = segrellion_argella_revenge_war }
+				save_scope_as = segrellion_argella_war
+			}
+			if = {
+				limit = { exists = scope:segrellion_argella_war }
+				set_global_variable = { name = segrellion_argella_revenge_started value = yes }
+				set_global_variable = { name = stag_dragon_war_started value = yes }
+				if = {
+					limit = { has_global_variable = edmure_military_support character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes } }
+					scope:segrellion_argella_war = {
+						if = { limit = { NOT = { is_participant = character:IAF_Tully_Edmure_1 } } add_defender = character:IAF_Tully_Edmure_1 }
+					}
+				}
+				# Only the already marked lords support the attack. No second declaration.
+				every_vassal = {
+					limit = { has_character_flag = stag_dragon_rebel is_alive = yes is_landed = yes }
+					save_scope_as = stag_dragon_rebel
+					scope:segrellion_argella_war = {
+						if = { limit = { NOT = { is_participant = scope:stag_dragon_rebel } } add_attacker = scope:stag_dragon_rebel }
+					}
+				}
+				trigger_event = { id = segrellion_stag_war.0004 days = 1 }
+				trigger_event = { id = segrellion_stag_war.0006 days = 45 }
+			}
+		}
+	}
+}
+segrellion_stag_dragon_prepare_rebels_effect = {
+	set_global_variable = { name = flamelands_rebellion_prepared value = yes }
+	character:Segrellion_12 ?= {
+		every_vassal = {
+			limit = { is_alive = yes is_landed = yes OR = { dynasty = dynasty:dynn_Pyle dynasty = dynasty:dynn_Rambton dynasty = dynasty:dynn_Lonmouth } }
+			add_character_flag = stag_dragon_rebel
+			add_opinion = { target = character:Segrellion_12 modifier = stag_dragon_rebel_opinion }
+		}
+	}
+}
+segrellion_stag_dragon_peace_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = stag_dragon_war_started } NOT = { has_global_variable = stag_dragon_crisis_resolved } }
+		set_global_variable = { name = stag_dragon_crisis_resolved value = yes }
+		character:Segrellion_12 ?= {
+			every_vassal = {
+				limit = { has_character_flag = stag_dragon_rebel }
+				remove_character_flag = stag_dragon_rebel
+				remove_opinion = { target = character:Segrellion_12 modifier = stag_dragon_rebel_opinion }
+			}
+			if = { limit = { is_alive = yes } add_prestige = 100 trigger_event = { id = segrellion_stag_war.0007 days = 1 } }
+		}
+		character:IAF_Baratheon_1 ?= { if = { limit = { is_alive = yes } trigger_event = { id = segrellion_stag_war.0105 days = 1 } } }
+	}
+}
+segrellion_stag_dragon_edmure_political_effect = {
+	set_global_variable = { name = edmure_supports_aeryn value = yes }
+	character:IAF_Tully_Edmure_1 ?= {
+		if = { limit = { is_alive = yes } add_opinion = { target = character:Segrellion_12 modifier = stag_dragon_diplomatic_support_opinion } }
+	}
+}
+segrellion_stag_dragon_rolland_troops_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = stag_dragon_rolland_troops_received } character:IAF_Baratheon_5 ?= { is_alive = yes } }
+		random_character_war = { limit = { using_cb = segrellion_argella_revenge_war } save_scope_as = stag_dragon_active_war }
+		if = {
+			limit = { exists = scope:stag_dragon_active_war }
+			set_global_variable = { name = stag_dragon_rolland_troops_received value = yes }
+			# The offer grants exactly 6,000 special soldiers in the current war.
+			# Do not auto-call the separate 2,000-strong historical adventurer camp.
+			spawn_army = {
+				name = segrellion_rolland_retainers
+				men_at_arms = { type = armored_horsemen men = 1500 }
+				men_at_arms = { type = pikemen_unit men = 4500 }
+				inheritable = no uses_supply = yes
+				location = province:4373 origin = province:4373
+				war = scope:stag_dragon_active_war
+			}
+			if = {
+				limit = { has_global_variable = rolland_pact_accepted character:IAF_Baratheon_5 ?= { exists = primary_title } NOT = { is_allied_to = character:IAF_Baratheon_5 } }
+				create_alliance = character:IAF_Baratheon_5
+			}
+			character:IAF_Baratheon_1 ?= { if = { limit = { is_alive = yes } trigger_event = { id = segrellion_stag_war.0106 days = 1 } } }
+		}
+	}
 }
 segrellion_argella_deposition_effect = {
  if = {
-  limit = { character:IAF_Baratheon_5 ?= { is_alive = yes } NOT = { has_global_variable = segrellion_argella_deposed } }
+  limit = { character:IAF_Baratheon_5 ?= { is_alive = yes } NOT = { has_global_variable = segrellion_argella_deposed } OR = { NOT = { has_global_variable = stag_dragon_chain_started } has_global_variable = rolland_pact_accepted } }
   set_global_variable = { name = segrellion_argella_deposed value = yes }
   character:IAF_Baratheon_5 = { ep3_become_landed_warning_effect = { TITLE_RECEIVER = this TITLE = title:e_the_stormlands } }
   create_title_and_vassal_change = { type = conquest save_scope_as = segrellion_rolland_grant add_claim_on_loss = yes }
@@ -62,6 +139,12 @@ segrellion_argella_deposition_effect = {
  }
 }
 segrellion_argella_vengeance_victory_effect = {
+ if = {
+  limit = { has_global_variable = stag_dragon_limited_war }
+  scope:attacker = { add_prestige = 250 }
+  scope:defender = { add_prestige = -150 }
+ }
+ else = {
  scope:attacker = {
   save_scope_as = segrellion_vengeful_argella
   add_prestige = 500
@@ -77,6 +160,7 @@ segrellion_argella_vengeance_victory_effect = {
   every_vassal = { add_opinion = { target = scope:segrellion_vengeful_argella modifier = segrellion_argella_blood_price_opinion } }
  }
  scope:defender = { if = { limit = { is_alive = yes } death = { death_reason = death_execution killer = scope:segrellion_vengeful_argella } } }
+ }
 }
 segrellion_call_white_unicorn_oaths_effect = {
  save_scope_as = segrellion_oath_caller
