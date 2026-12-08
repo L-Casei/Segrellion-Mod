@@ -3,37 +3,154 @@ segrellion_valyria_expedition.0001 = {
  type = character_event
  title = segrellion_valyria_expedition.0001.t
  desc = segrellion_valyria_expedition.0001.desc
+ theme = learning
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
- override_background = { reference = segrellion_valyrian_library }
- left_portrait = root
- option = { name = segrellion_valyria_expedition.0001.a trigger_event = { id = segrellion_valyria_expedition.0002 days = 90 } }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = { character = root animation = thinking }
+ trigger = { has_character_flag = segrellion_valyria_expedition_active global_var:segrellion_trueflame_expeditioner ?= { this = root } }
+ immediate = {
+  random_courtier_or_guest = { limit = { segrellion_valyria_explorer_candidate_trigger = yes OR = { has_trait = brave prowess >= 12 } } save_scope_as = segrellion_explorer_1 }
+  if = { limit = { NOT = { exists = scope:segrellion_explorer_1 } } random_courtier_or_guest = { limit = { segrellion_valyria_explorer_candidate_trigger = yes  } save_scope_as = segrellion_explorer_1 } }
+  random_courtier_or_guest = { limit = { segrellion_valyria_explorer_candidate_trigger = yes NOT = { this = scope:segrellion_explorer_1 } } save_scope_as = segrellion_explorer_2 }
+  random_courtier_or_guest = { limit = { segrellion_valyria_explorer_candidate_trigger = yes NOT = { this = scope:segrellion_explorer_1 } trigger_if = { limit = { exists = scope:segrellion_explorer_2 } NOT = { this = scope:segrellion_explorer_2 } } } save_scope_as = segrellion_explorer_3 }
+ }
+ option = {
+ name = segrellion_valyria_expedition.0001.a
+ trigger = { scope:segrellion_explorer_1 ?= { segrellion_valyria_explorer_candidate_trigger = yes } }
+ scope:segrellion_explorer_1 = {
+  save_scope_as = segrellion_valyria_explorer
+  add_character_flag = segrellion_valyria_explorer_sent
+ }
+ set_global_variable = { name = segrellion_valyria_explorer value = scope:segrellion_valyria_explorer }
+ trigger_event = { id = segrellion_valyria_expedition.0002 days = 60 }
+ ai_chance = { base = 80 }
+}
+option = {
+ name = segrellion_valyria_expedition.0001.b
+ trigger = { scope:segrellion_explorer_2 ?= { segrellion_valyria_explorer_candidate_trigger = yes } }
+ scope:segrellion_explorer_2 = {
+  save_scope_as = segrellion_valyria_explorer
+  add_character_flag = segrellion_valyria_explorer_sent
+ }
+ set_global_variable = { name = segrellion_valyria_explorer value = scope:segrellion_valyria_explorer }
+ trigger_event = { id = segrellion_valyria_expedition.0002 days = 60 }
+ ai_chance = { base = 30 }
+}
+option = {
+ name = segrellion_valyria_expedition.0001.c
+ trigger = { scope:segrellion_explorer_3 ?= { segrellion_valyria_explorer_candidate_trigger = yes } }
+ scope:segrellion_explorer_3 = {
+  save_scope_as = segrellion_valyria_explorer
+  add_character_flag = segrellion_valyria_explorer_sent
+ }
+ set_global_variable = { name = segrellion_valyria_explorer value = scope:segrellion_valyria_explorer }
+ trigger_event = { id = segrellion_valyria_expedition.0002 days = 60 }
+ ai_chance = { base = 10 }
+}
+ option = { name = segrellion_valyria_expedition.0001.d trigger = { NOR = { scope:segrellion_explorer_1 ?= { segrellion_valyria_explorer_candidate_trigger = yes } scope:segrellion_explorer_2 ?= { segrellion_valyria_explorer_candidate_trigger = yes } scope:segrellion_explorer_3 ?= { segrellion_valyria_explorer_candidate_trigger = yes } } } add_gold = 300 remove_character_flag = segrellion_valyria_expedition_active
+ global_var:segrellion_valyria_explorer ?= { remove_character_flag = segrellion_valyria_explorer_sent }
+ remove_global_variable = segrellion_valyria_explorer
+ remove_global_variable = segrellion_trueflame_expeditioner ai_chance = { base = 1 } }
+
 }
 segrellion_valyria_expedition.0002 = {
  type = character_event
  title = segrellion_valyria_expedition.0002.t
  desc = segrellion_valyria_expedition.0002.desc
+ theme = learning
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
- override_background = { reference = segrellion_valyrian_doom }
- left_portrait = root
- trigger = { has_character_flag = segrellion_valyria_expedition_active }
- option = { name = segrellion_valyria_expedition.0002.a trigger_event = { id = segrellion_valyria_expedition.0003 days = 45 } }
+ override_background = { reference = segrellion_valyrian_library }
+ left_portrait = { character = root animation = thinking }
+ trigger = { has_character_flag = segrellion_valyria_expedition_active global_var:segrellion_trueflame_expeditioner ?= { this = root } }
+ option = { name = segrellion_valyria_expedition.0002.a if = { limit = { global_var:segrellion_valyria_explorer ?= { is_alive = yes } } trigger_event = { id = segrellion_valyria_expedition.0003 days = 60 } } else = { trigger_event = segrellion_valyria_expedition.0090 } }
+
 }
 segrellion_valyria_expedition.0003 = {
  type = character_event
  title = segrellion_valyria_expedition.0003.t
  desc = segrellion_valyria_expedition.0003.desc
+ theme = intrigue
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_valyrian_doom }
+ left_portrait = { character = root animation = thinking }
+ trigger = { has_character_flag = segrellion_valyria_expedition_active global_var:segrellion_trueflame_expeditioner ?= { this = root } }
+ option = { name = segrellion_valyria_expedition.0003.a if = { limit = { global_var:segrellion_valyria_explorer ?= { is_alive = yes } } trigger_event = { id = segrellion_valyria_expedition.0004 days = 45 } } else = { trigger_event = segrellion_valyria_expedition.0090 } }
+
+}
+segrellion_valyria_expedition.0004 = {
+ type = character_event
+ title = segrellion_valyria_expedition.0004.t
+ desc = segrellion_valyria_expedition.0004.desc
+ theme = dynasty
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  override_background = { reference = segrellion_the_beacon_throne_room }
- left_portrait = root
- trigger = { has_character_flag = segrellion_valyria_expedition_active }
+ left_portrait = { character = root animation = thinking }
+ trigger = { has_character_flag = segrellion_valyria_expedition_active global_var:segrellion_trueflame_expeditioner ?= { this = root } }
  option = {
-  name = segrellion_valyria_expedition.0003.a
-  segrellion_recover_trueflame_effect = { OWNER = root }
-  add_trait = ill
-  add_character_modifier = { modifier = segrellion_valyrian_expedition_sickness years = 2 }
-  add_prestige = 250
-  remove_character_flag = segrellion_valyria_expedition_active
-  remove_global_variable = segrellion_trueflame_expeditioner
-  if = { limit = { exists = global_var:segrellion_trueflame } set_global_variable = { name = segrellion_trueflame_expedition_completed value = yes } }
+  name = segrellion_valyria_expedition.0004.a
+  if = {
+   limit = { global_var:segrellion_valyria_explorer ?= { is_alive = yes } }
+   segrellion_recover_trueflame_effect = { OWNER = root }
+   if = {
+    limit = { exists = global_var:segrellion_trueflame }
+    set_global_variable = { name = segrellion_trueflame_expedition_completed value = yes }
+    add_prestige = 250
+    global_var:segrellion_valyria_explorer = {
+     if = { limit = { can_contract_disease_trigger = { DISEASE = typhus } } contract_disease_effect = { DISEASE = typhus TREATMENT_EVENT = yes } }
+    }
+    # CK3 native level-2 epidemic. No automatic disease on the sponsor.
+    province:4373 = { create_epidemic_outbreak = { type = typhus intensity = major } }
+    set_global_variable = { name = segrellion_valyria_plague_started value = yes }
+    trigger_event = { id = segrellion_valyria_expedition.0005 days = 10 }
+    remove_character_flag = segrellion_valyria_expedition_active
+ global_var:segrellion_valyria_explorer ?= { remove_character_flag = segrellion_valyria_explorer_sent }
+ remove_global_variable = segrellion_valyria_explorer
+ remove_global_variable = segrellion_trueflame_expeditioner
+   }
+   else = { trigger_event = segrellion_valyria_expedition.0090 }
+  }
+  else = { trigger_event = segrellion_valyria_expedition.0090 }
  }
+
+}
+segrellion_valyria_expedition.0005 = {
+ type = character_event
+ title = segrellion_valyria_expedition.0005.t
+ desc = segrellion_valyria_expedition.0005.desc
+ theme = learning
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_inside_event_background }
+ left_portrait = { character = root animation = thinking }
+ option = { name = segrellion_valyria_expedition.0005.a trigger = { gold >= 100 } remove_short_term_gold = 100 add_piety = 75 title:c_farring_cross = { add_county_modifier = { modifier = segrellion_valyria_relief years = 2 } } trigger_event = { id = segrellion_valyria_expedition.0006 days = 60 } ai_chance = { base = 80 } }
+ option = { name = segrellion_valyria_expedition.0005.b add_prestige = -50 add_stress = 15 trigger_event = { id = segrellion_valyria_expedition.0006 days = 60 } ai_chance = { base = 20 } }
+}
+segrellion_valyria_expedition.0006 = {
+ type = character_event
+ title = segrellion_valyria_expedition.0006.t
+ desc = segrellion_valyria_expedition.0006.desc
+ theme = dynasty
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = { character = root animation = thinking }
+ option = { name = segrellion_valyria_expedition.0006.a add_prestige = 50 add_piety = 25 }
+}
+segrellion_valyria_expedition.0090 = {
+ type = character_event
+ title = segrellion_valyria_expedition.0090.t
+ desc = segrellion_valyria_expedition.0090.desc
+ theme = intrigue
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = { character = root animation = thinking }
+ option = { name = segrellion_valyria_expedition.0090.a remove_character_flag = segrellion_valyria_expedition_active
+ global_var:segrellion_valyria_explorer ?= { remove_character_flag = segrellion_valyria_explorer_sent }
+ remove_global_variable = segrellion_valyria_explorer
+ remove_global_variable = segrellion_trueflame_expeditioner }
 }
