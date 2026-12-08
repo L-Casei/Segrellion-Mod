@@ -1657,10 +1657,14 @@ iaf_tower_repair_tarly_effect = {
   if = {
    limit = {
     has_game_rule = segrellion_forced_canon_marriages_enabled
-    scope:tower_tarly_husband ?= { is_alive = yes is_adult = yes is_ai = yes is_spouse_of = character:Foxglove_64 }
-    scope:tower_tarly_candel ?= { is_alive = yes is_adult = yes is_ai = yes is_married = no }
+    scope:tower_tarly_husband ?= { is_alive = yes is_adult = yes is_spouse_of = character:Foxglove_64 NOT = { has_character_flag = iaf_tarly_candel_marriage_repaired } }
+    scope:tower_tarly_candel ?= { is_alive = yes is_adult = yes is_married = no }
+    OR = {
+     game_start_date >= 8187.1.1
+     AND = { scope:tower_tarly_husband = { is_ai = yes } scope:tower_tarly_candel = { is_ai = yes } }
+    }
    }
-   scope:tower_tarly_husband = { divorce = character:Foxglove_64 }
+   scope:tower_tarly_husband = { divorce = character:Foxglove_64 add_character_flag = iaf_tarly_candel_marriage_repaired }
   }
   # The elder son is the existing Tarly_39, not an extra invented historical person.
   agot_canon_children_get_character_scope_effect = { TARGET = character:Tarly_39 ID = Tarly_39 SCOPE = tower_tarly_eldest }
