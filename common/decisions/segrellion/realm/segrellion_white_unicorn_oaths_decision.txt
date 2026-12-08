@@ -1,21 +1,97 @@
+# The old unconditional Oaths decision is deliberately replaced.
+segrellion_found_four_banners_pact_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/segrellion_call_the_banners_decision.dds" }
+	decision_group_type = major
+	desc = segrellion_found_four_banners_pact_decision_desc
+	selection_tooltip = segrellion_found_four_banners_pact_decision_tooltip
+	confirm_text = segrellion_found_four_banners_pact_decision_confirm
+	is_shown = {
+		iaf_is_canon_identity_trigger = { ID = Segrellion_12 }
+		is_landed = yes
+		current_date >= 8144.4.27
+		NOT = { segrellion_pact_member_trigger = yes }
+		NOT = { has_character_flag = segrellion_pact_founding_pending }
+		NOT = { any_ruler = { OR = { segrellion_pact_member_trigger = yes segrellion_pact_renewable_trigger = yes } } }
+		OR = { has_global_variable = royal_mediation_attempted has_global_variable = stag_dragon_crisis_resolved current_date >= 8145.1.1 }
+		NOT = { AND = { has_global_variable = edmure_political_response_pending current_date < 8145.1.1 character:IAF_Tully_Edmure_1 ?= { is_alive = yes } } }
+	}
+	is_valid = {
+		is_adult = yes is_imprisoned = no is_incapable = no
+		save_temporary_scope_as = segrellion_pact_proposer
+		OR = {
+			character:IAF_Tully_Edmure_1 ?= { segrellion_pact_can_invite_trigger = yes }
+			character:Vladwyn_2 ?= { segrellion_pact_can_invite_trigger = yes }
+			character:Arryn_90 ?= { segrellion_pact_can_invite_trigger = yes }
+		}
+	}
+	cooldown = { years = 1 }
+	effect = { custom_tooltip = segrellion_pact_found_tt hidden_effect = { segrellion_pact_found_effect = yes } }
+	ai_check_interval = 3
+	ai_will_do = { base = 100 }
+}
 segrellion_call_white_unicorn_oaths_decision = {
- picture = { reference = "gfx/interface/illustrations/decisions/segrellion_call_the_banners_decision.dds" }
- decision_group_type = ice_and_fire
- desc = segrellion_call_white_unicorn_oaths_decision_desc
- selection_tooltip = segrellion_call_white_unicorn_oaths_decision_tooltip
- confirm_text = segrellion_call_white_unicorn_oaths_decision_confirm
- is_shown = { iaf_is_canon_identity_trigger = { ID = Segrellion_12 } is_landed = yes }
- is_valid = {
-  is_adult = yes is_imprisoned = no is_incapable = no is_at_war = yes
-  save_temporary_scope_as = segrellion_oath_caller
-  OR = {
-   character:IAF_Tully_Edmure_1 ?= { segrellion_oath_recipient_trigger = yes }
-   character:Arryn_90 ?= { segrellion_oath_recipient_trigger = yes }
-   character:Vladwyn_2 ?= { segrellion_oath_recipient_trigger = yes }
-  }
- }
- cooldown = { years = 1 }
- effect = { custom_tooltip = segrellion_white_unicorn_oaths_effect_tt hidden_effect = { segrellion_call_white_unicorn_oaths_effect = yes } }
- ai_check_interval = 3
- ai_will_do = { base = 100 }
+	picture = { reference = "gfx/interface/illustrations/decisions/segrellion_call_the_banners_decision.dds" }
+	decision_group_type = ice_and_fire
+	desc = segrellion_call_white_unicorn_oaths_decision_desc
+	selection_tooltip = segrellion_call_white_unicorn_oaths_decision_tooltip
+	confirm_text = segrellion_call_white_unicorn_oaths_decision_confirm
+	is_shown = { segrellion_pact_member_trigger = yes }
+	is_valid = {
+		is_adult = yes is_imprisoned = no is_incapable = no
+		save_temporary_scope_as = segrellion_oath_caller
+		custom_description = {
+			text = segrellion_pact_defensive_war_tt
+			any_character_war = { primary_defender = scope:segrellion_oath_caller NOT = { using_cb = segrellion_dance_of_the_dragons_war } }
+		}
+		custom_description = { text = segrellion_pact_eligible_member_tt any_ruler = { segrellion_oath_recipient_trigger = yes } }
+	}
+	cooldown = { months = 6 }
+	effect = { custom_tooltip = segrellion_white_unicorn_oaths_effect_tt hidden_effect = { segrellion_call_white_unicorn_oaths_effect = yes } }
+	ai_check_interval = 1
+	ai_will_do = { base = 100 }
+}
+segrellion_pact_invite_signatory_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/segrellion_call_the_banners_decision.dds" }
+	decision_group_type = ice_and_fire
+	desc = segrellion_pact_invite_signatory_decision_desc
+	selection_tooltip = segrellion_pact_invite_signatory_decision_tooltip
+	confirm_text = segrellion_pact_invite_signatory_decision_confirm
+	is_shown = { segrellion_pact_member_trigger = yes }
+	is_valid = {
+		is_adult = yes is_imprisoned = no
+		save_temporary_scope_as = segrellion_pact_proposer
+		any_ruler = { segrellion_pact_can_invite_trigger = yes opinion = { target = scope:segrellion_pact_proposer value >= 20 } }
+	}
+	cooldown = { months = 6 }
+	effect = { trigger_event = segrellion_four_banners.0004 }
+	ai_check_interval = 0
+	ai_will_do = { base = 0 }
+}
+segrellion_pact_renew_oath_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/segrellion_call_the_banners_decision.dds" }
+	decision_group_type = ice_and_fire
+	desc = segrellion_pact_renew_oath_decision_desc
+	selection_tooltip = segrellion_pact_renew_oath_decision_tooltip
+	confirm_text = segrellion_pact_renew_oath_decision_confirm
+	is_shown = { OR = { segrellion_pact_member_trigger = yes segrellion_pact_renewable_trigger = yes } }
+	is_valid = { is_imprisoned = no }
+	cooldown = { years = 5 }
+	effect = {
+		if = { limit = { segrellion_pact_renewable_trigger = yes } segrellion_pact_renew_effect = yes }
+		else = { add_prestige = 50 }
+	}
+	ai_check_interval = 0
+	ai_will_do = { base = 0 }
+}
+segrellion_pact_withdraw_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/segrellion_call_the_banners_decision.dds" }
+	decision_group_type = ice_and_fire
+	desc = segrellion_pact_withdraw_decision_desc
+	selection_tooltip = segrellion_pact_withdraw_decision_tooltip
+	confirm_text = segrellion_pact_withdraw_decision_confirm
+	is_shown = { segrellion_pact_member_trigger = yes }
+	is_valid = { is_adult = yes is_imprisoned = no }
+	effect = { custom_tooltip = segrellion_pact_withdraw_tt segrellion_pact_leave_effect = yes }
+	ai_check_interval = 0
+	ai_will_do = { base = 0 }
 }

@@ -43,6 +43,7 @@ segrellion_stag_dragon_declare_effect = {
 				if = {
 					limit = { has_global_variable = edmure_military_support character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes } }
 					scope:segrellion_argella_war = {
+						if = { limit = { NOT = { was_called = character:IAF_Tully_Edmure_1 } } set_called_to = character:IAF_Tully_Edmure_1 }
 						if = { limit = { NOT = { is_participant = character:IAF_Tully_Edmure_1 } } add_defender = character:IAF_Tully_Edmure_1 }
 					}
 				}
@@ -91,52 +92,102 @@ segrellion_stag_dragon_edmure_political_effect = {
 		if = { limit = { is_alive = yes } add_opinion = { target = character:Segrellion_12 modifier = stag_dragon_diplomatic_support_opinion } }
 	}
 }
+# Both the pre-war mediation and the wartime appeal use this single entry point.
+segrellion_stag_dragon_request_edmure_audience_effect = {
+	if = {
+		limit = {
+			character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes }
+			NOR = {
+				has_global_variable = stag_dragon_edmure_audience_seen
+				has_global_variable = stag_dragon_edmure_audience_queued
+				has_global_variable = edmure_military_support
+				has_global_variable = edmure_declined_military_support
+			}
+		}
+		set_global_variable = { name = stag_dragon_edmure_audience_queued value = yes }
+		trigger_event = { id = segrellion_stag_war.0005 days = 7 }
+	}
+}
+# Direct participation in the current defensive war. No diplomatic alliance.
+# Rolland's existing 2,000 camp soldiers + 4,000 war retainers = 6,000 nominal.
+# The additional army belongs to Rolland, never to Aeryn.
 segrellion_stag_dragon_rolland_troops_effect = {
 	if = {
-		limit = { NOT = { has_global_variable = stag_dragon_rolland_troops_received } character:IAF_Baratheon_5 ?= { is_alive = yes } }
-		random_character_war = { limit = { using_cb = segrellion_argella_revenge_war } save_scope_as = stag_dragon_active_war }
+		limit = {
+			NOT = { has_global_variable = stag_dragon_rolland_troops_received }
+			character:IAF_Baratheon_5 ?= { is_alive = yes exists = primary_title }
+		}
+		random_character_war = {
+			limit = { using_cb = segrellion_argella_revenge_war primary_defender = character:Segrellion_12 primary_attacker = character:IAF_Baratheon_1 NOT = { is_attacker = character:IAF_Baratheon_5 } }
+			save_scope_as = stag_dragon_active_war
+		}
 		if = {
 			limit = { exists = scope:stag_dragon_active_war }
-			set_global_variable = { name = stag_dragon_rolland_troops_received value = yes }
-			# The offer grants exactly 6,000 special soldiers in the current war.
-			# Do not auto-call the separate 2,000-strong historical adventurer camp.
-			spawn_army = {
-				name = segrellion_rolland_retainers
-				men_at_arms = { type = armored_horsemen men = 1500 }
-				men_at_arms = { type = pikemen_unit men = 4500 }
-				inheritable = no uses_supply = yes
-				location = province:4373 origin = province:4373
-				war = scope:stag_dragon_active_war
+			scope:stag_dragon_active_war = {
+				if = { limit = { NOT = { was_called = character:IAF_Baratheon_5 } } set_called_to = character:IAF_Baratheon_5 }
+				if = { limit = { NOT = { is_participant = character:IAF_Baratheon_5 } } add_defender = character:IAF_Baratheon_5 }
 			}
 			if = {
-				limit = { has_global_variable = rolland_pact_accepted character:IAF_Baratheon_5 ?= { exists = primary_title } NOT = { is_allied_to = character:IAF_Baratheon_5 } }
-				create_alliance = character:IAF_Baratheon_5
+				limit = { scope:stag_dragon_active_war = { is_defender = character:IAF_Baratheon_5 } }
+				set_global_variable = { name = stag_dragon_rolland_troops_received value = yes }
+				character:IAF_Baratheon_5 = {
+					spawn_army = {
+						name = segrellion_rolland_retainers
+						men_at_arms = { type = armored_horsemen men = 1000 }
+						men_at_arms = { type = pikemen_unit men = 3000 }
+						inheritable = no uses_supply = yes
+						location = province:4373 origin = province:4373
+						war = scope:stag_dragon_active_war
+					}
+				}
+				character:IAF_Baratheon_1 ?= { if = { limit = { is_alive = yes } trigger_event = { id = segrellion_stag_war.0106 days = 1 } } }
 			}
-			character:IAF_Baratheon_1 ?= { if = { limit = { is_alive = yes } trigger_event = { id = segrellion_stag_war.0106 days = 1 } } }
 		}
 	}
 }
+# Political promise: petition the Crown; military promise: install Rolland.
+# This is called after Argella loses the original vengeance war.
 segrellion_argella_deposition_effect = {
- if = {
-  limit = { character:IAF_Baratheon_5 ?= { is_alive = yes } NOT = { has_global_variable = segrellion_argella_deposed } OR = { NOT = { has_global_variable = stag_dragon_chain_started } has_global_variable = rolland_pact_accepted } }
-  set_global_variable = { name = segrellion_argella_deposed value = yes }
-  character:IAF_Baratheon_5 = { ep3_become_landed_warning_effect = { TITLE_RECEIVER = this TITLE = title:e_the_stormlands } }
-  create_title_and_vassal_change = { type = conquest save_scope_as = segrellion_rolland_grant add_claim_on_loss = yes }
-  title:e_the_stormlands = { change_title_holder_include_vassals = { holder = character:IAF_Baratheon_5 change = scope:segrellion_rolland_grant government_base = scope:attacker } }
-  scope:attacker = {
-   every_held_title = {
-    limit = { this != title:e_the_stormlands }
-    change_title_holder = { holder = character:IAF_Baratheon_5 change = scope:segrellion_rolland_grant }
-   }
-  }
-  resolve_title_and_vassal_change = scope:segrellion_rolland_grant
-  character:IAF_Baratheon_5 = {
-   set_primary_title_to = title:e_the_stormlands
-   set_realm_capital = title:c_storms_end
-   ep3_become_landed_cleanup_effect = yes
-  }
-  scope:defender = { trigger_event = { id = segrellion_argella_story.0001 days = 2 } }
- }
+	if = {
+		limit = { character:IAF_Baratheon_5 ?= { is_alive = yes } NOT = { has_global_variable = segrellion_argella_deposed } }
+		if = {
+			limit = { OR = { NOT = { has_global_variable = stag_dragon_chain_started } has_global_variable = rolland_military_claim_promised } }
+			segrellion_rolland_install_effect = yes
+		}
+		else_if = {
+			limit = { has_global_variable = rolland_pact_accepted NOT = { has_global_variable = rolland_royal_petition_sent } title:h_the_iron_throne.holder ?= { is_alive = yes } }
+			set_global_variable = { name = rolland_royal_petition_sent value = yes }
+			title:h_the_iron_throne.holder = { trigger_event = { id = segrellion_stag_war.0302 days = 3 } }
+		}
+	}
+}
+# Explicit character scopes also make this safe when called from the royal letter.
+segrellion_rolland_install_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = segrellion_argella_deposed }
+			character:IAF_Baratheon_5 ?= { is_alive = yes }
+			character:IAF_Baratheon_1 ?= { is_alive = yes has_title = title:e_the_stormlands }
+			character:Segrellion_12 ?= { is_alive = yes }
+		}
+		set_global_variable = { name = segrellion_argella_deposed value = yes }
+		character:IAF_Baratheon_5 = { ep3_become_landed_warning_effect = { TITLE_RECEIVER = this TITLE = title:e_the_stormlands } }
+		create_title_and_vassal_change = { type = conquest save_scope_as = segrellion_rolland_grant add_claim_on_loss = yes }
+		title:e_the_stormlands = { change_title_holder_include_vassals = { holder = character:IAF_Baratheon_5 change = scope:segrellion_rolland_grant government_base = character:IAF_Baratheon_1 } }
+		character:IAF_Baratheon_1 = {
+			every_held_title = {
+				limit = { this != title:e_the_stormlands }
+				change_title_holder = { holder = character:IAF_Baratheon_5 change = scope:segrellion_rolland_grant }
+			}
+		}
+		resolve_title_and_vassal_change = scope:segrellion_rolland_grant
+		character:IAF_Baratheon_5 = {
+			set_primary_title_to = title:e_the_stormlands
+			set_realm_capital = title:c_storms_end
+			ep3_become_landed_cleanup_effect = yes
+		}
+		character:Segrellion_12 = { trigger_event = { id = segrellion_argella_story.0001 days = 2 } }
+	}
 }
 segrellion_argella_vengeance_victory_effect = {
  if = {
@@ -162,24 +213,15 @@ segrellion_argella_vengeance_victory_effect = {
  scope:defender = { if = { limit = { is_alive = yes } death = { death_reason = death_execution killer = scope:segrellion_vengeful_argella } } }
  }
 }
-segrellion_call_white_unicorn_oaths_effect = {
- save_scope_as = segrellion_oath_caller
- character:IAF_Tully_Edmure_1 ?= {
-  if = {
-   limit = { segrellion_oath_recipient_trigger = yes }
-   trigger_event = { id = segrellion_white_unicorn_oaths.0001 days = 3 }
-  }
- }
-character:Arryn_90 ?= {
-  if = {
-   limit = { segrellion_oath_recipient_trigger = yes }
-   trigger_event = { id = segrellion_white_unicorn_oaths.0001 days = 3 }
-  }
- }
-character:Vladwyn_2 ?= {
-  if = {
-   limit = { segrellion_oath_recipient_trigger = yes }
-   trigger_event = { id = segrellion_white_unicorn_oaths.0001 days = 3 }
-  }
- }
+
+# Ask Edmure for his own political decision instead of deciding on his behalf.
+segrellion_stag_dragon_request_edmure_political_effect = {
+	if = {
+		limit = {
+			character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes }
+			NOR = { has_global_variable = edmure_political_response_resolved has_global_variable = edmure_political_response_pending }
+		}
+		set_global_variable = { name = edmure_political_response_pending value = yes }
+		character:IAF_Tully_Edmure_1 = { trigger_event = { id = segrellion_stag_war.0203 days = 2 } }
+	}
 }
