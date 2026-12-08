@@ -13,3 +13,6 @@ Source: Secondary Characters of the Ice and Fire Books, 2026-12-08.
 - Myranda's wedding moved from c.237 to 238 AC for adulthood, and Jeyne's engagement to 282 so native underage betrothal can occur. Both are approximate gameplay dates. Confirmed no automatic early betrothal for ordinary Tower weddings. AGOT uses septon for both sexes. Merion is placed at the Citadel without a maester trait. Exact regency appointments, Eastwatch command and Tyrell/Tarly collateral title holders are not installed yet. No scripted miscarriages or invented descendants.
 
 - Highwatch's reconstruction is completed provisionally in 179 AC rather than immediately on Marwyn's accession. Template initialization is versioned to register the additional unnamed child templates.
+
+## Marriage hotfix
+- Native historical marriages remain in character history. On game start, all 26 weddings are checked against the start date and both living historical IDs, independent of gameplay canon rules. Runtime matches use direct historical scopes first, then AGOT identity resolution, with no arbitrary wedding cutoff or stale completion-flag block. Canon Marriages operates independently of Canon Children; already-married divergent couples are untouched. Jenny remains matrilineal. The three historical engagements remain engagements. No engine test performed.
