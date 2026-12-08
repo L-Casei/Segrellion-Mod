@@ -16,6 +16,7 @@
 # =========================================================
 
 segrellion_ensure_runtime_alex_children_effect = {
+	segrellion_alex_bastard_conception_effect = yes
 
 	# -----------------------------------------------------
 	# Alison Hightower
@@ -25,11 +26,14 @@ segrellion_ensure_runtime_alex_children_effect = {
 	if = {
 		limit = {
 			has_game_rule = segrellion_canon_children_enabled
+			game_start_date < 8114.1.1
 			current_date >= 8114.1.1
-			current_date < 8158.3.1
+			current_date < 8115.1.1
+			has_global_variable = segrellion_alison_conceived
+			NOT = { has_global_variable = segrellion_alison_birth_completed }
 
 			character:Segrellion_1 ?= { is_alive = yes }
-			character:Hightower_95 ?= { is_alive = yes }
+			character:Hightower_95 ?= { is_alive = yes is_pregnant = no }
 
 			NOT = { character:Segrellion_Alison_Hightower ?= { exists = yes } }
 			NOT = {
@@ -63,6 +67,8 @@ segrellion_ensure_runtime_alex_children_effect = {
 		}
 
 		scope:segrellion_runtime_alison = {
+			add_character_flag = segrellion_alex_dynamic_bastard
+			add_character_flag = segrellion_alex_parentage_initialized
 			set_house = scope:segrellion_alison_mother.house
 			set_real_father = scope:segrellion_alison_real_father
 
@@ -76,7 +82,9 @@ segrellion_ensure_runtime_alex_children_effect = {
 			make_trait_inactive = purple_eyes_13
 
 			add_character_flag = canon_status_canon
-			add_character_flag = is_Segrellion_Alison_Hightower
+			iaf_canon_children_add_identity_effect = { ID = Segrellion_Alison_Hightower }
+			if = { limit = { OR = { has_global_variable = segrellion_alison_conceived_public character:Segrellion_1 ?= { is_spouse_of = character:Hightower_95 } } } segrellion_reveal_alex_bastard_effect = yes }
+			set_global_variable = { name = segrellion_alison_birth_completed value = yes }
 			add_to_global_variable_list = {
 				name = agot_born_canon_children_scopes
 				target = this
@@ -93,12 +101,15 @@ segrellion_ensure_runtime_alex_children_effect = {
 	if = {
 		limit = {
 			has_game_rule = segrellion_canon_children_enabled
+			game_start_date < 8131.1.1
 			current_date >= 8131.1.1
-			current_date < 8170.1.1
+			current_date < 8132.1.1
+			has_global_variable = segrellion_benjen_conceived
+			NOT = { has_global_variable = segrellion_benjen_birth_completed }
 
 			character:Segrellion_1 ?= { is_alive = yes }
 			character:Stark_86 ?= { exists = yes }
-			character:Stark_88 ?= { exists = yes }
+			character:Stark_88 ?= { is_alive = yes is_pregnant = no }
 
 			NOT = { character:Segrellion_Benjen_Snow ?= { exists = yes } }
 			NOT = {
@@ -132,6 +143,8 @@ segrellion_ensure_runtime_alex_children_effect = {
 		}
 
 		scope:segrellion_runtime_benjen = {
+			add_character_flag = segrellion_alex_dynamic_bastard
+			add_character_flag = segrellion_alex_parentage_initialized
 			# Set the legal/public father first, then restore the hidden
 			# biological parentage so Cregan never becomes the real father.
 			set_father = scope:segrellion_benjen_public_father
@@ -144,7 +157,9 @@ segrellion_ensure_runtime_alex_children_effect = {
 			make_trait_inactive = surname_snow
 
 			add_character_flag = canon_status_canon
-			add_character_flag = is_Segrellion_Benjen_Snow
+			iaf_canon_children_add_identity_effect = { ID = Segrellion_Benjen_Snow }
+			if = { limit = { OR = { has_global_variable = segrellion_benjen_conceived_public character:Segrellion_1 ?= { is_spouse_of = character:Stark_88 } } } segrellion_reveal_alex_bastard_effect = yes }
+			set_global_variable = { name = segrellion_benjen_birth_completed value = yes }
 			add_to_global_variable_list = {
 				name = agot_born_canon_children_scopes
 				target = this
@@ -249,8 +264,13 @@ segrellion_preserve_alex_child_bastard_status_effect = {
 }
 
 segrellion_apply_alison_canon_history_effect = {
-	set_real_father = character:Segrellion_1
-	set_house = character:Hightower_95.house
+	if = {
+		limit = { NOT = { has_character_flag = segrellion_alex_parentage_initialized } }
+		add_character_flag = segrellion_alex_parentage_initialized
+		set_real_father = character:Segrellion_1
+		if = { limit = { OR = { game_start_date >= 8155.1.1 father = character:Segrellion_1 } } segrellion_reveal_alex_bastard_effect = yes }
+		else = { set_house = character:Hightower_95.house }
+	}
 
 	if = {
 		limit = {
@@ -273,7 +293,8 @@ segrellion_apply_alison_canon_history_effect = {
 	# legitimizes her in 128 AC, so every earlier start must
 	# visibly retain the Bastard trait.
 	if = {
-		limit = { current_date >= 8128.1.1 }
+		limit = { game_start_date >= 8128.1.1 NOT = { has_character_flag = segrellion_alex_dynamic_bastard } NOT = { has_character_flag = segrellion_alex_alison_historical_legitimation_applied } }
+		add_character_flag = segrellion_alex_alison_historical_legitimation_applied
 		if = { limit = { has_trait = bastard } remove_trait = bastard }
 		if = { limit = { NOT = { has_trait = legitimized_bastard } } add_trait = legitimized_bastard }
 		agot_remove_bastard_nickname_effect = yes
@@ -302,11 +323,6 @@ segrellion_apply_alison_canon_history_effect = {
 		}
 	}
 
-	if = {
-		limit = { current_date >= 8155.1.1 }
-		set_father = character:Segrellion_1
-		set_house = character:Hightower_95.house
-	}
 
 	if = {
 		limit = {
@@ -332,31 +348,28 @@ segrellion_apply_alison_canon_history_effect = {
 
 segrellion_apply_benjen_canon_history_effect = {
 
-	# Until the reveal, Cregan is the legal/public father while Alex and
-	# Sara remain the biological parents.
+	# Never overwrite a public acknowledgement or a player's choice in a later pulse.
 	if = {
-		limit = { current_date < 8155.1.1 }
-		set_father = character:Stark_86
+		limit = { NOT = { has_character_flag = segrellion_alex_parentage_initialized } }
+		add_character_flag = segrellion_alex_parentage_initialized
 		set_real_father = character:Segrellion_1
 		set_real_mother = character:Stark_88
-		set_house = character:Stark_86.house
-	}
-	else = {
-		set_father = character:Segrellion_1
-		set_mother = character:Stark_88
-		set_real_father = character:Segrellion_1
-		set_real_mother = character:Stark_88
-		set_house = character:Stark_86.house
+		if = { limit = { OR = { game_start_date >= 8155.1.1 father = character:Segrellion_1 } } segrellion_reveal_alex_bastard_effect = yes }
+		else = { set_father = character:Stark_86 set_real_father = character:Segrellion_1 set_real_mother = character:Stark_88 set_house = character:Stark_86.house }
 	}
 
 	# Revealing his parents in 155 does not grant the 158 legitimation,
 	# knighthood or claims early.
 	if = {
-		limit = { current_date >= 8158.4.1 }
+		limit = { current_date >= 8158.4.1 has_character_flag = segrellion_alex_bastard_public }
 		if = { limit = { NOT = { has_trait = knight } } add_trait = knight }
-		if = { limit = { has_trait = bastard } remove_trait = bastard }
-		if = { limit = { NOT = { has_trait = legitimized_bastard } } add_trait = legitimized_bastard }
-		agot_remove_bastard_nickname_effect = yes
+		if = {
+			limit = { game_start_date >= 8158.4.1 NOT = { has_character_flag = segrellion_alex_dynamic_bastard } NOT = { has_character_flag = segrellion_alex_benjen_historical_legitimation_applied } }
+			add_character_flag = segrellion_alex_benjen_historical_legitimation_applied
+			if = { limit = { has_trait = bastard } remove_trait = bastard }
+			if = { limit = { NOT = { has_trait = legitimized_bastard } } add_trait = legitimized_bastard }
+			agot_remove_bastard_nickname_effect = yes
+		}
 
 		if = { limit = { NOT = { has_claim_on = title:k_flamelands } } add_unpressed_claim = title:k_flamelands }
 		if = { limit = { NOT = { has_claim_on = title:d_the_baywater_woods } } add_unpressed_claim = title:d_the_baywater_woods }
@@ -556,4 +569,124 @@ segrellion_repair_alex_children_parentage_effect = {
 		}
 	}
 
+}
+
+# The conception window is the calendar year before the canon birth.
+# For player-controlled Alex, only a relationship chosen by the player qualifies.
+# AI historical progression may establish the canonical lover relation, but never for a player.
+segrellion_alex_bastard_conception_effect = {
+	if = {
+		limit = { has_game_rule = segrellion_canon_children_enabled }
+		if = {
+			limit = {
+				current_date >= 8113.1.1 current_date < 8114.1.1
+				game_start_date < 8114.1.1
+				NOT = { has_global_variable = segrellion_alison_conceived }
+				character:Segrellion_1 ?= { is_alive = yes is_adult = yes }
+				character:Hightower_95 ?= { is_alive = yes is_adult = yes is_pregnant = no }
+			}
+			if = {
+				limit = {
+					character:Segrellion_1 ?= { is_ai = yes NOR = { is_spouse_of = character:Hightower_95 has_relation_lover = character:Hightower_95 has_relation_soulmate = character:Hightower_95 } }
+					character:Hightower_95 ?= { is_ai = yes }
+				}
+				character:Segrellion_1 = { set_relation_lover = character:Hightower_95 }
+			}
+			if = {
+				limit = { character:Segrellion_1 ?= { OR = { is_spouse_of = character:Hightower_95 has_relation_lover = character:Hightower_95 has_relation_soulmate = character:Hightower_95 } } }
+				set_global_variable = { name = segrellion_alison_conceived value = yes }
+				if = { limit = { character:Segrellion_1 ?= { is_spouse_of = character:Hightower_95 } } set_global_variable = { name = segrellion_alison_conceived_public value = yes } }
+			}
+		}
+		if = {
+			limit = {
+				current_date >= 8130.1.1 current_date < 8131.1.1
+				game_start_date < 8131.1.1
+				NOT = { has_global_variable = segrellion_benjen_conceived }
+				character:Segrellion_1 ?= { is_alive = yes is_adult = yes }
+				character:Stark_88 ?= { is_alive = yes is_adult = yes is_pregnant = no }
+			}
+			if = {
+				limit = {
+					character:Segrellion_1 ?= { is_ai = yes NOR = { is_spouse_of = character:Stark_88 has_relation_lover = character:Stark_88 has_relation_soulmate = character:Stark_88 } }
+					character:Stark_88 ?= { is_ai = yes }
+				}
+				character:Segrellion_1 = { set_relation_lover = character:Stark_88 }
+			}
+			if = {
+				limit = { character:Segrellion_1 ?= { OR = { is_spouse_of = character:Stark_88 has_relation_lover = character:Stark_88 has_relation_soulmate = character:Stark_88 } } }
+				set_global_variable = { name = segrellion_benjen_conceived value = yes }
+				if = { limit = { character:Segrellion_1 ?= { is_spouse_of = character:Stark_88 } } set_global_variable = { name = segrellion_benjen_conceived_public value = yes } }
+			}
+		}
+	}
+}
+
+# Public acknowledgement is not legitimation. Preserve an existing legitimate status.
+segrellion_reveal_alex_bastard_effect = {
+	if = {
+		limit = { character:Segrellion_1 ?= { exists = yes } }
+		set_father = character:Segrellion_1
+		set_real_father = character:Segrellion_1
+		if = {
+			limit = { iaf_is_canon_identity_trigger = { ID = Segrellion_Benjen_Snow } character:Stark_88 ?= { exists = yes } }
+			set_mother = character:Stark_88
+			set_real_mother = character:Stark_88
+		}
+		set_house = house:house_Segrellion
+		add_character_flag = segrellion_alex_bastard_public
+		if = { limit = { NOT = { has_trait = legitimized_bastard } } add_trait = bastard }
+	}
+}
+
+# Each recipient receives one letter per living child; a later ruler switch also works.
+segrellion_alex_bastard_letters_effect = {
+	if = {
+		limit = { current_date >= 8114.1.1 current_date < 8171.1.1 }
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_12 ID = Segrellion_12 SCOPE = segrellion_letter_aeryn }
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_Alison_Hightower ID = Segrellion_Alison_Hightower SCOPE = segrellion_letter_alison }
+		if = {
+			limit = { scope:segrellion_letter_alison ?= { is_alive = yes } character:Segrellion_1 ?= { exists = yes } }
+			character:Segrellion_1 ?= {
+				if = {
+					limit = { is_alive = yes is_ai = no NOT = { has_character_flag = segrellion_alex_letter_alison } }
+					add_character_flag = segrellion_alex_letter_alison
+					trigger_event = segrellion_bastards.0001
+				}
+			}
+			scope:segrellion_letter_aeryn ?= {
+				if = {
+					limit = { is_alive = yes is_ai = no NOT = { has_character_flag = segrellion_aeryn_letter_alison } }
+					add_character_flag = segrellion_aeryn_letter_alison
+					trigger_event = segrellion_bastards.0003
+				}
+				else_if = {
+					limit = { is_alive = yes is_ai = yes current_date >= 8155.1.1 NOT = { has_character_flag = segrellion_aeryn_letter_alison } scope:segrellion_letter_alison ?= { NOT = { has_character_flag = segrellion_alex_bastard_public } } }
+					scope:segrellion_letter_alison = { segrellion_reveal_alex_bastard_effect = yes }
+				}
+			}
+		}
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_Benjen_Snow ID = Segrellion_Benjen_Snow SCOPE = segrellion_letter_benjen }
+		if = {
+			limit = { scope:segrellion_letter_benjen ?= { is_alive = yes } character:Segrellion_1 ?= { exists = yes } }
+			character:Segrellion_1 ?= {
+				if = {
+					limit = { is_alive = yes is_ai = no NOT = { has_character_flag = segrellion_alex_letter_benjen } }
+					add_character_flag = segrellion_alex_letter_benjen
+					trigger_event = segrellion_bastards.0002
+				}
+			}
+			scope:segrellion_letter_aeryn ?= {
+				if = {
+					limit = { is_alive = yes is_ai = no NOT = { has_character_flag = segrellion_aeryn_letter_benjen } }
+					add_character_flag = segrellion_aeryn_letter_benjen
+					trigger_event = segrellion_bastards.0004
+				}
+				else_if = {
+					limit = { is_alive = yes is_ai = yes current_date >= 8155.1.1 NOT = { has_character_flag = segrellion_aeryn_letter_benjen } scope:segrellion_letter_benjen ?= { NOT = { has_character_flag = segrellion_alex_bastard_public } } }
+					scope:segrellion_letter_benjen = { segrellion_reveal_alex_bastard_effect = yes }
+				}
+			}
+		}
+	}
 }
