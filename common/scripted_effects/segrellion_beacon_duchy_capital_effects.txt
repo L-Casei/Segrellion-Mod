@@ -1,0 +1,44 @@
+# CK3 1.19: set_capital_county alone does not move the duchy building slot.
+# Match the native set_de_jure_capital_decision workaround (1.19.0.3).
+# Do not use set_as_duchy_capital, which appears in the later base game.
+segrellion_relocate_beacon_duchy_capital_effect = {
+ if = {
+  limit = {
+   has_title = title:d_wendwater_forest
+   has_title = title:c_farring_cross
+   title:b_castle_farring = { holder = root }
+   title:c_farring_cross = { de_jure_liege = title:d_wendwater_forest }
+   title:d_segrellion_capital_relocation_helper = {
+    NOT = { exists = holder }
+    NOT = { any_de_jure_county = { always = yes } }
+   }
+   title:d_wendwater_forest = {
+    any_de_jure_county = { NOT = { this = title:c_farring_cross } }
+   }
+  }
+  hidden_effect = {
+   if = {
+    limit = { title:b_castle_farring = { is_capital_barony = no } }
+    title:b_castle_farring = { set_capital_barony = yes }
+   }
+   title:d_wendwater_forest = {
+    set_capital_county = title:c_farring_cross
+    every_de_jure_county = {
+     limit = { NOT = { this = title:c_farring_cross } }
+     add_to_list = segrellion_beacon_relocation_counties
+    }
+   }
+   # Temporarily leave only the Beacon in the original duchy.
+   every_in_list = {
+    list = segrellion_beacon_relocation_counties
+    set_de_jure_liege_title = title:d_segrellion_capital_relocation_helper
+   }
+   every_in_list = {
+    list = segrellion_beacon_relocation_counties
+    set_de_jure_liege_title = title:d_wendwater_forest
+   }
+   title:d_wendwater_forest = { set_capital_county = title:c_farring_cross }
+   set_global_variable = { name = segrellion_beacon_duchy_relocated value = yes }
+  }
+ }
+}
