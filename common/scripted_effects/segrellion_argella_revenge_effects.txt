@@ -40,6 +40,12 @@ segrellion_stag_dragon_declare_effect = {
 				limit = { exists = scope:segrellion_argella_war }
 				set_global_variable = { name = segrellion_argella_revenge_started value = yes }
 				set_global_variable = { name = stag_dragon_war_started value = yes }
+				if = {
+					limit = { has_global_variable = edmure_military_support character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes } }
+					scope:segrellion_argella_war = {
+						if = { limit = { NOT = { is_participant = character:IAF_Tully_Edmure_1 } } add_defender = character:IAF_Tully_Edmure_1 }
+					}
+				}
 				# Only the already marked lords support the attack. No second declaration.
 				every_vassal = {
 					limit = { has_character_flag = stag_dragon_rebel is_alive = yes is_landed = yes }
@@ -92,20 +98,19 @@ segrellion_stag_dragon_rolland_troops_effect = {
 		if = {
 			limit = { exists = scope:stag_dragon_active_war }
 			set_global_variable = { name = stag_dragon_rolland_troops_received value = yes }
-			if = {
-				limit = { character:IAF_Baratheon_5 ?= { is_landed = yes } }
-				if = { limit = { NOT = { is_allied_to = character:IAF_Baratheon_5 } } create_alliance = character:IAF_Baratheon_5 }
-				scope:stag_dragon_active_war = { if = { limit = { NOT = { is_participant = character:IAF_Baratheon_5 } } add_defender = character:IAF_Baratheon_5 } }
+			# The offer grants exactly 6,000 special soldiers in the current war.
+			# Do not auto-call the separate 2,000-strong historical adventurer camp.
+			spawn_army = {
+				name = segrellion_rolland_retainers
+				men_at_arms = { type = armored_horsemen men = 1500 }
+				men_at_arms = { type = pikemen_unit men = 4500 }
+				inheritable = no uses_supply = yes
+				location = province:4373 origin = province:4373
+				war = scope:stag_dragon_active_war
 			}
-			else = {
-				spawn_army = {
-					name = segrellion_rolland_retainers
-					men_at_arms = { type = armored_horsemen men = 1500 }
-					men_at_arms = { type = pikemen_unit men = 4500 }
-					inheritable = no uses_supply = yes
-					location = province:4373 origin = province:4373
-					war = scope:stag_dragon_active_war
-				}
+			if = {
+				limit = { has_global_variable = rolland_pact_accepted character:IAF_Baratheon_5 ?= { exists = primary_title } NOT = { is_allied_to = character:IAF_Baratheon_5 } }
+				create_alliance = character:IAF_Baratheon_5
 			}
 			character:IAF_Baratheon_1 ?= { if = { limit = { is_alive = yes } trigger_event = { id = segrellion_stag_war.0106 days = 1 } } }
 		}
