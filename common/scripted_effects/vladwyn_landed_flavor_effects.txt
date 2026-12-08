@@ -1,0 +1,170 @@
+# Permanently count different winners, not repeated victories by one character.
+vladwyn_record_tournament_victor_effect = {
+	if = {
+		limit = {
+			dynasty = dynasty:dynn_Vladwyn
+			is_alive = yes
+			NOT = { has_character_flag = vladwyn_recorded_tournament_victor }
+			vladwyn_martial_tournament_victor_trigger = yes
+		}
+		add_character_flag = vladwyn_recorded_tournament_victor
+		dynasty = {
+			if = {
+				limit = { NOT = { has_variable = vladwyn_recorded_tournament_victors } }
+				set_variable = { name = vladwyn_recorded_tournament_victors value = 0 }
+			}
+			change_variable = { name = vladwyn_recorded_tournament_victors add = 1 }
+		}
+	}
+}
+vladwyn_refresh_segrellion_opinion_effect = {
+	save_temporary_scope_as = vladwyn_oath_member
+	dynasty:dynn_Segrellion ?= {
+		every_dynasty_member = {
+			limit = { is_alive = yes }
+			save_temporary_scope_as = vladwyn_oath_target
+			scope:vladwyn_oath_member = {
+				remove_opinion = { target = scope:vladwyn_oath_target modifier = vladwyn_segrellion_ancestral_oath_opinion }
+				add_opinion = { target = scope:vladwyn_oath_target modifier = vladwyn_segrellion_ancestral_oath_opinion years = 2 }
+			}
+		}
+	}
+}
+vladwyn_initialize_landed_flavor_effect = {
+	dynasty:dynn_Vladwyn ?= {
+		if = {
+			limit = { NOT = { has_dynasty_modifier = vladwyn_segrellion_oath_dynasty_modifier } }
+			add_dynasty_modifier = vladwyn_segrellion_oath_dynasty_modifier
+		}
+		every_dynasty_member = {
+			limit = { is_alive = yes }
+			vladwyn_record_tournament_victor_effect = yes
+			vladwyn_refresh_segrellion_opinion_effect = yes
+		}
+	}
+}
+vladwyn_annual_academy_instruction_effect = {
+	if = {
+		limit = { NOT = { has_variable = education_martial_variable } }
+		set_variable = { name = education_martial_variable value = 0 }
+	}
+	if = {
+		limit = { title:b_antlers.title_province = { has_building_or_higher = vladwyn_ravens_bastion_03 } }
+		change_variable = { name = education_martial_variable add = 2 }
+	}
+	else = { change_variable = { name = education_martial_variable add = 1 } }
+	if = {
+		limit = { dynasty = { has_dynasty_modifier = vladwyn_accredited_academy_dynasty_modifier } }
+		change_variable = { name = education_martial_variable add = 1 }
+	}
+	if = {
+		limit = { NOT = { has_variable = vladwyn_academy_years } }
+		set_variable = { name = vladwyn_academy_years value = 0 }
+	}
+	change_variable = { name = vladwyn_academy_years add = 1 }
+}
+vladwyn_renew_bond_effect = {
+	save_temporary_scope_as = vladwyn_bond_ruler
+	title:c_farring_cross.holder = {
+		save_temporary_scope_as = vladwyn_bond_lord
+		remove_opinion = { target = scope:vladwyn_bond_ruler modifier = vladwyn_renewed_oath_opinion }
+		add_opinion = { target = scope:vladwyn_bond_ruler modifier = vladwyn_renewed_oath_opinion years = 10 }
+	}
+	remove_opinion = { target = scope:vladwyn_bond_lord modifier = vladwyn_renewed_oath_opinion }
+	add_opinion = { target = scope:vladwyn_bond_lord modifier = vladwyn_renewed_oath_opinion years = 10 }
+}
+vladwyn_found_iron_marches_effect = {
+	if = {
+		limit = { is_independent_ruler = no }
+		liege = { save_temporary_scope_as = vladwyn_founder_liege }
+	}
+	get_title = title:k_vladwyn_iron_marches
+	if = {
+		limit = { exists = scope:vladwyn_founder_liege NOT = { liege = scope:vladwyn_founder_liege } }
+		create_title_and_vassal_change = { type = granted save_scope_as = vladwyn_founder_change add_claim_on_loss = no }
+		change_liege = { liege = scope:vladwyn_founder_liege change = scope:vladwyn_founder_change }
+		resolve_title_and_vassal_change = scope:vladwyn_founder_change
+	}
+	title:k_vladwyn_iron_marches = {
+		set_capital_county = title:c_antlers
+		if = {
+			limit = { exists = scope:vladwyn_founder_liege }
+			set_de_jure_liege_title = scope:vladwyn_founder_liege.primary_title
+		}
+	}
+	every_held_title = {
+		limit = { tier = tier_duchy is_landless_type_title = no }
+		set_de_jure_liege_title = title:k_vladwyn_iron_marches
+	}
+	set_global_variable = { name = vladwyn_iron_marches_founded value = yes }
+	give_nickname = nick_vladwyn_the_iron_lord
+	add_character_modifier = { modifier = vladwyn_iron_lord_modifier }
+	add_prestige = 1500
+	dynasty = { add_dynasty_prestige = 350 }
+}
+# Separate artifact; Deathwish is never modified or renamed.
+vladwyn_create_ironsteel_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = vladwyn_ironsteel_created } }
+		save_scope_as = owner
+		save_scope_value_as = { name = quality value = 95 }
+		save_scope_value_as = { name = wealth value = 90 }
+		set_artifact_rarity_illustrious = yes
+		create_artifact = {
+			name = vladwyn_ironsteel_name
+			description = vladwyn_ironsteel_desc
+			type = sword
+			visuals = segrellion_deathwish_visuals
+			template = vladwyn_ironsteel_template
+			quality = scope:quality
+			wealth = scope:wealth
+			modifier = vladwyn_ironsteel_modifier
+			save_scope_as = newly_created_artifact
+			decaying = no
+		}
+		scope:newly_created_artifact ?= {
+			set_variable = { name = valyrian_steel value = yes }
+			set_variable = { name = historical_unique_artifact value = yes }
+			set_global_variable = { name = vladwyn_ironsteel_artifact value = this }
+			set_global_variable = { name = vladwyn_ironsteel_created value = yes }
+			equip_artifact_to_owner_replace = yes
+		}
+	}
+}
+vladwyn_create_chronicle_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = vladwyn_chronicle_created } }
+		save_scope_as = owner
+		save_scope_value_as = { name = quality value = 75 }
+		save_scope_value_as = { name = wealth value = 60 }
+		create_artifact = {
+			name = vladwyn_chronicle_name
+			description = vladwyn_chronicle_desc
+			type = journal
+			visuals = segrellion_old_segrellion_ledger_visuals
+			template = vladwyn_chronicle_template
+			quality = scope:quality
+			wealth = scope:wealth
+			modifier = vladwyn_chronicle_modifier
+			save_scope_as = newly_created_artifact
+			decaying = no
+		}
+		scope:newly_created_artifact ?= { set_global_variable = { name = vladwyn_chronicle_created value = yes } }
+	}
+}
+# Title-bound quest state survives succession. A short lock prevents duplicate queued events.
+vladwyn_ironsteel_pulse_effect = {
+	title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 90 } }
+	if = {
+		limit = { title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 1 } }
+		trigger_event = { id = vladwyn_flavor.0301 days = 1 }
+	}
+	else_if = {
+		limit = { title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 2 } }
+		trigger_event = { id = vladwyn_flavor.0302 days = 1 }
+	}
+	else_if = {
+		limit = { title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 3 } }
+		trigger_event = { id = vladwyn_flavor.0303 days = 1 }
+	}
+}
