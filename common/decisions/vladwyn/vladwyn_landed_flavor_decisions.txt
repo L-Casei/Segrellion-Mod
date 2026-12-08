@@ -11,12 +11,19 @@ vladwyn_greatest_knights_decision = {
 		dynasty = { NOT = { has_dynasty_modifier = vladwyn_greatest_knights_dynasty_modifier } }
 	}
 	is_valid = {
-		is_available_adult = yes
-		is_at_war = no
 		prestige_level >= 4
 		custom_description = { text = vladwyn_flavor_five_knights_tt any_knight = { count >= 5 vladwyn_distinguished_knight_trigger = yes } }
 		custom_description = { text = vladwyn_flavor_three_victors_tt dynasty = { has_variable = vladwyn_recorded_tournament_victors var:vladwyn_recorded_tournament_victors >= 3 } }
 		custom_description = { text = vladwyn_flavor_great_master_tt vladwyn_exceptional_master_at_arms_trigger = yes }
+	}
+
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
+		is_at_war = no
 	}
 	
 	cost = { gold = 500 prestige = 750 }
@@ -41,14 +48,30 @@ vladwyn_establish_military_academy_decision = {
 		dynasty = { NOT = { has_dynasty_modifier = vladwyn_accredited_academy_dynasty_modifier } }
 	}
 	is_valid = {
-		is_available_adult = yes
-		is_at_war = no
-		custom_description = { text = vladwyn_flavor_deerfield_seat_tt has_title = title:d_deerfield has_title = title:c_antlers has_title = title:b_antlers capital_county = title:c_antlers }
+		custom_description = {
+			text = vladwyn_flavor_iron_home_tt
+			has_title = title:d_deerfield
+			has_title = title:c_antlers
+			has_title = title:b_antlers
+		}
+		custom_description = {
+			text = vladwyn_flavor_deerfield_seat_tt
+			capital_county = title:c_antlers
+		}
 		custom_description = { text = vladwyn_flavor_academy_level_tt title:b_antlers.title_province = { has_building_or_higher = vladwyn_ravens_bastion_03 } }
 		custom_description = { text = vladwyn_flavor_development_tt title:c_antlers = { development_level >= 20 } }
 		custom_description = { text = vladwyn_flavor_military_building_tt title:b_antlers.title_province = { has_building_or_higher = barracks_03 } }
 		custom_description = { text = vladwyn_flavor_competent_master_tt vladwyn_competent_master_at_arms_trigger = yes }
 		prestige_level >= 3
+	}
+
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
+		is_at_war = no
 	}
 	
 	cost = { gold = 650 prestige = 400 }
@@ -56,7 +79,7 @@ vladwyn_establish_military_academy_decision = {
 		add_character_modifier = { modifier = vladwyn_academy_founder_modifier }
 		dynasty = { add_dynasty_modifier = vladwyn_accredited_academy_dynasty_modifier add_dynasty_prestige = 250 }
 		title:c_antlers = { add_county_modifier = { modifier = vladwyn_accredited_bastion_county_modifier } }
-		set_global_variable = { name = vladwyn_black_sentinels_unlocked value = yes }
+		hidden_effect = { set_global_variable = { name = vladwyn_black_sentinels_unlocked value = yes } }
 		custom_tooltip = vladwyn_flavor_academy_effect_tt
 	}
 	ai_potential = { always = no }
@@ -74,19 +97,39 @@ vladwyn_raise_sentinels_decision = {
 		dynasty = { NOT = { has_variable = vladwyn_sentinels_raised_by_decision } }
 	}
 	is_valid = {
-		is_available_adult = yes
-		is_at_war = no
 		custom_description = { text = vladwyn_flavor_academy_accredited_tt dynasty = { has_dynasty_modifier = vladwyn_accredited_academy_dynasty_modifier } }
-		custom_description = { text = vladwyn_flavor_eight_knights_tt any_knight = { count >= 8 prowess >= 12 is_adult = yes } any_knight = { count >= 3 vladwyn_distinguished_knight_trigger = yes } }
+		custom_description = {
+			text = vladwyn_flavor_eight_knights_tt
+			any_knight = { count >= 8 prowess >= 12 is_adult = yes }
+		}
+		custom_description = {
+			text = vladwyn_flavor_three_distinguished_knights_tt
+			any_knight = { count >= 3 vladwyn_distinguished_knight_trigger = yes }
+		}
 		martial >= 16
 		prestige_level >= 3
-		NOT = { culture = { has_cultural_parameter = strength_in_numbers_heavy_maa_ban } }
+	}
+
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
+		is_at_war = no
+		custom_description = {
+			text = vladwyn_flavor_heavy_infantry_allowed_tt
+			NOT = { culture = { has_cultural_parameter = strength_in_numbers_heavy_maa_ban } }
+		}
 	}
 	
 	cost = { gold = 500 prestige = 500 }
 	effect = {
-		dynasty = { set_variable = { name = vladwyn_sentinels_raised_by_decision value = yes } add_dynasty_prestige = 150 }
-		set_global_variable = { name = vladwyn_black_sentinels_unlocked value = yes }
+		dynasty = { add_dynasty_prestige = 150 }
+		hidden_effect = {
+			dynasty = { set_variable = { name = vladwyn_sentinels_raised_by_decision value = yes } }
+			set_global_variable = { name = vladwyn_black_sentinels_unlocked value = yes }
+		}
 		create_maa_regiment = { type = black_sentinels size = 2 check_can_recruit = yes }
 		add_character_modifier = { modifier = vladwyn_sentinels_founder_modifier }
 		custom_tooltip = vladwyn_flavor_sentinels_effect_tt
@@ -108,14 +151,21 @@ vladwyn_create_iron_marches_decision = {
 		NOT = { has_global_variable = vladwyn_iron_marches_founded }
 	}
 	is_valid = {
-		is_available_adult = yes
-		is_at_war = no
 		prestige_level >= 4
 		piety_level >= 4
 		custom_description = { text = vladwyn_flavor_iron_home_tt has_title = title:d_deerfield has_title = title:c_antlers has_title = title:b_antlers }
 		custom_description = { text = vladwyn_flavor_two_duchies_tt any_held_title = { count >= 2 tier = tier_duchy is_landless_type_title = no } }
 		custom_description = { text = vladwyn_flavor_vassal_consent_tt NOT = { any_vassal = { is_landed = yes NOT = { opinion = { target = root value > 75 } } } } }
 		custom_description = { text = vladwyn_flavor_liege_consent_tt OR = { is_independent_ruler = yes liege ?= { highest_held_title_tier >= tier_empire opinion = { target = root value > 75 } } } }
+	}
+
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
+		is_at_war = no
 	}
 	
 	cost = { gold = 500 }
@@ -139,16 +189,22 @@ vladwyn_seek_ironsteel_decision = {
 		NOT = { has_global_variable = vladwyn_ironsteel_created }
 		title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_stage } }
 	}
-	is_valid = {
-		is_available_adult = yes
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
 		is_at_war = no
 	}
 	
 	cost = { gold = 300 }
 	effect = {
-		title:k_vladwyn_iron_marches = {
-			set_variable = { name = vladwyn_ironsteel_stage value = 1 }
-			set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 }
+		hidden_effect = {
+			title:k_vladwyn_iron_marches = {
+				set_variable = { name = vladwyn_ironsteel_stage value = 1 }
+				set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 }
+			}
 		}
 		custom_tooltip = vladwyn_flavor_ironsteel_search_effect_tt
 	}
@@ -166,14 +222,17 @@ vladwyn_sword_that_chose_tristan_decision = {
 		vladwyn_flavor_lord_trigger = yes
 		NOT = { has_character_flag = vladwyn_examined_tristan_sword }
 	}
-	is_valid = {
-		is_available_adult = yes
-		
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
 	}
 	
 	cost = { gold = 75 }
 	effect = {
-		add_character_flag = vladwyn_examined_tristan_sword
+		hidden_effect = { add_character_flag = vladwyn_examined_tristan_sword }
 		add_learning_lifestyle_xp = 150
 		trigger_event = vladwyn_flavor.0101
 		custom_tooltip = vladwyn_flavor_sword_clue_tt
@@ -192,9 +251,12 @@ vladwyn_chronicles_of_house_decision = {
 		vladwyn_flavor_lord_trigger = yes
 		NOT = { has_global_variable = vladwyn_chronicle_created }
 	}
-	is_valid = {
-		is_available_adult = yes
-		
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
 	}
 	
 	cost = { gold = 200 }
@@ -215,11 +277,18 @@ vladwyn_oath_of_our_fathers_decision = {
 	confirm_text = vladwyn_oath_of_our_fathers_decision_confirm
 	is_shown = {
 		vladwyn_flavor_lord_trigger = yes
-		
+
 	}
 	is_valid = {
-		is_available_adult = yes
 		custom_description = { text = vladwyn_flavor_beacon_lord_tt title:c_farring_cross.holder ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion NOT = { this = root } } }
+	}
+
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
 	}
 	cooldown = { years = 10 }
 	
@@ -240,11 +309,18 @@ vladwyn_restore_honour_decision = {
 	confirm_text = vladwyn_restore_honour_decision_confirm
 	is_shown = {
 		vladwyn_flavor_lord_trigger = yes
-		
+
 	}
 	is_valid = {
-		is_available_adult = yes
 		custom_description = { text = vladwyn_flavor_family_disgrace_tt dynasty = { any_dynasty_member = { is_alive = yes NOT = { this = root } OR = { is_imprisoned = yes has_trait = murderer has_trait = kinslayer_1 has_trait = kinslayer_2 has_trait = kinslayer_3 has_trait = excommunicated has_trait = adulterer } } } }
+	}
+
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
 	}
 	cooldown = { years = 10 }
 	cost = { gold = 150 prestige = 250 }
@@ -265,12 +341,19 @@ vladwyn_knight_white_unicorn_decision = {
 	confirm_text = vladwyn_knight_white_unicorn_decision_confirm
 	is_shown = {
 		vladwyn_flavor_lord_trigger = yes
-		
+
 	}
 	is_valid = {
-		is_available_adult = yes
 		custom_description = { text = vladwyn_flavor_beacon_lord_tt title:c_farring_cross.holder ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion NOT = { this = root } } }
 		custom_description = { text = vladwyn_flavor_service_candidate_tt any_courtier = { vladwyn_service_candidate_trigger = yes } }
+	}
+
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
 	}
 	cooldown = { years = 5 }
 	
@@ -294,14 +377,17 @@ vladwyn_discover_origins_decision = {
 		vladwyn_flavor_lord_trigger = yes
 		NOT = { has_character_flag = vladwyn_examined_origins }
 	}
-	is_valid = {
-		is_available_adult = yes
-		
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
 	}
 	
 	cost = { gold = 100 }
 	effect = {
-		add_character_flag = vladwyn_examined_origins
+		hidden_effect = { add_character_flag = vladwyn_examined_origins }
 		add_learning_lifestyle_xp = 150
 		trigger_event = vladwyn_flavor.0102
 		custom_tooltip = vladwyn_flavor_origins_clue_tt
@@ -318,11 +404,18 @@ vladwyn_two_houses_decision = {
 	confirm_text = vladwyn_two_houses_decision_confirm
 	is_shown = {
 		vladwyn_flavor_lord_trigger = yes
-		
+
 	}
 	is_valid = {
-		is_available_adult = yes
 		custom_description = { text = vladwyn_flavor_beacon_lord_tt title:c_farring_cross.holder ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion NOT = { this = root } } }
+	}
+
+	is_valid_showing_failures_only = {
+		# Keep engine availability checks enforced but present one localized failure.
+		custom_description = {
+			text = vladwyn_flavor_available_tt
+			is_available_adult = yes
+		}
 	}
 	cooldown = { years = 5 }
 	cost = { gold = 150 }
