@@ -1,0 +1,40 @@
+on_title_gain = { on_actions = { segrellion_pact_title_transfer } }
+segrellion_pact_title_transfer = {
+	trigger = { scope:title ?= { has_variable = segrellion_pact_charter } }
+	effect = {
+		scope:previous_holder ?= {
+			if = { limit = { exists = var:segrellion_pact_seat var:segrellion_pact_seat = scope:title } segrellion_pact_remove_personal_effect = yes }
+			if = { limit = { exists = var:segrellion_pact_pending_seat var:segrellion_pact_pending_seat = scope:title } remove_variable = segrellion_pact_pending_seat remove_character_flag = segrellion_pact_renewal_pending remove_character_flag = segrellion_pact_renewal_queued }
+		}
+		if = {
+			limit = { OR = { segrellion_pact_member_trigger = yes has_character_flag = segrellion_pact_renewal_pending } }
+			# One ruler cannot hold two memberships.
+			scope:title = { remove_variable = segrellion_pact_charter }
+		}
+		else = {
+			set_variable = { name = segrellion_pact_pending_seat value = scope:title }
+			add_character_flag = segrellion_pact_renewal_pending
+			add_character_flag = { flag = segrellion_pact_renewal_queued days = 30 }
+			trigger_event = { id = segrellion_four_banners.0005 days = 5 }
+		}
+	}
+}
+monthly_playable_pulse = { on_actions = { segrellion_pact_monthly_repair } }
+segrellion_pact_monthly_repair = {
+	trigger = { OR = { has_character_flag = segrellion_pact_member has_character_flag = segrellion_pact_renewal_pending } }
+	effect = {
+		if = { limit = { has_character_flag = segrellion_pact_member NOT = { segrellion_pact_member_trigger = yes } } segrellion_pact_remove_personal_effect = yes }
+		if = { limit = { segrellion_pact_member_trigger = yes NOT = { has_character_modifier = segrellion_sworn_to_pact } } add_character_modifier = { modifier = segrellion_sworn_to_pact } }
+		if = {
+			limit = { segrellion_pact_renewable_trigger = yes NOT = { has_character_flag = segrellion_pact_renewal_queued } }
+			add_character_flag = { flag = segrellion_pact_renewal_queued days = 30 }
+			trigger_event = { id = segrellion_four_banners.0005 days = 1 }
+		}
+		if = {
+			limit = { has_character_flag = segrellion_pact_renewal_pending NOT = { segrellion_pact_renewable_trigger = yes } }
+			remove_variable = segrellion_pact_pending_seat
+			remove_character_flag = segrellion_pact_renewal_pending
+			remove_character_flag = segrellion_pact_renewal_queued
+		}
+	}
+}

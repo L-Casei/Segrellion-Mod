@@ -1,0 +1,159 @@
+# Membership follows the historical seat, not a hardcoded character ID.
+segrellion_pact_enroll_effect = {
+	if = {
+		limit = { NOT = { segrellion_pact_member_trigger = yes } is_alive = yes is_landed = yes exists = primary_title }
+		set_variable = { name = segrellion_pact_seat value = primary_title }
+		primary_title = { set_variable = { name = segrellion_pact_charter value = yes } }
+		add_character_flag = segrellion_pact_member
+		remove_character_flag = segrellion_pact_founding_pending
+		remove_character_flag = segrellion_pact_invitation_pending
+		if = { limit = { NOT = { has_character_modifier = segrellion_sworn_to_pact } } add_character_modifier = { modifier = segrellion_sworn_to_pact } }
+	}
+}
+segrellion_pact_remove_personal_effect = {
+	remove_character_flag = segrellion_pact_member
+	remove_character_flag = segrellion_pact_refused_once
+	remove_character_flag = segrellion_pact_call_pending
+	remove_variable = segrellion_pact_seat
+	if = { limit = { has_character_modifier = segrellion_sworn_to_pact } remove_character_modifier = segrellion_sworn_to_pact }
+}
+segrellion_pact_leave_effect = {
+	if = {
+		limit = { segrellion_pact_member_trigger = yes }
+		save_scope_as = segrellion_pact_departing_member
+		hidden_effect = {
+			every_ruler = {
+				limit = { segrellion_pact_member_trigger = yes this != scope:segrellion_pact_departing_member }
+				add_opinion = { target = scope:segrellion_pact_departing_member modifier = segrellion_pact_withdrawn_opinion }
+			}
+			var:segrellion_pact_seat = { remove_variable = segrellion_pact_charter }
+			segrellion_pact_remove_personal_effect = yes
+			add_character_flag = { flag = segrellion_pact_invitation_cooldown years = 2 }
+		}
+		add_prestige = -200
+	}
+}
+segrellion_pact_send_invitation_effect = {
+	if = {
+		limit = { segrellion_pact_can_invite_trigger = yes }
+		add_character_flag = { flag = segrellion_pact_invitation_pending days = 45 }
+		trigger_event = { id = segrellion_four_banners.0001 days = 3 }
+	}
+}
+segrellion_pact_found_effect = {
+	save_scope_as = segrellion_pact_proposer
+	add_character_flag = { flag = segrellion_pact_founding_pending days = 60 }
+	character:IAF_Tully_Edmure_1 ?= { segrellion_pact_send_invitation_effect = yes }
+	character:Vladwyn_2 ?= { segrellion_pact_send_invitation_effect = yes }
+	character:Arryn_90 ?= { segrellion_pact_send_invitation_effect = yes }
+}
+segrellion_pact_accept_invitation_effect = {
+	remove_character_flag = segrellion_pact_invitation_pending
+	if = {
+		limit = {
+			segrellion_pact_can_invite_trigger = yes
+			scope:segrellion_pact_proposer ?= {
+				is_alive = yes is_landed = yes
+				OR = { segrellion_pact_member_trigger = yes has_character_flag = segrellion_pact_founding_pending }
+			}
+		}
+		save_scope_as = segrellion_pact_new_signatory
+		scope:segrellion_pact_proposer = { segrellion_pact_enroll_effect = yes }
+		segrellion_pact_enroll_effect = yes
+		add_prestige = 100
+		add_opinion = { target = scope:segrellion_pact_proposer modifier = segrellion_pact_signed_opinion }
+		scope:segrellion_pact_proposer = {
+			add_prestige = 50
+			add_opinion = { target = scope:segrellion_pact_new_signatory modifier = segrellion_pact_signed_opinion }
+			trigger_event = { id = segrellion_four_banners.0002 days = 1 }
+		}
+	}
+}
+segrellion_pact_decline_invitation_effect = {
+	remove_character_flag = segrellion_pact_invitation_pending
+	add_character_flag = { flag = segrellion_pact_invitation_cooldown years = 1 }
+	save_scope_as = segrellion_pact_new_signatory
+	scope:segrellion_pact_proposer ?= {
+		if = { limit = { is_alive = yes } trigger_event = { id = segrellion_four_banners.0003 days = 1 } }
+	}
+}
+segrellion_call_white_unicorn_oaths_effect = {
+	if = {
+		limit = { segrellion_pact_member_trigger = yes }
+		save_scope_as = segrellion_oath_caller
+		every_ruler = {
+			limit = { segrellion_oath_recipient_trigger = yes }
+			add_character_flag = { flag = segrellion_pact_call_pending days = 45 }
+			trigger_event = { id = segrellion_white_unicorn_oaths.0001 days = 3 }
+		}
+	}
+}
+segrellion_pact_accept_call_effect = {
+	remove_character_flag = segrellion_pact_call_pending
+	if = {
+		limit = { segrellion_pact_defensive_recipient_trigger = yes }
+		save_scope_as = segrellion_oath_answerer
+		scope:segrellion_oath_caller = {
+			every_character_war = {
+				limit = {
+					primary_defender = scope:segrellion_oath_caller
+					NOT = { using_cb = segrellion_dance_of_the_dragons_war }
+					NOT = { is_participant = scope:segrellion_oath_answerer }
+					save_temporary_scope_as = segrellion_oath_join_war
+					scope:segrellion_oath_answerer = {
+						NOT = { is_at_war_with = scope:segrellion_oath_join_war.primary_attacker }
+						NOT = { is_at_war_with = scope:segrellion_oath_join_war.primary_defender }
+					}
+				}
+				add_defender = scope:segrellion_oath_answerer
+			}
+			add_opinion = { target = scope:segrellion_oath_answerer modifier = segrellion_pact_honored_opinion }
+			trigger_event = { id = segrellion_white_unicorn_oaths.0002 days = 1 }
+		}
+		add_prestige = 75
+	}
+}
+segrellion_pact_decline_call_effect = {
+	remove_character_flag = segrellion_pact_call_pending
+	if = {
+		limit = { segrellion_pact_defensive_recipient_trigger = yes }
+		save_scope_as = segrellion_oath_answerer
+		add_prestige = -150
+		custom_tooltip = segrellion_pact_refusal_opinion_tt
+		hidden_effect = {
+			every_ruler = {
+				limit = { segrellion_pact_member_trigger = yes this != scope:segrellion_oath_answerer }
+				add_opinion = { target = scope:segrellion_oath_answerer modifier = segrellion_pact_refused_opinion }
+			}
+		}
+		if = {
+			limit = { has_character_flag = segrellion_pact_refused_once }
+			segrellion_pact_leave_effect = yes
+		}
+		else = { add_character_flag = { flag = segrellion_pact_refused_once years = 5 } }
+		scope:segrellion_oath_caller = { trigger_event = { id = segrellion_white_unicorn_oaths.0003 days = 1 } }
+	}
+}
+segrellion_pact_renew_effect = {
+	if = {
+		limit = { segrellion_pact_renewable_trigger = yes }
+		set_variable = { name = segrellion_pact_seat value = var:segrellion_pact_pending_seat }
+		remove_variable = segrellion_pact_pending_seat
+		remove_character_flag = segrellion_pact_renewal_pending
+		remove_character_flag = segrellion_pact_renewal_queued
+		add_character_flag = segrellion_pact_member
+		if = { limit = { NOT = { has_character_modifier = segrellion_sworn_to_pact } } add_character_modifier = { modifier = segrellion_sworn_to_pact } }
+		add_prestige = 75
+	}
+}
+segrellion_pact_decline_renewal_effect = {
+	if = {
+		limit = { segrellion_pact_renewable_trigger = yes }
+		var:segrellion_pact_pending_seat = { remove_variable = segrellion_pact_charter }
+		remove_variable = segrellion_pact_pending_seat
+		remove_character_flag = segrellion_pact_renewal_pending
+		remove_character_flag = segrellion_pact_renewal_queued
+		add_character_flag = { flag = segrellion_pact_invitation_cooldown years = 1 }
+		add_prestige = -100
+	}
+}

@@ -1,0 +1,87 @@
+namespace = segrellion_four_banners
+segrellion_four_banners.0001 = {
+	type = letter_event
+	sender = scope:segrellion_pact_proposer
+	opening = segrellion_four_banners.0001.opening
+	title = segrellion_four_banners.0001.t
+	desc = segrellion_four_banners.0001.desc
+	theme = diplomacy
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	trigger = {
+		segrellion_pact_candidate_trigger = yes
+		scope:segrellion_pact_proposer ?= { is_alive = yes is_landed = yes OR = { segrellion_pact_member_trigger = yes has_character_flag = segrellion_pact_founding_pending } }
+	}
+	option = {
+		name = segrellion_four_banners.0001.a
+		trigger = { NOT = { is_at_war_with = scope:segrellion_pact_proposer } }
+		segrellion_pact_accept_invitation_effect = yes
+		ai_chance = { base = 75 modifier = { factor = 2 opinion = { target = scope:segrellion_pact_proposer value >= 40 } } modifier = { factor = 0.1 opinion = { target = scope:segrellion_pact_proposer value < 0 } } modifier = { factor = 2 has_trait = loyal } }
+	}
+	option = {
+		name = segrellion_four_banners.0001.b
+		segrellion_pact_decline_invitation_effect = yes
+		ai_chance = { base = 25 modifier = { factor = 2 opinion = { target = scope:segrellion_pact_proposer value < 0 } } }
+	}
+}
+segrellion_four_banners.0002 = {
+	type = letter_event
+	sender = scope:segrellion_pact_new_signatory
+	opening = segrellion_four_banners.0002.opening
+	title = segrellion_four_banners.0002.t
+	desc = segrellion_four_banners.0002.desc
+	theme = diplomacy
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	option = { name = segrellion_four_banners.0002.a }
+}
+segrellion_four_banners.0003 = {
+	type = letter_event
+	sender = scope:segrellion_pact_new_signatory
+	opening = segrellion_four_banners.0003.opening
+	title = segrellion_four_banners.0003.t
+	desc = segrellion_four_banners.0003.desc
+	theme = diplomacy
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	option = { name = segrellion_four_banners.0003.a }
+}
+segrellion_four_banners.0004 = {
+	type = character_event
+	title = segrellion_four_banners.0004.t
+	desc = segrellion_four_banners.0004.desc
+	theme = diplomacy
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	left_portrait = root
+	right_portrait = scope:segrellion_pact_invite_a
+	lower_left_portrait = scope:segrellion_pact_invite_b
+	lower_right_portrait = scope:segrellion_pact_invite_c
+	trigger = { segrellion_pact_member_trigger = yes }
+	immediate = {
+		save_scope_as = segrellion_pact_proposer
+		random_ruler = {
+			limit = { segrellion_pact_can_invite_trigger = yes opinion = { target = root value >= 20 } }
+			save_scope_as = segrellion_pact_invite_a
+		}
+		if = {
+			limit = { exists = scope:segrellion_pact_invite_a }
+			random_ruler = { limit = { segrellion_pact_can_invite_trigger = yes this != scope:segrellion_pact_invite_a opinion = { target = root value >= 20 } } save_scope_as = segrellion_pact_invite_b }
+		}
+		if = {
+			limit = { exists = scope:segrellion_pact_invite_b }
+			random_ruler = { limit = { segrellion_pact_can_invite_trigger = yes this != scope:segrellion_pact_invite_a this != scope:segrellion_pact_invite_b opinion = { target = root value >= 20 } } save_scope_as = segrellion_pact_invite_c }
+		}
+	}
+	option = { name = segrellion_four_banners.0004.a trigger = { scope:segrellion_pact_invite_a ?= { segrellion_pact_can_invite_trigger = yes } } scope:segrellion_pact_invite_a = { segrellion_pact_send_invitation_effect = yes } }
+	option = { name = segrellion_four_banners.0004.b trigger = { scope:segrellion_pact_invite_b ?= { segrellion_pact_can_invite_trigger = yes } } scope:segrellion_pact_invite_b = { segrellion_pact_send_invitation_effect = yes } }
+	option = { name = segrellion_four_banners.0004.c trigger = { scope:segrellion_pact_invite_c ?= { segrellion_pact_can_invite_trigger = yes } } scope:segrellion_pact_invite_c = { segrellion_pact_send_invitation_effect = yes } }
+	option = { name = segrellion_four_banners.0004.d }
+}
+segrellion_four_banners.0005 = {
+	type = character_event
+	title = segrellion_four_banners.0005.t
+	desc = segrellion_four_banners.0005.desc
+	theme = diplomacy
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	left_portrait = root
+	trigger = { segrellion_pact_renewable_trigger = yes }
+	option = { name = segrellion_four_banners.0005.a segrellion_pact_renew_effect = yes ai_chance = { base = 90 modifier = { factor = 2 has_trait = loyal } } }
+	option = { name = segrellion_four_banners.0005.b segrellion_pact_decline_renewal_effect = yes ai_chance = { base = 10 } }
+}

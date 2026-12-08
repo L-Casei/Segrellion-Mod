@@ -1,18 +1,73 @@
+# Active membership requires the ruler's own consent and control of the charter seat.
+segrellion_pact_member_trigger = {
+	is_alive = yes
+	is_landed = yes
+	has_character_flag = segrellion_pact_member
+	exists = var:segrellion_pact_seat
+	var:segrellion_pact_seat ?= { has_variable = segrellion_pact_charter }
+	this = var:segrellion_pact_seat.holder
+}
+segrellion_pact_candidate_trigger = {
+	is_alive = yes
+	is_landed = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	highest_held_title_tier >= tier_county
+	capital_province ?= { geographical_region = world_westeros }
+	NOT = { segrellion_pact_member_trigger = yes }
+	NOT = { has_character_flag = segrellion_pact_renewal_pending }
+}
+segrellion_pact_can_invite_trigger = {
+	segrellion_pact_candidate_trigger = yes
+	exists = scope:segrellion_pact_proposer
+	this != scope:segrellion_pact_proposer
+	NOT = { is_at_war_with = scope:segrellion_pact_proposer }
+	NOT = { has_character_flag = segrellion_pact_invitation_pending }
+	NOT = { has_character_flag = segrellion_pact_invitation_cooldown }
+	trigger_if = {
+		limit = { this = character:IAF_Tully_Edmure_1 }
+		OR = {
+			AND = {
+				OR = { has_global_variable = edmure_supports_aeryn has_global_variable = edmure_military_support }
+				NOR = { has_global_variable = edmure_declined_military_support has_global_variable = edmure_declined_political_support }
+			}
+			AND = { current_date >= 8145.4.27 opinion = { target = scope:segrellion_pact_proposer value >= 60 } }
+		}
+	}
+}
+# Separate the war eligibility check from the pending-letter check.
+segrellion_pact_defensive_recipient_trigger = {
+	segrellion_pact_member_trigger = yes
+	is_imprisoned = no
+	is_incapable = no
+	exists = scope:segrellion_oath_caller
+	this != scope:segrellion_oath_caller
+	NOT = { is_at_war_with = scope:segrellion_oath_caller }
+	save_temporary_scope_as = segrellion_oath_candidate
+	scope:segrellion_oath_caller = {
+		segrellion_pact_member_trigger = yes
+		any_character_war = {
+			primary_defender = scope:segrellion_oath_caller
+			NOT = { using_cb = segrellion_dance_of_the_dragons_war }
+			NOT = { is_participant = scope:segrellion_oath_candidate }
+			save_temporary_scope_as = segrellion_oath_candidate_war
+			scope:segrellion_oath_candidate = {
+				NOT = { is_at_war_with = scope:segrellion_oath_candidate_war.primary_attacker }
+				NOT = { is_at_war_with = scope:segrellion_oath_candidate_war.primary_defender }
+			}
+		}
+	}
+}
 segrellion_oath_recipient_trigger = {
- is_alive = yes is_landed = yes is_imprisoned = no
- exists = scope:segrellion_oath_caller
- NOT = { is_at_war_with = scope:segrellion_oath_caller }
- save_temporary_scope_as = segrellion_oath_candidate
- scope:segrellion_oath_caller = {
-  is_alive = yes
-  any_character_war = {
-   OR = { primary_attacker = scope:segrellion_oath_caller primary_defender = scope:segrellion_oath_caller }
-   NOT = { is_participant = scope:segrellion_oath_candidate }
-   save_temporary_scope_as = segrellion_oath_candidate_war
-   scope:segrellion_oath_candidate = {
-    NOT = { is_at_war_with = scope:segrellion_oath_candidate_war.primary_attacker }
-    NOT = { is_at_war_with = scope:segrellion_oath_candidate_war.primary_defender }
-   }
-  }
- }
+	segrellion_pact_defensive_recipient_trigger = yes
+	NOT = { has_character_flag = segrellion_pact_call_pending }
+}
+segrellion_pact_renewable_trigger = {
+	is_alive = yes
+	is_landed = yes
+	has_character_flag = segrellion_pact_renewal_pending
+	exists = var:segrellion_pact_pending_seat
+	var:segrellion_pact_pending_seat ?= { has_variable = segrellion_pact_charter }
+	this = var:segrellion_pact_pending_seat.holder
 }
