@@ -49,6 +49,8 @@ iaf_tower_init_effect = {
   character:Dummy_IAF_Tower_Elinde ?= { make_unprunable = yes }
   character:Dummy_IAF_Tower_Perriane ?= { make_unprunable = yes }
   character:Dummy_IAF_Tower_Bella ?= { make_unprunable = yes }
+  character:Dummy_IAF_Tower_Marwyn_Unknown_Child ?= { make_unprunable = yes }
+  character:Dummy_IAF_Tower_Tarly_Unknown_Son ?= { make_unprunable = yes }
   set_global_variable = { name = iaf_tower_templates_initialized value = yes }
  }
  character:IAF_Tower_1 ?= { if = { limit = { is_alive = yes NOT = { has_character_flag = iaf_tower_identity } } iaf_canon_children_add_identity_effect = { ID = IAF_Tower_1 }
@@ -431,6 +433,10 @@ iaf_tower_init_effect = {
  add_character_flag = iaf_tower_identity
  make_unprunable = yes
  segrellion_add_canon_modifier_effect = { MODIFIER = tower_canon_edric_rykker_modifier } } }
+
+ character:IAF_Tower_Marwyn_Unknown_Child ?= { if = { limit = { is_alive = yes } iaf_canon_children_add_identity_effect = { ID = IAF_Tower_Marwyn_Unknown_Child } add_character_flag = iaf_tower_identity } }
+
+ character:IAF_Tower_Tarly_Unknown_Son ?= { if = { limit = { is_alive = yes } iaf_canon_children_add_identity_effect = { ID = IAF_Tower_Tarly_Unknown_Son } add_character_flag = iaf_tower_identity } }
 }
 iaf_tower_supporting_births_effect = {
  if = {
@@ -936,52 +942,94 @@ iaf_tower_supporting_births_effect = {
 }
 iaf_tower_marriages_effect = {
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8096.1.1 current_date < 8115.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8094.1.1 current_date < 8115.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_1 ID = IAF_Tower_1 SCOPE = tower_match_f_0 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_2 ID = IAF_Tower_2 SCOPE = tower_match_m_0 }
   scope:tower_match_f_0 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_0 } }
   scope:tower_match_m_0 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_0 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_0 MOTHER = scope:tower_match_m_0 WEDDING = 8104.1.1 DONE = iaf_tower_union_0 }
+  if = {
+   limit = { current_date >= 8104.1.1 scope:tower_match_f_0 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_0 } } scope:tower_match_m_0 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_0 } } scope:tower_match_f_0 = { is_adult = yes } scope:tower_match_m_0 = { is_adult = yes } }
+   scope:tower_match_f_0 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_0 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_0 = { marry = scope:tower_match_m_0 }
+   
+  }
+  if = { limit = { scope:tower_match_f_0 ?= { is_spouse_of = scope:tower_match_m_0 } } scope:tower_match_f_0 = { add_character_flag = iaf_tower_union_0 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_0 = { add_character_flag = iaf_tower_union_0 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8122.1.1 current_date < 8147.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8118.1.1 current_date < 8147.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_4 ID = IAF_Tower_4 SCOPE = tower_match_f_1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Jeyne_Vladwyn ID = IAF_Tower_Jeyne_Vladwyn SCOPE = tower_match_m_1 }
   scope:tower_match_f_1 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_1 } }
   scope:tower_match_m_1 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_1 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_1 MOTHER = scope:tower_match_m_1 WEDDING = 8131.1.1 DONE = iaf_tower_union_1 }
+  if = {
+   limit = { current_date >= 8131.1.1 scope:tower_match_f_1 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_1 } } scope:tower_match_m_1 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_1 } } scope:tower_match_f_1 = { is_adult = yes } scope:tower_match_m_1 = { is_adult = yes } }
+   scope:tower_match_f_1 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_1 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_1 = { marry = scope:tower_match_m_1 }
+   
+  }
+  if = { limit = { scope:tower_match_f_1 ?= { is_spouse_of = scope:tower_match_m_1 } } scope:tower_match_f_1 = { add_character_flag = iaf_tower_union_1 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_1 = { add_character_flag = iaf_tower_union_1 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8145.1.1 current_date < 8156.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8144.1.1 current_date < 8156.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Edwyn_Tully ID = IAF_Tower_Edwyn_Tully SCOPE = tower_match_f_2 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Elyse ID = IAF_Tower_Elyse SCOPE = tower_match_m_2 }
   scope:tower_match_f_2 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_2 } }
   scope:tower_match_m_2 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_2 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_2 MOTHER = scope:tower_match_m_2 WEDDING = 8151.1.1 DONE = iaf_tower_union_2 }
+  if = {
+   limit = { current_date >= 8151.1.1 scope:tower_match_f_2 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_2 } } scope:tower_match_m_2 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_2 } } scope:tower_match_f_2 = { is_adult = yes } scope:tower_match_m_2 = { is_adult = yes } }
+   scope:tower_match_f_2 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_2 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_2 = { marry = scope:tower_match_m_2 }
+   
+  }
+  if = { limit = { scope:tower_match_f_2 ?= { is_spouse_of = scope:tower_match_m_2 } } scope:tower_match_f_2 = { add_character_flag = iaf_tower_union_2 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_2 = { add_character_flag = iaf_tower_union_2 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8162.1.1 current_date < 8175.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8152.1.1 current_date < 8176.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Marwyn ID = IAF_Tower_Marwyn SCOPE = tower_match_f_3 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Maia_Celtigar ID = IAF_Tower_Maia_Celtigar SCOPE = tower_match_m_3 }
   scope:tower_match_f_3 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_3 } }
   scope:tower_match_m_3 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_3 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_3 MOTHER = scope:tower_match_m_3 WEDDING = 8170.1.1 DONE = iaf_tower_union_3 }
+  if = {
+   limit = { current_date >= 8170.1.1 scope:tower_match_f_3 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_3 } } scope:tower_match_m_3 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_3 } } scope:tower_match_f_3 = { is_adult = yes } scope:tower_match_m_3 = { is_adult = yes } }
+   scope:tower_match_f_3 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_3 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_3 = { marry = scope:tower_match_m_3 }
+   
+  }
+  if = { limit = { scope:tower_match_f_3 ?= { is_spouse_of = scope:tower_match_m_3 } } scope:tower_match_f_3 = { add_character_flag = iaf_tower_union_3 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_3 = { add_character_flag = iaf_tower_union_3 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8157.1.1 current_date < 8176.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8153.1.1 current_date < 8176.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Hal ID = IAF_Tower_Hal SCOPE = tower_match_f_4 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Noah_Vladwyn ID = IAF_Tower_Noah_Vladwyn SCOPE = tower_match_m_4 }
   scope:tower_match_f_4 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_4 } }
   scope:tower_match_m_4 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_4 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_4 MOTHER = scope:tower_match_m_4 WEDDING = 8171.1.1 DONE = iaf_tower_union_4 }
+  if = {
+   limit = { current_date >= 8171.1.1 scope:tower_match_f_4 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_4 } } scope:tower_match_m_4 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_4 } } scope:tower_match_f_4 = { is_adult = yes } scope:tower_match_m_4 = { is_adult = yes } }
+   scope:tower_match_f_4 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_4 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_4 = { marry = scope:tower_match_m_4 }
+   
+  }
+  if = { limit = { scope:tower_match_f_4 ?= { is_spouse_of = scope:tower_match_m_4 } } scope:tower_match_f_4 = { add_character_flag = iaf_tower_union_4 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_4 = { add_character_flag = iaf_tower_union_4 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8155.1.1 current_date < 8182.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8157.1.1 current_date < 8182.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Jon ID = IAF_Tower_Jon SCOPE = tower_match_f_5 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Alicent_Penrose ID = IAF_Tower_Alicent_Penrose SCOPE = tower_match_m_5 }
   scope:tower_match_f_5 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_5 } }
   scope:tower_match_m_5 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_5 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_5 MOTHER = scope:tower_match_m_5 WEDDING = 8165.1.1 DONE = iaf_tower_union_5 }
+  if = {
+   limit = { current_date >= 8165.1.1 scope:tower_match_f_5 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_5 } } scope:tower_match_m_5 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_5 } } scope:tower_match_f_5 = { is_adult = yes } scope:tower_match_m_5 = { is_adult = yes } }
+   scope:tower_match_f_5 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_5 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_5 = { marry = scope:tower_match_m_5 }
+   
+  }
+  if = { limit = { scope:tower_match_f_5 ?= { is_spouse_of = scope:tower_match_m_5 } } scope:tower_match_f_5 = { add_character_flag = iaf_tower_union_5 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_5 = { add_character_flag = iaf_tower_union_5 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8186.1.1 current_date < 8199.1.1 }
@@ -989,7 +1037,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Lily_Stokeworth ID = IAF_Tower_Lily_Stokeworth SCOPE = tower_match_m_6 }
   scope:tower_match_f_6 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_6 } }
   scope:tower_match_m_6 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_6 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_6 MOTHER = scope:tower_match_m_6 WEDDING = 8194.1.1 DONE = iaf_tower_union_6 }
+  if = {
+   limit = { current_date >= 8194.1.1 scope:tower_match_f_6 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_6 } } scope:tower_match_m_6 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_6 } } scope:tower_match_f_6 = { is_adult = yes } scope:tower_match_m_6 = { is_adult = yes } }
+   scope:tower_match_f_6 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_6 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_6 = { marry = scope:tower_match_m_6 }
+   
+  }
+  if = { limit = { scope:tower_match_f_6 ?= { is_spouse_of = scope:tower_match_m_6 } } scope:tower_match_f_6 = { add_character_flag = iaf_tower_union_6 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_6 = { add_character_flag = iaf_tower_union_6 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8176.1.1 current_date < 8194.1.1 }
@@ -997,23 +1052,44 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Candel ID = IAF_Tower_Candel SCOPE = tower_match_m_7 }
   scope:tower_match_f_7 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_7 } }
   scope:tower_match_m_7 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_7 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_7 MOTHER = scope:tower_match_m_7 WEDDING = 8187.1.1 DONE = iaf_tower_union_7 }
+  if = {
+   limit = { current_date >= 8187.1.1 scope:tower_match_f_7 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_7 } } scope:tower_match_m_7 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_7 } } scope:tower_match_f_7 = { is_adult = yes } scope:tower_match_m_7 = { is_adult = yes } }
+   scope:tower_match_f_7 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_7 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_7 = { marry = scope:tower_match_m_7 }
+   
+  }
+  if = { limit = { scope:tower_match_f_7 ?= { is_spouse_of = scope:tower_match_m_7 } } scope:tower_match_f_7 = { add_character_flag = iaf_tower_union_7 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_7 = { add_character_flag = iaf_tower_union_7 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8178.1.1 current_date < 8193.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8180.1.1 current_date < 8193.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Garth_Caswell ID = IAF_Tower_Garth_Caswell SCOPE = tower_match_f_8 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Samantha ID = IAF_Tower_Samantha SCOPE = tower_match_m_8 }
   scope:tower_match_f_8 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_8 } }
   scope:tower_match_m_8 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_8 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_8 MOTHER = scope:tower_match_m_8 WEDDING = 8188.1.1 DONE = iaf_tower_union_8 }
+  if = {
+   limit = { current_date >= 8188.1.1 scope:tower_match_f_8 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_8 } } scope:tower_match_m_8 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_8 } } scope:tower_match_f_8 = { is_adult = yes } scope:tower_match_m_8 = { is_adult = yes } }
+   scope:tower_match_f_8 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_8 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_8 = { marry = scope:tower_match_m_8 }
+   
+  }
+  if = { limit = { scope:tower_match_f_8 ?= { is_spouse_of = scope:tower_match_m_8 } } scope:tower_match_f_8 = { add_character_flag = iaf_tower_union_8 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_8 = { add_character_flag = iaf_tower_union_8 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8186.1.1 current_date < 8208.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8183.1.1 current_date < 8208.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Robert ID = IAF_Tower_Robert SCOPE = tower_match_f_9 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Rohanne_Hewett ID = IAF_Tower_Rohanne_Hewett SCOPE = tower_match_m_9 }
   scope:tower_match_f_9 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_9 } }
   scope:tower_match_m_9 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_9 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_9 MOTHER = scope:tower_match_m_9 WEDDING = 8196.1.1 DONE = iaf_tower_union_9 }
+  if = {
+   limit = { current_date >= 8196.1.1 scope:tower_match_f_9 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_9 } } scope:tower_match_m_9 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_9 } } scope:tower_match_f_9 = { is_adult = yes } scope:tower_match_m_9 = { is_adult = yes } }
+   scope:tower_match_f_9 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_9 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_9 = { marry = scope:tower_match_m_9 }
+   
+  }
+  if = { limit = { scope:tower_match_f_9 ?= { is_spouse_of = scope:tower_match_m_9 } } scope:tower_match_f_9 = { add_character_flag = iaf_tower_union_9 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_9 = { add_character_flag = iaf_tower_union_9 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8186.1.1 current_date < 8201.1.1 }
@@ -1021,18 +1097,27 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Rhaella ID = IAF_Tower_Rhaella SCOPE = tower_match_m_10 }
   scope:tower_match_f_10 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_10 } }
   scope:tower_match_m_10 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_10 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_10 MOTHER = scope:tower_match_m_10 WEDDING = 8196.1.1 DONE = iaf_tower_union_10 }
+  if = {
+   limit = { current_date >= 8196.1.1 scope:tower_match_f_10 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_10 } } scope:tower_match_m_10 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_10 } } scope:tower_match_f_10 = { is_adult = yes } scope:tower_match_m_10 = { is_adult = yes } }
+   scope:tower_match_f_10 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_10 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_10 = { marry = scope:tower_match_m_10 }
+   
+  }
+  if = { limit = { scope:tower_match_f_10 ?= { is_spouse_of = scope:tower_match_m_10 } } scope:tower_match_f_10 = { add_character_flag = iaf_tower_union_10 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_10 = { add_character_flag = iaf_tower_union_10 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8212.1.1 current_date < 8223.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8204.1.1 current_date < 8223.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Gerold_Tarly ID = IAF_Tower_Gerold_Tarly SCOPE = tower_match_f_12 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Jenny ID = IAF_Tower_Jenny SCOPE = tower_match_m_12 }
   scope:tower_match_f_12 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_12 } }
   scope:tower_match_m_12 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_12 } }
   if = {
-   limit = { current_date >= 8218.1.1 scope:tower_match_f_12 ?= { is_alive = yes is_adult = yes is_married = no } scope:tower_match_m_12 ?= { is_alive = yes is_adult = yes is_married = no } }
-   scope:tower_match_f_12 = { iaf_lineage_release_partner_effect = yes marry_matrilineal = scope:tower_match_m_12 }
+   limit = { current_date >= 8218.1.1 scope:tower_match_f_12 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_12 } } scope:tower_match_m_12 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_12 } } scope:tower_match_f_12 = { is_adult = yes } scope:tower_match_m_12 = { is_adult = yes } }
+   scope:tower_match_f_12 = { iaf_lineage_release_partner_effect = yes }
    scope:tower_match_m_12 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_12 = { marry_matrilineal = scope:tower_match_m_12 }
+   
   }
   if = { limit = { scope:tower_match_f_12 ?= { is_spouse_of = scope:tower_match_m_12 } } scope:tower_match_f_12 = { add_character_flag = iaf_tower_union_12 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_12 = { add_character_flag = iaf_tower_union_12 iaf_lineage_release_partner_effect = yes } }
  }
@@ -1042,15 +1127,29 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Myranda_Crakehall ID = IAF_Tower_Myranda_Crakehall SCOPE = tower_match_m_13 }
   scope:tower_match_f_13 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_13 } }
   scope:tower_match_m_13 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_13 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_13 MOTHER = scope:tower_match_m_13 WEDDING = 8237.1.1 DONE = iaf_tower_union_13 }
+  if = {
+   limit = { current_date >= 8238.1.1 scope:tower_match_f_13 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_13 } } scope:tower_match_m_13 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_13 } } scope:tower_match_f_13 = { is_adult = yes } scope:tower_match_m_13 = { is_adult = yes } }
+   scope:tower_match_f_13 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_13 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_13 = { marry = scope:tower_match_m_13 }
+   
+  }
+  if = { limit = { scope:tower_match_f_13 ?= { is_spouse_of = scope:tower_match_m_13 } } scope:tower_match_f_13 = { add_character_flag = iaf_tower_union_13 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_13 = { add_character_flag = iaf_tower_union_13 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8258.1.1 current_date < 8275.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8253.1.1 current_date < 8275.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Valerion ID = IAF_Tower_Valerion SCOPE = tower_match_f_14 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Alys_Stark ID = IAF_Tower_Alys_Stark SCOPE = tower_match_m_14 }
   scope:tower_match_f_14 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_14 } }
   scope:tower_match_m_14 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_14 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_14 MOTHER = scope:tower_match_m_14 WEDDING = 8266.1.1 DONE = iaf_tower_union_14 }
+  if = {
+   limit = { current_date >= 8266.1.1 scope:tower_match_f_14 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_14 } } scope:tower_match_m_14 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_14 } } scope:tower_match_f_14 = { is_adult = yes } scope:tower_match_m_14 = { is_adult = yes } }
+   scope:tower_match_f_14 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_14 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_14 = { marry = scope:tower_match_m_14 }
+   
+  }
+  if = { limit = { scope:tower_match_f_14 ?= { is_spouse_of = scope:tower_match_m_14 } } scope:tower_match_f_14 = { add_character_flag = iaf_tower_union_14 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_14 = { add_character_flag = iaf_tower_union_14 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8232.1.1 current_date < 8260.1.1 }
@@ -1058,7 +1157,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Malia_Tyrell ID = IAF_Tower_Malia_Tyrell SCOPE = tower_match_m_15 }
   scope:tower_match_f_15 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_15 } }
   scope:tower_match_m_15 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_15 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_15 MOTHER = scope:tower_match_m_15 WEDDING = 8239.1.1 DONE = iaf_tower_union_15 }
+  if = {
+   limit = { current_date >= 8239.1.1 scope:tower_match_f_15 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_15 } } scope:tower_match_m_15 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_15 } } scope:tower_match_f_15 = { is_adult = yes } scope:tower_match_m_15 = { is_adult = yes } }
+   scope:tower_match_f_15 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_15 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_15 = { marry = scope:tower_match_m_15 }
+   
+  }
+  if = { limit = { scope:tower_match_f_15 ?= { is_spouse_of = scope:tower_match_m_15 } } scope:tower_match_f_15 = { add_character_flag = iaf_tower_union_15 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_15 = { add_character_flag = iaf_tower_union_15 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8252.1.1 current_date < 8268.1.1 }
@@ -1066,7 +1172,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Sabitha_Piper ID = IAF_Tower_Sabitha_Piper SCOPE = tower_match_m_16 }
   scope:tower_match_f_16 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_16 } }
   scope:tower_match_m_16 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_16 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_16 MOTHER = scope:tower_match_m_16 WEDDING = 8260.1.1 DONE = iaf_tower_union_16 }
+  if = {
+   limit = { current_date >= 8260.1.1 scope:tower_match_f_16 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_16 } } scope:tower_match_m_16 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_16 } } scope:tower_match_f_16 = { is_adult = yes } scope:tower_match_m_16 = { is_adult = yes } }
+   scope:tower_match_f_16 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_16 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_16 = { marry = scope:tower_match_m_16 }
+   
+  }
+  if = { limit = { scope:tower_match_f_16 ?= { is_spouse_of = scope:tower_match_m_16 } } scope:tower_match_f_16 = { add_character_flag = iaf_tower_union_16 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_16 = { add_character_flag = iaf_tower_union_16 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8254.1.1 current_date < 8275.1.1 }
@@ -1074,7 +1187,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Alysanne_Vance ID = IAF_Tower_Alysanne_Vance SCOPE = tower_match_m_17 }
   scope:tower_match_f_17 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_17 } }
   scope:tower_match_m_17 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_17 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_17 MOTHER = scope:tower_match_m_17 WEDDING = 8262.1.1 DONE = iaf_tower_union_17 }
+  if = {
+   limit = { current_date >= 8262.1.1 scope:tower_match_f_17 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_17 } } scope:tower_match_m_17 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_17 } } scope:tower_match_f_17 = { is_adult = yes } scope:tower_match_m_17 = { is_adult = yes } }
+   scope:tower_match_f_17 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_17 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_17 = { marry = scope:tower_match_m_17 }
+   
+  }
+  if = { limit = { scope:tower_match_f_17 ?= { is_spouse_of = scope:tower_match_m_17 } } scope:tower_match_f_17 = { add_character_flag = iaf_tower_union_17 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_17 = { add_character_flag = iaf_tower_union_17 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8256.1.1 current_date < 8271.1.1 }
@@ -1082,15 +1202,29 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Martha ID = IAF_Tower_Martha SCOPE = tower_match_m_18 }
   scope:tower_match_f_18 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_18 } }
   scope:tower_match_m_18 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_18 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_18 MOTHER = scope:tower_match_m_18 WEDDING = 8266.1.1 DONE = iaf_tower_union_18 }
+  if = {
+   limit = { current_date >= 8266.1.1 scope:tower_match_f_18 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_18 } } scope:tower_match_m_18 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_18 } } scope:tower_match_f_18 = { is_adult = yes } scope:tower_match_m_18 = { is_adult = yes } }
+   scope:tower_match_f_18 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_18 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_18 = { marry = scope:tower_match_m_18 }
+   
+  }
+  if = { limit = { scope:tower_match_f_18 ?= { is_spouse_of = scope:tower_match_m_18 } } scope:tower_match_f_18 = { add_character_flag = iaf_tower_union_18 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_18 = { add_character_flag = iaf_tower_union_18 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
-  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8258.1.1 current_date < 8273.1.1 }
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8260.1.1 current_date < 8273.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Horas ID = IAF_Tower_Horas SCOPE = tower_match_f_19 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Ellyn_Rosby ID = IAF_Tower_Ellyn_Rosby SCOPE = tower_match_m_19 }
   scope:tower_match_f_19 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_19 } }
   scope:tower_match_m_19 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_19 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_19 MOTHER = scope:tower_match_m_19 WEDDING = 8268.1.1 DONE = iaf_tower_union_19 }
+  if = {
+   limit = { current_date >= 8268.1.1 scope:tower_match_f_19 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_19 } } scope:tower_match_m_19 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_19 } } scope:tower_match_f_19 = { is_adult = yes } scope:tower_match_m_19 = { is_adult = yes } }
+   scope:tower_match_f_19 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_19 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_19 = { marry = scope:tower_match_m_19 }
+   
+  }
+  if = { limit = { scope:tower_match_f_19 ?= { is_spouse_of = scope:tower_match_m_19 } } scope:tower_match_f_19 = { add_character_flag = iaf_tower_union_19 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_19 = { add_character_flag = iaf_tower_union_19 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8262.1.1 current_date < 8277.1.1 }
@@ -1098,7 +1232,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Elenei ID = IAF_Tower_Elenei SCOPE = tower_match_m_20 }
   scope:tower_match_f_20 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_20 } }
   scope:tower_match_m_20 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_20 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_20 MOTHER = scope:tower_match_m_20 WEDDING = 8272.1.1 DONE = iaf_tower_union_20 }
+  if = {
+   limit = { current_date >= 8272.1.1 scope:tower_match_f_20 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_20 } } scope:tower_match_m_20 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_20 } } scope:tower_match_f_20 = { is_adult = yes } scope:tower_match_m_20 = { is_adult = yes } }
+   scope:tower_match_f_20 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_20 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_20 = { marry = scope:tower_match_m_20 }
+   
+  }
+  if = { limit = { scope:tower_match_f_20 ?= { is_spouse_of = scope:tower_match_m_20 } } scope:tower_match_f_20 = { add_character_flag = iaf_tower_union_20 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_20 = { add_character_flag = iaf_tower_union_20 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8266.1.1 current_date < 8281.1.1 }
@@ -1106,7 +1247,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Catelyn ID = IAF_Tower_Catelyn SCOPE = tower_match_m_21 }
   scope:tower_match_f_21 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_21 } }
   scope:tower_match_m_21 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_21 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_21 MOTHER = scope:tower_match_m_21 WEDDING = 8276.1.1 DONE = iaf_tower_union_21 }
+  if = {
+   limit = { current_date >= 8276.1.1 scope:tower_match_f_21 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_21 } } scope:tower_match_m_21 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_21 } } scope:tower_match_f_21 = { is_adult = yes } scope:tower_match_m_21 = { is_adult = yes } }
+   scope:tower_match_f_21 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_21 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_21 = { marry = scope:tower_match_m_21 }
+   
+  }
+  if = { limit = { scope:tower_match_f_21 ?= { is_spouse_of = scope:tower_match_m_21 } } scope:tower_match_f_21 = { add_character_flag = iaf_tower_union_21 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_21 = { add_character_flag = iaf_tower_union_21 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8274.1.1 current_date < 8287.1.1 }
@@ -1114,7 +1262,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Olene ID = IAF_Tower_Olene SCOPE = tower_match_m_22 }
   scope:tower_match_f_22 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_22 } }
   scope:tower_match_m_22 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_22 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_22 MOTHER = scope:tower_match_m_22 WEDDING = 8282.1.1 DONE = iaf_tower_union_22 }
+  if = {
+   limit = { current_date >= 8282.1.1 scope:tower_match_f_22 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_22 } } scope:tower_match_m_22 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_22 } } scope:tower_match_f_22 = { is_adult = yes } scope:tower_match_m_22 = { is_adult = yes } }
+   scope:tower_match_f_22 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_22 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_22 = { marry = scope:tower_match_m_22 }
+   
+  }
+  if = { limit = { scope:tower_match_f_22 ?= { is_spouse_of = scope:tower_match_m_22 } } scope:tower_match_f_22 = { add_character_flag = iaf_tower_union_22 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_22 = { add_character_flag = iaf_tower_union_22 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8276.1.1 current_date < 8289.1.1 }
@@ -1122,7 +1277,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Priscella ID = IAF_Tower_Priscella SCOPE = tower_match_m_23 }
   scope:tower_match_f_23 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_23 } }
   scope:tower_match_m_23 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_23 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_23 MOTHER = scope:tower_match_m_23 WEDDING = 8284.1.1 DONE = iaf_tower_union_23 }
+  if = {
+   limit = { current_date >= 8284.1.1 scope:tower_match_f_23 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_23 } } scope:tower_match_m_23 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_23 } } scope:tower_match_f_23 = { is_adult = yes } scope:tower_match_m_23 = { is_adult = yes } }
+   scope:tower_match_f_23 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_23 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_23 = { marry = scope:tower_match_m_23 }
+   
+  }
+  if = { limit = { scope:tower_match_f_23 ?= { is_spouse_of = scope:tower_match_m_23 } } scope:tower_match_f_23 = { add_character_flag = iaf_tower_union_23 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_23 = { add_character_flag = iaf_tower_union_23 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8273.1.1 current_date < 8286.1.1 }
@@ -1130,7 +1292,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Samantha_Eldon ID = IAF_Tower_Samantha_Eldon SCOPE = tower_match_m_24 }
   scope:tower_match_f_24 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_24 } }
   scope:tower_match_m_24 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_24 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_24 MOTHER = scope:tower_match_m_24 WEDDING = 8281.1.1 DONE = iaf_tower_union_24 }
+  if = {
+   limit = { current_date >= 8281.1.1 scope:tower_match_f_24 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_24 } } scope:tower_match_m_24 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_24 } } scope:tower_match_f_24 = { is_adult = yes } scope:tower_match_m_24 = { is_adult = yes } }
+   scope:tower_match_f_24 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_24 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_24 = { marry = scope:tower_match_m_24 }
+   
+  }
+  if = { limit = { scope:tower_match_f_24 ?= { is_spouse_of = scope:tower_match_m_24 } } scope:tower_match_f_24 = { add_character_flag = iaf_tower_union_24 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_24 = { add_character_flag = iaf_tower_union_24 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8275.1.1 current_date < 8288.1.1 }
@@ -1138,7 +1307,14 @@ iaf_tower_marriages_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Lyra_Eldon ID = IAF_Tower_Lyra_Eldon SCOPE = tower_match_m_25 }
   scope:tower_match_f_25 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_25 } }
   scope:tower_match_m_25 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_25 } }
-  iaf_lineage_marriage_effect = { FATHER = scope:tower_match_f_25 MOTHER = scope:tower_match_m_25 WEDDING = 8283.1.1 DONE = iaf_tower_union_25 }
+  if = {
+   limit = { current_date >= 8283.1.1 scope:tower_match_f_25 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_25 } } scope:tower_match_m_25 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_25 } } scope:tower_match_f_25 = { is_adult = yes } scope:tower_match_m_25 = { is_adult = yes } }
+   scope:tower_match_f_25 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_25 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_25 = { marry = scope:tower_match_m_25 }
+   
+  }
+  if = { limit = { scope:tower_match_f_25 ?= { is_spouse_of = scope:tower_match_m_25 } } scope:tower_match_f_25 = { add_character_flag = iaf_tower_union_25 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_25 = { add_character_flag = iaf_tower_union_25 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8277.1.1 current_date < 8286.1.1 }
@@ -1147,10 +1323,13 @@ iaf_tower_marriages_effect = {
   scope:tower_match_f_26 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_26 } }
   scope:tower_match_m_26 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_26 } }
   if = {
-   limit = { current_date >= 8283.1.1 scope:tower_match_f_26 ?= { is_alive = yes is_married = no is_betrothed = no } scope:tower_match_m_26 ?= { is_alive = yes is_married = no is_betrothed = no } OR = { scope:tower_match_f_26 = { is_adult = no } scope:tower_match_m_26 = { is_adult = no } } }
-   scope:tower_match_f_26 = { iaf_lineage_release_partner_effect = yes create_betrothal = scope:tower_match_m_26 add_character_flag = iaf_tower_union_26 }
-   scope:tower_match_m_26 = { iaf_lineage_release_partner_effect = yes add_character_flag = iaf_tower_union_26 }
+   limit = { current_date >= 8282.1.1 scope:tower_match_f_26 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_26 } } scope:tower_match_m_26 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_26 } } OR = { scope:tower_match_f_26 = { is_adult = no } scope:tower_match_m_26 = { is_adult = no } } }
+   scope:tower_match_f_26 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_26 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_26 = { create_betrothal = scope:tower_match_m_26 }
+   scope:tower_match_f_26 = { add_character_flag = iaf_tower_union_26 } scope:tower_match_m_26 = { add_character_flag = iaf_tower_union_26 }
   }
+  if = { limit = { scope:tower_match_f_26 ?= { is_spouse_of = scope:tower_match_m_26 } } scope:tower_match_f_26 = { add_character_flag = iaf_tower_union_26 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_26 = { add_character_flag = iaf_tower_union_26 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8279.1.1 current_date < 8286.1.1 }
@@ -1159,10 +1338,13 @@ iaf_tower_marriages_effect = {
   scope:tower_match_f_27 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_27 } }
   scope:tower_match_m_27 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_27 } }
   if = {
-   limit = { current_date >= 8283.1.1 scope:tower_match_f_27 ?= { is_alive = yes is_married = no is_betrothed = no } scope:tower_match_m_27 ?= { is_alive = yes is_married = no is_betrothed = no } OR = { scope:tower_match_f_27 = { is_adult = no } scope:tower_match_m_27 = { is_adult = no } } }
-   scope:tower_match_f_27 = { iaf_lineage_release_partner_effect = yes create_betrothal = scope:tower_match_m_27 add_character_flag = iaf_tower_union_27 }
-   scope:tower_match_m_27 = { iaf_lineage_release_partner_effect = yes add_character_flag = iaf_tower_union_27 }
+   limit = { current_date >= 8283.1.1 scope:tower_match_f_27 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_27 } } scope:tower_match_m_27 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_27 } } OR = { scope:tower_match_f_27 = { is_adult = no } scope:tower_match_m_27 = { is_adult = no } } }
+   scope:tower_match_f_27 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_27 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_27 = { create_betrothal = scope:tower_match_m_27 }
+   scope:tower_match_f_27 = { add_character_flag = iaf_tower_union_27 } scope:tower_match_m_27 = { add_character_flag = iaf_tower_union_27 }
   }
+  if = { limit = { scope:tower_match_f_27 ?= { is_spouse_of = scope:tower_match_m_27 } } scope:tower_match_f_27 = { add_character_flag = iaf_tower_union_27 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_27 = { add_character_flag = iaf_tower_union_27 iaf_lineage_release_partner_effect = yes } }
  }
  if = {
   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8281.1.1 current_date < 8286.1.1 }
@@ -1171,10 +1353,13 @@ iaf_tower_marriages_effect = {
   scope:tower_match_f_28 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_28 } }
   scope:tower_match_m_28 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_tower_union_28 } }
   if = {
-   limit = { current_date >= 8284.1.1 scope:tower_match_f_28 ?= { is_alive = yes is_married = no is_betrothed = no } scope:tower_match_m_28 ?= { is_alive = yes is_married = no is_betrothed = no } OR = { scope:tower_match_f_28 = { is_adult = no } scope:tower_match_m_28 = { is_adult = no } } }
-   scope:tower_match_f_28 = { iaf_lineage_release_partner_effect = yes create_betrothal = scope:tower_match_m_28 add_character_flag = iaf_tower_union_28 }
-   scope:tower_match_m_28 = { iaf_lineage_release_partner_effect = yes add_character_flag = iaf_tower_union_28 }
+   limit = { current_date >= 8284.1.1 scope:tower_match_f_28 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_28 } } scope:tower_match_m_28 ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = iaf_tower_union_28 } } OR = { scope:tower_match_f_28 = { is_adult = no } scope:tower_match_m_28 = { is_adult = no } } }
+   scope:tower_match_f_28 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_m_28 = { iaf_lineage_release_partner_effect = yes }
+   scope:tower_match_f_28 = { create_betrothal = scope:tower_match_m_28 }
+   scope:tower_match_f_28 = { add_character_flag = iaf_tower_union_28 } scope:tower_match_m_28 = { add_character_flag = iaf_tower_union_28 }
   }
+  if = { limit = { scope:tower_match_f_28 ?= { is_spouse_of = scope:tower_match_m_28 } } scope:tower_match_f_28 = { add_character_flag = iaf_tower_union_28 iaf_lineage_release_partner_effect = yes } scope:tower_match_m_28 = { add_character_flag = iaf_tower_union_28 iaf_lineage_release_partner_effect = yes } }
  }
 }
 iaf_tower_start_stories_effect = {
@@ -1199,7 +1384,7 @@ iaf_tower_start_stories_effect = {
   }
  }
  if = {
-  limit = { current_date >= 8169.1.1 current_date < 8173.1.1 }
+  limit = { current_date >= 8169.1.1 current_date < 8176.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Marwyn ID = IAF_Tower_Marwyn SCOPE = tower_story_3_f }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Maia_Celtigar ID = IAF_Tower_Maia_Celtigar SCOPE = tower_story_3_m }
   scope:tower_story_3_f ?= {
@@ -1229,7 +1414,7 @@ iaf_tower_start_stories_effect = {
   }
  }
  if = {
-  limit = { current_date >= 8190.1.1 current_date < 8194.1.1 }
+  limit = { current_date >= 8187.1.1 current_date < 8194.1.1 }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Harlan_Tarly ID = IAF_Tower_Harlan_Tarly SCOPE = tower_story_7_f }
   agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tower_Candel ID = IAF_Tower_Candel SCOPE = tower_story_7_m }
   scope:tower_story_7_f ?= {
