@@ -289,17 +289,6 @@ segrellion_apply_alison_canon_history_effect = {
 		if = { limit = { NOT = { has_trait = gregarious } } add_trait = gregarious }
 	}
 
-	# Alison is Alex's bastard from birth. Ormund Hightower
-	# legitimizes her in 128 AC, so every earlier start must
-	# visibly retain the Bastard trait.
-	if = {
-		limit = { game_start_date >= 8128.1.1 NOT = { has_character_flag = segrellion_alex_dynamic_bastard } NOT = { has_character_flag = segrellion_alex_alison_historical_legitimation_applied } }
-		add_character_flag = segrellion_alex_alison_historical_legitimation_applied
-		if = { limit = { has_trait = bastard } remove_trait = bastard }
-		if = { limit = { NOT = { has_trait = legitimized_bastard } } add_trait = legitimized_bastard }
-		agot_remove_bastard_nickname_effect = yes
-	}
-
 	if = {
 		limit = { current_date >= 8131.1.1 }
 		if = { limit = { has_trait = curious } remove_trait = curious }
@@ -342,7 +331,7 @@ segrellion_apply_alison_canon_history_effect = {
 		add_character_flag = segrellion_alison_claimed_sheepstealer
 	}
 
-	segrellion_preserve_alex_child_bastard_status_effect = yes
+	segrellion_alison_permanent_bastard_effect = yes
 }
 
 
@@ -625,7 +614,7 @@ segrellion_alex_bastard_conception_effect = {
 # Public acknowledgement is not legitimation. Preserve an existing legitimate status.
 segrellion_reveal_alex_bastard_effect = {
 	if = {
-		limit = { character:Segrellion_1 ?= { exists = yes } }
+		limit = { exists = character:Segrellion_1 }
 		set_father = character:Segrellion_1
 		set_real_father = character:Segrellion_1
 		if = {
@@ -636,57 +625,57 @@ segrellion_reveal_alex_bastard_effect = {
 		set_house = house:house_Segrellion
 		add_character_flag = segrellion_alex_bastard_public
 		if = { limit = { NOT = { has_trait = legitimized_bastard } } add_trait = bastard }
+		if = { limit = { OR = { this = character:Segrellion_Alison_Hightower has_character_flag = is_Segrellion_Alison_Hightower } } segrellion_alison_permanent_bastard_effect = yes }
 	}
 }
 
 # Each recipient receives one letter per living child; a later ruler switch also works.
-segrellion_alex_bastard_letters_effect = {
+# Historical IDs first; runtime children use their persisted scope.
+segrellion_resolve_alex_child_effect = {
+	if = { limit = { character:$ID$ ?= { is_alive = yes } } character:$ID$ = { save_scope_as = $SCOPE$ } }
+	else_if = { limit = { exists = global_var:$VAR$ } global_var:$VAR$ = { if = { limit = { is_alive = yes } save_scope_as = $SCOPE$ } } }
+	else = { agot_canon_children_get_character_scope_effect = { TARGET = character:$ID$ ID = $ID$ SCOPE = $SCOPE$ } }
+}
+segrellion_alison_permanent_bastard_effect = {
+	if = { limit = { has_trait = legitimized_bastard } remove_trait = legitimized_bastard }
+	if = { limit = { NOT = { has_trait = bastard } } add_trait = bastard }
+	make_trait_active = bastard
+}
+segrellion_alex_bastard_recipient_effect = {
 	if = {
-		limit = { current_date >= 8114.1.1 }
-		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_12 ID = Segrellion_12 SCOPE = segrellion_letter_aeryn }
-		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_Alison_Hightower ID = Segrellion_Alison_Hightower SCOPE = segrellion_letter_alison }
+		limit = { is_alive = yes is_ai = no is_adult = yes }
+		segrellion_resolve_alex_child_effect = { ID = Segrellion_Alison_Hightower VAR = segrellion_runtime_alison SCOPE = iaf_letter_alison }
+		segrellion_resolve_alex_child_effect = { ID = Segrellion_Benjen_Snow VAR = segrellion_runtime_benjen SCOPE = iaf_letter_benjen }
 		if = {
-			limit = { scope:segrellion_letter_alison ?= { is_alive = yes } character:Segrellion_1 ?= { exists = yes } }
-			character:Segrellion_1 ?= {
-				if = {
-					limit = { is_alive = yes is_ai = no NOT = { has_character_flag = segrellion_alex_letter_alison } }
-					add_character_flag = segrellion_alex_letter_alison
-					trigger_event = segrellion_bastards.0001
-				}
-			}
-			scope:segrellion_letter_aeryn ?= {
-				if = {
-					limit = { is_alive = yes is_ai = no NOT = { has_character_flag = segrellion_aeryn_letter_alison } }
-					add_character_flag = segrellion_aeryn_letter_alison
-					trigger_event = segrellion_bastards.0003
-				}
-				else_if = {
-					limit = { is_alive = yes is_ai = yes current_date >= 8155.1.1 NOT = { has_character_flag = segrellion_aeryn_letter_alison } scope:segrellion_letter_alison ?= { NOT = { has_character_flag = segrellion_alex_bastard_public } } }
-					scope:segrellion_letter_alison = { segrellion_reveal_alex_bastard_effect = yes }
-				}
-			}
+			limit = { scope:iaf_letter_alison ?= { is_alive = yes } NOT = { has_character_flag = segrellion_alison_letter_seen_v2 } NOT = { has_character_flag = segrellion_alison_letter_queued_v2 } }
+			add_character_flag = { flag = segrellion_alison_letter_queued_v2 days = 30 }
+			if = { limit = { this = character:Segrellion_1 } trigger_event = { id = segrellion_bastards.0001 days = 8 } }
+			else = { trigger_event = { id = segrellion_bastards.0003 days = 8 } }
 		}
-		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_Benjen_Snow ID = Segrellion_Benjen_Snow SCOPE = segrellion_letter_benjen }
 		if = {
-			limit = { scope:segrellion_letter_benjen ?= { is_alive = yes } character:Segrellion_1 ?= { exists = yes } }
-			character:Segrellion_1 ?= {
-				if = {
-					limit = { is_alive = yes is_ai = no NOT = { has_character_flag = segrellion_alex_letter_benjen } }
-					add_character_flag = segrellion_alex_letter_benjen
-					trigger_event = segrellion_bastards.0002
-				}
-			}
-			scope:segrellion_letter_aeryn ?= {
-				if = {
-					limit = { is_alive = yes is_ai = no NOT = { has_character_flag = segrellion_aeryn_letter_benjen } }
-					add_character_flag = segrellion_aeryn_letter_benjen
-					trigger_event = segrellion_bastards.0004
-				}
-				else_if = {
-					limit = { is_alive = yes is_ai = yes current_date >= 8155.1.1 NOT = { has_character_flag = segrellion_aeryn_letter_benjen } scope:segrellion_letter_benjen ?= { NOT = { has_character_flag = segrellion_alex_bastard_public } } }
-					scope:segrellion_letter_benjen = { segrellion_reveal_alex_bastard_effect = yes }
-				}
-			}
+			limit = { scope:iaf_letter_benjen ?= { is_alive = yes } NOT = { has_character_flag = segrellion_benjen_letter_seen_v2 } NOT = { has_character_flag = segrellion_benjen_letter_queued_v2 } }
+			add_character_flag = { flag = segrellion_benjen_letter_queued_v2 days = 30 }
+			if = { limit = { this = character:Segrellion_1 } trigger_event = { id = segrellion_bastards.0002 days = 14 } }
+			else = { trigger_event = { id = segrellion_bastards.0004 days = 14 } }
 		}
+	}
+}
+segrellion_alex_bastard_letters_effect = {
+	character:Segrellion_1 ?= { segrellion_alex_bastard_recipient_effect = yes }
+	character:Segrellion_12 ?= { segrellion_alex_bastard_recipient_effect = yes }
+	# Preserve canon for AI runs, but never override a player's decision.
+	if = {
+		limit = { current_date >= 8155.1.1 character:Segrellion_12 ?= { is_alive = yes is_ai = yes } }
+		segrellion_resolve_alex_child_effect = { ID = Segrellion_Alison_Hightower VAR = segrellion_runtime_alison SCOPE = iaf_ai_alison }
+		segrellion_resolve_alex_child_effect = { ID = Segrellion_Benjen_Snow VAR = segrellion_runtime_benjen SCOPE = iaf_ai_benjen }
+		if = { limit = { character:Segrellion_12 ?= { NOT = { has_character_flag = segrellion_alison_letter_seen_v2 } } scope:iaf_ai_alison ?= { is_alive = yes NOT = { has_character_flag = segrellion_alex_bastard_public } } } scope:iaf_ai_alison = { segrellion_reveal_alex_bastard_effect = yes } }
+		if = { limit = { character:Segrellion_12 ?= { NOT = { has_character_flag = segrellion_benjen_letter_seen_v2 } } scope:iaf_ai_benjen ?= { is_alive = yes NOT = { has_character_flag = segrellion_alex_bastard_public } } } scope:iaf_ai_benjen = { segrellion_reveal_alex_bastard_effect = yes } }
+	}
+}
+segrellion_prepare_parentage_secret_effect = {
+	if = {
+		limit = { is_alive = yes NOT = { has_character_flag = segrellion_alex_bastard_public } }
+		if = { limit = { NOT = { any_secret = { type = secret_segrellion_hidden_parentage } } } add_secret = { type = secret_segrellion_hidden_parentage } }
+		random_secret = { type = secret_segrellion_hidden_parentage save_scope_as = iaf_parentage_secret }
 	}
 }
