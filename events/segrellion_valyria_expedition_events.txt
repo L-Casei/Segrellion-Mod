@@ -105,6 +105,11 @@ segrellion_valyria_expedition.0004 = {
     # CK3 native level-2 epidemic. No automatic disease on the sponsor.
     province:4373 = { create_epidemic_outbreak = { type = typhus intensity = major } }
     set_global_variable = { name = segrellion_valyria_plague_started value = yes }
+    set_global_variable = { name = segrellion_valyria_plague_sponsor value = root }
+    add_character_flag = { flag = segrellion_valyria_plague_minimum_time days = 120 }
+    trigger_event = { id = segrellion_valyria_expedition.0010 days = 18 }
+    trigger_event = { id = segrellion_valyria_expedition.0011 days = 75 }
+    trigger_event = { id = segrellion_valyria_expedition.0014 days = 120 }
     trigger_event = { id = segrellion_valyria_expedition.0005 days = 10 }
     remove_character_flag = segrellion_valyria_expedition_active
  global_var:segrellion_valyria_explorer ?= { remove_character_flag = segrellion_valyria_explorer_sent }
@@ -126,20 +131,11 @@ segrellion_valyria_expedition.0005 = {
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  override_background = { reference = segrellion_the_beacon_inside_event_background }
  left_portrait = { character = root animation = thinking }
- option = { name = segrellion_valyria_expedition.0005.a trigger = { gold >= 100 } remove_short_term_gold = 100 add_piety = 75 title:c_farring_cross = { add_county_modifier = { modifier = segrellion_valyria_relief years = 2 } } trigger_event = { id = segrellion_valyria_expedition.0006 days = 60 } ai_chance = { base = 80 } }
- option = { name = segrellion_valyria_expedition.0005.b add_prestige = -50 add_stress = 15 trigger_event = { id = segrellion_valyria_expedition.0006 days = 60 } ai_chance = { base = 20 } }
+ option = { name = segrellion_valyria_expedition.0005.a trigger = { gold >= 100 } remove_short_term_gold = 100 add_piety = 75 title:c_farring_cross = { add_county_modifier = { modifier = segrellion_valyria_relief years = 2 } } ai_chance = { base = 80 } }
+ option = { name = segrellion_valyria_expedition.0005.b add_prestige = -50 add_stress = 15 ai_chance = { base = 20 } }
 }
-segrellion_valyria_expedition.0006 = {
- type = character_event
- title = segrellion_valyria_expedition.0006.t
- desc = segrellion_valyria_expedition.0006.desc
- theme = dynasty
- override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
- override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
- override_background = { reference = segrellion_the_beacon_throne_room }
- left_portrait = { character = root animation = thinking }
- option = { name = segrellion_valyria_expedition.0006.a add_prestige = 50 add_piety = 25 }
-}
+# Retired premature recovery event (kept for already queued saves).
+segrellion_valyria_expedition.0006 = { type = character_event hidden = yes }
 segrellion_valyria_expedition.0090 = {
  type = character_event
  title = segrellion_valyria_expedition.0090.t
@@ -153,4 +149,136 @@ segrellion_valyria_expedition.0090 = {
  global_var:segrellion_valyria_explorer ?= { remove_character_flag = segrellion_valyria_explorer_sent }
  remove_global_variable = segrellion_valyria_explorer
  remove_global_variable = segrellion_trueflame_expeditioner }
+}
+
+# Eighteen days after the sword reaches the Beacon.
+segrellion_valyria_expedition.0010 = {
+ type = character_event
+ title = segrellion_valyria_expedition.0010.t
+ desc = segrellion_valyria_expedition.0010.desc
+ theme = dynasty
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ right_portrait = scope:trueflame_gift_wife
+ lower_left_portrait = scope:trueflame_gift_son
+ trigger = {
+  is_alive = yes
+  global_var:segrellion_trueflame ?= { artifact_owner = root NOT = { has_variable = segrellion_trueflame_disposition_decided } }
+ }
+ immediate = {
+  primary_spouse ?= { if = { limit = { is_alive = yes is_female = yes } save_scope_as = trueflame_gift_wife } }
+  ordered_child = { limit = { is_alive = yes is_male = yes } order_by = age position = 0 save_scope_as = trueflame_gift_son }
+  global_var:segrellion_trueflame = { set_variable = { name = segrellion_trueflame_disposition_decided value = yes } }
+ }
+ option = {
+  name = segrellion_valyria_expedition.0010.a
+  trigger = { scope:trueflame_gift_wife ?= { is_alive = yes is_spouse_of = root } }
+  segrellion_transfer_trueflame_effect = { NEW_OWNER = scope:trueflame_gift_wife }
+  scope:trueflame_gift_wife = { add_opinion = { target = root modifier = segrellion_trueflame_spouse_gift_opinion } add_character_modifier = { modifier = segrellion_trueflame_beloved_gift years = 10 } }
+  add_prestige = 100
+  ai_chance = { base = 100 }
+ }
+ option = {
+  name = segrellion_valyria_expedition.0010.b
+  trigger = { scope:trueflame_gift_son ?= { is_alive = yes } }
+  segrellion_transfer_trueflame_effect = { NEW_OWNER = scope:trueflame_gift_son }
+  scope:trueflame_gift_son = { add_opinion = { target = root modifier = segrellion_trueflame_son_gift_opinion } }
+  add_prestige = 75
+  ai_chance = { base = 0 modifier = { add = 100 NOT = { scope:trueflame_gift_wife ?= { is_alive = yes is_spouse_of = root } } } }
+ }
+ option = {
+  name = segrellion_valyria_expedition.0010.c
+  ai_chance = { base = 1 modifier = { factor = 0 OR = { scope:trueflame_gift_wife ?= { is_alive = yes is_spouse_of = root } scope:trueflame_gift_son ?= { is_alive = yes } } } }
+ }
+}
+# Daisy's blindness is an irreversible consequence of the imported outbreak.
+segrellion_valyria_expedition.0011 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { has_global_variable = segrellion_valyria_plague_started NOT = { has_global_variable = segrellion_valyria_daisy_resolved } }
+   set_global_variable = { name = segrellion_valyria_daisy_resolved value = yes }
+   if = { limit = { character:Vladwyn_8 ?= { is_alive = yes } } character:Vladwyn_8 = { save_scope_as = valyria_daisy } }
+   else = { agot_canon_children_get_character_scope_effect = { TARGET = character:Vladwyn_8 ID = Vladwyn_8 SCOPE = valyria_daisy } }
+   if = {
+    limit = { scope:valyria_daisy ?= { is_alive = yes } }
+    scope:valyria_daisy = {
+     if = { limit = { NOT = { has_trait = blind } } add_trait = blind }
+     if = { limit = { can_contract_disease_trigger = { DISEASE = typhus } } contract_disease_effect = { DISEASE = typhus TREATMENT_EVENT = yes } }
+     add_character_flag = segrellion_valyria_daisy_blinded
+    }
+    global_var:segrellion_valyria_plague_sponsor ?= {
+     if = {
+      limit = { is_alive = yes }
+      save_scope_as = valyria_plague_lord
+      every_living_character = {
+       limit = { this != scope:valyria_plague_lord OR = { dynasty = dynasty:dynn_Vladwyn this = scope:valyria_daisy.mother this = scope:valyria_daisy.father } }
+       add_opinion = { target = scope:valyria_plague_lord modifier = segrellion_valyria_daisy_family_opinion }
+      }
+      trigger_event = { id = segrellion_valyria_expedition.0013 days = 1 }
+     }
+    }
+    title:c_antlers.holder ?= {
+     if = { limit = { is_alive = yes dynasty = dynasty:dynn_Vladwyn } trigger_event = { id = segrellion_valyria_expedition.0012 days = 1 } }
+    }
+   }
+  }
+ }
+}
+segrellion_valyria_expedition.0012 = {
+ type = character_event
+ title = segrellion_valyria_expedition.0012.t
+ desc = segrellion_valyria_expedition.0012.desc
+ theme = family
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ left_portrait = root
+ right_portrait = scope:valyria_daisy
+ option = { name = segrellion_valyria_expedition.0012.a add_stress = 20 }
+}
+segrellion_valyria_expedition.0013 = {
+ type = character_event
+ title = segrellion_valyria_expedition.0013.t
+ desc = segrellion_valyria_expedition.0013.desc
+ theme = family
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ right_portrait = scope:valyria_daisy
+ option = { name = segrellion_valyria_expedition.0013.a custom_tooltip = segrellion_valyria_daisy_family_tt add_stress = 15 }
+}
+# Poll the native epidemic, not a fictional fixed end date.
+segrellion_valyria_expedition.0014 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { has_global_variable = segrellion_valyria_plague_started NOT = { has_global_variable = segrellion_valyria_plague_aftermath_seen } }
+   if = {
+    limit = { province:4373 = { any_province_epidemic = { outbreak_province = province:4373 } } }
+    trigger_event = { id = segrellion_valyria_expedition.0014 days = 30 }
+   }
+   else = { trigger_event = { id = segrellion_valyria_expedition.0015 days = 7 } }
+  }
+ }
+}
+segrellion_valyria_expedition.0015 = {
+ type = character_event
+ title = segrellion_valyria_expedition.0015.t
+ desc = segrellion_valyria_expedition.0015.desc
+ theme = realm
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ trigger = { is_alive = yes NOT = { has_global_variable = segrellion_valyria_plague_aftermath_seen } }
+ immediate = { set_global_variable = { name = segrellion_valyria_plague_aftermath_seen value = yes } }
+ option = {
+  name = segrellion_valyria_expedition.0015.a
+  add_character_modifier = { modifier = segrellion_valyria_plague_disgrace years = 5 }
+ }
 }
