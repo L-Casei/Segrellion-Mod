@@ -9,6 +9,7 @@ segrellion_white_guard_death = {
  effect = {
   segrellion_white_guard_initialize_effect = yes
   change_global_variable = { name = segrellion_white_guard_fallen add = 1 }
+  add_character_flag = segrellion_white_guard_died_in_service
   if = { limit = { this = global_var:segrellion_white_guard_horn } remove_global_variable = segrellion_white_guard_horn }
   if = { limit = { this = global_var:segrellion_white_guard_first } remove_global_variable = segrellion_white_guard_first }
   if = { limit = { this = global_var:segrellion_white_guard_second } remove_global_variable = segrellion_white_guard_second }
@@ -57,8 +58,23 @@ segrellion_white_guard_year = {
  }
 }
 
-yearly_playable_pulse = { on_actions = { segrellion_white_guard_flavour } }
+yyearly_playable_pulse = { on_actions = { segrellion_white_guard_flavour } }
 segrellion_white_guard_flavour = {
  trigger = { segrellion_white_guard_institution_trigger = yes segrellion_white_guard_full_trigger = yes }
  random_events = { 75 = 0 5 = segrellion_white_guard.0040 5 = segrellion_white_guard.0041 5 = segrellion_white_guard.0042 5 = segrellion_white_guard.0043 5 = segrellion_white_guard.0044 }
+}
+
+# Native battle result and scheme discovery hooks; no base on_action is replaced.
+on_combat_end_winner = { on_actions = { segrellion_white_guard_battle_won } }
+segrellion_white_guard_battle_won = {
+ trigger = { has_global_variable = segrellion_white_guard_active side_commander ?= { segrellion_white_guard_member_trigger = yes } }
+ effect = { side_commander = { segrellion_white_guard_initialize_effect = yes change_global_variable = { name = segrellion_white_guard_victories add = 1 } if = { limit = { NOT = { has_variable = segrellion_white_guard_personal_victories } } set_variable = { name = segrellion_white_guard_personal_victories value = 0 } } change_variable = { name = segrellion_white_guard_personal_victories add = 1 } } }
+}
+on_scheme_discovered = { on_actions = { segrellion_white_guard_scheme_discovered } }
+segrellion_white_guard_scheme_discovered = {
+ trigger = { has_global_variable = segrellion_white_guard_active scheme_type = murder scheme_target_character ?= { house = house:house_Segrellion } }
+ effect = {
+  if = { limit = { scheme_owner ?= { segrellion_white_guard_member_trigger = yes } } scheme_owner = { segrellion_white_guard_release_effect = yes add_trait = segrellion_broken_white_oath segrellion_white_guard_initialize_effect = yes change_global_variable = { name = segrellion_white_guard_betrayals add = 1 } } house:house_Segrellion.house_head ?= { if = { limit = { segrellion_white_guard_institution_trigger = yes } trigger_event = segrellion_white_guard.0012 } } }
+  else = { house:house_Segrellion.house_head ?= { if = { limit = { segrellion_white_guard_institution_trigger = yes employs_court_position = segrellion_white_guard_third_court_position NOT = { has_character_flag = segrellion_white_guard_scheme_notice } } add_character_flag = { flag = segrellion_white_guard_scheme_notice days = 180 } trigger_event = segrellion_white_guard.0045 } } }
+ }
 }

@@ -102,8 +102,10 @@ segrellion_white_guard_initialize_effect = {
 }
 segrellion_white_guard_swear_effect = {
  add_trait = segrellion_whiteknight
+ save_scope_as = wg_recorded_member
+ if = { limit = { NOT = { has_character_flag = segrellion_white_guard_ever_sworn } } dynasty:dynn_Segrellion = { add_to_variable_list = { name = segrellion_white_guard_historical_members target = scope:wg_recorded_member } } }
  add_character_flag = segrellion_white_guard_ever_sworn
- set_variable = { name = segrellion_white_guard_member_years value = 0 }
+ if = { limit = { NOT = { has_variable = segrellion_white_guard_member_years } } set_variable = { name = segrellion_white_guard_member_years value = 0 } }
  segrellion_white_guard_initialize_effect = yes
  change_global_variable = { name = segrellion_white_guard_appointed add = 1 }
 }
@@ -131,5 +133,25 @@ segrellion_white_guard_create_book_effect = {
 }
 
 segrellion_white_guard_create_armour_effect = {
- if = { limit = { NOT = { has_global_variable = segrellion_white_guard_armour_created } } save_scope_as = owner save_scope_value_as = { name = quality value = 65 } save_scope_value_as = { name = wealth value = 65 } create_artifact = { name = segrellion_white_guard_armour_name description = segrellion_white_guard_armour_desc type = armor visuals = segrellion_plate_of_segrell_visuals template = segrellion_white_guard_armour_template quality = scope:quality wealth = scope:wealth modifier = segrellion_white_guard_armour_artifact_modifier save_scope_as = newly_created_artifact decaying = no } scope:newly_created_artifact ?= { set_global_variable = { name = segrellion_white_guard_armour_created value = yes } set_global_variable = { name = segrellion_white_guard_armour_artifact value = this } } }
+ if = { limit = { NOT = { has_global_variable = segrellion_white_guard_armour_created } } save_scope_as = owner save_scope_value_as = { name = quality value = 65 } save_scope_value_as = { name = wealth value = 65 } create_artifact = { name = segrellion_white_guard_armour_name description = segrellion_white_guard_armour_desc type = armor_plate visuals = segrellion_plate_of_segrell_visuals template = segrellion_white_guard_armour_template quality = scope:quality wealth = scope:wealth modifier = segrellion_white_guard_armour_artifact_modifier save_scope_as = newly_created_artifact decaying = no } scope:newly_created_artifact ?= { set_global_variable = { name = segrellion_white_guard_armour_created value = yes } set_global_variable = { name = segrellion_white_guard_armour_artifact value = this } } }
+}
+
+segrellion_white_guard_appoint_invited_effect = {
+ if = { limit = { NOT = { exists = global_var:segrellion_white_guard_horn } scope:recipient ?= { segrellion_white_guard_recruit_trigger = yes can_be_employed_as = segrellion_white_guard_horn_court_position } } appoint_court_position = { court_position = segrellion_white_guard_horn_court_position recipient = scope:recipient } }
+ else_if = { limit = { NOT = { exists = global_var:segrellion_white_guard_first } scope:recipient ?= { segrellion_white_guard_recruit_trigger = yes can_be_employed_as = segrellion_white_guard_first_court_position } } appoint_court_position = { court_position = segrellion_white_guard_first_court_position recipient = scope:recipient } }
+ else_if = { limit = { NOT = { exists = global_var:segrellion_white_guard_second } scope:recipient ?= { segrellion_white_guard_recruit_trigger = yes can_be_employed_as = segrellion_white_guard_second_court_position } } appoint_court_position = { court_position = segrellion_white_guard_second_court_position recipient = scope:recipient } }
+ else_if = { limit = { NOT = { exists = global_var:segrellion_white_guard_third } scope:recipient ?= { segrellion_white_guard_recruit_trigger = yes can_be_employed_as = segrellion_white_guard_third_court_position } } appoint_court_position = { court_position = segrellion_white_guard_third_court_position recipient = scope:recipient } }
+ else_if = { limit = { NOT = { exists = global_var:segrellion_white_guard_fourth } scope:recipient ?= { segrellion_white_guard_recruit_trigger = yes can_be_employed_as = segrellion_white_guard_fourth_court_position } } appoint_court_position = { court_position = segrellion_white_guard_fourth_court_position recipient = scope:recipient } }
+}
+
+segrellion_white_guard_create_white_armour_effect = {
+ if = { limit = { NOT = { has_character_flag = segrellion_white_guard_white_armour_commissioned } } save_scope_as = owner save_scope_value_as = { name = quality value = 50 } save_scope_value_as = { name = wealth value = 50 } create_artifact = { name = segrellion_white_guard_white_armour_name description = segrellion_white_guard_white_armour_desc type = armor_plate visuals = segrellion_plate_of_segrell_visuals template = segrellion_white_guard_white_armour_template quality = scope:quality wealth = scope:wealth modifier = segrellion_white_guard_white_armour_artifact_modifier save_scope_as = newly_created_artifact } if = { limit = { exists = scope:newly_created_artifact } add_character_flag = segrellion_white_guard_white_armour_commissioned } }
+}
+
+segrellion_white_guard_create_sword_effect = {
+ if = { limit = { NOT = { has_character_flag = segrellion_white_guard_sword_commissioned } } save_scope_as = owner save_scope_value_as = { name = quality value = 50 } save_scope_value_as = { name = wealth value = 50 } create_artifact = { name = segrellion_white_guard_sword_name description = segrellion_white_guard_sword_desc type = sword visuals = segrellion_sentinel_sword_visuals template = segrellion_white_guard_sword_template quality = scope:quality wealth = scope:wealth modifier = segrellion_white_guard_sword_artifact_modifier save_scope_as = newly_created_artifact } if = { limit = { exists = scope:newly_created_artifact } add_character_flag = segrellion_white_guard_sword_commissioned } }
+}
+
+segrellion_white_guard_create_cloak_effect = {
+ if = { limit = { NOT = { has_character_flag = segrellion_white_guard_cloak_commissioned } } save_scope_as = owner save_scope_value_as = { name = quality value = 50 } save_scope_value_as = { name = wealth value = 50 } create_artifact = { name = segrellion_white_guard_cloak_name description = segrellion_white_guard_cloak_desc type = regalia visuals = segrellion_plate_of_segrell_visuals template = segrellion_white_guard_cloak_template quality = scope:quality wealth = scope:wealth modifier = segrellion_white_guard_cloak_artifact_modifier save_scope_as = newly_created_artifact } if = { limit = { exists = scope:newly_created_artifact } add_character_flag = segrellion_white_guard_cloak_commissioned } }
 }
