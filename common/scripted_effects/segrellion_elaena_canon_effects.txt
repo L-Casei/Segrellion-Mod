@@ -57,6 +57,8 @@ segrellion_elaena_initial_setup_effect = {
    }
    if = {
     limit = { is_betrothed = no scope:iaf_elaena_rhaegar = { is_betrothed = no } }
+    iaf_lineage_release_partner_effect = yes
+    scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes }
     create_betrothal = scope:iaf_elaena_rhaegar
    }
    if = { limit = { betrothed ?= scope:iaf_elaena_rhaegar } add_character_flag = segrellion_elaena_historical_engagement_v1 }
@@ -73,13 +75,38 @@ segrellion_elaena_marriage_pair_effect = {
    is_alive = yes is_married = no
    scope:iaf_elaena_rhaegar ?= { is_alive = yes is_married = no NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } }
   }
+  # AGOT may reserve Elaena for its original Penrose marriage. In live
+  # canon-marriage campaigns, replace only that exact AI-to-AI betrothal;
+  # never break a player's divergent marriage or another chosen engagement.
+  if = {
+   limit = {
+    has_game_rule = segrellion_forced_canon_marriages_enabled
+    is_ai = yes
+    betrothed ?= {
+     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 }
+     is_ai = yes
+    }
+    scope:iaf_elaena_rhaegar = {
+     is_ai = yes
+     OR = { is_betrothed = no betrothed = scope:iaf_elaena }
+    }
+   }
+   break_betrothal = betrothed
+  }
   if = {
    limit = {
     has_game_rule = segrellion_forced_canon_marriages_enabled
     is_betrothed = no
     scope:iaf_elaena_rhaegar = { is_betrothed = no }
    }
+   iaf_lineage_release_partner_effect = yes
+   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes }
    create_betrothal = scope:iaf_elaena_rhaegar
+  }
+  if = {
+   limit = { betrothed ?= scope:iaf_elaena_rhaegar }
+   iaf_lineage_release_partner_effect = yes
+   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes }
   }
   if = {
    limit = {
