@@ -1,0 +1,78 @@
+# No new artifact is created. Store the last living owner until succession finishes.
+segrellion_track_trueflame_inheritance_effect = {
+ if = {
+  limit = { exists = global_var:segrellion_trueflame }
+  global_var:segrellion_trueflame = {
+   if = {
+    limit = {
+     artifact_owner ?= { is_alive = yes }
+     global_var:segrellion_trueflame_last_owner ?= { is_alive = no }
+     NOT = { artifact_owner = global_var:segrellion_trueflame_last_owner }
+    }
+    global_var:segrellion_trueflame_last_owner = { save_scope_as = trueflame_deceased_bearer }
+    artifact_owner = {
+     if = {
+      limit = { segrellion_trueflame_inheriting_lord_trigger = yes }
+      trigger_event = { id = segrellion_trueflame.0500 days = 7 }
+     }
+    }
+   }
+   artifact_owner ?= {
+    if = {
+     limit = { is_alive = yes }
+     set_global_variable = { name = segrellion_trueflame_last_owner value = this }
+    }
+   }
+  }
+ }
+ else = { remove_global_variable = segrellion_trueflame_last_owner }
+}
+
+segrellion_select_trueflame_candidates_effect = {
+ save_scope_as = trueflame_inheriting_lord
+ # An eligible primary heir has the first offer.
+ primary_heir ?= {
+  if = {
+   limit = { segrellion_trueflame_candidate_trigger = yes }
+   save_scope_as = trueflame_candidate_one
+  }
+ }
+ # Prefer a sibling for the second offer; otherwise use the highest ranked relative.
+ if = {
+  limit = { NOT = { exists = scope:trueflame_candidate_one } }
+  dynasty:dynn_Segrellion = {
+   ordered_dynasty_member = {
+    limit = { segrellion_trueflame_candidate_trigger = yes }
+    order_by = segrellion_trueflame_candidate_score
+    max = 1
+    save_scope_as = trueflame_candidate_one
+   }
+  }
+ }
+ dynasty:dynn_Segrellion = {
+  ordered_dynasty_member = {
+   limit = {
+    segrellion_trueflame_candidate_trigger = yes
+    NOT = { this = scope:trueflame_candidate_one }
+    is_sibling_of = scope:trueflame_inheriting_lord
+   }
+   order_by = segrellion_trueflame_candidate_score
+   max = 1
+   save_scope_as = trueflame_candidate_two
+  }
+ }
+ if = {
+  limit = { NOT = { exists = scope:trueflame_candidate_two } }
+  dynasty:dynn_Segrellion = {
+   ordered_dynasty_member = {
+    limit = {
+     segrellion_trueflame_candidate_trigger = yes
+     NOT = { this = scope:trueflame_candidate_one }
+    }
+    order_by = segrellion_trueflame_candidate_score
+    max = 1
+    save_scope_as = trueflame_candidate_two
+   }
+  }
+ }
+}

@@ -299,9 +299,22 @@ segrellion_pact_start_vote_effect = {
    set_variable = { name = segrellion_pact_ballot_choice value = 0 }
    save_scope_as = segrellion_pact_elector
    global_var:segrellion_pact_founder ?= { add_to_variable_list = { name = segrellion_pact_electorate target = scope:segrellion_pact_elector } }
-   trigger_event = { id = segrellion_four_banners.0093 days = 3 }
+   # The proposer is an elector too, but automatically supports their own motion.
+   if = {
+    limit = { this = scope:segrellion_pact_vote_proposer }
+    add_character_flag = segrellion_pact_vote_cast
+    add_character_flag = segrellion_pact_ballot_delivered
+    set_variable = { name = segrellion_pact_ballot_choice value = 1 }
+    change_global_variable = { name = segrellion_pact_vote_yes add = 1 }
+    change_global_variable = { name = segrellion_pact_vote_received add = 1 }
+   }
+   else = { trigger_event = { id = segrellion_four_banners.0093 days = 3 } }
   }
-  global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0091 days = 30 } }
+  if = {
+   limit = { global_var:segrellion_pact_vote_received >= global_var:segrellion_pact_vote_total }
+   segrellion_pact_finish_vote_effect = yes
+  }
+  else = { global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0091 days = 30 } } }
  }
 }
 segrellion_pact_cast_vote_yes_effect = {
