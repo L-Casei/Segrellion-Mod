@@ -48,6 +48,8 @@ segrellion_pact_dissolve_effect = {
  remove_global_variable = segrellion_pact_vote_open
  remove_global_variable = segrellion_pact_call_open
  remove_global_variable = segrellion_pact_call_binding
+ remove_global_variable = segrellion_pact_current_caller
+ remove_global_variable = segrellion_pact_current_war
  remove_global_variable = segrellion_pact_offensive
  remove_global_variable = segrellion_pact_support_mode
 }
@@ -223,6 +225,7 @@ segrellion_pact_start_call_effect = {
   save_scope_as = segrellion_oath_caller
   set_global_variable = { name = segrellion_pact_call_open value = yes }
   set_global_variable = { name = segrellion_pact_current_caller value = this }
+  set_global_variable = { name = segrellion_pact_current_war value = scope:segrellion_pact_war }
   if = { limit = { NOT = { has_global_variable = segrellion_pact_call_serial } } set_global_variable = { name = segrellion_pact_call_serial value = 0 } }
   change_global_variable = { name = segrellion_pact_call_serial add = 1 }
   save_scope_value_as = { name = segrellion_call_serial value = global_var:segrellion_pact_call_serial }
@@ -257,7 +260,17 @@ segrellion_pact_start_call_effect = {
     add_character_flag = segrellion_pact_call_honored
    }
   }
-  global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0092 days = 30 } }
+  if = {
+   limit = { any_ruler = { segrellion_pact_member_trigger = yes has_character_flag = segrellion_pact_call_pending } }
+   global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0092 days = 30 } }
+  }
+  else = {
+   remove_global_variable = segrellion_pact_call_open
+   remove_global_variable = segrellion_pact_call_binding
+   remove_global_variable = segrellion_pact_current_caller
+   remove_global_variable = segrellion_pact_current_war
+   trigger_event = { id = segrellion_four_banners.0033 days = 1 }
+  }
  }
 }
 # Military or monetary obligations are applied only to the selected war.
@@ -349,6 +362,8 @@ segrellion_pact_finish_call_effect = {
   }
   remove_global_variable = segrellion_pact_call_open
   remove_global_variable = segrellion_pact_call_binding
+  remove_global_variable = segrellion_pact_current_caller
+  remove_global_variable = segrellion_pact_current_war
  }
 }
 segrellion_pact_renew_effect = {
