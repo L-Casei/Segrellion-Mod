@@ -53,7 +53,7 @@ segrellion_pact_historical_candidate_trigger = {
 }
 segrellion_pact_can_invite_trigger = {
  segrellion_pact_historical_candidate_trigger = yes
- scope:segrellion_pact_proposer ?= { segrellion_pact_leader_trigger = yes }
+ scope:segrellion_pact_proposer ?= { segrellion_pact_member_trigger = yes }
  opinion = { target = scope:segrellion_pact_proposer value >= 100 }
 }
 # Defensive and offensive calls are both possible; the charter defines obligation.
@@ -240,6 +240,39 @@ segrellion_pact_good_relations_trigger = {
    save_temporary_scope_as = segrellion_pact_opinion_other
    scope:segrellion_pact_opinion_evaluator = {
     opinion = { target = scope:segrellion_pact_opinion_other value < 40 }
+   }
+  }
+ }
+}
+
+# The original signatories are marked at ratification; holding their titles later
+# does not by itself make a new member a founder.
+segrellion_pact_founder_member_trigger = {
+ OR = {
+  has_character_flag = segrellion_pact_original_signatory
+  # Before the one-time migration runs, protect the old save's founding seats.
+  AND = {
+   NOT = { has_global_variable = segrellion_pact_original_signatories_recorded }
+   segrellion_pact_member_trigger = yes
+   OR = {
+    this = global_var:segrellion_pact_founder
+    has_title = title:c_antlers
+    has_title = title:c_riverrun
+    has_title = title:c_the_eyrie
+   }
+  }
+ }
+}
+segrellion_pact_extreme_hostility_trigger = {
+ save_temporary_scope_as = segrellion_pact_hostility_evaluator
+ any_ruler = {
+  segrellion_pact_member_trigger = yes
+  this != scope:segrellion_pact_hostility_evaluator
+  save_temporary_scope_as = segrellion_pact_hostility_other
+  scope:segrellion_pact_hostility_evaluator = {
+   OR = {
+    opinion = { target = scope:segrellion_pact_hostility_other value <= -75 }
+    has_relation_rival = scope:segrellion_pact_hostility_other
    }
   }
  }

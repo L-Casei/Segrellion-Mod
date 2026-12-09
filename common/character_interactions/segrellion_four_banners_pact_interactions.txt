@@ -1,4 +1,4 @@
-# Only the elected leader can invite further signatories.
+# Every sworn member can invite a further signatory. Only the leader may expel.
 segrellion_pact_invite_interaction = {
  category = interaction_category_diplomacy
  common_interaction = yes
@@ -7,11 +7,11 @@ segrellion_pact_invite_interaction = {
  desc = segrellion_pact_invite_interaction_desc
  auto_accept = yes
  is_shown = {
-  scope:actor = { segrellion_pact_leader_trigger = yes }
+  scope:actor = { segrellion_pact_member_trigger = yes }
   scope:recipient = { segrellion_pact_candidate_trigger = yes this != scope:actor }
  }
  is_valid_showing_failures_only = {
-  scope:actor = { is_adult = yes is_imprisoned = no is_incapable = no NOR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open } save_temporary_scope_as = segrellion_pact_proposer }
+  scope:actor = { segrellion_pact_member_trigger = yes is_adult = yes is_imprisoned = no is_incapable = no segrellion_pact_council_idle_trigger = yes save_temporary_scope_as = segrellion_pact_proposer }
   scope:recipient = {
    custom_description = { text = segrellion_pact_invite_opinion_tt opinion = { target = scope:actor value >= 100 } }
    segrellion_pact_can_invite_trigger = yes
@@ -20,7 +20,65 @@ segrellion_pact_invite_interaction = {
  on_accept = {
   scope:actor = { save_scope_as = segrellion_pact_proposer }
   scope:recipient = { segrellion_pact_send_invitation_effect = yes }
+  scope:actor = { if = { limit = { is_ai = yes } add_character_flag = { flag = segrellion_pact_ai_invite_cooldown years = 1 } } }
  }
+ ai_potential = { is_ai = yes segrellion_pact_member_trigger = yes segrellion_pact_council_idle_trigger = yes NOT = { has_character_flag = segrellion_pact_ai_invite_cooldown } }
+ ai_targets = { ai_recipients = scripted_relations max = 8 }
+ ai_targets = { ai_recipients = neighboring_rulers max = 5 }
+ ai_frequency = 24
+ ai_will_do = {
+  base = 5
+  modifier = { add = 10 scope:actor = { has_trait = gregarious } }
+  modifier = { add = 10 scope:actor = { has_relation_friend = scope:recipient } }
+  modifier = { factor = 0.2 scope:actor = { is_at_war = yes } }
+ }
+ ai_accept = { base = 100 }
+}
+
+# Expulsion is a unilateral privilege of the current elected leader.
+segrellion_pact_expel_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ interface_priority = 81
+ icon = alliance
+ desc = segrellion_pact_expel_interaction_desc
+ auto_accept = yes
+ is_shown = {
+  scope:actor = { segrellion_pact_leader_trigger = yes }
+  scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor }
+ }
+ is_valid_showing_failures_only = {
+  scope:actor = {
+   segrellion_pact_leader_trigger = yes
+   is_adult = yes
+   is_imprisoned = no
+   is_incapable = no
+   custom_description = { text = segrellion_pact_council_available_tt segrellion_pact_council_idle_trigger = yes }
+  }
+  scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor }
+ }
+ on_accept = {
+  if = {
+   limit = {
+    scope:actor = { segrellion_pact_leader_trigger = yes segrellion_pact_council_idle_trigger = yes }
+    scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor }
+   }
+   if = {
+    limit = { scope:recipient = { segrellion_pact_founder_member_trigger = yes } }
+    custom_tooltip = segrellion_pact_expel_founder_tt
+   }
+   else = { custom_tooltip = segrellion_pact_expel_member_tt }
+   if = {
+    limit = { NOT = { any_ruler = { count >= 4 segrellion_pact_member_trigger = yes } } }
+    custom_tooltip = segrellion_pact_departure_dissolution_tt
+   }
+   hidden_effect = {
+    scope:actor = { save_scope_as = segrellion_pact_expelling_leader }
+    scope:recipient = { segrellion_pact_expel_member_effect = yes }
+   }
+  }
+ }
+ # Keep expulsions player-directed rather than let the AI dismantle the historical pact.
  ai_potential = { always = no }
  ai_accept = { base = 100 }
 }

@@ -37,3 +37,8 @@ Custom AI partners are reserved from age 12 while their known marriage is pendin
 
 ## 144 AC QA additions
 Aerea and Hugh Correy's children Aeryn and Luke use provisional birth dates 139 and 141 AC and childhood deaths in 142 and 143. Maegor remains their only known surviving child. Aerea's traits are inferred from the chronicle's description of her devotion and resilience. Vhalyrax's 128 size repair applies the original prowess bonus before setting size; the base 60/display 78 calibration is inferred from the reported 97/75 multiplier and must be checked in game.
+
+## Vera Vladwyn and Lia Vladwyn
+- IAF_Arryn_Arlin_Vladwyn + Vladwyn_10 (165 AC): IAF_Arryn_Veyla_Vera, IAF_Arryn_Candel_Vera, IAF_Arryn_Alex_Vera, IAF_Arryn_Edwyn_Vera, IAF_Arryn_Jaime_Vera, IAF_Arryn_Jenny_Vera.
+- Lia: born 167, betrothed 181 to Vaemond Celtigar (son of Amrell), dies of illness at sixteen in 183 without marriage.
+- Provisional anchors: Arlin 139–207, his father Alaric 91–164 (son of Hugh Arryn, brother of Roland), Vaemond 165–230, and children's dates Veyla 166–234, Candel 168–239, Alex 170–238, Edwyn 172–240, Jaime 174–244, Jenny 176–247. The unconfirmed dates and adapted spellings are editable. Alaric is already born at the earliest supported 106 AC bookmark; Arlin and Vaemond use supporting births, and Vera's children use native AGOT pregnancies. No runtime guarantee without in-game validation.

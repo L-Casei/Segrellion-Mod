@@ -92,7 +92,11 @@ segrellion_pact_leave_effect = {
   limit = { segrellion_pact_member_trigger = yes }
   save_scope_as = segrellion_pact_departing_member
   hidden_effect = {
-   every_ruler = { limit = { segrellion_pact_member_trigger = yes this != scope:segrellion_pact_departing_member } add_opinion = { target = scope:segrellion_pact_departing_member modifier = segrellion_pact_withdrawn_opinion } }
+   every_ruler = {
+    limit = { segrellion_pact_member_trigger = yes this != scope:segrellion_pact_departing_member }
+    add_opinion = { target = scope:segrellion_pact_departing_member modifier = segrellion_pact_withdrawn_opinion }
+    trigger_event = { id = segrellion_four_banners.0060 days = 3 }
+   }
    segrellion_pact_clear_charter_effect = yes
    add_character_flag = { flag = segrellion_pact_invitation_cooldown years = 2 }
    segrellion_pact_check_lifecycle_effect = yes
@@ -210,6 +214,7 @@ segrellion_pact_finalize_unanimous_foundation_effect = {
     }
     set_global_variable = { name = segrellion_pact_leader value = this }
     set_global_variable = { name = segrellion_pact_established value = yes }
+    segrellion_pact_mark_original_signatories_effect = yes
     segrellion_pact_reset_renewal_clock_effect = yes
     set_global_variable = { name = segrellion_pact_support_mode value = 1 }
     remove_global_variable = segrellion_pact_offensive
@@ -240,7 +245,7 @@ segrellion_pact_accept_invitation_effect = {
  if = {
   limit = {
    segrellion_pact_candidate_trigger = yes
-   scope:segrellion_pact_proposer ?= { is_alive = yes segrellion_pact_leader_trigger = yes }
+   scope:segrellion_pact_proposer ?= { is_alive = yes segrellion_pact_member_trigger = yes }
    NOT = { is_at_war_with = scope:segrellion_pact_proposer }
   }
   save_scope_as = segrellion_pact_new_signatory
@@ -923,6 +928,7 @@ segrellion_pact_initialize_historical_effect = {
    set_global_variable = { name = segrellion_pact_leader value = this }
    set_global_variable = { name = segrellion_pact_established value = yes }
    set_global_variable = { name = segrellion_pact_historical_initialized value = yes }
+   segrellion_pact_mark_original_signatories_effect = yes
    set_global_variable = { name = segrellion_pact_support_mode value = 1 }
    remove_global_variable = segrellion_pact_offensive
    segrellion_pact_reset_renewal_clock_effect = yes
@@ -938,5 +944,59 @@ segrellion_pact_initialize_historical_effect = {
    title:c_riverrun.holder = { segrellion_pact_clear_charter_effect = yes }
    title:c_the_eyrie.holder = { segrellion_pact_clear_charter_effect = yes }
   }
+ }
+}
+
+# Mark original persons, not a hereditary privilege attached to their titles.
+# For pre-patch saves, this is a one-time migration using the founding seats.
+segrellion_pact_mark_original_signatories_effect = {
+ if = {
+  limit = {
+   has_global_variable = segrellion_pact_established
+   NOT = { has_global_variable = segrellion_pact_original_signatories_recorded }
+  }
+  global_var:segrellion_pact_founder ?= {
+   if = { limit = { segrellion_pact_member_trigger = yes } add_character_flag = segrellion_pact_original_signatory }
+  }
+  title:c_antlers.holder ?= {
+   if = { limit = { segrellion_pact_member_trigger = yes } add_character_flag = segrellion_pact_original_signatory }
+  }
+  title:c_riverrun.holder ?= {
+   if = { limit = { segrellion_pact_member_trigger = yes } add_character_flag = segrellion_pact_original_signatory }
+  }
+  title:c_the_eyrie.holder ?= {
+   if = { limit = { segrellion_pact_member_trigger = yes } add_character_flag = segrellion_pact_original_signatory }
+  }
+  set_global_variable = { name = segrellion_pact_original_signatories_recorded value = yes }
+ }
+}
+segrellion_pact_expel_member_effect = {
+ if = {
+  limit = {
+   segrellion_pact_member_trigger = yes
+   scope:segrellion_pact_expelling_leader ?= { segrellion_pact_leader_trigger = yes }
+   this != scope:segrellion_pact_expelling_leader
+   segrellion_pact_council_idle_trigger = yes
+  }
+  save_scope_as = segrellion_pact_expelled_member
+  if = {
+   limit = { segrellion_pact_founder_member_trigger = yes }
+   add_opinion = { target = scope:segrellion_pact_expelling_leader modifier = segrellion_pact_expelled_founder_opinion }
+  }
+  else = { add_opinion = { target = scope:segrellion_pact_expelling_leader modifier = segrellion_pact_expelled_opinion } }
+  # Queue notices before removing membership. The letters have no membership
+  # trigger, so they still arrive if the departure dissolves the charter.
+  every_ruler = {
+   limit = {
+    segrellion_pact_member_trigger = yes
+    this != scope:segrellion_pact_expelled_member
+    this != scope:segrellion_pact_expelling_leader
+   }
+   trigger_event = { id = segrellion_four_banners.0061 days = 3 }
+  }
+  trigger_event = { id = segrellion_four_banners.0062 days = 1 }
+  segrellion_pact_clear_charter_effect = yes
+  add_character_flag = { flag = segrellion_pact_invitation_cooldown years = 5 }
+  segrellion_pact_check_lifecycle_effect = yes
  }
 }
