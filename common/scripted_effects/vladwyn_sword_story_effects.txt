@@ -1,5 +1,6 @@
 # Quest states: none = available, 1 = KL outbound, 2 = return/reflection,
-# 3 = Beacon available, 4 = Beacon outbound, 5 = awaiting the host, finished flag = complete.
+# 3 = Beacon available, 4 = Beacon outbound, 5 = awaiting the host,
+# 7 = Tristan audience in progress, finished flag = complete.
 vladwyn_sword_start_tristan_effect = {
  set_variable = { name = vladwyn_sword_stage value = 1 }
  add_character_flag = { flag = vladwyn_sword_planner_grace days = 30 }
@@ -65,7 +66,12 @@ vladwyn_sword_watchdog_effect = {
   vladwyn_sword_retry_beacon_effect = yes
  }
  else_if = {
-  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 NOT = { has_character_flag = vladwyn_sword_reply_timeout } }
+  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 OR = { NOT = { has_character_flag = vladwyn_sword_reply_timeout } NOT = { vladwyn_sword_at_beacon_trigger = yes } } }
   vladwyn_sword_retry_beacon_effect = yes
+ }
+ else_if = {
+  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 7 NOT = { has_character_flag = vladwyn_sword_reply_timeout } }
+  remove_variable = vladwyn_sword_stage
+  current_travel_plan ?= { resume_travel_plan = yes }
  }
 }
