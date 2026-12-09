@@ -17,13 +17,28 @@ segrellion_found_four_banners_pact_decision = {
 		NOT = { AND = { has_global_variable = edmure_political_response_pending current_date < 8145.1.1 character:IAF_Tully_Edmure_1 ?= { is_alive = yes } } }
 	}
 	is_valid = {
-		is_adult = yes is_imprisoned = no is_incapable = no
 		save_temporary_scope_as = segrellion_pact_proposer
-		any_ruler = {
-   count >= 2
-   OR = { this = character:IAF_Tully_Edmure_1 this = character:Vladwyn_2 this = character:Arryn_90 }
-   segrellion_pact_historical_candidate_trigger = yes
-  }
+		# Keep all candidate eligibility checks behind one player-facing objective.
+		custom_description = {
+			text = segrellion_pact_historical_signatory_tt
+			any_ruler = {
+				count >= 2
+				OR = {
+					this = character:IAF_Tully_Edmure_1
+					this = character:Vladwyn_2
+					this = character:Arryn_90
+				}
+				segrellion_pact_historical_candidate_trigger = yes
+			}
+		}
+	}
+	is_valid_showing_failures_only = {
+		custom_description = {
+			text = segrellion_pact_available_lord_tt
+			is_adult = yes
+			is_imprisoned = no
+			is_incapable = no
+		}
 	}
 	cooldown = { years = 1 }
 	effect = { custom_tooltip = segrellion_pact_found_tt hidden_effect = { segrellion_pact_found_effect = yes } }
@@ -38,14 +53,33 @@ segrellion_call_white_unicorn_oaths_decision = {
 	confirm_text = segrellion_call_white_unicorn_oaths_decision_confirm
 	is_shown = { segrellion_pact_member_trigger = yes }
 	is_valid = {
-		is_adult = yes is_imprisoned = no is_incapable = no
-		NOR = { has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_vote_open }
-  save_temporary_scope_as = segrellion_oath_caller
-  any_character_war = {
-   OR = { primary_defender = scope:segrellion_oath_caller primary_attacker = scope:segrellion_oath_caller }
-   NOT = { using_cb = segrellion_dance_of_the_dragons_war }
-  }
- }
+		save_temporary_scope_as = segrellion_oath_caller
+		custom_description = {
+			text = segrellion_pact_eligible_war_tt
+			any_character_war = {
+				OR = {
+					primary_defender = scope:segrellion_oath_caller
+					primary_attacker = scope:segrellion_oath_caller
+				}
+				NOT = { using_cb = segrellion_dance_of_the_dragons_war }
+			}
+		}
+	}
+	is_valid_showing_failures_only = {
+		custom_description = {
+			text = segrellion_pact_available_lord_tt
+			is_adult = yes
+			is_imprisoned = no
+			is_incapable = no
+		}
+		custom_description = {
+			text = segrellion_pact_no_call_or_vote_tt
+			NOR = {
+				has_global_variable = segrellion_pact_call_open
+				has_global_variable = segrellion_pact_vote_open
+			}
+		}
+	}
 	cooldown = { months = 6 }
 	effect = { custom_tooltip = segrellion_white_unicorn_oaths_effect_tt hidden_effect = { segrellion_call_white_unicorn_oaths_effect = yes } }
 	ai_check_interval = 1
@@ -58,10 +92,14 @@ segrellion_pact_renew_oath_decision = {
 	selection_tooltip = segrellion_pact_renew_oath_decision_tooltip
 	confirm_text = segrellion_pact_renew_oath_decision_confirm
 	is_shown = { OR = { segrellion_pact_member_trigger = yes segrellion_pact_renewable_trigger = yes } }
-	is_valid = { is_imprisoned = no }
+	is_valid_showing_failures_only = { is_imprisoned = no }
 	cooldown = { years = 5 }
 	effect = {
-		if = { limit = { segrellion_pact_renewable_trigger = yes } segrellion_pact_renew_effect = yes }
+		if = {
+			limit = { segrellion_pact_renewable_trigger = yes }
+			custom_tooltip = segrellion_pact_renew_effect_tt
+			hidden_effect = { segrellion_pact_renew_effect = yes }
+		}
 		else = { add_prestige = 50 }
 	}
 	ai_check_interval = 0
@@ -74,8 +112,14 @@ segrellion_pact_withdraw_decision = {
 	selection_tooltip = segrellion_pact_withdraw_decision_tooltip
 	confirm_text = segrellion_pact_withdraw_decision_confirm
 	is_shown = { segrellion_pact_member_trigger = yes }
-	is_valid = { is_adult = yes is_imprisoned = no }
-	effect = { custom_tooltip = segrellion_pact_withdraw_tt segrellion_pact_leave_effect = yes }
+	is_valid_showing_failures_only = {
+		is_adult = yes
+		is_imprisoned = no
+	}
+	effect = {
+		custom_tooltip = segrellion_pact_withdraw_tt
+		hidden_effect = { segrellion_pact_leave_effect = yes }
+	}
 	ai_check_interval = 0
 	ai_will_do = { base = 0 }
 }
@@ -87,8 +131,13 @@ segrellion_pact_roster_decision = {
  selection_tooltip = segrellion_pact_roster_decision_tooltip
  confirm_text = segrellion_pact_roster_decision_confirm
  is_shown = { segrellion_pact_member_trigger = yes }
- is_valid = {  }
- effect = { hidden_effect = { clear_variable_list = segrellion_pact_roster_seen } trigger_event = segrellion_four_banners.0010 }
+ effect = {
+  custom_tooltip = segrellion_pact_roster_effect_tt
+  hidden_effect = {
+   clear_variable_list = segrellion_pact_roster_seen
+   trigger_event = segrellion_four_banners.0010
+  }
+ }
  ai_check_interval = 0
  ai_will_do = { base = 0 }
 }
@@ -100,8 +149,21 @@ segrellion_pact_propose_vote_decision = {
  selection_tooltip = segrellion_pact_propose_vote_decision_tooltip
  confirm_text = segrellion_pact_propose_vote_decision_confirm
  is_shown = { segrellion_pact_member_trigger = yes }
- is_valid = { is_adult = yes NOR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_founding_open } }
- effect = { trigger_event = segrellion_four_banners.0020 }
+ is_valid_showing_failures_only = {
+  is_adult = yes
+  custom_description = {
+   text = segrellion_pact_council_available_tt
+   NOR = {
+    has_global_variable = segrellion_pact_vote_open
+    has_global_variable = segrellion_pact_call_open
+    has_global_variable = segrellion_pact_founding_open
+   }
+  }
+ }
+ effect = {
+  custom_tooltip = segrellion_pact_vote_effect_tt
+  hidden_effect = { trigger_event = segrellion_four_banners.0020 }
+ }
  ai_check_interval = 0
  ai_will_do = { base = 0 }
 }
