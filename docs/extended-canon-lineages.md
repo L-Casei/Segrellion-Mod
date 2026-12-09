@@ -20,7 +20,7 @@ New native pregnancy families (23 couples):
 - Selmy_9 + Stormflame_4 (260 AC): segrellion_arstan_selmy, segrellion_lyonel_selmy, segrellion_cassana_selmy
 - Tyrell_6 + Stormflame_10 (264 AC): segrellion_melesa_tyrell
 - IAF_Vladwyn_Daisy_Mallister_Husband + Vladwyn_8 (162 AC): IAF_Mallister_Bryan_Vladwyn, IAF_Mallister_Clarence_Vladwyn, IAF_Mallister_Arya_Vladwyn
-- IAF_Vladwyn_Johanna_Hayford_Husband + Vladwyn_9 (165 AC): IAF_Hayford_Denys_Vladwyn, IAF_Hayford_Kirth_Vladwyn
+- Retired noncanonical Hayford union; Marlon, Denys and Kirth Hayford remain independent historical characters, with no Vladwyn mother assigned.
 - IAF_Vladwyn_Alyssa_Lannister_Husband + Vladwyn_12 (184 AC): IAF_Lannister_Martyn_Vladwyn, IAF_Lannister_Tya_Vladwyn, IAF_Lannister_Quentyn_Vladwyn, IAF_Lannister_Tywald_Vladwyn, IAF_Lannister_Genna_Vladwyn, IAF_Lannister_Lynora_Vladwyn, IAF_Lannister_Lysa_Vladwyn
 - IAF_Vladwyn_Rosey_Costayne_Husband + Vladwyn_13 (188 AC): IAF_Costayne_Leyla_Vladwyn, IAF_Costayne_Selyse_Vladwyn
 - Segrellion_Daeryn_Younger_Braavosi + Segrellion_Alison_Hightower (132 AC): Segrellion_Maegor_Usurper
@@ -38,7 +38,8 @@ Custom AI partners are reserved from age 12 while their known marriage is pendin
 ## 144 AC QA additions
 Aerea and Hugh Correy's children Aeryn and Luke use provisional birth dates 139 and 141 AC and childhood deaths in 142 and 143. Maegor remains their only known surviving child. Aerea's traits are inferred from the chronicle's description of her devotion and resilience. Vhalyrax's 128 size repair applies the original prowess bonus before setting size; the base 60/display 78 calibration is inferred from the reported 97/75 multiplier and must be checked in game.
 
-## Vera Vladwyn and Lia Vladwyn
+## Eldric's children, Vera and Lia Vladwyn
+- Correct sibling order: Harlan (137), Donnel (140), Daisy (143), Noah (147), Vera (148), Mella (150). Mella (`Vladwyn_9`) loses sight at six; Vera (`Vladwyn_10`) is not blind. Johanna is not canon. Mella's date is provisional; Vera's marriage and all six Arryn children remain intact.
 - IAF_Arryn_Arlin_Vladwyn + Vladwyn_10 (165 AC): IAF_Arryn_Veyla_Vera, IAF_Arryn_Candel_Vera, IAF_Arryn_Alex_Vera, IAF_Arryn_Edwyn_Vera, IAF_Arryn_Jaime_Vera, IAF_Arryn_Jenny_Vera.
 - Lia: born 167, betrothed 181 to Vaemond Celtigar (son of Amrell), dies of illness at sixteen in 183 without marriage.
 - Provisional anchors: Arlin 139–207, his father Alaric 91–164 (son of Hugh Arryn, brother of Roland), Vaemond 165–230, and children's dates Veyla 166–234, Candel 168–239, Alex 170–238, Edwyn 172–240, Jaime 174–244, Jenny 176–247. The unconfirmed dates and adapted spellings are editable. Alaric is already born at the earliest supported 106 AC bookmark; Arlin and Vaemond use supporting births, and Vera's children use native AGOT pregnancies. No runtime guarantee without in-game validation.
