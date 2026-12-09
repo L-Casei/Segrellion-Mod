@@ -1,0 +1,286 @@
+# Dynastic Canon pilot: Ammanda + Fell and Aegon + Baratheon.
+# These cycles are owned by the real biological father, so AGOT's native
+# pregnancy helper retains the true parentage. Historical identities remain unique.
+
+iaf_dynastic_canon_monthly_effect = {
+ if = {
+  limit = { current_date >= 8163.1.1 current_date < 8195.1.1 }
+  clear_saved_scope = iaf_dynastic_ammanda
+  clear_saved_scope = iaf_dynastic_elys
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Baratheon_2 ID = IAF_Baratheon_2 SCOPE = iaf_dynastic_ammanda }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Fell_Elys_1 ID = IAF_Fell_Elys_1 SCOPE = iaf_dynastic_elys }
+  scope:iaf_dynastic_ammanda ?= {
+   if = {
+    limit = { is_alive = yes }
+    iaf_lineage_release_partner_effect = yes
+    scope:iaf_dynastic_elys ?= { iaf_lineage_release_partner_effect = yes }
+    iaf_dynastic_ammanda_prefer_marriage_effect = yes
+    iaf_dynastic_ammanda_select_partner_effect = yes
+   }
+  }
+ }
+ if = {
+  limit = { current_date >= 8190.1.1 current_date < 8230.1.1 }
+  clear_saved_scope = iaf_dynastic_aegon
+  clear_saved_scope = iaf_dynastic_tyana
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_21 ID = Segrellion_21 SCOPE = iaf_dynastic_aegon }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Baratheon_7 ID = IAF_Baratheon_Tyana_1 SCOPE = iaf_dynastic_tyana }
+  scope:iaf_dynastic_aegon ?= {
+   if = {
+    limit = { is_alive = yes }
+    iaf_lineage_release_partner_effect = yes
+    scope:iaf_dynastic_tyana ?= { iaf_lineage_release_partner_effect = yes }
+    iaf_dynastic_aegon_prefer_marriage_effect = yes
+    iaf_dynastic_aegon_select_partner_effect = yes
+   }
+  }
+ }
+}
+
+# Keep the original marriage if both are available. Otherwise, when the
+# independent Canon Marriages rule is enabled, AI anchors may marry a free
+# adult from the required dynasty. Never replace a divergent spouse.
+iaf_dynastic_ammanda_prefer_marriage_effect = {
+ if = {
+  limit = {
+   has_game_rule = segrellion_forced_canon_marriages_enabled
+   current_date >= 8165.1.1
+   current_date < 8181.1.1
+   is_adult = yes
+   is_married = no
+   is_imprisoned = no
+   can_marry_trigger = yes
+   OR = { is_betrothed = no betrothed = scope:iaf_dynastic_elys }
+  }
+  if = {
+   limit = {
+    scope:iaf_dynastic_elys ?= { iaf_dynastic_free_original_partner_trigger = { ANCHOR = scope:iaf_dynastic_ammanda } }
+   }
+   scope:iaf_dynastic_elys = { marry_matrilineal = scope:iaf_dynastic_ammanda }
+  }
+  else_if = {
+   limit = { is_ai = yes is_betrothed = no can_have_children = yes age <= 45 }
+   clear_saved_scope = iaf_dynastic_alt_fell
+   dynasty:dynn_Fell = {
+    random_dynasty_member = {
+     limit = {
+      is_male = yes
+      iaf_dynastic_free_ai_partner_trigger = { ANCHOR = scope:iaf_dynastic_ammanda }
+     }
+     save_scope_as = iaf_dynastic_alt_fell
+    }
+   }
+   scope:iaf_dynastic_alt_fell ?= { marry_matrilineal = scope:iaf_dynastic_ammanda }
+  }
+ }
+}
+iaf_dynastic_aegon_prefer_marriage_effect = {
+ if = {
+  limit = {
+   has_game_rule = segrellion_forced_canon_marriages_enabled
+   current_date >= 8195.1.1
+   current_date < 8200.1.1
+   is_adult = yes
+   is_married = no
+   is_imprisoned = no
+   can_marry_trigger = yes
+   OR = { is_betrothed = no betrothed = scope:iaf_dynastic_tyana }
+  }
+  if = {
+   limit = {
+    scope:iaf_dynastic_tyana ?= { iaf_dynastic_free_original_partner_trigger = { ANCHOR = scope:iaf_dynastic_aegon } }
+   }
+   marry = scope:iaf_dynastic_tyana
+  }
+  else_if = {
+   limit = { is_ai = yes is_betrothed = no can_have_children = yes }
+   clear_saved_scope = iaf_dynastic_alt_baratheon
+   dynasty:dynn_Baratheon = {
+    random_dynasty_member = {
+     limit = {
+      is_female = yes
+      age <= 45
+      iaf_dynastic_free_ai_partner_trigger = { ANCHOR = scope:iaf_dynastic_aegon }
+     }
+     save_scope_as = iaf_dynastic_alt_baratheon
+    }
+   }
+   if = { limit = { exists = scope:iaf_dynastic_alt_baratheon } marry = scope:iaf_dynastic_alt_baratheon }
+  }
+ }
+}
+
+# Prefer the original actual spouse, then a qualifying primary spouse, then
+# another qualifying spouse. Keep the selection until the marriage is invalid.
+iaf_dynastic_ammanda_select_partner_effect = {
+ if = {
+  limit = {
+   NOT = { var:iaf_dynastic_fell_partner ?= { iaf_dynastic_fell_spouse_trigger = { ANCHOR = scope:iaf_dynastic_ammanda } } }
+  }
+  remove_variable = iaf_dynastic_fell_partner
+  clear_saved_scope = iaf_dynastic_fell_selected
+  if = {
+   limit = { scope:iaf_dynastic_elys ?= { iaf_dynastic_fell_spouse_trigger = { ANCHOR = scope:iaf_dynastic_ammanda } } }
+   scope:iaf_dynastic_elys = { save_scope_as = iaf_dynastic_fell_selected }
+  }
+  else_if = {
+   limit = { primary_spouse ?= { iaf_dynastic_fell_spouse_trigger = { ANCHOR = scope:iaf_dynastic_ammanda } } }
+   primary_spouse = { save_scope_as = iaf_dynastic_fell_selected }
+  }
+  else = {
+   random_spouse = {
+    limit = { iaf_dynastic_fell_spouse_trigger = { ANCHOR = scope:iaf_dynastic_ammanda } }
+    save_scope_as = iaf_dynastic_fell_selected
+   }
+  }
+  if = {
+   limit = { exists = scope:iaf_dynastic_fell_selected }
+   set_variable = { name = iaf_dynastic_fell_partner value = scope:iaf_dynastic_fell_selected }
+  }
+ }
+ var:iaf_dynastic_fell_partner ?= {
+  if = {
+   limit = { iaf_dynastic_fell_spouse_trigger = { ANCHOR = scope:iaf_dynastic_ammanda } }
+   set_variable = { name = iaf_dynastic_fell_anchor value = scope:iaf_dynastic_ammanda }
+   if = {
+    limit = { NOT = { has_character_flag = iaf_dynastic_fell_story_started } }
+    add_character_flag = iaf_dynastic_fell_story_started
+    create_story = { type = story_iaf_dynastic_fell_baratheon }
+   }
+  }
+ }
+}
+iaf_dynastic_aegon_select_partner_effect = {
+ if = {
+  limit = { NOT = { var:iaf_dynastic_baratheon_partner ?= { iaf_dynastic_baratheon_spouse_trigger = { ANCHOR = scope:iaf_dynastic_aegon } } } }
+  remove_variable = iaf_dynastic_baratheon_partner
+  clear_saved_scope = iaf_dynastic_baratheon_selected
+  if = {
+   limit = { scope:iaf_dynastic_tyana ?= { iaf_dynastic_baratheon_spouse_trigger = { ANCHOR = scope:iaf_dynastic_aegon } } }
+   scope:iaf_dynastic_tyana = { save_scope_as = iaf_dynastic_baratheon_selected }
+  }
+  else_if = {
+   limit = { primary_spouse ?= { iaf_dynastic_baratheon_spouse_trigger = { ANCHOR = scope:iaf_dynastic_aegon } } }
+   primary_spouse = { save_scope_as = iaf_dynastic_baratheon_selected }
+  }
+  else = {
+   random_spouse = {
+    limit = { iaf_dynastic_baratheon_spouse_trigger = { ANCHOR = scope:iaf_dynastic_aegon } }
+    save_scope_as = iaf_dynastic_baratheon_selected
+   }
+  }
+  if = {
+   limit = { exists = scope:iaf_dynastic_baratheon_selected }
+   set_variable = { name = iaf_dynastic_baratheon_partner value = scope:iaf_dynastic_baratheon_selected }
+  }
+ }
+ if = {
+  limit = {
+   var:iaf_dynastic_baratheon_partner ?= { iaf_dynastic_baratheon_spouse_trigger = { ANCHOR = scope:iaf_dynastic_aegon } }
+   NOT = { has_character_flag = iaf_dynastic_aegon_story_started }
+  }
+  add_character_flag = iaf_dynastic_aegon_story_started
+  create_story = { type = story_iaf_dynastic_aegon_baratheon }
+ }
+}
+
+# Called in the selected mother's scope, from a father-owned story.
+# The native setup_mother effect would end a current pregnancy and assign
+# the original woman's identity. Register only the actual scope instead.
+iaf_dynastic_register_actual_mother_effect = {
+ save_scope_as = canon_mother
+ scope:canon_father = {
+  if = {
+   limit = { NOT = { any_in_list = { variable = canon_mothers this = scope:canon_mother } } }
+   add_to_variable_list = { name = canon_mothers target = scope:canon_mother }
+  }
+ }
+}
+
+iaf_dynastic_fell_pregnancy_effect = {
+ if = {
+  limit = { iaf_dynastic_canon_enabled_trigger = yes }
+  story_owner = {
+   save_scope_as = canon_father
+   var:iaf_dynastic_fell_anchor ?= {
+    if = {
+     limit = {
+      is_alive = yes
+      is_female = yes
+      is_adult = yes
+      age <= 45
+      iaf_is_canon_identity_trigger = { ID = IAF_Baratheon_2 }
+      is_spouse_of = scope:canon_father
+      var:iaf_dynastic_fell_partner = scope:canon_father
+      scope:canon_father = { iaf_dynastic_valid_canon_partner_trigger = { ID = IAF_Fell_Elys_1 DYNASTY = dynn_Fell } is_male = yes }
+     }
+     iaf_dynastic_register_actual_mother_effect = yes
+     if = {
+      limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Baratheon_3 BIRTH_YEAR = 8172 BIRTH_YEAR_MIN = 8171 } }
+      agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Baratheon_3 BIRTH_FLAG = birth_will_go_smoothly }
+     }
+     else_if = {
+      limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Baratheon_4 BIRTH_YEAR = 8173 BIRTH_YEAR_MIN = 8172 } }
+      agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Baratheon_4 BIRTH_FLAG = birth_will_go_smoothly }
+     }
+     else_if = {
+      limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Baratheon_Lyonel_1 BIRTH_YEAR = 8174 BIRTH_YEAR_MIN = 8173 } }
+      agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Baratheon_Lyonel_1 BIRTH_FLAG = birth_will_go_smoothly }
+     }
+     else_if = {
+      limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Baratheon_6 BIRTH_YEAR = 8175 BIRTH_YEAR_MIN = 8174 } }
+      agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Baratheon_6 BIRTH_FLAG = birth_will_go_smoothly }
+     }
+     else_if = {
+      limit = { NOT = { exists = character:IAF_Baratheon_7 } agot_canon_children_child_pregnancy_trigger = { ID = IAF_Baratheon_Tyana_1 BIRTH_YEAR = 8178 BIRTH_YEAR_MIN = 8177 } }
+      agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Baratheon_Tyana_1 BIRTH_FLAG = birth_will_go_smoothly }
+     }
+     if = {
+      limit = {
+       NOT = { exists = character:IAF_Baratheon_7 }
+       NOT = { agot_canon_children_had_child_trigger = { ID = IAF_Baratheon_Tyana_1 MOTHER = scope:canon_mother } }
+      }
+      agot_canon_children_life_cycle_effect = { MOTHER = scope:canon_mother FINAL_CHILD_ID = IAF_Baratheon_Tyana_1 }
+     }
+    }
+   }
+  }
+ }
+}
+
+iaf_dynastic_aegon_pregnancy_effect = {
+ if = {
+  limit = { iaf_dynastic_canon_enabled_trigger = yes }
+  story_owner = {
+   save_scope_as = canon_father
+   if = {
+    limit = { is_alive = yes iaf_is_canon_identity_trigger = { ID = Segrellion_21 } }
+    var:iaf_dynastic_baratheon_partner ?= {
+     if = {
+      limit = {
+       iaf_dynastic_baratheon_spouse_trigger = { ANCHOR = scope:canon_father }
+       age <= 45
+      }
+      iaf_dynastic_register_actual_mother_effect = yes
+      if = {
+       limit = { agot_canon_children_child_pregnancy_trigger = { ID = Stormflame_1 BIRTH_YEAR = 8197 BIRTH_YEAR_MIN = 8196 } }
+       agot_canon_children_start_pregnancy_effect = { CHILD_ID = Stormflame_1 BIRTH_FLAG = birth_will_go_smoothly }
+      }
+      else_if = {
+       limit = {
+        agot_canon_children_child_pregnancy_trigger = { ID = Segrellion_27 BIRTH_YEAR = 8198 BIRTH_YEAR_MIN = 8197 }
+        NOT = { agot_canon_children_had_child_trigger = { ID = Segrellion_28 MOTHER = scope:canon_mother } }
+       }
+       add_character_flag = { flag = iaf_segrellion_27_28_twin_pregnancy months = 10 }
+       agot_canon_children_start_pregnancy_twins_effect = { TWIN_ONE_ID = Segrellion_27 TWIN_TWO_ID = Segrellion_28 BIRTH_FLAG = birth_will_go_smoothly }
+      }
+      if = {
+       limit = { NOT = { agot_canon_children_had_child_trigger = { ID = Segrellion_28 MOTHER = scope:canon_mother } } }
+       agot_canon_children_life_cycle_effect = { MOTHER = scope:canon_mother FINAL_CHILD_ID = Segrellion_28 }
+      }
+     }
+    }
+   }
+  }
+ }
+}

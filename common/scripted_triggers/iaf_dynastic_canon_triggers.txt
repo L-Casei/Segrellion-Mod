@@ -1,0 +1,65 @@
+# Master switch remains the existing Ice and Fire Canon Children rule.
+iaf_dynastic_canon_enabled_trigger = {
+ has_game_rule = segrellion_canon_children_enabled
+ has_game_rule = segrellion_canon_partner_dynastic
+}
+
+# Identify an actual eligible partner, not a replacement canon identity.
+iaf_dynastic_valid_canon_partner_trigger = {
+ is_alive = yes
+ is_adult = yes
+ is_human = yes
+ NOT = { has_trait = dragon }
+ OR = {
+  iaf_is_canon_identity_trigger = { ID = $ID$ }
+  AND = {
+   iaf_dynastic_canon_enabled_trigger = yes
+   dynasty = dynasty:$DYNASTY$
+  }
+ }
+}
+
+iaf_dynastic_fell_spouse_trigger = {
+ is_male = yes
+ is_spouse_of = $ANCHOR$
+ iaf_dynastic_valid_canon_partner_trigger = { ID = IAF_Fell_Elys_1 DYNASTY = dynn_Fell }
+}
+
+iaf_dynastic_baratheon_spouse_trigger = {
+ is_female = yes
+ is_spouse_of = $ANCHOR$
+ iaf_dynastic_valid_canon_partner_trigger = { ID = IAF_Baratheon_Tyana_1 DYNASTY = dynn_Baratheon }
+}
+
+# Automatic substitutes must be free adult AI, not rulers, reserved canon
+# partners or close relatives. Existing marriages and betrothals stay intact.
+iaf_dynastic_free_ai_partner_trigger = {
+ is_alive = yes
+ is_adult = yes
+ is_human = yes
+ is_ai = yes
+ is_married = no
+ is_betrothed = no
+ is_imprisoned = no
+ is_landed = no
+ can_have_children = yes
+ can_marry_trigger = yes
+ NOR = {
+  has_trait = dragon
+  has_trait = refusing_marriage
+  has_character_flag = iaf_lineage_reservation_active
+  has_character_flag = canon_status_canon
+  has_variable = agot_canon_spouse
+  is_close_family_of = $ANCHOR$
+ }
+}
+
+iaf_dynastic_free_original_partner_trigger = {
+ is_alive = yes
+ is_adult = yes
+ is_human = yes
+ is_married = no
+ is_imprisoned = no
+ OR = { is_betrothed = no betrothed = $ANCHOR$ }
+ can_marry_trigger = yes
+}
