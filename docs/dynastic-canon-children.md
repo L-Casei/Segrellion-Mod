@@ -8,7 +8,7 @@ Pilot families:
 
 Actual father owns the story and actual mother is registered without giving her the missing original identity or ending an existing pregnancy. The old exact paths are disabled only for these two groups while dynastic mode is active. The native global triggered-child list is reused; the historical Tyana alias and both twin identities are checked. If only one twin has already been created, the twin pregnancy is not repeated. Dates remain the original earliest pregnancy windows. Birth effects, DNA, dynastic identity, and other canonical story events are unchanged.
 
-Canon Marriages enabled: original available partners are preferred; if unavailable, an unmarried and unbetrothed AI anchor may be matched with an eligible adult unlanded AI from the required dynasty in the original marriage window. No substitute is forced on a player anchor. Already-married or betrothed characters are not separated. No candidate is fabricated.
+Canon Marriages enabled: AI reservations can remain until the historical wedding year, then are released so a missing original partner cannot permanently prevent marriage. Original available partners are preferred; if unavailable, an unmarried and unbetrothed AI anchor may be matched with an eligible adult unlanded AI from the required dynasty in the original marriage window. No substitute is forced on a player anchor. Already-married or betrothed characters are not separated. No candidate is fabricated.
 
 QA checklist (requires CK3/AGOT runtime):
 1. Strict mode: Ammanda + Elys and Aegon + Tyana still use their original cycles. Other spouses do not produce the listed canon children.

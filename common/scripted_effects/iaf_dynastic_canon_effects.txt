@@ -12,9 +12,21 @@ iaf_dynastic_canon_monthly_effect = {
   scope:iaf_dynastic_ammanda ?= {
    if = {
     limit = { is_alive = yes }
-    iaf_lineage_release_partner_effect = yes
-    scope:iaf_dynastic_elys ?= { iaf_lineage_release_partner_effect = yes }
-    iaf_dynastic_ammanda_prefer_marriage_effect = yes
+    # Preserve the original AI reservation until the intended wedding year.
+    # After that, missing Elys no longer keeps Ammanda unmarried.
+    if = {
+     limit = { current_date < 8165.1.1 has_game_rule = segrellion_forced_canon_marriages_enabled }
+     iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_1 }
+     if = {
+      limit = { is_married = no is_betrothed = no }
+      scope:iaf_dynastic_elys ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_1 } }
+     }
+    }
+    else = {
+     iaf_lineage_release_partner_effect = yes
+     scope:iaf_dynastic_elys ?= { iaf_lineage_release_partner_effect = yes }
+     iaf_dynastic_ammanda_prefer_marriage_effect = yes
+    }
     iaf_dynastic_ammanda_select_partner_effect = yes
    }
   }
@@ -28,9 +40,26 @@ iaf_dynastic_canon_monthly_effect = {
   scope:iaf_dynastic_aegon ?= {
    if = {
     limit = { is_alive = yes }
-    iaf_lineage_release_partner_effect = yes
-    scope:iaf_dynastic_tyana ?= { iaf_lineage_release_partner_effect = yes }
-    iaf_dynastic_aegon_prefer_marriage_effect = yes
+    # Preserve the five-year mourning/wedding interval, but do not reserve
+    # Tyana for an Aegon who already chose a different wife.
+    if = {
+     limit = { current_date < 8195.1.1 has_game_rule = segrellion_forced_canon_marriages_enabled }
+     iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_54 }
+     if = {
+      limit = {
+       OR = {
+        AND = { is_married = no is_betrothed = no }
+        any_spouse = { iaf_is_canon_identity_trigger = { ID = Segrellion_22 } }
+       }
+      }
+      scope:iaf_dynastic_tyana ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_54 } }
+     }
+    }
+    else = {
+     iaf_lineage_release_partner_effect = yes
+     scope:iaf_dynastic_tyana ?= { iaf_lineage_release_partner_effect = yes }
+     iaf_dynastic_aegon_prefer_marriage_effect = yes
+    }
     iaf_dynastic_aegon_select_partner_effect = yes
    }
   }
