@@ -1,0 +1,87 @@
+# Only the three reported pairs. No divorce or replacement of divergent spouses.
+segrellion_targeted_union_lock_effect = {
+ if = {
+  limit = { is_alive = yes is_ai = yes age >= 12 is_married = no is_betrothed = no NOT = { has_trait = refusing_marriage } }
+  add_trait = refusing_marriage
+  add_character_flag = segrellion_targeted_union_lock
+ }
+}
+segrellion_targeted_union_unlock_effect = {
+ if = {
+  limit = { OR = { has_character_flag = segrellion_targeted_union_lock has_character_flag = iaf_lineage_owns_refusal } }
+  remove_trait = refusing_marriage
+  remove_character_flag = segrellion_targeted_union_lock
+  remove_character_flag = iaf_lineage_owns_refusal
+  remove_character_flag = iaf_lineage_reservation_active
+ }
+}
+segrellion_targeted_union_effect = {
+ if = {
+  limit = { exists = $HUSBAND$ exists = $WIFE$ $HUSBAND$ = { is_alive = yes } $WIFE$ = { is_alive = yes } }
+  if = {
+   limit = { $HUSBAND$ = { is_spouse_of = $WIFE$ } }
+   $HUSBAND$ = { remove_trait = refusing_marriage segrellion_targeted_union_unlock_effect = yes add_character_flag = $DONE$ }
+   $WIFE$ = { remove_trait = refusing_marriage segrellion_targeted_union_unlock_effect = yes add_character_flag = $DONE$ }
+  }
+  else_if = {
+   limit = {
+    has_game_rule = segrellion_forced_canon_marriages_enabled
+    $HUSBAND$ = { is_married = no NOT = { has_character_flag = $DONE$ } OR = { is_betrothed = no betrothed = $WIFE$ } }
+    $WIFE$ = { is_married = no NOT = { has_character_flag = $DONE$ } OR = { is_betrothed = no betrothed = $HUSBAND$ } }
+   }
+   if = {
+    limit = { current_date >= $WEDDING$ $HUSBAND$ = { is_adult = yes } $WIFE$ = { is_adult = yes } }
+    $HUSBAND$ = { remove_trait = refusing_marriage segrellion_targeted_union_unlock_effect = yes }
+    $WIFE$ = { remove_trait = refusing_marriage segrellion_targeted_union_unlock_effect = yes }
+    if = { limit = { always = $MATRILINEAL$ } $HUSBAND$ = { marry_matrilineal = $WIFE$ } }
+    else = { $HUSBAND$ = { marry = $WIFE$ } }
+    if = { limit = { $HUSBAND$ = { is_spouse_of = $WIFE$ } } $HUSBAND$ = { add_character_flag = $DONE$ } $WIFE$ = { add_character_flag = $DONE$ } }
+   }
+   else_if = {
+    limit = { current_date >= $BETROTHAL$ $HUSBAND$ = { is_betrothed = no } $WIFE$ = { is_betrothed = no } OR = { $HUSBAND$ = { is_adult = no } $WIFE$ = { is_adult = no } } }
+    $HUSBAND$ = { remove_trait = refusing_marriage segrellion_targeted_union_unlock_effect = yes }
+    $WIFE$ = { remove_trait = refusing_marriage segrellion_targeted_union_unlock_effect = yes }
+    if = { limit = { always = $MATRILINEAL$ } $HUSBAND$ = { create_betrothal_matrilineal = $WIFE$ } }
+    else = { $HUSBAND$ = { create_betrothal = $WIFE$ } }
+   }
+   else = { $HUSBAND$ = { segrellion_targeted_union_lock_effect = yes } $WIFE$ = { segrellion_targeted_union_lock_effect = yes } }
+  }
+  else = { $HUSBAND$ = { segrellion_targeted_union_unlock_effect = yes } $WIFE$ = { segrellion_targeted_union_unlock_effect = yes } }
+ }
+}
+segrellion_repair_elyse_canon_union_effect = {
+ if = {
+  limit = { current_date >= 8106.1.1 current_date < 8122.1.1 }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Vladwyn_1 ID = Vladwyn_1 SCOPE = segrellion_repair_tristan }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Sunglass_2 ID = IAF_Sunglass_2 SCOPE = segrellion_repair_elyse }
+  segrellion_targeted_union_effect = { HUSBAND = scope:segrellion_repair_tristan WIFE = scope:segrellion_repair_elyse BETROTHAL = 8114.1.1 WEDDING = 8114.1.1 DONE = iaf_lineage_union_37 MATRILINEAL = no }
+ }
+ character:IAF_Sunglass_2 ?= {
+  if = { limit = { is_alive = yes is_ai = yes is_married = no is_betrothed = no current_date < 8114.1.1 has_game_rule = segrellion_forced_canon_marriages_enabled } segrellion_targeted_union_lock_effect = yes }
+  else_if = { limit = { OR = { is_married = yes is_betrothed = yes current_date >= 8122.1.1 NOT = { has_game_rule = segrellion_forced_canon_marriages_enabled } } } segrellion_targeted_union_unlock_effect = yes }
+ }
+}
+segrellion_repair_three_canon_unions_effect = {
+ segrellion_repair_elyse_canon_union_effect = yes
+ if = {
+  limit = { current_date >= 8118.1.1 current_date < 8172.1.1 }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Vladwyn_2 ID = Vladwyn_2 SCOPE = segrellion_repair_eldric }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_11 ID = Segrellion_11 SCOPE = segrellion_repair_daenerys }
+  segrellion_targeted_union_effect = { HUSBAND = scope:segrellion_repair_eldric WIFE = scope:segrellion_repair_daenerys BETROTHAL = 8127.1.1 WEDDING = 8134.1.1 DONE = iaf_lineage_union_23 MATRILINEAL = no }
+ }
+ if = {
+  limit = { current_date >= 8124.3.24 current_date < 8158.3.2 }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tully_Molden_1 ID = IAF_Tully_Molden_1 SCOPE = segrellion_repair_molden }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Baratheon_1 ID = IAF_Baratheon_1 SCOPE = segrellion_repair_argella }
+  segrellion_targeted_union_effect = { HUSBAND = scope:segrellion_repair_molden WIFE = scope:segrellion_repair_argella BETROTHAL = 8136.3.24 WEDDING = 8144.3.24 DONE = iaf_lineage_union_0 MATRILINEAL = yes }
+  if = {
+   limit = { current_date >= 8154.1.1 current_date < 8156.11.7 NOT = { has_global_variable = segrellion_argella_canon_affair_started } has_game_rule = segrellion_canon_children_enabled exists = scope:segrellion_repair_argella }
+   agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_12 ID = Segrellion_12 SCOPE = segrellion_repair_aeryn }
+   if = {
+    limit = { scope:segrellion_repair_argella ?= { is_alive = yes is_adult = yes is_ai = yes } scope:segrellion_repair_aeryn ?= { is_alive = yes is_adult = yes is_ai = yes } }
+    scope:segrellion_repair_aeryn = { if = { limit = { NOT = { has_relation_lover = scope:segrellion_repair_argella } } set_relation_lover = scope:segrellion_repair_argella } }
+    set_global_variable = { name = segrellion_argella_canon_affair_started value = yes }
+   }
+  }
+ }
+}
