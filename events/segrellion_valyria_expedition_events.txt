@@ -12,15 +12,22 @@ segrellion_valyria_expedition.0001 = {
  lower_center_portrait = { character = scope:segrellion_explorer_3 animation = personality_bold }
  trigger = { has_character_flag = segrellion_valyria_expedition_active global_var:segrellion_trueflame_expeditioner ?= { this = root } }
  immediate = {
-  random_courtier = { limit = { segrellion_valyria_explorer_candidate_trigger = yes OR = { has_trait = brave prowess >= 12 } } save_scope_as = segrellion_explorer_1 }
-  if = { limit = { NOT = { exists = scope:segrellion_explorer_1 } } random_courtier = { limit = { segrellion_valyria_explorer_candidate_trigger = yes } save_scope_as = segrellion_explorer_1 } }
+  clear_saved_scope = segrellion_explorer_1
+  clear_saved_scope = segrellion_explorer_2
+  clear_saved_scope = segrellion_explorer_3
+  random_courtier = { limit = { segrellion_valyria_explorer_candidate_trigger = yes  OR = { has_trait = brave prowess >= 12 martial >= 12 } } save_scope_as = segrellion_explorer_1 }
+  if = { limit = { NOT = { exists = scope:segrellion_explorer_1 } } random_courtier = { limit = { segrellion_valyria_explorer_candidate_trigger = yes   } save_scope_as = segrellion_explorer_1 } }
+  if = { limit = { NOT = { exists = scope:segrellion_explorer_1 } } random_vassal = { limit = { segrellion_valyria_explorer_candidate_trigger = yes   } save_scope_as = segrellion_explorer_1 } }
   if = {
    limit = { exists = scope:segrellion_explorer_1 }
-   random_courtier = { limit = { segrellion_valyria_explorer_candidate_trigger = yes this != scope:segrellion_explorer_1 } save_scope_as = segrellion_explorer_2 }
+  random_vassal = { limit = { segrellion_valyria_explorer_candidate_trigger = yes NOT = { this = scope:segrellion_explorer_1 }  } save_scope_as = segrellion_explorer_2 }
+  if = { limit = { NOT = { exists = scope:segrellion_explorer_2 } } random_courtier = { limit = { segrellion_valyria_explorer_candidate_trigger = yes NOT = { this = scope:segrellion_explorer_1 } OR = { has_trait = brave prowess >= 12 martial >= 12 } } save_scope_as = segrellion_explorer_2 } }
+  if = { limit = { NOT = { exists = scope:segrellion_explorer_2 } } random_courtier = { limit = { segrellion_valyria_explorer_candidate_trigger = yes NOT = { this = scope:segrellion_explorer_1 }  } save_scope_as = segrellion_explorer_2 } }
   }
   if = {
    limit = { exists = scope:segrellion_explorer_2 }
-   random_courtier = { limit = { segrellion_valyria_explorer_candidate_trigger = yes this != scope:segrellion_explorer_1 this != scope:segrellion_explorer_2 } save_scope_as = segrellion_explorer_3 }
+  random_courtier = { limit = { segrellion_valyria_explorer_candidate_trigger = yes NOT = { this = scope:segrellion_explorer_1 } NOT = { this = scope:segrellion_explorer_2 }  } save_scope_as = segrellion_explorer_3 }
+  if = { limit = { NOT = { exists = scope:segrellion_explorer_3 } } random_vassal = { limit = { segrellion_valyria_explorer_candidate_trigger = yes NOT = { this = scope:segrellion_explorer_1 } NOT = { this = scope:segrellion_explorer_2 }  } save_scope_as = segrellion_explorer_3 } }
   }
  }
  option = {
