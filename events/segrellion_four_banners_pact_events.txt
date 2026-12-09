@@ -645,3 +645,85 @@ segrellion_four_banners.0095 = {
  }
  immediate = { segrellion_pact_start_vote_effect = { TYPE = 7 } }
 }
+
+
+# An aggressor receives a warning before the pact's ravens are dispatched.
+# Standing down is possible only for the first three days, and never for
+# Argella's bespoke canonical war. The Dance is excluded by the on_action.
+segrellion_four_banners.0050 = {
+ type = character_event
+ title = segrellion_four_banners.0050.t
+ desc = {
+  desc = segrellion_four_banners.0050.desc
+  first_valid = {
+   triggered_desc = { trigger = { global_var:segrellion_pact_support_mode = 2 } desc = segrellion_four_banners.0050.financial }
+   desc = segrellion_four_banners.0050.military
+  }
+ }
+ theme = war
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ left_portrait = root
+ right_portrait = { character = scope:segrellion_pact_notice_defender }
+ trigger = {
+  scope:segrellion_pact_notice_defender ?= { segrellion_pact_member_trigger = yes }
+  scope:segrellion_pact_notice_war ?= { primary_attacker = root primary_defender = scope:segrellion_pact_notice_defender }
+  any_character_war = { this = scope:segrellion_pact_notice_war }
+ }
+ option = {
+  name = segrellion_four_banners.0050.proceed
+  ai_chance = {
+   base = 100
+   modifier = { factor = 0.1 current_military_strength < segrellion_pact_defence_strength_value NOT = { global_var:segrellion_pact_support_mode = 2 } }
+   modifier = { factor = 2 has_trait = brave }
+   modifier = { factor = 0.5 has_trait = craven }
+  }
+ }
+ option = {
+  name = segrellion_four_banners.0050.withdraw
+  trigger = {
+   has_character_flag = segrellion_pact_reconsider_war
+   scope:segrellion_pact_notice_war ?= {
+    primary_attacker = root
+    NOT = { using_cb = segrellion_argella_revenge_war }
+   }
+   any_character_war = { this = scope:segrellion_pact_notice_war }
+  }
+  custom_tooltip = segrellion_four_banners.0050.withdraw_tt
+  hidden_effect = {
+   remove_character_flag = segrellion_pact_reconsider_war
+   scope:segrellion_pact_notice_war = { end_war = invalidated }
+  }
+  ai_chance = {
+   base = 0
+   modifier = { add = 120 current_military_strength < segrellion_pact_defence_strength_value NOT = { global_var:segrellion_pact_support_mode = 2 } }
+   modifier = { factor = 2 has_trait = craven }
+   modifier = { factor = 0.3 has_trait = brave }
+   modifier = { factor = 0.5 has_trait = ambitious }
+  }
+ }
+}
+
+# Automatic invocation uses the exact existing war and the charter's real
+# obligations. If a call or ballot is already open, retry without stealing
+# its global scopes. A war that ends in the meantime fails the trigger.
+segrellion_four_banners.0096 = {
+ type = character_event
+ hidden = yes
+ trigger = {
+  segrellion_pact_member_trigger = yes
+  any_character_war = { this = scope:segrellion_pact_notice_war }
+  scope:segrellion_pact_notice_war ?= {
+   primary_defender = root
+   segrellion_pact_selectable_war_trigger = yes
+  }
+ }
+ immediate = {
+  if = {
+   limit = { segrellion_pact_council_idle_trigger = yes }
+   scope:segrellion_pact_notice_war = { save_scope_as = segrellion_pact_war }
+   segrellion_pact_start_call_effect = yes
+  }
+  else = { trigger_event = { id = segrellion_four_banners.0096 days = 7 } }
+ }
+}

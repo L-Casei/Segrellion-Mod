@@ -53,3 +53,33 @@ segrellion_pact_monthly_repair = {
   if = { limit = { has_character_flag = segrellion_pact_renewal_pending NOT = { segrellion_pact_renewable_trigger = yes } } segrellion_pact_clear_charter_effect = yes }
  }
 }
+
+
+# Generic war-start notice. No vanilla or AGOT casus belli is overwritten.
+# The engine has already created the war when this on_action fires.
+on_war_started = { on_actions = { segrellion_pact_defensive_war_notice } }
+segrellion_pact_defensive_war_notice = {
+ trigger = {
+  has_global_variable = segrellion_pact_established
+  exists = scope:war
+  exists = scope:attacker
+  scope:defender ?= { segrellion_pact_member_trigger = yes }
+  scope:war = {
+   primary_attacker = scope:attacker
+   primary_defender = scope:defender
+   NOT = { using_cb = segrellion_dance_of_the_dragons_war }
+  }
+ }
+ effect = {
+  scope:war = { save_scope_as = segrellion_pact_notice_war }
+  scope:defender = { save_scope_as = segrellion_pact_notice_defender }
+  scope:attacker = {
+   save_scope_as = segrellion_pact_notice_attacker
+   add_character_flag = { flag = segrellion_pact_reconsider_war days = 3 }
+   trigger_event = segrellion_four_banners.0050
+  }
+  scope:defender = {
+   trigger_event = { id = segrellion_four_banners.0096 days = 3 }
+  }
+ }
+}

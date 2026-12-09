@@ -44,3 +44,26 @@ segrellion_pact_member_count = {
 }
 
 segrellion_pact_roster_military_value = { value = current_military_strength }
+
+
+# Estimate the military strength the attacker may face. The defender always
+# counts; other signatories count only when the charter includes military aid.
+# Exclude the aggressor and signatories already at war with the defender.
+segrellion_pact_defence_strength_value = {
+ value = 0
+ scope:segrellion_pact_notice_defender ?= { add = current_military_strength }
+ if = {
+  limit = { NOT = { global_var:segrellion_pact_support_mode = 2 } }
+  every_ruler = {
+   limit = {
+    segrellion_pact_member_trigger = yes
+    this != scope:segrellion_pact_notice_defender
+    this != scope:segrellion_pact_notice_attacker
+    is_imprisoned = no
+    is_incapable = no
+    NOT = { is_at_war_with = scope:segrellion_pact_notice_defender }
+   }
+   add = current_military_strength
+  }
+ }
+}
