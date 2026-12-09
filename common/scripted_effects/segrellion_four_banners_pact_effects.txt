@@ -864,3 +864,79 @@ segrellion_pact_prepare_result_page_effect = {
   scope:segrellion_pact_result_viewer = { add_to_variable_list = { name = segrellion_pact_result_seen target = scope:segrellion_pact_result_row } }
  }
 }
+
+# Historical bookmarks: the original charter has already been ratified.
+# Only initialize campaigns that START in the historical pact period.
+# Never recreate a pact dissolved in gameplay or override an attempted foundation.
+segrellion_pact_initialize_historical_effect = {
+ if = {
+  limit = {
+   game_start_date >= 8144.1.1
+   game_start_date < 8167.6.13
+   iaf_is_canon_identity_trigger = { ID = Segrellion_12 }
+   is_alive = yes
+   is_landed = yes
+   has_title = title:c_farring_cross
+   exists = primary_title
+   NOR = {
+    has_global_variable = segrellion_pact_historical_initialized
+    has_global_variable = segrellion_pact_established
+    has_global_variable = segrellion_pact_permanently_closed
+    has_global_variable = segrellion_pact_founding_open
+    has_global_variable = segrellion_pact_founding_serial
+    has_global_variable = segrellion_pact_founder
+    has_title = title:h_the_iron_throne
+    has_title = title:c_antlers
+    has_title = title:c_riverrun
+    has_title = title:c_the_eyrie
+   }
+   NOT = { any_ruler = { has_character_flag = segrellion_pact_member } }
+   exists = title:c_antlers.holder
+   exists = title:c_riverrun.holder
+   exists = title:c_the_eyrie.holder
+   title:c_antlers.holder = {
+    is_alive = yes is_landed = yes exists = primary_title
+    NOR = { has_title = title:h_the_iron_throne has_title = title:c_riverrun has_title = title:c_the_eyrie }
+   }
+   title:c_riverrun.holder = {
+    is_alive = yes is_landed = yes exists = primary_title
+    NOR = { has_title = title:h_the_iron_throne has_title = title:c_the_eyrie }
+   }
+   title:c_the_eyrie.holder = {
+    is_alive = yes is_landed = yes exists = primary_title
+    NOT = { has_title = title:h_the_iron_throne }
+   }
+  }
+  # Reuse the normal enrollment and validation paths.
+  segrellion_pact_enroll_effect = yes
+  title:c_antlers.holder = { segrellion_pact_enroll_effect = yes }
+  title:c_riverrun.holder = { segrellion_pact_enroll_effect = yes }
+  title:c_the_eyrie.holder = { segrellion_pact_enroll_effect = yes }
+  if = {
+   limit = {
+    segrellion_pact_signed_trigger = yes
+    title:c_antlers.holder = { segrellion_pact_signed_trigger = yes }
+    title:c_riverrun.holder = { segrellion_pact_signed_trigger = yes }
+    title:c_the_eyrie.holder = { segrellion_pact_signed_trigger = yes }
+   }
+   set_global_variable = { name = segrellion_pact_founder value = this }
+   set_global_variable = { name = segrellion_pact_leader value = this }
+   set_global_variable = { name = segrellion_pact_established value = yes }
+   set_global_variable = { name = segrellion_pact_historical_initialized value = yes }
+   set_global_variable = { name = segrellion_pact_support_mode value = 1 }
+   remove_global_variable = segrellion_pact_offensive
+   segrellion_pact_reset_renewal_clock_effect = yes
+   every_ruler = {
+    limit = { segrellion_pact_member_trigger = yes NOT = { has_character_modifier = segrellion_sworn_to_pact } }
+    add_character_modifier = { modifier = segrellion_sworn_to_pact }
+   }
+  }
+  else = {
+   # Roll back partial signatures without permanently closing the pact.
+   segrellion_pact_clear_charter_effect = yes
+   title:c_antlers.holder = { segrellion_pact_clear_charter_effect = yes }
+   title:c_riverrun.holder = { segrellion_pact_clear_charter_effect = yes }
+   title:c_the_eyrie.holder = { segrellion_pact_clear_charter_effect = yes }
+  }
+ }
+}
