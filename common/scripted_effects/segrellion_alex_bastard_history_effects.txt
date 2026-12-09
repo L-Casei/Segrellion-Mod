@@ -268,7 +268,7 @@ segrellion_apply_alison_canon_history_effect = {
 		limit = { NOT = { has_character_flag = segrellion_alex_parentage_initialized } }
 		add_character_flag = segrellion_alex_parentage_initialized
 		set_real_father = character:Segrellion_1
-		if = { limit = { OR = { game_start_date >= 8144.5.5 father = character:Segrellion_1 } } segrellion_reveal_alex_bastard_effect = yes }
+		if = { limit = { OR = { game_start_date >= 8145.1.1 father = character:Segrellion_1 } } segrellion_reveal_alex_bastard_effect = yes }
 		else = { set_house = character:Hightower_95.house }
 	}
 
@@ -331,7 +331,8 @@ segrellion_apply_alison_canon_history_effect = {
 		add_character_flag = segrellion_alison_claimed_sheepstealer
 	}
 
-	segrellion_alison_permanent_bastard_effect = yes
+	segrellion_alex_historical_legitimation_effect = yes
+	segrellion_preserve_alex_child_bastard_status_effect = yes
 }
 
 
@@ -343,22 +344,15 @@ segrellion_apply_benjen_canon_history_effect = {
 		add_character_flag = segrellion_alex_parentage_initialized
 		set_real_father = character:Segrellion_1
 		set_real_mother = character:Stark_88
-		if = { limit = { OR = { game_start_date >= 8144.5.11 father = character:Segrellion_1 } } segrellion_reveal_alex_bastard_effect = yes }
+		if = { limit = { OR = { game_start_date >= 8146.1.1 father = character:Segrellion_1 } } segrellion_reveal_alex_bastard_effect = yes }
 		else = { set_father = character:Stark_86 set_real_father = character:Segrellion_1 set_real_mother = character:Stark_88 set_house = character:Stark_86.house }
 	}
 
-	# Revealing his parents in 144 does not grant the 158 legitimation,
-	# knighthood or claims early.
+	# Legitimation is in 150; later knighthood and claims remain in 158.
+	segrellion_alex_historical_legitimation_effect = yes
 	if = {
 		limit = { current_date >= 8158.4.1 has_character_flag = segrellion_alex_bastard_public }
 		if = { limit = { NOT = { has_trait = knight } } add_trait = knight }
-		if = {
-			limit = { game_start_date >= 8158.4.1 NOT = { has_character_flag = segrellion_alex_dynamic_bastard } NOT = { has_character_flag = segrellion_alex_benjen_historical_legitimation_applied } }
-			add_character_flag = segrellion_alex_benjen_historical_legitimation_applied
-			if = { limit = { has_trait = bastard } remove_trait = bastard }
-			if = { limit = { NOT = { has_trait = legitimized_bastard } } add_trait = legitimized_bastard }
-			agot_remove_bastard_nickname_effect = yes
-		}
 
 		if = { limit = { NOT = { has_claim_on = title:k_flamelands } } add_unpressed_claim = title:k_flamelands }
 		if = { limit = { NOT = { has_claim_on = title:d_the_baywater_woods } } add_unpressed_claim = title:d_the_baywater_woods }
@@ -636,10 +630,47 @@ segrellion_resolve_alex_child_effect = {
 	else_if = { limit = { exists = global_var:$VAR$ } global_var:$VAR$ = { if = { limit = { is_alive = yes } save_scope_as = $SCOPE$ } } }
 	else = { agot_canon_children_get_character_scope_effect = { TARGET = character:$ID$ ID = $ID$ SCOPE = $SCOPE$ } }
 }
+# Retain the old effect name for callers, but never undo a legitimation.
 segrellion_alison_permanent_bastard_effect = {
-	if = { limit = { has_trait = legitimized_bastard } remove_trait = legitimized_bastard }
-	if = { limit = { NOT = { has_trait = bastard } } add_trait = bastard }
-	make_trait_active = bastard
+ segrellion_preserve_alex_child_bastard_status_effect = yes
+}
+
+segrellion_alex_historical_legitimation_effect = {
+ # Historical starts must have public parentage even if a stale initialization
+ # flag is present. In campaigns, respect a player's choice to keep it secret.
+ if = {
+  limit = {
+   NOT = { has_character_flag = segrellion_alex_bastard_public }
+   OR = {
+    AND = {
+     game_start_date >= 8145.1.1
+     OR = { this = character:Segrellion_Alison_Hightower has_character_flag = is_Segrellion_Alison_Hightower }
+    }
+    AND = {
+     game_start_date >= 8146.1.1
+     OR = { this = character:Segrellion_Benjen_Snow has_character_flag = is_Segrellion_Benjen_Snow }
+    }
+   }
+  }
+  segrellion_reveal_alex_bastard_effect = yes
+ }
+ if = {
+  limit = {
+   current_date >= 8150.1.1
+   has_character_flag = segrellion_alex_bastard_public
+   OR = {
+    NOT = { has_character_flag = segrellion_alex_150_legitimation_done }
+    has_trait = bastard
+    NOT = { has_trait = legitimized_bastard }
+   }
+  }
+  add_character_flag = segrellion_alex_150_legitimation_done
+  remove_trait = bastard
+  if = { limit = { NOT = { has_trait = legitimized_bastard } } add_trait = legitimized_bastard }
+  make_trait_active = legitimized_bastard
+  set_house = house:house_Segrellion
+  agot_remove_bastard_nickname_effect = yes
+ }
 }
 segrellion_alex_bastard_recipient_effect = {
 	if = {
@@ -657,13 +688,13 @@ segrellion_alex_bastard_recipient_effect = {
 		segrellion_resolve_alex_child_effect = { ID = Segrellion_Alison_Hightower VAR = segrellion_runtime_alison SCOPE = iaf_letter_alison }
 		segrellion_resolve_alex_child_effect = { ID = Segrellion_Benjen_Snow VAR = segrellion_runtime_benjen SCOPE = iaf_letter_benjen }
 		if = {
-			limit = { scope:iaf_letter_alison ?= { is_alive = yes NOT = { has_character_flag = segrellion_alex_bastard_public } } NOT = { has_character_flag = segrellion_alison_letter_seen_v2 } NOT = { has_character_flag = segrellion_alison_letter_queued_v2 } }
+			limit = { OR = { this = character:Segrellion_1 current_date >= 8145.1.1 } scope:iaf_letter_alison ?= { is_alive = yes NOT = { has_character_flag = segrellion_alex_bastard_public } } NOT = { has_character_flag = segrellion_alison_letter_seen_v2 } NOT = { has_character_flag = segrellion_alison_letter_queued_v2 } }
 			add_character_flag = { flag = segrellion_alison_letter_queued_v2 days = 30 }
 			if = { limit = { this = character:Segrellion_1 } trigger_event = { id = segrellion_bastards.0001 days = 8 } }
 			else = { trigger_event = { id = segrellion_bastards.0003 days = 8 } }
 		}
 		if = {
-			limit = { scope:iaf_letter_benjen ?= { is_alive = yes NOT = { has_character_flag = segrellion_alex_bastard_public } } NOT = { has_character_flag = segrellion_benjen_letter_seen_v2 } NOT = { has_character_flag = segrellion_benjen_letter_queued_v2 } }
+			limit = { OR = { this = character:Segrellion_1 current_date >= 8146.1.1 } scope:iaf_letter_benjen ?= { is_alive = yes NOT = { has_character_flag = segrellion_alex_bastard_public } } NOT = { has_character_flag = segrellion_benjen_letter_seen_v2 } NOT = { has_character_flag = segrellion_benjen_letter_queued_v2 } }
 			add_character_flag = { flag = segrellion_benjen_letter_queued_v2 days = 30 }
 			if = { limit = { this = character:Segrellion_1 } trigger_event = { id = segrellion_bastards.0002 days = 14 } }
 			else = { trigger_event = { id = segrellion_bastards.0004 days = 14 } }
