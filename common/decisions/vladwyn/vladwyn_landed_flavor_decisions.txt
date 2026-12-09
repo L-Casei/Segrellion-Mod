@@ -216,33 +216,35 @@ vladwyn_seek_ironsteel_decision = {
 }
 
 vladwyn_sword_that_chose_tristan_decision = {
-	picture = { reference = "gfx/interface/illustrations/decisions/master_icebringer_decision_background.dds" }
-	decision_group_type = decisions
-	desc = vladwyn_sword_that_chose_tristan_decision_desc
-	selection_tooltip = vladwyn_sword_that_chose_tristan_decision_tooltip
-	confirm_text = vladwyn_sword_that_chose_tristan_decision_confirm
-	is_shown = {
-		vladwyn_flavor_lord_trigger = yes
-		NOT = { has_character_flag = vladwyn_examined_tristan_sword }
-	}
-	is_valid_showing_failures_only = {
-		# Keep engine availability checks enforced but present one localized failure.
-		custom_description = {
-			text = vladwyn_flavor_available_tt
-			is_available_adult = yes
-		}
-	}
-	
-	cost = { gold = 75 }
-	effect = {
-		hidden_effect = { add_character_flag = vladwyn_examined_tristan_sword }
-		add_learning_lifestyle_xp = 150
-		trigger_event = vladwyn_flavor.0101
-		custom_tooltip = vladwyn_flavor_sword_clue_tt
-	}
-	ai_check_interval = 60
-	ai_potential = { dynasty = dynasty:dynn_Vladwyn }
-	ai_will_do = { base = 6 modifier = { add = 10 learning >= 12 } modifier = { add = 18 this = character:Vladwyn_2 } }
+ picture = { reference = "gfx/interface/illustrations/decisions/master_icebringer_decision_background.dds" }
+ decision_group_type = decisions
+ desc = vladwyn_sword_that_chose_tristan_decision_desc
+ selection_tooltip = vladwyn_sword_that_chose_tristan_decision_tooltip
+ confirm_text = vladwyn_sword_that_chose_tristan_decision_confirm
+ is_shown = {
+  vladwyn_flavor_lord_trigger = yes
+  character:Vladwyn_1 ?= { is_alive = yes has_trait = kingsguard }
+  NOT = { has_character_flag = vladwyn_sword_story_finished_v2 }
+ }
+ is_valid = {
+  custom_description = { text = vladwyn_sword_ready_tt OR = { NOT = { has_variable = vladwyn_sword_stage } var:vladwyn_sword_stage = 3 } }
+  custom_description = { text = vladwyn_sword_host_tt OR = { NOT = { has_variable = vladwyn_sword_stage } AND = { var:vladwyn_sword_stage = 3 vladwyn_sword_beacon_host_trigger = yes } } }
+ }
+ is_valid_showing_failures_only = {
+  custom_description = { text = vladwyn_flavor_available_tt is_available_adult = yes }
+  NOT = { exists = current_travel_plan }
+  is_at_war = no
+ }
+ effect = {
+  custom_tooltip = vladwyn_sword_travel_effect_tt
+  hidden_effect = {
+   if = { limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 3 } vladwyn_sword_start_beacon_effect = yes }
+   else = { vladwyn_sword_start_tristan_effect = yes }
+  }
+ }
+ ai_check_interval = 60
+ ai_potential = { dynasty = dynasty:dynn_Vladwyn }
+ ai_will_do = { base = 6 modifier = { add = 10 learning >= 12 } modifier = { add = 18 iaf_is_canon_identity_trigger = { ID = Vladwyn_2 } } modifier = { add = 35 has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 3 } }
 }
 
 vladwyn_chronicles_of_house_decision = {

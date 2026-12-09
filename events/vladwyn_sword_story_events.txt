@@ -1,0 +1,173 @@
+namespace = vladwyn_sword
+
+vladwyn_sword.0001 = {
+ type = character_event
+ title = vladwyn_sword.0001.t
+ desc = { first_valid = { triggered_desc = { trigger = { vladwyn_sword_eldric_trigger = yes } desc = vladwyn_sword.0001.desc_father } desc = vladwyn_sword.0001.desc_other } }
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ right_portrait = { character = character:Vladwyn_1 animation = personality_honorable }
+ trigger = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 1 character:Vladwyn_1 ?= { is_alive = yes has_trait = kingsguard location.county = title:c_kings_landing } }
+ option = { name = vladwyn_sword.0001.a set_variable = { name = vladwyn_sword_stage value = 2 } remove_character_flag = vladwyn_sword_planner_grace add_learning_lifestyle_xp = 75 }
+}
+vladwyn_sword.0002 = {
+ type = character_event
+ title = vladwyn_sword.0002.t
+ desc = vladwyn_sword.0002.desc
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ 
+ option = { name = vladwyn_sword.0002.a if = { limit = { var:vladwyn_sword_stage = 1 } remove_variable = vladwyn_sword_stage } else = { vladwyn_sword_retry_beacon_effect = yes } }
+}
+vladwyn_sword.0003 = {
+ type = character_event
+ title = vladwyn_sword.0003.t
+ desc = vladwyn_sword.0003.desc
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ 
+ trigger = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 2 NOT = { exists = current_travel_plan } is_available_adult = yes }
+ option = { name = vladwyn_sword.0003.a trigger = { vladwyn_sword_beacon_host_trigger = yes is_at_war = no } set_variable = { name = vladwyn_sword_stage value = 3 } vladwyn_sword_start_beacon_effect = yes ai_chance = { base = 70 } }
+ option = { name = vladwyn_sword.0003.b set_variable = { name = vladwyn_sword_stage value = 3 } ai_chance = { base = 30 } }
+}
+vladwyn_sword.0004 = {
+ type = character_event
+ hidden = yes
+ trigger = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 4 }
+ immediate = {
+  if = {
+   limit = { vladwyn_sword_beacon_host_trigger = yes }
+   save_scope_as = vladwyn_sword_visitor
+   set_variable = { name = vladwyn_sword_stage value = 5 }
+   add_character_flag = { flag = vladwyn_sword_reply_timeout days = 90 }
+   current_travel_plan ?= { pause_travel_plan = yes }
+   title:c_farring_cross.holder = { save_scope_as = vladwyn_sword_host trigger_event = vladwyn_sword.0005 }
+  }
+  else = { trigger_event = vladwyn_sword.0011 }
+ }
+}
+vladwyn_sword.0005 = {
+ type = character_event
+ title = vladwyn_sword.0005.t
+ desc = vladwyn_sword.0005.desc
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ right_portrait = { character = scope:vladwyn_sword_visitor animation = personality_honorable }
+ trigger = { has_title = title:c_farring_cross scope:vladwyn_sword_visitor ?= { is_alive = yes has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 location.county = title:c_farring_cross } }
+ option = { name = vladwyn_sword.0005.a scope:vladwyn_sword_visitor ?= { trigger_event = vladwyn_sword.0006 } ai_chance = { base = 70 modifier = { add = 30 opinion = { target = scope:vladwyn_sword_visitor value >= 50 } } modifier = { add = 15 has_trait = generous } modifier = { add = -45 opinion = { target = scope:vladwyn_sword_visitor value < 0 } } } }
+ option = { name = vladwyn_sword.0005.b trigger = { scope:vladwyn_sword_visitor ?= { vladwyn_sword_eldric_trigger = no } } scope:vladwyn_sword_visitor ?= { trigger_event = vladwyn_sword.0010 } ai_chance = { base = 30 modifier = { add = 30 opinion = { target = scope:vladwyn_sword_visitor value < 0 } } modifier = { add = 20 has_trait = paranoid } } }
+}
+vladwyn_sword.0006 = {
+ type = character_event
+ title = vladwyn_sword.0006.t
+ desc = vladwyn_sword.0006.desc
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ right_portrait = { character = scope:vladwyn_sword_host animation = personality_honorable }
+ trigger = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 scope:vladwyn_sword_host ?= { is_alive = yes has_title = title:c_farring_cross location.county = title:c_farring_cross } }
+ option = { name = vladwyn_sword.0006.a trigger = { scope:vladwyn_sword_host ?= { vladwyn_sword_host_has_blade_trigger = yes } } scope:vladwyn_sword_host = { trigger_event = vladwyn_sword.0007 } ai_chance = { base = 65 modifier = { add = 25 vladwyn_sword_eldric_trigger = yes } } }
+ option = { name = vladwyn_sword.0006.b add_learning_lifestyle_xp = 75 vladwyn_sword_finish_effect = yes ai_chance = { base = 35 } }
+}
+vladwyn_sword.0007 = {
+ type = character_event
+ title = vladwyn_sword.0007.t
+ desc = vladwyn_sword.0007.desc
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ right_portrait = { character = scope:vladwyn_sword_visitor animation = personality_honorable }
+ trigger = { has_title = title:c_farring_cross scope:vladwyn_sword_visitor ?= { is_alive = yes has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 location.county = title:c_farring_cross } }
+ option = {
+  name = vladwyn_sword.0007.a
+  trigger = { vladwyn_sword_host_has_blade_trigger = yes }
+  scope:vladwyn_sword_visitor = {
+   if = { limit = { segrellion_icebringer_accepted_trigger = yes } trigger_event = vladwyn_sword.0008 }
+   else = { trigger_event = vladwyn_sword.0009 }
+  }
+  ai_chance = {
+   base = 30
+   modifier = { add = 60 scope:vladwyn_sword_visitor = { vladwyn_sword_eldric_trigger = yes } }
+   modifier = { add = 25 scope:vladwyn_sword_visitor = { vladwyn_sword_eldric_trigger = no } opinion = { target = scope:vladwyn_sword_visitor value >= 80 } }
+   modifier = { add = 15 scope:vladwyn_sword_visitor = { vladwyn_sword_eldric_trigger = no has_trait = honest } }
+   modifier = { add = -25 scope:vladwyn_sword_visitor = { vladwyn_sword_eldric_trigger = no } opinion = { target = scope:vladwyn_sword_visitor value < 0 } }
+  }
+ }
+ option = {
+  name = vladwyn_sword.0007.b
+  scope:vladwyn_sword_visitor ?= { trigger_event = vladwyn_sword.0010 }
+  ai_chance = { base = 70 modifier = { add = -60 scope:vladwyn_sword_visitor = { vladwyn_sword_eldric_trigger = yes } } modifier = { add = 25 scope:vladwyn_sword_visitor = { vladwyn_sword_eldric_trigger = no } has_trait = paranoid } }
+ }
+}
+vladwyn_sword.0008 = {
+ type = character_event
+ title = vladwyn_sword.0008.t
+ desc = vladwyn_sword.0008.desc
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ right_portrait = { character = scope:vladwyn_sword_host animation = personality_honorable }
+ trigger = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 }
+ option = { name = vladwyn_sword.0008.a add_prestige = 500 add_character_modifier = { modifier = vladwyn_sword_accepted_modifier years = 5 } scope:vladwyn_sword_host ?= { if = { limit = { is_alive = yes } add_opinion = { target = root modifier = vladwyn_sword_worthy_opinion years = 10 } } } vladwyn_sword_finish_effect = yes }
+}
+vladwyn_sword.0009 = {
+ type = character_event
+ title = vladwyn_sword.0009.t
+ desc = vladwyn_sword.0009.desc
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ right_portrait = { character = scope:vladwyn_sword_host animation = personality_honorable }
+ trigger = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 }
+ option = { name = vladwyn_sword.0009.a if = { limit = { NOR = { has_trait = wounded_1 has_trait = wounded_2 has_trait = wounded_3 } } add_trait = wounded_1 } if = { limit = { NOT = { has_trait = burned } } add_trait = burned add_trait_xp = { trait = burned value = 10 } } add_character_modifier = { modifier = segrellion_icebringer_burned_hand_modifier days = 90 } vladwyn_sword_finish_effect = yes }
+}
+vladwyn_sword.0010 = {
+ type = character_event
+ title = vladwyn_sword.0010.t
+ desc = vladwyn_sword.0010.desc
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ 
+ trigger = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 }
+ option = { name = vladwyn_sword.0010.a vladwyn_sword_finish_effect = yes }
+}
+vladwyn_sword.0011 = {
+ type = character_event
+ title = vladwyn_sword.0011.t
+ desc = vladwyn_sword.0011.desc
+ theme = education
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ 
+ option = { name = vladwyn_sword.0011.a vladwyn_sword_retry_beacon_effect = yes }
+}
+vladwyn_sword.0090 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  remove_character_flag = vladwyn_sword_planner_grace
+  if = { limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 1 } remove_variable = vladwyn_sword_stage }
+  else_if = { limit = { has_variable = vladwyn_sword_stage OR = { var:vladwyn_sword_stage = 4 var:vladwyn_sword_stage = 5 } } vladwyn_sword_retry_beacon_effect = yes }
+ }
+}
+vladwyn_sword.0000 = {
+ type = character_event
+ hidden = yes
+ trigger = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 1 }
+ immediate = { if = { limit = { character:Vladwyn_1 ?= { is_alive = yes has_trait = kingsguard location.county = title:c_kings_landing } } trigger_event = vladwyn_sword.0001 } else = { trigger_event = vladwyn_sword.0002 } }
+}
