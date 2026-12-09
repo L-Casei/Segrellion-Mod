@@ -109,7 +109,7 @@ segrellion_pact_send_founding_invitation_effect = {
   remove_character_flag = segrellion_pact_initial_delivered
   add_character_flag = segrellion_pact_initial_invited
   set_variable = { name = segrellion_pact_initial_ticket value = global_var:segrellion_pact_founding_serial }
-  trigger_event = { id = segrellion_four_banners.0041 days = $DAYS$ }
+  trigger_event = { id = segrellion_four_banners.0043 days = $DAYS$ }
  }
 }
 segrellion_pact_begin_unanimous_foundation_effect = {
@@ -125,9 +125,9 @@ segrellion_pact_begin_unanimous_foundation_effect = {
   set_global_variable = { name = segrellion_pact_founding_replies value = 0 }
   add_character_flag = { flag = segrellion_pact_founding_pending days = 61 }
   # Approximate raven travel: Antlers is local, Riverrun further, Eyrie furthest.
-  character:Vladwyn_2 = { segrellion_pact_send_founding_invitation_effect = { DAYS = 3 } }
-  character:IAF_Tully_Edmure_1 = { segrellion_pact_send_founding_invitation_effect = { DAYS = 7 } }
-  character:Arryn_90 = { segrellion_pact_send_founding_invitation_effect = { DAYS = 10 } }
+  title:c_antlers.holder = { segrellion_pact_send_founding_invitation_effect = { DAYS = 3 } }
+  title:c_riverrun.holder = { segrellion_pact_send_founding_invitation_effect = { DAYS = 7 } }
+  title:c_the_eyrie.holder = { segrellion_pact_send_founding_invitation_effect = { DAYS = 10 } }
   trigger_event = { id = segrellion_four_banners.0090 days = 60 }
  }
 }
@@ -135,18 +135,17 @@ segrellion_pact_initial_send_reply_effect = {
  if = {
   limit = { segrellion_pact_initial_reply_valid_trigger = yes }
   add_character_flag = segrellion_pact_initial_replied
-  if = { limit = { always = $ACCEPT$ } add_character_flag = segrellion_pact_initial_accepted }
-  save_scope_as = segrellion_pact_initial_reply_sender
-  save_scope_value_as = { name = segrellion_pact_founding_attempt value = global_var:segrellion_pact_founding_serial }
+  # The AI may never set a negative response, even if an old event calls this effect.
+  if = { limit = { OR = { is_ai = yes always = $ACCEPT$ } } add_character_flag = segrellion_pact_initial_accepted }
   if = {
-   limit = { this = character:Vladwyn_2 }
-   global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0042 days = 3 } }
+   limit = { has_title = title:c_antlers }
+   trigger_event = { id = segrellion_four_banners.0044 days = 3 }
   }
   else_if = {
-   limit = { this = character:IAF_Tully_Edmure_1 }
-   global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0042 days = 7 } }
+   limit = { has_title = title:c_riverrun }
+   trigger_event = { id = segrellion_four_banners.0044 days = 7 }
   }
-  else = { global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0042 days = 10 } } }
+  else = { trigger_event = { id = segrellion_four_banners.0044 days = 10 } }
  }
 }
 segrellion_pact_initial_cleanup_effect = {
@@ -173,26 +172,31 @@ segrellion_pact_finalize_unanimous_foundation_effect = {
   if = {
    limit = {
     global_var:segrellion_pact_founding_replies = 3
-    exists = character:IAF_Tully_Edmure_1
-    exists = character:Vladwyn_2
-    exists = character:Arryn_90
+    exists = title:c_riverrun.holder
+    exists = title:c_antlers.holder
+    exists = title:c_the_eyrie.holder
     is_alive = yes is_landed = yes has_title = title:c_farring_cross
+    title:c_antlers.holder = { NOT = { has_title = title:c_riverrun } NOT = { has_title = title:c_the_eyrie } }
+    title:c_riverrun.holder = { NOT = { has_title = title:c_the_eyrie } }
+    NOT = { has_title = title:c_antlers }
+    NOT = { has_title = title:c_riverrun }
+    NOT = { has_title = title:c_the_eyrie }
     NOT = { has_global_variable = segrellion_pact_permanently_closed }
-    character:IAF_Tully_Edmure_1 ?= { segrellion_pact_initial_signatory_trigger = yes has_character_flag = segrellion_pact_initial_accepted has_character_flag = segrellion_pact_initial_delivered }
-    character:Vladwyn_2 ?= { segrellion_pact_initial_signatory_trigger = yes has_character_flag = segrellion_pact_initial_accepted has_character_flag = segrellion_pact_initial_delivered }
-    character:Arryn_90 ?= { segrellion_pact_initial_signatory_trigger = yes has_character_flag = segrellion_pact_initial_accepted has_character_flag = segrellion_pact_initial_delivered }
+    title:c_riverrun.holder = { segrellion_pact_initial_signatory_trigger = yes has_character_flag = segrellion_pact_initial_accepted has_character_flag = segrellion_pact_initial_delivered has_variable = segrellion_pact_initial_ticket var:segrellion_pact_initial_ticket = global_var:segrellion_pact_founding_serial }
+    title:c_antlers.holder = { segrellion_pact_initial_signatory_trigger = yes has_character_flag = segrellion_pact_initial_accepted has_character_flag = segrellion_pact_initial_delivered has_variable = segrellion_pact_initial_ticket var:segrellion_pact_initial_ticket = global_var:segrellion_pact_founding_serial }
+    title:c_the_eyrie.holder = { segrellion_pact_initial_signatory_trigger = yes has_character_flag = segrellion_pact_initial_accepted has_character_flag = segrellion_pact_initial_delivered has_variable = segrellion_pact_initial_ticket var:segrellion_pact_initial_ticket = global_var:segrellion_pact_founding_serial }
    }
    # Only now create the signatures.
    segrellion_pact_enroll_effect = yes
-   character:IAF_Tully_Edmure_1 = { segrellion_pact_enroll_effect = yes }
-   character:Vladwyn_2 = { segrellion_pact_enroll_effect = yes }
-   character:Arryn_90 = { segrellion_pact_enroll_effect = yes }
+   title:c_riverrun.holder = { segrellion_pact_enroll_effect = yes }
+   title:c_antlers.holder = { segrellion_pact_enroll_effect = yes }
+   title:c_the_eyrie.holder = { segrellion_pact_enroll_effect = yes }
    if = {
     limit = {
      segrellion_pact_signed_trigger = yes
-     character:IAF_Tully_Edmure_1 = { segrellion_pact_signed_trigger = yes }
-     character:Vladwyn_2 = { segrellion_pact_signed_trigger = yes }
-     character:Arryn_90 = { segrellion_pact_signed_trigger = yes }
+     title:c_riverrun.holder = { segrellion_pact_signed_trigger = yes }
+     title:c_antlers.holder = { segrellion_pact_signed_trigger = yes }
+     title:c_the_eyrie.holder = { segrellion_pact_signed_trigger = yes }
     }
     set_global_variable = { name = segrellion_pact_leader value = this }
     set_global_variable = { name = segrellion_pact_established value = yes }

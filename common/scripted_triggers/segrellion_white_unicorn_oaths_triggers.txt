@@ -49,16 +49,7 @@ segrellion_pact_historical_candidate_trigger = {
  this != scope:segrellion_pact_proposer
  NOT = { is_at_war_with = scope:segrellion_pact_proposer }
  NOR = { has_character_flag = segrellion_pact_invitation_pending has_character_flag = segrellion_pact_invitation_cooldown }
- trigger_if = {
-  limit = { this = character:IAF_Tully_Edmure_1 }
-  OR = {
-   AND = {
-    OR = { has_global_variable = edmure_supports_aeryn has_global_variable = edmure_military_support }
-    NOR = { has_global_variable = edmure_declined_military_support has_global_variable = edmure_declined_political_support }
-   }
-   AND = { current_date >= 8145.4.27 opinion = { target = scope:segrellion_pact_proposer value >= 100 } }
-  }
- }
+
 }
 segrellion_pact_can_invite_trigger = {
  segrellion_pact_historical_candidate_trigger = yes
@@ -130,8 +121,7 @@ segrellion_pact_call_valid_trigger = {
  segrellion_pact_war_recipient_trigger = yes
 }
 
-# Initial treaty is a distinct unanimous agreement among the four historical lords.
-# A previous decision not to join a particular war is not a refusal of this new treaty.
+# Foundation: the current holders of the three seats, not historical character IDs.
 segrellion_pact_initial_signatory_trigger = {
  is_alive = yes
  is_landed = yes
@@ -141,9 +131,9 @@ segrellion_pact_initial_signatory_trigger = {
  exists = primary_title
  NOT = { has_title = title:h_the_iron_throne }
  OR = {
-  AND = { this = character:IAF_Tully_Edmure_1 has_title = title:c_riverrun }
-  AND = { this = character:Vladwyn_2 has_title = title:c_antlers }
-  AND = { this = character:Arryn_90 has_title = title:c_the_eyrie }
+  has_title = title:c_antlers
+  has_title = title:c_riverrun
+  has_title = title:c_the_eyrie
  }
  NOT = { has_global_variable = segrellion_pact_permanently_closed }
 }
@@ -154,12 +144,24 @@ segrellion_pact_initial_available_trigger = {
  has_title = title:c_farring_cross
  NOT = { has_global_variable = segrellion_pact_permanently_closed }
  NOR = { has_global_variable = segrellion_pact_established has_global_variable = segrellion_pact_founding_open }
- exists = character:IAF_Tully_Edmure_1
- exists = character:Vladwyn_2
- exists = character:Arryn_90
- character:IAF_Tully_Edmure_1 = { segrellion_pact_initial_signatory_trigger = yes }
- character:Vladwyn_2 = { segrellion_pact_initial_signatory_trigger = yes }
- character:Arryn_90 = { segrellion_pact_initial_signatory_trigger = yes }
+ exists = title:c_antlers.holder
+ exists = title:c_riverrun.holder
+ exists = title:c_the_eyrie.holder
+ title:c_antlers.holder = {
+  segrellion_pact_initial_signatory_trigger = yes
+  NOT = { this = root }
+  NOT = { has_title = title:c_riverrun }
+  NOT = { has_title = title:c_the_eyrie }
+ }
+ title:c_riverrun.holder = {
+  segrellion_pact_initial_signatory_trigger = yes
+  NOT = { this = root }
+  NOT = { has_title = title:c_the_eyrie }
+ }
+ title:c_the_eyrie.holder = {
+  segrellion_pact_initial_signatory_trigger = yes
+  NOT = { this = root }
+ }
 }
 segrellion_pact_initial_reply_valid_trigger = {
  has_global_variable = segrellion_pact_founding_open
@@ -169,5 +171,6 @@ segrellion_pact_initial_reply_valid_trigger = {
  has_character_flag = segrellion_pact_initial_invited
  NOT = { has_character_flag = segrellion_pact_initial_replied }
  segrellion_pact_initial_signatory_trigger = yes
- global_var:segrellion_pact_founder ?= { is_alive = yes }
+ exists = global_var:segrellion_pact_founder
+ global_var:segrellion_pact_founder = { is_alive = yes }
 }

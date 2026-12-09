@@ -402,9 +402,9 @@ segrellion_four_banners.0040 = {
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  override_background = { reference = segrellion_the_beacon_throne_room }
- left_portrait = character:Vladwyn_2
- right_portrait = character:IAF_Tully_Edmure_1
- lower_center_portrait = character:Arryn_90
+ left_portrait = title:c_antlers.holder
+ right_portrait = title:c_riverrun.holder
+ lower_center_portrait = title:c_the_eyrie.holder
  trigger = { segrellion_pact_initial_available_trigger = yes }
  option = {
   name = segrellion_four_banners.0040.a
@@ -436,7 +436,7 @@ segrellion_four_banners.0041 = {
  }
  option = {
   name = segrellion_four_banners.0041.b
-  trigger = { segrellion_pact_initial_reply_valid_trigger = yes }
+  trigger = { is_ai = no segrellion_pact_initial_reply_valid_trigger = yes }
   custom_tooltip = segrellion_four_banners.initial_refuse_tt
   hidden_effect = { segrellion_pact_initial_send_reply_effect = { ACCEPT = no } }
   ai_chance = { base = 0 }
@@ -463,6 +463,44 @@ segrellion_four_banners.0042 = {
    scope:segrellion_pact_initial_reply_sender = { add_character_flag = segrellion_pact_initial_delivered }
    change_global_variable = { name = segrellion_pact_founding_replies add = 1 }
    if = { limit = { global_var:segrellion_pact_founding_replies = 3 } segrellion_pact_finalize_unanimous_foundation_effect = yes }
+  }
+ }
+}
+
+# Arrival: AI consent is an effect, not a random event-option roll.
+segrellion_four_banners.0043 = {
+ type = character_event
+ hidden = yes
+ trigger = { segrellion_pact_initial_reply_valid_trigger = yes }
+ immediate = {
+  if = {
+   limit = { is_ai = yes }
+   segrellion_pact_initial_send_reply_effect = { ACCEPT = yes }
+  }
+  else = { trigger_event = segrellion_four_banners.0041 }
+ }
+}
+# Return raven, scoped to the invited ruler; persistent flags identify the response.
+segrellion_four_banners.0044 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = {
+    has_global_variable = segrellion_pact_founding_open
+    has_global_variable = segrellion_pact_founding_v4
+    has_character_flag = segrellion_pact_initial_invited
+    has_character_flag = segrellion_pact_initial_replied
+    NOT = { has_character_flag = segrellion_pact_initial_delivered }
+    has_variable = segrellion_pact_initial_ticket
+    var:segrellion_pact_initial_ticket = global_var:segrellion_pact_founding_serial
+   }
+   add_character_flag = segrellion_pact_initial_delivered
+   change_global_variable = { name = segrellion_pact_founding_replies add = 1 }
+   if = {
+    limit = { global_var:segrellion_pact_founding_replies = 3 }
+    global_var:segrellion_pact_founder = { segrellion_pact_finalize_unanimous_foundation_effect = yes }
+   }
   }
  }
 }
