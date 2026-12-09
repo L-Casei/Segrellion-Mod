@@ -1,0 +1,41 @@
+monthly_playable_pulse = { on_actions = { segrellion_white_guard_monthly } }
+segrellion_white_guard_monthly = {
+ trigger = { segrellion_white_guard_institution_trigger = yes }
+ effect = { segrellion_white_guard_reconcile_effect = yes }
+}
+on_death = { on_actions = { segrellion_white_guard_death } }
+segrellion_white_guard_death = {
+ trigger = { has_trait = segrellion_whiteknight }
+ effect = {
+  if = { limit = { this = global_var:segrellion_white_guard_horn } remove_global_variable = segrellion_white_guard_horn }
+  if = { limit = { this = global_var:segrellion_white_guard_first } remove_global_variable = segrellion_white_guard_first }
+  if = { limit = { this = global_var:segrellion_white_guard_second } remove_global_variable = segrellion_white_guard_second }
+  if = { limit = { this = global_var:segrellion_white_guard_third } remove_global_variable = segrellion_white_guard_third }
+  if = { limit = { this = global_var:segrellion_white_guard_fourth } remove_global_variable = segrellion_white_guard_fourth }
+  house:house_Segrellion.house_head ?= { if = { limit = { segrellion_white_guard_institution_trigger = yes } trigger_event = { id = segrellion_white_guard.0011 days = 3 } } }
+ }
+}
+on_title_gain = { on_actions = { segrellion_white_guard_title_gain } }
+segrellion_white_guard_title_gain = {
+ trigger = { has_trait = segrellion_whiteknight is_landed = yes }
+ effect = {
+  # Inheritance is blocked by the trait. If an external effect forces land,
+  # invalidate membership instead of silently confiscating arbitrary titles.
+  segrellion_white_guard_release_effect = yes
+  add_trait = segrellion_broken_white_oath
+ }
+}
+yearly_global_pulse = { on_actions = { segrellion_white_guard_year } }
+segrellion_white_guard_year = {
+ trigger = { has_global_variable = segrellion_white_guard_active }
+ effect = {
+  if = { limit = { NOT = { house:house_Segrellion.house_head ?= { segrellion_white_guard_authority_trigger = yes } } } 
+   if = { limit = { current_date >= 8284.1.1 } remove_global_variable = segrellion_white_guard_active global_var:segrellion_white_guard_horn ?= { if = { limit = { is_alive = yes } segrellion_white_guard_release_effect = yes } } remove_global_variable = segrellion_white_guard_horn
+   global_var:segrellion_white_guard_first ?= { if = { limit = { is_alive = yes } segrellion_white_guard_release_effect = yes } } remove_global_variable = segrellion_white_guard_first
+   global_var:segrellion_white_guard_second ?= { if = { limit = { is_alive = yes } segrellion_white_guard_release_effect = yes } } remove_global_variable = segrellion_white_guard_second
+   global_var:segrellion_white_guard_third ?= { if = { limit = { is_alive = yes } segrellion_white_guard_release_effect = yes } } remove_global_variable = segrellion_white_guard_third
+   global_var:segrellion_white_guard_fourth ?= { if = { limit = { is_alive = yes } segrellion_white_guard_release_effect = yes } } remove_global_variable = segrellion_white_guard_fourth }
+  }
+  else = { change_global_variable = { name = segrellion_white_guard_years add = 1 } }
+ }
+}
