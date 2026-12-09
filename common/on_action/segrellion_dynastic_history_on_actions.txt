@@ -1,0 +1,48 @@
+on_game_start_after_lobby = { on_actions = { segrellion_dynastic_history_start } }
+segrellion_dynastic_history_start = {
+	effect = {
+		segrellion_seed_historical_splendor_effect = yes
+		segrellion_refresh_massey_fidelity_effect = yes
+		character:Vladwyn_2 ?= { segrellion_eldric_personality_correction_effect = yes }
+	}
+}
+yearly_global_pulse = { on_actions = { segrellion_massey_fidelity_yearly } }
+segrellion_massey_fidelity_yearly = { effect = { segrellion_refresh_massey_fidelity_effect = yes } }
+on_birthday = { on_actions = { segrellion_eldric_canon_adulthood } }
+segrellion_eldric_canon_adulthood = {
+	trigger = { age = 16 dynasty = dynasty:dynn_Vladwyn iaf_is_canon_identity_trigger = { ID = Vladwyn_2 } }
+	effect = { segrellion_eldric_personality_correction_effect = yes }
+}
+monthly_playable_pulse = { on_actions = { segrellion_dynastic_history_recovery segrellion_aeryn_legacy_recovery } }
+segrellion_dynastic_history_recovery = {
+	trigger = {
+		OR = {
+			dynasty ?= {
+				OR = { this = dynasty:dynn_Vladwyn this = dynasty:dynn_Segrellion }
+				NOT = { has_variable = segrellion_historical_splendor_seeded_v1 }
+			}
+			NOT = { has_global_variable = segrellion_massey_fidelity_initialized }
+			AND = { dynasty = dynasty:dynn_Vladwyn iaf_is_canon_identity_trigger = { ID = Vladwyn_2 } NOT = { has_character_flag = segrellion_eldric_personality_corrected_v1 } }
+		}
+	}
+	effect = {
+		segrellion_seed_historical_splendor_effect = yes
+		if = { limit = { NOT = { has_global_variable = segrellion_massey_fidelity_initialized } } segrellion_refresh_massey_fidelity_effect = yes }
+		segrellion_eldric_personality_correction_effect = yes
+	}
+}
+# Older saves that have already started Argella do not replay the introduction.
+segrellion_aeryn_legacy_recovery = {
+	trigger = {
+		this = character:Segrellion_12
+		is_alive = yes
+		NOT = { has_character_flag = segrellion_aeryn_legacy_completed }
+		NOT = { has_character_flag = segrellion_aeryn_legacy_queued }
+		OR = { game_start_date > 8144.4.27 has_global_variable = stag_dragon_chain_started }
+	}
+	effect = {
+		segrellion_aeryn_apply_legacy_modifiers_effect = yes
+		add_character_flag = segrellion_aeryn_legacy_completed
+		if = { limit = { game_start_date = 8144.4.27 NOT = { has_global_variable = stag_dragon_crisis_resolved } } segrellion_aeryn_apply_historical_dissent_effect = yes }
+	}
+}

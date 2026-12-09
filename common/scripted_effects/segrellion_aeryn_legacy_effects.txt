@@ -1,0 +1,49 @@
+# The three introductory events are retrospective. This helper is also used
+# by later historical bookmarks; it never duplicates existing modifiers.
+segrellion_aeryn_apply_legacy_modifiers_effect = {
+	if = { limit = { NOT = { has_character_modifier = segrellion_aeryn_heir_to_the_honourable_modifier } } add_character_modifier = { modifier = segrellion_aeryn_heir_to_the_honourable_modifier } }
+	if = { limit = { NOT = { has_character_modifier = segrellion_aeryn_architect_of_the_flamelands_modifier } } add_character_modifier = { modifier = segrellion_aeryn_architect_of_the_flamelands_modifier } }
+	if = { limit = { NOT = { has_character_modifier = segrellion_aeryn_peoples_dragon_modifier } } add_character_modifier = { modifier = segrellion_aeryn_peoples_dragon_modifier } }
+}
+segrellion_aeryn_legacy_start_effect = {
+	character:Segrellion_12 ?= {
+		if = {
+			limit = {
+				is_alive = yes
+				has_title = title:c_farring_cross
+				game_start_date = 8144.4.27
+				NOT = { has_character_flag = segrellion_aeryn_legacy_completed }
+				NOT = { has_character_flag = segrellion_aeryn_legacy_queued }
+				NOT = { has_global_variable = stag_dragon_chain_started }
+			}
+			add_character_flag = segrellion_aeryn_legacy_queued
+			trigger_event = { id = segrellion_aeryn_legacy.0001 days = 1 }
+		}
+		else_if = {
+			limit = {
+				is_alive = yes
+				OR = {
+					game_start_date > 8144.4.27
+					has_global_variable = stag_dragon_chain_started
+				}
+			}
+			segrellion_aeryn_apply_legacy_modifiers_effect = yes
+			add_character_flag = segrellion_aeryn_legacy_completed
+		}
+	}
+}
+segrellion_aeryn_apply_historical_dissent_effect = {
+	every_vassal = {
+		limit = {
+			is_alive = yes
+			is_landed = yes
+			OR = {
+				dynasty = dynasty:dynn_Pyle
+				dynasty = dynasty:dynn_Rambton
+				dynasty = dynasty:dynn_Lonmouth
+			}
+		}
+		remove_opinion = { target = character:Segrellion_12 modifier = segrellion_aeryn_historical_dissent_opinion }
+		add_opinion = { target = character:Segrellion_12 modifier = segrellion_aeryn_historical_dissent_opinion years = 5 }
+	}
+}
