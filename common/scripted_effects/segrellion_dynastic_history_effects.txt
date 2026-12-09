@@ -189,7 +189,7 @@ segrellion_refresh_massey_fidelity_effect = {
 	}
 	set_global_variable = { name = segrellion_massey_fidelity_initialized value = yes }
 }
-# Correct the known surplus personality traits once, including canon-born Eldric.
+# Finalize exactly the four requested personality traits once, including canon-born Eldric.
 # Other trait categories and later player-driven character development stay intact.
 segrellion_eldric_personality_correction_effect = {
 	if = {
@@ -197,15 +197,21 @@ segrellion_eldric_personality_correction_effect = {
 			is_alive = yes
 			is_adult = yes
 			iaf_is_canon_identity_trigger = { ID = Vladwyn_2 }
-			NOT = { has_character_flag = segrellion_eldric_personality_corrected_v1 }
+			NOT = { has_character_flag = segrellion_eldric_personality_corrected_v2 }
 		}
-		remove_trait = brave
-		remove_trait = diligent
-		remove_trait = loyal
+		segrellion_remove_standard_personality_traits_effect = yes
 		if = { limit = { NOT = { has_trait = trusting } } add_trait = trusting }
 		if = { limit = { NOT = { has_trait = content } } add_trait = content }
 		if = { limit = { NOT = { has_trait = just } } add_trait = just }
 		if = { limit = { NOT = { has_trait = gregarious } } add_trait = gregarious }
-		add_character_flag = segrellion_eldric_personality_corrected_v1
+		# Restore the education specified in Eldric's actual character history,
+		# rather than the older contradictory diplomatic education.
+		if = {
+			limit = { NOT = { has_trait = education_martial_4 } }
+			segrellion_remove_standard_education_traits_effect = yes
+			add_trait = education_martial_4
+		}
+		if = { limit = { NOT = { has_trait = education_martial_prowess_4 } } add_trait = education_martial_prowess_4 }
+		add_character_flag = segrellion_eldric_personality_corrected_v2
 	}
 }

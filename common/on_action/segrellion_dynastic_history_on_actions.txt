@@ -22,7 +22,7 @@ segrellion_dynastic_history_recovery = {
 				NOT = { has_variable = segrellion_historical_splendor_seeded_v1 }
 			}
 			NOT = { has_global_variable = segrellion_massey_fidelity_initialized }
-			AND = { dynasty = dynasty:dynn_Vladwyn iaf_is_canon_identity_trigger = { ID = Vladwyn_2 } NOT = { has_character_flag = segrellion_eldric_personality_corrected_v1 } }
+			AND = { dynasty = dynasty:dynn_Vladwyn iaf_is_canon_identity_trigger = { ID = Vladwyn_2 } NOT = { has_character_flag = segrellion_eldric_personality_corrected_v2 } }
 		}
 	}
 	effect = {
@@ -45,4 +45,20 @@ segrellion_aeryn_legacy_recovery = {
 		add_character_flag = segrellion_aeryn_legacy_completed
 		if = { limit = { game_start_date = 8144.4.27 NOT = { has_global_variable = stag_dragon_crisis_resolved } } segrellion_aeryn_apply_historical_dissent_effect = yes }
 	}
+}
+
+# Newly born members receive the existing dynastic bond without waiting for the annual refresh.
+on_birth_mother = { on_actions = { segrellion_massey_fidelity_new_member } }
+segrellion_massey_fidelity_new_member = {
+	trigger = {
+		scope:child ?= { OR = { dynasty = dynasty:dynn_Massey dynasty = dynasty:dynn_Segrellion } }
+		NOT = { has_global_variable = segrellion_massey_oath_broken }
+	}
+	effect = { segrellion_refresh_massey_fidelity_effect = yes }
+}
+
+monthly_playable_pulse = { on_actions = { segrellion_aeryn_illness_pulse } }
+segrellion_aeryn_illness_pulse = {
+	trigger = { this = character:Segrellion_12 is_alive = yes has_character_flag = segrellion_aeryn_legacy_completed current_date >= 8157.1.1 }
+	effect = { segrellion_aeryn_update_illness_effect = yes }
 }
