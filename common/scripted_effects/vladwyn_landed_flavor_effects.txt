@@ -64,14 +64,20 @@ vladwyn_annual_academy_instruction_effect = {
 	change_variable = { name = vladwyn_academy_years add = 1 }
 }
 vladwyn_renew_bond_effect = {
-	save_temporary_scope_as = vladwyn_bond_ruler
-	title:c_farring_cross.holder = {
-		save_temporary_scope_as = vladwyn_bond_lord
-		remove_opinion = { target = scope:vladwyn_bond_ruler modifier = vladwyn_renewed_oath_opinion }
-		add_opinion = { target = scope:vladwyn_bond_ruler modifier = vladwyn_renewed_oath_opinion years = 10 }
+	# Only the net renewed relationship is shown to the player.
+	hidden_effect = {
+		save_temporary_scope_as = vladwyn_bond_ruler
+		title:c_farring_cross.holder ?= {
+			save_temporary_scope_as = vladwyn_bond_lord
+			remove_opinion = { target = scope:vladwyn_bond_ruler modifier = vladwyn_renewed_oath_opinion }
+			add_opinion = { target = scope:vladwyn_bond_ruler modifier = vladwyn_renewed_oath_opinion years = 10 }
+		}
+		if = {
+			limit = { exists = scope:vladwyn_bond_lord }
+			remove_opinion = { target = scope:vladwyn_bond_lord modifier = vladwyn_renewed_oath_opinion }
+			add_opinion = { target = scope:vladwyn_bond_lord modifier = vladwyn_renewed_oath_opinion years = 10 }
+		}
 	}
-	remove_opinion = { target = scope:vladwyn_bond_lord modifier = vladwyn_renewed_oath_opinion }
-	add_opinion = { target = scope:vladwyn_bond_lord modifier = vladwyn_renewed_oath_opinion years = 10 }
 }
 vladwyn_found_iron_marches_effect = {
 	if = {
