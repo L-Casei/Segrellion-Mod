@@ -1,0 +1,48 @@
+# 0-100 weights; the rejection weight is exactly the complement.
+# Expansion invitations deliberately remain rare even at +100 opinion.
+segrellion_pact_invitation_chance = {
+ value = 8
+ if = {
+  limit = { global_var:segrellion_pact_leader ?= { is_alive = yes } }
+  add = { value = global_var:segrellion_pact_leader.diplomacy multiply = 0.8 max = 20 }
+  if = { limit = { max_military_strength <= global_var:segrellion_pact_leader.max_military_strength } add = 15 }
+  else = { subtract = 5 }
+  if = { limit = { faith = global_var:segrellion_pact_leader.faith } add = 5 }
+  if = { limit = { has_relation_friend = global_var:segrellion_pact_leader } add = 10 }
+ }
+ if = { limit = { has_trait = loyal } add = 8 }
+ if = { limit = { has_trait = ambitious } subtract = 8 }
+ if = { limit = { is_at_war = yes } subtract = 10 }
+ min = 5
+ max = 45
+ round = yes
+}
+segrellion_pact_founding_chance = {
+ value = segrellion_pact_invitation_chance
+ add = 45
+ max = 90
+}
+segrellion_pact_invitation_reject_chance = { value = 100 subtract = segrellion_pact_invitation_chance }
+segrellion_pact_founding_reject_chance = { value = 100 subtract = segrellion_pact_founding_chance }
+segrellion_pact_call_chance = {
+ value = 20
+ if = { limit = { scope:segrellion_pact_war ?= { primary_defender = scope:segrellion_oath_caller } } add = 55 }
+ else_if = { limit = { has_global_variable = segrellion_pact_call_binding } add = 55 }
+ if = { limit = { opinion = { target = scope:segrellion_oath_caller value >= 80 } } add = 15 }
+ else_if = { limit = { opinion = { target = scope:segrellion_oath_caller value >= 40 } } add = 8 }
+ else_if = { limit = { opinion = { target = scope:segrellion_oath_caller value < 0 } } subtract = 20 }
+ if = { limit = { has_trait = loyal } add = 10 }
+ if = { limit = { has_trait = disloyal } subtract = 15 }
+ if = { limit = { has_trait = brave } add = 5 }
+ if = { limit = { is_at_war = yes } subtract = 10 }
+ if = { limit = { max_military_strength < scope:segrellion_oath_caller.max_military_strength } add = 5 }
+ min = 5
+ max = 98
+ round = yes
+}
+segrellion_pact_call_reject_chance = { value = 100 subtract = segrellion_pact_call_chance }
+segrellion_pact_vote_threshold = { value = global_var:segrellion_pact_vote_total divide = 2 }
+segrellion_pact_member_count = {
+ value = 0
+ every_ruler = { limit = { segrellion_pact_member_trigger = yes } add = 1 }
+}

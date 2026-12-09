@@ -1,27 +1,36 @@
 namespace = segrellion_four_banners
 segrellion_four_banners.0001 = {
-	type = letter_event
-	sender = scope:segrellion_pact_proposer
-	opening = segrellion_four_banners.0001.opening
-	title = segrellion_four_banners.0001.t
-	desc = segrellion_four_banners.0001.desc
-	theme = diplomacy
-	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
-	trigger = {
-		segrellion_pact_candidate_trigger = yes
-		scope:segrellion_pact_proposer ?= { is_alive = yes is_landed = yes OR = { segrellion_pact_member_trigger = yes has_character_flag = segrellion_pact_founding_pending } }
-	}
-	option = {
-		name = segrellion_four_banners.0001.a
-		trigger = { NOT = { is_at_war_with = scope:segrellion_pact_proposer } }
-		segrellion_pact_accept_invitation_effect = yes
-		ai_chance = { base = 75 modifier = { factor = 2 opinion = { target = scope:segrellion_pact_proposer value >= 40 } } modifier = { factor = 0.1 opinion = { target = scope:segrellion_pact_proposer value < 0 } } modifier = { factor = 2 has_trait = loyal } }
-	}
-	option = {
-		name = segrellion_four_banners.0001.b
-		segrellion_pact_decline_invitation_effect = yes
-		ai_chance = { base = 25 modifier = { factor = 2 opinion = { target = scope:segrellion_pact_proposer value < 0 } } }
-	}
+ type = letter_event
+ sender = scope:segrellion_pact_proposer
+ opening = segrellion_four_banners.0001.opening
+ title = segrellion_four_banners.0001.t
+ desc = segrellion_four_banners.0001.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ trigger = {
+  segrellion_pact_candidate_trigger = yes
+  scope:segrellion_pact_proposer ?= {
+   is_alive = yes
+   OR = { segrellion_pact_leader_trigger = yes AND = { has_global_variable = segrellion_pact_founding_open this = global_var:segrellion_pact_founder } }
+  }
+ }
+ immediate = {
+  # Old queued invitation saves can lack the probability scopes.
+  if = { limit = { NOT = { exists = scope:segrellion_pact_invite_probability } } save_scope_value_as = { name = segrellion_pact_invite_probability value = segrellion_pact_invitation_chance } save_scope_value_as = { name = segrellion_pact_invite_rejection value = segrellion_pact_invitation_reject_chance } }
+ }
+ option = {
+  name = segrellion_four_banners.0001.a
+  trigger = { NOT = { is_at_war_with = scope:segrellion_pact_proposer } }
+  segrellion_pact_accept_invitation_effect = yes
+  ai_chance = { base = scope:segrellion_pact_invite_probability }
+ }
+ option = {
+  name = segrellion_four_banners.0001.b
+  segrellion_pact_decline_invitation_effect = yes
+  ai_chance = { base = scope:segrellion_pact_invite_rejection }
+ }
 }
 segrellion_four_banners.0002 = {
 	type = letter_event
@@ -43,37 +52,8 @@ segrellion_four_banners.0003 = {
 	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
 	option = { name = segrellion_four_banners.0003.a }
 }
-segrellion_four_banners.0004 = {
-	type = character_event
-	title = segrellion_four_banners.0004.t
-	desc = segrellion_four_banners.0004.desc
-	theme = diplomacy
-	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
-	left_portrait = root
-	right_portrait = scope:segrellion_pact_invite_a
-	lower_left_portrait = scope:segrellion_pact_invite_b
-	lower_right_portrait = scope:segrellion_pact_invite_c
-	trigger = { segrellion_pact_member_trigger = yes }
-	immediate = {
-		save_scope_as = segrellion_pact_proposer
-		random_ruler = {
-			limit = { segrellion_pact_can_invite_trigger = yes opinion = { target = root value >= 20 } }
-			save_scope_as = segrellion_pact_invite_a
-		}
-		if = {
-			limit = { exists = scope:segrellion_pact_invite_a }
-			random_ruler = { limit = { segrellion_pact_can_invite_trigger = yes this != scope:segrellion_pact_invite_a opinion = { target = root value >= 20 } } save_scope_as = segrellion_pact_invite_b }
-		}
-		if = {
-			limit = { exists = scope:segrellion_pact_invite_b }
-			random_ruler = { limit = { segrellion_pact_can_invite_trigger = yes this != scope:segrellion_pact_invite_a this != scope:segrellion_pact_invite_b opinion = { target = root value >= 20 } } save_scope_as = segrellion_pact_invite_c }
-		}
-	}
-	option = { name = segrellion_four_banners.0004.a trigger = { scope:segrellion_pact_invite_a ?= { segrellion_pact_can_invite_trigger = yes } } scope:segrellion_pact_invite_a = { segrellion_pact_send_invitation_effect = yes } }
-	option = { name = segrellion_four_banners.0004.b trigger = { scope:segrellion_pact_invite_b ?= { segrellion_pact_can_invite_trigger = yes } } scope:segrellion_pact_invite_b = { segrellion_pact_send_invitation_effect = yes } }
-	option = { name = segrellion_four_banners.0004.c trigger = { scope:segrellion_pact_invite_c ?= { segrellion_pact_can_invite_trigger = yes } } scope:segrellion_pact_invite_c = { segrellion_pact_send_invitation_effect = yes } }
-	option = { name = segrellion_four_banners.0004.d }
-}
+# Retired candidate picker, kept to consume events queued by old saves.
+segrellion_four_banners.0004 = { type = character_event hidden = yes }
 segrellion_four_banners.0005 = {
 	type = character_event
 	title = segrellion_four_banners.0005.t
@@ -84,4 +64,316 @@ segrellion_four_banners.0005 = {
 	trigger = { segrellion_pact_renewable_trigger = yes }
 	option = { name = segrellion_four_banners.0005.a segrellion_pact_renew_effect = yes ai_chance = { base = 90 modifier = { factor = 2 has_trait = loyal } } }
 	option = { name = segrellion_four_banners.0005.b segrellion_pact_decline_renewal_effect = yes ai_chance = { base = 10 } }
+}
+
+segrellion_four_banners.0010 = {
+ type = character_event
+ title = segrellion_four_banners.0010.t
+ desc = {
+  desc = segrellion_four_banners.0010.desc
+  triggered_desc = { trigger = { exists = scope:segrellion_pact_roster_leader } desc = segrellion_four_banners.roster_leader }
+  triggered_desc = { trigger = { NOT = { exists = scope:segrellion_pact_roster_leader } } desc = segrellion_four_banners.roster_no_leader }
+  triggered_desc = { trigger = { has_global_variable = segrellion_pact_offensive } desc = segrellion_four_banners.roster_offensive }
+  triggered_desc = { trigger = { NOT = { has_global_variable = segrellion_pact_offensive } } desc = segrellion_four_banners.roster_defensive }
+  triggered_desc = { trigger = { global_var:segrellion_pact_support_mode = 1 } desc = segrellion_four_banners.roster_military }
+  triggered_desc = { trigger = { global_var:segrellion_pact_support_mode = 2 } desc = segrellion_four_banners.roster_money }
+  triggered_desc = { trigger = { global_var:segrellion_pact_support_mode = 3 } desc = segrellion_four_banners.roster_both }
+  triggered_desc = { trigger = { exists = scope:segrellion_pact_roster_1 } desc = segrellion_four_banners.roster_1 }
+  triggered_desc = { trigger = { exists = scope:segrellion_pact_roster_2 } desc = segrellion_four_banners.roster_2 }
+  triggered_desc = { trigger = { exists = scope:segrellion_pact_roster_3 } desc = segrellion_four_banners.roster_3 }
+  triggered_desc = { trigger = { exists = scope:segrellion_pact_roster_4 } desc = segrellion_four_banners.roster_4 }
+  triggered_desc = { trigger = { exists = scope:segrellion_pact_roster_5 } desc = segrellion_four_banners.roster_5 }
+  triggered_desc = { trigger = { exists = scope:segrellion_pact_roster_6 } desc = segrellion_four_banners.roster_6 }
+ }
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ left_portrait = root
+ right_portrait = scope:segrellion_pact_roster_leader
+ trigger = { segrellion_pact_member_trigger = yes }
+ immediate = {
+  clear_saved_scope = segrellion_pact_roster_leader
+  global_var:segrellion_pact_leader ?= { if = { limit = { segrellion_pact_member_trigger = yes } save_scope_as = segrellion_pact_roster_leader } }
+  save_scope_value_as = { name = segrellion_pact_roster_count value = segrellion_pact_member_count }
+  clear_saved_scope = segrellion_pact_roster_1
+  ordered_ruler = {
+   limit = {
+    segrellion_pact_member_trigger = yes
+    save_temporary_scope_as = segrellion_pact_roster_candidate
+    root = { OR = { NOT = { has_variable_list = segrellion_pact_roster_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } } } }
+   }
+   order_by = max_military_strength
+   position = 0
+   check_range_bounds = no
+   save_scope_as = segrellion_pact_roster_1
+   root = { add_to_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_1 } }
+  }
+  clear_saved_scope = segrellion_pact_roster_2
+  ordered_ruler = {
+   limit = {
+    segrellion_pact_member_trigger = yes
+    save_temporary_scope_as = segrellion_pact_roster_candidate
+    root = { OR = { NOT = { has_variable_list = segrellion_pact_roster_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } } } }
+   }
+   order_by = max_military_strength
+   position = 0
+   check_range_bounds = no
+   save_scope_as = segrellion_pact_roster_2
+   root = { add_to_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_2 } }
+  }
+  clear_saved_scope = segrellion_pact_roster_3
+  ordered_ruler = {
+   limit = {
+    segrellion_pact_member_trigger = yes
+    save_temporary_scope_as = segrellion_pact_roster_candidate
+    root = { OR = { NOT = { has_variable_list = segrellion_pact_roster_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } } } }
+   }
+   order_by = max_military_strength
+   position = 0
+   check_range_bounds = no
+   save_scope_as = segrellion_pact_roster_3
+   root = { add_to_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_3 } }
+  }
+  clear_saved_scope = segrellion_pact_roster_4
+  ordered_ruler = {
+   limit = {
+    segrellion_pact_member_trigger = yes
+    save_temporary_scope_as = segrellion_pact_roster_candidate
+    root = { OR = { NOT = { has_variable_list = segrellion_pact_roster_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } } } }
+   }
+   order_by = max_military_strength
+   position = 0
+   check_range_bounds = no
+   save_scope_as = segrellion_pact_roster_4
+   root = { add_to_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_4 } }
+  }
+  clear_saved_scope = segrellion_pact_roster_5
+  ordered_ruler = {
+   limit = {
+    segrellion_pact_member_trigger = yes
+    save_temporary_scope_as = segrellion_pact_roster_candidate
+    root = { OR = { NOT = { has_variable_list = segrellion_pact_roster_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } } } }
+   }
+   order_by = max_military_strength
+   position = 0
+   check_range_bounds = no
+   save_scope_as = segrellion_pact_roster_5
+   root = { add_to_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_5 } }
+  }
+  clear_saved_scope = segrellion_pact_roster_6
+  ordered_ruler = {
+   limit = {
+    segrellion_pact_member_trigger = yes
+    save_temporary_scope_as = segrellion_pact_roster_candidate
+    root = { OR = { NOT = { has_variable_list = segrellion_pact_roster_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } } } }
+   }
+   order_by = max_military_strength
+   position = 0
+   check_range_bounds = no
+   save_scope_as = segrellion_pact_roster_6
+   root = { add_to_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_6 } }
+  }
+ }
+ option = {
+  name = segrellion_four_banners.0010.next
+  trigger = {
+   any_ruler = {
+    segrellion_pact_member_trigger = yes
+    save_temporary_scope_as = segrellion_pact_roster_candidate
+    root = { OR = { NOT = { has_variable_list = segrellion_pact_roster_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } } } }
+   }
+  }
+  trigger_event = segrellion_four_banners.0010
+ }
+ option = { name = segrellion_four_banners.0010.close hidden_effect = { clear_variable_list = segrellion_pact_roster_seen } }
+}
+segrellion_four_banners.0013 = {
+ type = character_event
+ title = segrellion_four_banners.0013.t
+ desc = segrellion_four_banners.0013.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ left_portrait = root
+ option = { name = segrellion_four_banners.ok }
+}
+segrellion_four_banners.0014 = {
+ type = character_event
+ title = segrellion_four_banners.0014.t
+ desc = segrellion_four_banners.0014.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ left_portrait = root
+ option = { name = segrellion_four_banners.ok }
+}
+segrellion_four_banners.0015 = {
+ type = character_event
+ title = segrellion_four_banners.0015.t
+ desc = segrellion_four_banners.0015.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ left_portrait = root
+ option = { name = segrellion_four_banners.ok }
+}
+segrellion_four_banners.0020 = {
+ type = character_event
+ title = segrellion_four_banners.0020.t
+ desc = segrellion_four_banners.0020.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ left_portrait = root
+ trigger = { segrellion_pact_member_trigger = yes NOR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_founding_open } }
+ option = { name = segrellion_four_banners.vote_1 trigger = { NOT = { segrellion_pact_leader_trigger = yes } } segrellion_pact_start_vote_effect = { TYPE = 1 } }
+ option = { name = segrellion_four_banners.vote_2 trigger = { has_global_variable = segrellion_pact_offensive } segrellion_pact_start_vote_effect = { TYPE = 2 } }
+ option = { name = segrellion_four_banners.vote_3 trigger = { NOT = { has_global_variable = segrellion_pact_offensive } } segrellion_pact_start_vote_effect = { TYPE = 3 } }
+ option = { name = segrellion_four_banners.vote_4 trigger = { NOT = { global_var:segrellion_pact_support_mode = 1 } } segrellion_pact_start_vote_effect = { TYPE = 4 } }
+ option = { name = segrellion_four_banners.vote_5 trigger = { NOT = { global_var:segrellion_pact_support_mode = 2 } } segrellion_pact_start_vote_effect = { TYPE = 5 } }
+ option = { name = segrellion_four_banners.vote_6 trigger = { NOT = { global_var:segrellion_pact_support_mode = 3 } } segrellion_pact_start_vote_effect = { TYPE = 6 } }
+ option = { name = segrellion_four_banners.cancel }
+}
+segrellion_four_banners.0021 = {
+ type = letter_event
+ sender = scope:segrellion_pact_vote_proposer
+ opening = segrellion_four_banners.0021.opening
+ title = segrellion_four_banners.0021.t
+ desc = {
+  desc = segrellion_four_banners.0021.desc
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 1 } desc = segrellion_four_banners.ballot_1 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 2 } desc = segrellion_four_banners.ballot_2 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 3 } desc = segrellion_four_banners.ballot_3 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 4 } desc = segrellion_four_banners.ballot_4 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 5 } desc = segrellion_four_banners.ballot_5 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 6 } desc = segrellion_four_banners.ballot_6 }
+ }
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ trigger = {
+  segrellion_pact_vote_eligible_trigger = yes
+  scope:segrellion_pact_ballot_serial = global_var:segrellion_pact_vote_serial
+ }
+ option = {
+  name = segrellion_four_banners.vote_yes
+  trigger = { segrellion_pact_vote_eligible_trigger = yes scope:segrellion_pact_ballot_serial = global_var:segrellion_pact_vote_serial }
+  segrellion_pact_cast_vote_yes_effect = yes
+  ai_chance = {
+   base = 55
+   modifier = { add = 30 opinion = { target = scope:segrellion_pact_vote_proposer value >= 80 } }
+   modifier = { add = -40 opinion = { target = scope:segrellion_pact_vote_proposer value < 0 } }
+   modifier = { add = -20 global_var:segrellion_pact_vote_type = 3 has_trait = craven }
+   modifier = { add = -20 OR = { global_var:segrellion_pact_vote_type = 5 global_var:segrellion_pact_vote_type = 6 } has_trait = greedy }
+  }
+ }
+ option = {
+  name = segrellion_four_banners.vote_no
+  trigger = { segrellion_pact_vote_eligible_trigger = yes scope:segrellion_pact_ballot_serial = global_var:segrellion_pact_vote_serial }
+  segrellion_pact_cast_vote_no_effect = yes
+  ai_chance = { base = 45 }
+ }
+ option = { name = segrellion_four_banners.vote_expired trigger = { NOT = { AND = { segrellion_pact_vote_eligible_trigger = yes scope:segrellion_pact_ballot_serial = global_var:segrellion_pact_vote_serial } } } }
+}
+segrellion_four_banners.0022 = {
+ type = character_event
+ title = segrellion_four_banners.0022.t
+ desc = segrellion_four_banners.0022.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ left_portrait = root
+ option = { name = segrellion_four_banners.ok }
+}
+segrellion_four_banners.0023 = {
+ type = character_event
+ title = segrellion_four_banners.0023.t
+ desc = segrellion_four_banners.0023.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ left_portrait = root
+ option = { name = segrellion_four_banners.ok }
+}
+# Select a single conflict. If there are multiple wars on one side,
+# choose the first eligible conflict of that type, and show its exact name.
+segrellion_four_banners.0030 = {
+ type = character_event
+ title = segrellion_four_banners.0030.t
+ desc = segrellion_four_banners.0030.desc
+ theme = war
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ left_portrait = root
+ trigger = { segrellion_pact_member_trigger = yes NOR = { has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_vote_open } }
+ immediate = {
+  save_scope_as = segrellion_oath_caller
+  random_character_war = { limit = { primary_defender = root NOT = { using_cb = segrellion_dance_of_the_dragons_war } } save_scope_as = segrellion_pact_defensive_war }
+  random_character_war = { limit = { primary_attacker = root NOT = { using_cb = segrellion_dance_of_the_dragons_war } } save_scope_as = segrellion_pact_offensive_war }
+ }
+ option = {
+  name = segrellion_four_banners.0030.defensive
+  trigger = { exists = scope:segrellion_pact_defensive_war }
+  scope:segrellion_pact_defensive_war = { save_scope_as = segrellion_pact_war }
+  segrellion_pact_start_call_effect = yes
+  ai_chance = { base = 100 }
+ }
+ option = {
+  name = segrellion_four_banners.0030.offensive
+  trigger = { exists = scope:segrellion_pact_offensive_war }
+  scope:segrellion_pact_offensive_war = { save_scope_as = segrellion_pact_war }
+  segrellion_pact_start_call_effect = yes
+  ai_chance = { base = 10 modifier = { add = 90 has_global_variable = segrellion_pact_offensive } }
+ }
+ option = { name = segrellion_four_banners.cancel ai_chance = { base = 0 } }
+}
+segrellion_four_banners.0032 = {
+ type = character_event
+ title = segrellion_four_banners.0032.t
+ desc = segrellion_four_banners.0032.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+
+ left_portrait = root
+ option = { name = segrellion_four_banners.0032.a custom_tooltip = segrellion_pact_refusal_opinion_tt }
+}
+segrellion_four_banners.0090 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { has_global_variable = segrellion_pact_founding_open }
+   remove_global_variable = segrellion_pact_founding_open
+   remove_character_flag = segrellion_pact_founding_pending
+   if = {
+    limit = { NOT = { has_global_variable = segrellion_pact_established } }
+    segrellion_pact_dissolve_effect = yes
+    trigger_event = { id = segrellion_four_banners.0015 days = 1 }
+   }
+  }
+ }
+}
+segrellion_four_banners.0091 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = { limit = { has_global_variable = segrellion_pact_vote_open scope:segrellion_pact_ballot_serial = global_var:segrellion_pact_vote_serial } segrellion_pact_finish_vote_effect = yes }
+ }
+}
+segrellion_four_banners.0092 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = { limit = { has_global_variable = segrellion_pact_call_open scope:segrellion_call_serial = global_var:segrellion_pact_call_serial } segrellion_pact_finish_call_effect = yes }
+ }
 }
