@@ -118,6 +118,12 @@ segrellion_pact_call_valid_trigger = {
  exists = scope:segrellion_call_serial
  scope:segrellion_call_serial = global_var:segrellion_pact_call_serial
  has_character_flag = segrellion_pact_call_pending
+ OR = {
+  NOT = { has_variable = segrellion_pact_call_ticket } # already queued pre-patch letters
+  var:segrellion_pact_call_ticket = global_var:segrellion_pact_call_serial
+ }
+ global_var:segrellion_pact_current_caller ?= { is_alive = yes save_temporary_scope_as = segrellion_oath_caller }
+ global_var:segrellion_pact_current_war ?= { save_temporary_scope_as = segrellion_pact_war }
  segrellion_pact_war_recipient_trigger = yes
 }
 
@@ -173,4 +179,17 @@ segrellion_pact_initial_reply_valid_trigger = {
  segrellion_pact_initial_signatory_trigger = yes
  exists = global_var:segrellion_pact_founder
  global_var:segrellion_pact_founder = { is_alive = yes }
+}
+
+# Current war scope; root is the ruler invoking the charter.
+segrellion_pact_selectable_war_trigger = {
+ OR = { primary_defender = root primary_attacker = root }
+ NOT = { using_cb = segrellion_dance_of_the_dragons_war }
+ save_temporary_scope_as = segrellion_pact_war_candidate
+ root = {
+  OR = {
+   NOT = { has_variable = segrellion_pact_last_called_war }
+   NOT = { var:segrellion_pact_last_called_war = scope:segrellion_pact_war_candidate }
+  }
+ }
 }
