@@ -1,0 +1,47 @@
+on_game_start_after_lobby = {
+ on_actions = { segrellion_historical_reputation_startup segrellion_elaena_canon_startup }
+}
+segrellion_historical_reputation_startup = {
+ effect = { segrellion_seed_historical_reputation_all_effect = yes }
+}
+segrellion_elaena_canon_startup = {
+ effect = {
+  character:Targaryen_85 ?= {
+   if = {
+    limit = { is_alive = yes }
+    # Delay one day so AGOT's initial canon pairing has already run.
+    trigger_event = { id = segrellion_elaena_canon.0001 days = 1 }
+   }
+  }
+ }
+}
+monthly_global_pulse = { on_actions = { segrellion_elaena_canon_monthly } }
+segrellion_elaena_canon_monthly = {
+ effect = { segrellion_elaena_canon_monthly_effect = yes }
+}
+on_birthday = { on_actions = { segrellion_elaena_canon_birthday } }
+segrellion_elaena_canon_birthday = {
+ trigger = {
+  iaf_is_canon_identity_trigger = { ID = Targaryen_85 }
+  is_alive = yes
+  OR = { age = 11 age = 13 age = 16 }
+ }
+ effect = {
+  if = {
+   limit = { age = 11 number_of_personality_traits < 3 NOT = { has_trait = brave } }
+   add_trait = brave
+  }
+  else_if = {
+   limit = { age = 13 number_of_personality_traits < 3 NOT = { has_trait = arrogant } }
+   add_trait = arrogant
+  }
+  else_if = {
+   limit = { age = 16 }
+   remove_trait = curious
+   if = {
+    limit = { NOT = { any_character_trait = { has_trait_category = education } } }
+    add_trait = education_stewardship_5
+   }
+  }
+ }
+}

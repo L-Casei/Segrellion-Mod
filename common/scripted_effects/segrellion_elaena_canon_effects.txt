@@ -1,0 +1,123 @@
+# Elaena Targaryen (Targaryen_85) remains an AGOT canon character.
+# Only her childhood profile and Ice and Fire's pre-exile marriage are adapted.
+
+segrellion_elaena_age_profile_effect = {
+ if = {
+  limit = { is_adult = no }
+  remove_trait = education_stewardship_5
+  if = {
+   limit = { age < 11 }
+   remove_trait = brave
+   remove_trait = arrogant
+  }
+  else_if = {
+   limit = { age < 13 }
+   remove_trait = arrogant
+   if = { limit = { number_of_personality_traits < 3 NOT = { has_trait = brave } } add_trait = brave }
+  }
+  else = {
+   if = { limit = { number_of_personality_traits < 3 NOT = { has_trait = arrogant } } add_trait = arrogant }
+  }
+  if = { limit = { NOT = { has_trait = curious } } add_trait = curious }
+ }
+ else = {
+  remove_trait = curious
+ }
+}
+
+# Correct the initial historical engagement, not a marriage chosen by a player later.
+segrellion_elaena_initial_setup_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = segrellion_elaena_age_setup_v1 } }
+  add_character_flag = segrellion_elaena_age_setup_v1
+  segrellion_elaena_age_profile_effect = yes
+ }
+ if = {
+  limit = {
+   game_start_date >= 8160.1.1
+   game_start_date < 8168.12.1
+   NOT = { has_character_flag = segrellion_elaena_historical_engagement_v1 }
+   is_alive = yes
+   is_married = no
+  }
+  save_scope_as = iaf_elaena
+  clear_saved_scope = iaf_elaena_rhaegar
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
+  if = {
+   limit = { scope:iaf_elaena_rhaegar ?= { is_alive = yes is_married = no NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } } }
+   if = {
+    limit = { is_betrothed = yes NOT = { betrothed = scope:iaf_elaena_rhaegar } }
+    break_betrothal = betrothed
+   }
+   scope:iaf_elaena_rhaegar = {
+    if = {
+     limit = { is_betrothed = yes NOT = { betrothed = scope:iaf_elaena } }
+     break_betrothal = betrothed
+    }
+   }
+   if = {
+    limit = { is_betrothed = no scope:iaf_elaena_rhaegar = { is_betrothed = no } }
+    create_betrothal = scope:iaf_elaena_rhaegar
+   }
+   if = { limit = { betrothed ?= scope:iaf_elaena_rhaegar } add_character_flag = segrellion_elaena_historical_engagement_v1 }
+   segrellion_elaena_marriage_pair_effect = yes
+  }
+ }
+}
+
+segrellion_elaena_marriage_pair_effect = {
+ # Scope is Elaena, with actual Rhaegar saved. Both are free of other spouses.
+ if = {
+  limit = {
+   current_date >= 8160.1.1 current_date < 8168.12.1
+   is_alive = yes is_married = no
+   scope:iaf_elaena_rhaegar ?= { is_alive = yes is_married = no NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } }
+  }
+  if = {
+   limit = {
+    has_game_rule = segrellion_forced_canon_marriages_enabled
+    is_betrothed = no
+    scope:iaf_elaena_rhaegar = { is_betrothed = no }
+   }
+   create_betrothal = scope:iaf_elaena_rhaegar
+  }
+  if = {
+   limit = {
+    current_date >= 8166.11.1
+    is_adult = yes
+    scope:iaf_elaena_rhaegar = { is_adult = yes is_imprisoned = no }
+    OR = {
+     betrothed ?= scope:iaf_elaena_rhaegar
+     AND = { has_game_rule = segrellion_forced_canon_marriages_enabled is_betrothed = no scope:iaf_elaena_rhaegar = { is_betrothed = no } }
+    }
+   }
+   # The base Maidenvault history must not keep the intended bride imprisoned
+   # past the marriage date. Do not release her from an unrelated prison.
+   if = {
+    limit = { has_character_modifier = locked_in_maidenvault }
+    if = { limit = { is_imprisoned = yes } release_from_prison = yes }
+    remove_character_modifier = locked_in_maidenvault
+   }
+   if = {
+    limit = { is_imprisoned = no }
+    scope:iaf_elaena_rhaegar = { marry = scope:iaf_elaena }
+   }
+  }
+ }
+}
+
+segrellion_elaena_canon_monthly_effect = {
+ if = {
+  limit = { current_date >= 8160.1.1 current_date < 8168.12.1 }
+  clear_saved_scope = iaf_elaena
+  clear_saved_scope = iaf_elaena_rhaegar
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
+  scope:iaf_elaena ?= {
+   if = {
+    limit = { scope:iaf_elaena_rhaegar ?= { is_alive = yes } }
+    segrellion_elaena_marriage_pair_effect = yes
+   }
+  }
+ }
+}
