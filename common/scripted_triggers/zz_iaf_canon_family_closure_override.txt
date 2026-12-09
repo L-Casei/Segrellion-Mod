@@ -1,0 +1,50 @@
+# Narrow override of AGOT's native pregnancy blocker (AGOT 0.5.2.1 snapshot).
+# Preserve AGOT's own rules, including its non-IAF special cases.
+agot_canon_children_should_block_pregnancy_trigger = {
+	OR = {
+		# Ice and Fire: retain the canonical pair restriction after the final child.
+		iaf_canon_pair_natural_pregnancy_block_trigger = yes
+		# Block pregnancies if flags preventing pregnancy are set
+		AND = {
+			OR = {
+				has_character_flag = canon_children_prevent_pregnancy
+				any_in_list = {
+					variable = blocked_canon_fathers
+					this = scope:real_father
+				}
+			}
+			NOT = { has_character_flag = agot_is_pregnant }
+			trigger_if = { # Allow players to make bastards with canon mothers
+				limit = {
+					scope:real_father ?= {
+						is_ai = no
+						NOT = {
+							any_in_list = {
+								variable = canon_mothers
+								this = root
+							}
+						}
+					}
+				}
+				always = no
+			}
+		}
+
+		#Special Canon Cases
+		trigger_if = {
+			limit = {
+				has_character_flag = is_Targaryen_63
+				primary_spouse ?= { has_character_flag = is_Velaryon_35 }
+			}
+			primary_spouse = scope:real_father
+		}
+		trigger_if = {
+			limit = {
+				has_character_flag = is_Lannister_6
+				primary_spouse ?= { has_character_flag = is_Baratheon_2 }
+				NOT = { has_relation_lover = primary_spouse }
+			}
+			primary_spouse = scope:real_father
+		}
+	}
+}

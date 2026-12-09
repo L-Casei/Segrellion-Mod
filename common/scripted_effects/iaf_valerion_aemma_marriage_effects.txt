@@ -1,0 +1,56 @@
+# The 160 AC historical engagement is part of the bookmark, not an optional
+# future forced marriage. Live campaigns respect the Canon Marriages rule.
+iaf_valerion_aemma_resolve_effect = {
+ clear_saved_scope = iaf_va_valerion
+ clear_saved_scope = iaf_va_aemma
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_19 ID = Segrellion_19 SCOPE = iaf_va_valerion }
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_20 ID = Segrellion_20 SCOPE = iaf_va_aemma }
+}
+
+iaf_valerion_aemma_betrothal_effect = {
+ if = {
+  limit = {
+   scope:iaf_va_valerion ?= { is_alive = yes is_married = no is_betrothed = no }
+   scope:iaf_va_aemma ?= { is_alive = yes is_married = no is_betrothed = no }
+   OR = { scope:iaf_va_valerion = { is_adult = no } scope:iaf_va_aemma = { is_adult = no } }
+  }
+  scope:iaf_va_valerion = { iaf_lineage_release_partner_effect = yes }
+  scope:iaf_va_aemma = { iaf_lineage_release_partner_effect = yes }
+  scope:iaf_va_valerion = { create_betrothal = scope:iaf_va_aemma }
+ }
+}
+
+iaf_valerion_aemma_historical_betrothal_effect = {
+ if = {
+  limit = { game_start_date >= 8160.1.1 game_start_date < 8164.5.1 current_date < 8164.5.1 }
+  iaf_valerion_aemma_resolve_effect = yes
+  iaf_valerion_aemma_betrothal_effect = yes
+ }
+}
+
+iaf_valerion_aemma_monthly_effect = {
+ if = {
+  limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8148.4.22 current_date < 8167.1.1 }
+  iaf_valerion_aemma_resolve_effect = yes
+  iaf_valerion_aemma_betrothal_effect = yes
+  if = {
+   limit = {
+    current_date >= 8164.5.1
+    scope:iaf_va_valerion ?= {
+     is_alive = yes is_adult = yes is_married = no is_imprisoned = no
+     OR = { is_betrothed = no betrothed = scope:iaf_va_aemma }
+    }
+    scope:iaf_va_aemma ?= {
+     is_alive = yes is_adult = yes is_married = no is_imprisoned = no
+     OR = { is_betrothed = no betrothed = scope:iaf_va_valerion }
+    }
+   }
+   scope:iaf_va_valerion = { iaf_lineage_release_partner_effect = yes }
+   scope:iaf_va_aemma = { iaf_lineage_release_partner_effect = yes }
+   scope:iaf_va_valerion = {
+    add_spouse = scope:iaf_va_aemma
+    if = { limit = { is_married = no scope:iaf_va_aemma = { is_married = no } } marry = scope:iaf_va_aemma }
+   }
+  }
+ }
+}
