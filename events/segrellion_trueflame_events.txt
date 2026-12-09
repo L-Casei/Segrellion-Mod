@@ -241,3 +241,64 @@ segrellion_trueflame.0420 = {
 		}
 	}
 }
+
+
+# The blade returned to the lord after its bearer died.
+segrellion_trueflame.0500 = {
+ type = character_event
+ title = segrellion_trueflame.0500.t
+ desc = {
+  desc = segrellion_trueflame.0500.desc
+  triggered_desc = {
+   trigger = { exists = scope:trueflame_candidate_one exists = scope:trueflame_candidate_two }
+   desc = segrellion_trueflame.0500.two
+  }
+  triggered_desc = {
+   trigger = { exists = scope:trueflame_candidate_one NOT = { exists = scope:trueflame_candidate_two } }
+   desc = segrellion_trueflame.0500.one
+  }
+  triggered_desc = {
+   trigger = { NOT = { exists = scope:trueflame_candidate_one } }
+   desc = segrellion_trueflame.0500.none
+  }
+ }
+ theme = dynasty
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ left_portrait = { character = root animation = personality_rational }
+ trigger = {
+  segrellion_trueflame_inheriting_lord_trigger = yes
+  global_var:segrellion_trueflame ?= { artifact_owner = root }
+  scope:trueflame_deceased_bearer ?= { is_alive = no }
+ }
+ immediate = { segrellion_select_trueflame_candidates_effect = yes }
+ option = {
+  name = segrellion_trueflame.0500.a
+  trigger = {
+   global_var:segrellion_trueflame ?= { artifact_owner = root }
+   scope:trueflame_candidate_one ?= { segrellion_trueflame_candidate_trigger = yes }
+  }
+  custom_tooltip = segrellion_trueflame.0500.a.tt
+  hidden_effect = {
+   segrellion_transfer_trueflame_effect = { NEW_OWNER = scope:trueflame_candidate_one }
+  }
+  ai_chance = { base = 65 }
+ }
+ option = {
+  name = segrellion_trueflame.0500.b
+  trigger = {
+   global_var:segrellion_trueflame ?= { artifact_owner = root }
+   scope:trueflame_candidate_two ?= { segrellion_trueflame_candidate_trigger = yes }
+  }
+  custom_tooltip = segrellion_trueflame.0500.b.tt
+  hidden_effect = {
+   segrellion_transfer_trueflame_effect = { NEW_OWNER = scope:trueflame_candidate_two }
+  }
+  ai_chance = { base = 35 }
+ }
+ option = {
+  name = segrellion_trueflame.0500.c
+  custom_tooltip = segrellion_trueflame.0500.c.tt
+  ai_chance = { base = 20 modifier = { add = 50 has_trait = greedy } modifier = { add = 20 has_trait = ambitious } }
+ }
+}
