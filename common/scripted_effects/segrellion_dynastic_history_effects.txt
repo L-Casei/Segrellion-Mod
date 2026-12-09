@@ -215,3 +215,58 @@ segrellion_eldric_personality_correction_effect = {
 		add_character_flag = segrellion_eldric_personality_corrected_v2
 	}
 }
+
+# The Tower dynasty is independent. Modest historical splendor floors,
+# seeded only once after gaining land; earned renown is never removed.
+# Starborn and Stormflame remain cadet houses of dynn_Segrellion and
+# cannot have an independent native dynasty splendor level.
+segrellion_seed_minor_house_reputation_effect = {
+ dynasty:dynn_Tower ?= {
+  if = {
+   limit = {
+    NOT = { has_variable = iaf_tower_historical_splendor_seeded_v1 }
+    any_dynasty_member = { is_alive = yes is_landed = yes }
+   }
+   if = { limit = { dynasty_prestige_level < 1 } add_dynasty_prestige_level = 1 }
+   if = {
+    limit = { any_dynasty_member = { is_alive = yes is_landed = yes highest_held_title_tier >= tier_county } }
+    if = { limit = { dynasty_prestige_level < 2 } add_dynasty_prestige_level = 1 }
+    # Hayford / Highwatch's rebuilding is completed around 179 AC.
+    if = {
+     limit = { game_start_date >= 8179.1.1 dynasty_prestige_level < 3 }
+     add_dynasty_prestige_level = 1
+    }
+   }
+   set_variable = { name = iaf_tower_historical_splendor_seeded_v1 value = yes }
+  }
+ }
+ # Cosmetic house-level reputation, not another dynasty legacy or income boost.
+ house:house_Starborn ?= {
+  if = {
+   limit = {
+    any_house_member = { is_alive = yes }
+    NOT = { has_house_modifier = iaf_established_cadet_house_modifier }
+   }
+   add_house_modifier = iaf_established_cadet_house_modifier
+  }
+ }
+ house:house_Stormflame ?= {
+  if = {
+   limit = { any_house_member = { is_alive = yes } }
+   if = {
+    limit = {
+     OR = {
+      title:k_flamelands.holder ?= { house = house:house_Stormflame }
+      title:e_flamelands.holder ?= { house = house:house_Stormflame }
+     }
+    }
+    if = { limit = { has_house_modifier = iaf_established_cadet_house_modifier } remove_house_modifier = iaf_established_cadet_house_modifier }
+    if = { limit = { NOT = { has_house_modifier = iaf_stormflame_flamelands_reputation_modifier } } add_house_modifier = iaf_stormflame_flamelands_reputation_modifier }
+   }
+   else = {
+    if = { limit = { has_house_modifier = iaf_stormflame_flamelands_reputation_modifier } remove_house_modifier = iaf_stormflame_flamelands_reputation_modifier }
+    if = { limit = { NOT = { has_house_modifier = iaf_established_cadet_house_modifier } } add_house_modifier = iaf_established_cadet_house_modifier }
+   }
+  }
+ }
+}

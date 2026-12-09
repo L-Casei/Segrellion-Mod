@@ -20,3 +20,9 @@ QA checklist (requires CK3/AGOT runtime):
 7. Other family cycles, secret parentage, and original sibling unions remain unchanged.
 
 This is a pilot, not an extension to all lineages. Native AGOT helper behavior was checked against a public source snapshot; the installed game version has not been run here.
+
+## 160 AC regression fix
+
+Ammanda is 11 at the 160 bookmark, becomes an adult in 165, and her first planned canon child is Alanna in 172 (earliest conception April 171). An unrelated birth in 165 is not a failed canonical birth; it is a leak in the pre-canon natural-pregnancy reservation. The actual marriage is now registered directly via on_marriage and the global monthly registration, and the actual mother is inserted into her spouse's native canon_mothers list. AGOT's canon_children_prevent_pregnancy flag is refreshed for two months while an eligible union still has pending canon children, without terminating an existing pregnancy. The new stories check monthly and recover missing story cycles using any_owned_story, rather than a potentially stale flag. The strict route remains unchanged.
+
+Retest with Dynastic Canon and Canon Children enabled, Canon Marriages disabled, and AGOT's native canon children enabled: marry Ammanda matrilineally to Elys's brother at age 16 in 165; verify no natural pregnancy before the 171 window, then confirm Alanna and the remaining identities through 178/179. A random child already born in an old save is not removed. Run the same test with Aegon and an alternative Baratheon spouse in 195.
