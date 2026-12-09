@@ -171,6 +171,13 @@ iaf_dynastic_ammanda_select_partner_effect = {
   if = {
    limit = { iaf_dynastic_fell_spouse_trigger = { ANCHOR = scope:iaf_dynastic_ammanda } }
    set_variable = { name = iaf_dynastic_fell_anchor value = scope:iaf_dynastic_ammanda }
+   # Register and reserve the real marriage immediately, including years before
+   # the first canonical conception. Do not rely on the story's four-month pulse.
+   save_scope_as = canon_father
+   scope:iaf_dynastic_ammanda = {
+    iaf_dynastic_register_actual_mother_effect = yes
+    iaf_dynastic_fell_reserve_natural_pregnancy_effect = yes
+   }
    if = {
     limit = { NOT = { has_character_flag = iaf_dynastic_fell_story_started } }
     add_character_flag = iaf_dynastic_fell_story_started
@@ -206,14 +213,21 @@ iaf_dynastic_aegon_select_partner_effect = {
  if = {
   limit = {
    var:iaf_dynastic_baratheon_partner ?= { iaf_dynastic_baratheon_spouse_trigger = { ANCHOR = scope:iaf_dynastic_aegon } }
-   NOT = { has_character_flag = iaf_dynastic_aegon_story_started }
   }
-  add_character_flag = iaf_dynastic_aegon_story_started
-  create_story = { type = story_iaf_dynastic_aegon_baratheon }
+  save_scope_as = canon_father
+  var:iaf_dynastic_baratheon_partner = {
+   iaf_dynastic_register_actual_mother_effect = yes
+   iaf_dynastic_aegon_reserve_natural_pregnancy_effect = yes
+  }
+  if = {
+   limit = { NOT = { has_character_flag = iaf_dynastic_aegon_story_started } }
+   add_character_flag = iaf_dynastic_aegon_story_started
+   create_story = { type = story_iaf_dynastic_aegon_baratheon }
+  }
  }
 }
 
-# Called in the selected mother's scope, from a father-owned story.
+# Called in the actual mother's scope, with canon_father saved.
 # The native setup_mother effect would end a current pregnancy and assign
 # the original woman's identity. Register only the actual scope instead.
 iaf_dynastic_register_actual_mother_effect = {
@@ -222,6 +236,109 @@ iaf_dynastic_register_actual_mother_effect = {
   if = {
    limit = { NOT = { any_in_list = { variable = canon_mothers this = scope:canon_mother } } }
    add_to_variable_list = { name = canon_mothers target = scope:canon_mother }
+  }
+ }
+}
+
+# Reserve natural pregnancy using AGOT's native blocker. Monthly renewal
+# also keeps the mother's scope in the actual husband's canon_mothers list,
+# which AGOT checks explicitly for human-controlled fathers. Expiry releases
+# the blocker if the union ceases to qualify. Never terminate an existing pregnancy.
+iaf_dynastic_fell_reserve_natural_pregnancy_effect = {
+ if = {
+  limit = {
+   iaf_dynastic_canon_enabled_trigger = yes
+   is_alive = yes
+   is_adult = yes
+   age <= 45
+   NOT = { exists = character:IAF_Baratheon_7 }
+   OR = {
+    NOT = { agot_canon_children_had_child_trigger = { ID = IAF_Baratheon_3 MOTHER = scope:canon_mother } }
+    NOT = { agot_canon_children_had_child_trigger = { ID = IAF_Baratheon_4 MOTHER = scope:canon_mother } }
+    NOT = { agot_canon_children_had_child_trigger = { ID = IAF_Baratheon_Lyonel_1 MOTHER = scope:canon_mother } }
+    NOT = { agot_canon_children_had_child_trigger = { ID = IAF_Baratheon_6 MOTHER = scope:canon_mother } }
+    NOT = { agot_canon_children_had_child_trigger = { ID = IAF_Baratheon_Tyana_1 MOTHER = scope:canon_mother } }
+   }
+  }
+  add_character_flag = { flag = canon_children_prevent_pregnancy months = 2 }
+ }
+}
+
+iaf_dynastic_aegon_reserve_natural_pregnancy_effect = {
+ if = {
+  limit = {
+   iaf_dynastic_canon_enabled_trigger = yes
+   is_alive = yes
+   is_adult = yes
+   age <= 45
+   OR = {
+    NOT = { agot_canon_children_had_child_trigger = { ID = Stormflame_1 MOTHER = scope:canon_mother } }
+    NOT = { agot_canon_children_had_child_trigger = { ID = Segrellion_27 MOTHER = scope:canon_mother } }
+    NOT = { agot_canon_children_had_child_trigger = { ID = Segrellion_28 MOTHER = scope:canon_mother } }
+   }
+  }
+  add_character_flag = { flag = canon_children_prevent_pregnancy months = 2 }
+ }
+}
+
+# The actual marriage is the trigger, not Elys or Tyana's existence.
+# This is called by on_marriage for either direction of the wedding.
+iaf_dynastic_canon_marriage_registration_effect = {
+ if = {
+  limit = { iaf_dynastic_canon_enabled_trigger = yes }
+  if = {
+   limit = {
+    current_date >= 8163.1.1 current_date < 8195.1.1
+    iaf_is_canon_identity_trigger = { ID = IAF_Baratheon_2 }
+    scope:spouse ?= { is_male = yes dynasty = dynasty:dynn_Fell }
+   }
+   save_scope_as = iaf_dynastic_ammanda
+   clear_saved_scope = iaf_dynastic_elys
+   if = {
+    limit = { scope:spouse ?= { iaf_is_canon_identity_trigger = { ID = IAF_Fell_Elys_1 } } }
+    scope:spouse = { save_scope_as = iaf_dynastic_elys }
+   }
+   iaf_dynastic_ammanda_select_partner_effect = yes
+  }
+  else_if = {
+   limit = {
+    current_date >= 8163.1.1 current_date < 8195.1.1
+    is_male = yes dynasty = dynasty:dynn_Fell
+    scope:spouse ?= { iaf_is_canon_identity_trigger = { ID = IAF_Baratheon_2 } }
+   }
+   clear_saved_scope = iaf_dynastic_elys
+   if = { limit = { iaf_is_canon_identity_trigger = { ID = IAF_Fell_Elys_1 } } save_scope_as = iaf_dynastic_elys }
+   scope:spouse = {
+    save_scope_as = iaf_dynastic_ammanda
+    iaf_dynastic_ammanda_select_partner_effect = yes
+   }
+  }
+  else_if = {
+   limit = {
+    current_date >= 8190.1.1 current_date < 8230.1.1
+    iaf_is_canon_identity_trigger = { ID = Segrellion_21 }
+    scope:spouse ?= { is_female = yes dynasty = dynasty:dynn_Baratheon }
+   }
+   save_scope_as = iaf_dynastic_aegon
+   clear_saved_scope = iaf_dynastic_tyana
+   if = {
+    limit = { scope:spouse ?= { iaf_is_canon_identity_trigger = { ID = IAF_Baratheon_Tyana_1 } } }
+    scope:spouse = { save_scope_as = iaf_dynastic_tyana }
+   }
+   iaf_dynastic_aegon_select_partner_effect = yes
+  }
+  else_if = {
+   limit = {
+    current_date >= 8190.1.1 current_date < 8230.1.1
+    is_female = yes dynasty = dynasty:dynn_Baratheon
+    scope:spouse ?= { iaf_is_canon_identity_trigger = { ID = Segrellion_21 } }
+   }
+   clear_saved_scope = iaf_dynastic_tyana
+   if = { limit = { iaf_is_canon_identity_trigger = { ID = IAF_Baratheon_Tyana_1 } } save_scope_as = iaf_dynastic_tyana }
+   scope:spouse = {
+    save_scope_as = iaf_dynastic_aegon
+    iaf_dynastic_aegon_select_partner_effect = yes
+   }
   }
  }
 }
