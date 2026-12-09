@@ -57,6 +57,13 @@ segrellion_pact_dissolve_effect = {
  remove_global_variable = segrellion_pact_current_war
  remove_global_variable = segrellion_pact_offensive
  remove_global_variable = segrellion_pact_support_mode
+ remove_global_variable = segrellion_pact_renewal_clock_initialized
+ global_var:segrellion_pact_founder ?= {
+  clear_variable_list = segrellion_pact_electorate
+  remove_character_flag = segrellion_pact_renewal_period
+  remove_character_flag = segrellion_pact_manual_renewal_lock
+  remove_character_flag = segrellion_pact_amendment_cooldown
+ }
 }
 # Active members, not the number of invitations, determine the minimum.
 segrellion_pact_check_lifecycle_effect = {
@@ -203,6 +210,7 @@ segrellion_pact_finalize_unanimous_foundation_effect = {
     }
     set_global_variable = { name = segrellion_pact_leader value = this }
     set_global_variable = { name = segrellion_pact_established value = yes }
+    segrellion_pact_reset_renewal_clock_effect = yes
     set_global_variable = { name = segrellion_pact_support_mode value = 1 }
     remove_global_variable = segrellion_pact_offensive
     segrellion_pact_initial_cleanup_effect = yes
@@ -254,13 +262,15 @@ segrellion_pact_decline_invitation_effect = {
  scope:segrellion_pact_proposer ?= { if = { limit = { is_alive = yes } trigger_event = { id = segrellion_four_banners.0003 days = 1 } } }
 }
 # Vote type: 1 leadership, 2 defensive only, 3 defensive and offensive,
-# 4 troops only, 5 money only, 6 both. One ballot at a time.
+# 4 troops only, 5 money only, 6 both, 7 five-year renewal. One ballot at a time.
 segrellion_pact_start_vote_effect = {
  if = {
   limit = { segrellion_pact_member_trigger = yes NOR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_founding_open } }
   save_scope_as = segrellion_pact_vote_proposer
   set_global_variable = { name = segrellion_pact_vote_open value = yes }
   set_global_variable = { name = segrellion_pact_vote_type value = $TYPE$ }
+  if = { limit = { global_var:segrellion_pact_vote_type = 7 } segrellion_pact_reset_renewal_clock_effect = yes }
+  else = { global_var:segrellion_pact_founder ?= { add_character_flag = { flag = segrellion_pact_amendment_cooldown years = 2 } } }
   set_global_variable = { name = segrellion_pact_vote_proposer value = this }
   if = { limit = { NOT = { has_global_variable = segrellion_pact_vote_serial } } set_global_variable = { name = segrellion_pact_vote_serial value = 0 } }
   change_global_variable = { name = segrellion_pact_vote_serial add = 1 }
@@ -271,6 +281,9 @@ segrellion_pact_start_vote_effect = {
    change_global_variable = { name = segrellion_pact_vote_total add = 1 }
   }
   set_global_variable = { name = segrellion_pact_vote_yes value = 0 }
+  set_global_variable = { name = segrellion_pact_vote_no value = 0 }
+  set_global_variable = { name = segrellion_pact_vote_abstain value = 0 }
+  global_var:segrellion_pact_founder ?= { clear_variable_list = segrellion_pact_electorate }
   set_global_variable = { name = segrellion_pact_vote_received value = 0 }
   global_var:segrellion_pact_founder ?= { add_character_flag = { flag = segrellion_pact_vote_timer days = 31 } }
   every_ruler = {
@@ -278,8 +291,10 @@ segrellion_pact_start_vote_effect = {
    set_variable = { name = segrellion_pact_vote_ticket value = global_var:segrellion_pact_vote_serial }
    remove_character_flag = segrellion_pact_vote_cast
    remove_character_flag = segrellion_pact_ballot_delivered
-   if = { limit = { this = scope:segrellion_pact_vote_proposer } segrellion_pact_cast_vote_yes_effect = yes }
-   else = { trigger_event = { id = segrellion_four_banners.0093 days = 3 } }
+   set_variable = { name = segrellion_pact_ballot_choice value = 0 }
+   save_scope_as = segrellion_pact_elector
+   global_var:segrellion_pact_founder ?= { add_to_variable_list = { name = segrellion_pact_electorate target = scope:segrellion_pact_elector } }
+   trigger_event = { id = segrellion_four_banners.0093 days = 3 }
   }
   global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0091 days = 30 } }
  }
@@ -288,6 +303,7 @@ segrellion_pact_cast_vote_yes_effect = {
  if = {
   limit = { segrellion_pact_vote_eligible_trigger = yes }
   add_character_flag = segrellion_pact_vote_cast
+  set_variable = { name = segrellion_pact_ballot_choice value = 1 }
   change_global_variable = { name = segrellion_pact_vote_yes add = 1 }
   if = {
    limit = { has_global_variable = segrellion_pact_vote_received }
@@ -300,6 +316,8 @@ segrellion_pact_cast_vote_no_effect = {
  if = {
   limit = { segrellion_pact_vote_eligible_trigger = yes }
   add_character_flag = segrellion_pact_vote_cast
+  set_variable = { name = segrellion_pact_ballot_choice value = 2 }
+  if = { limit = { has_global_variable = segrellion_pact_vote_no } change_global_variable = { name = segrellion_pact_vote_no add = 1 } }
   
   if = {
    limit = { has_global_variable = segrellion_pact_vote_received }
@@ -311,15 +329,15 @@ segrellion_pact_cast_vote_no_effect = {
 segrellion_pact_finish_vote_effect = {
  if = {
   limit = { has_global_variable = segrellion_pact_vote_open }
-  # Snapshot counts on each recipient before opening the result window.
+  # Snapshot every ballot and the proposal before opening the result window.
   every_ruler = {
    limit = { segrellion_pact_member_trigger = yes is_ai = no }
-   set_variable = { name = segrellion_pact_result_yes value = global_var:segrellion_pact_vote_yes }
-   set_variable = { name = segrellion_pact_result_total value = global_var:segrellion_pact_vote_total }
+   segrellion_pact_snapshot_vote_result_effect = yes
   }
   if = {
    limit = {
-    global_var:segrellion_pact_vote_yes > segrellion_pact_vote_threshold
+    global_var:segrellion_pact_vote_total > 0
+    global_var:segrellion_pact_vote_yes >= segrellion_pact_vote_threshold
     OR = {
      NOT = { global_var:segrellion_pact_vote_type = 1 }
      global_var:segrellion_pact_vote_proposer ?= { segrellion_pact_member_trigger = yes }
@@ -335,9 +353,11 @@ segrellion_pact_finish_vote_effect = {
   }
   else = {
    every_ruler = { limit = { segrellion_pact_member_trigger = yes is_ai = no } trigger_event = segrellion_four_banners.0023 }
+   if = { limit = { global_var:segrellion_pact_vote_type = 7 } segrellion_pact_dissolve_effect = yes }
   }
   remove_global_variable = segrellion_pact_vote_open
   remove_global_variable = segrellion_pact_vote_received
+  global_var:segrellion_pact_founder ?= { clear_variable_list = segrellion_pact_electorate }
   global_var:segrellion_pact_founder ?= { remove_character_flag = segrellion_pact_vote_timer }
  }
 }
@@ -623,5 +643,223 @@ segrellion_pact_maybe_finish_call_effect = {
    NOT = { any_ruler = { segrellion_pact_member_trigger = yes has_character_flag = segrellion_pact_call_pending } }
   }
   segrellion_pact_finish_call_effect = yes
+ }
+}
+
+segrellion_pact_cast_vote_abstain_effect = {
+ if = {
+  limit = { segrellion_pact_vote_eligible_trigger = yes }
+  add_character_flag = segrellion_pact_vote_cast
+  set_variable = { name = segrellion_pact_ballot_choice value = 3 }
+  if = { limit = { has_global_variable = segrellion_pact_vote_abstain } change_global_variable = { name = segrellion_pact_vote_abstain add = 1 } }
+  if = {
+   limit = { has_global_variable = segrellion_pact_vote_received }
+   change_global_variable = { name = segrellion_pact_vote_received add = 1 }
+   if = { limit = { global_var:segrellion_pact_vote_received >= global_var:segrellion_pact_vote_total } segrellion_pact_finish_vote_effect = yes }
+  }
+ }
+}
+
+# The five-year term starts when the pact is ratified or a renewal ballot is opened.
+# A separate two-year lock prevents immediate or repeated manual renewals.
+segrellion_pact_reset_renewal_clock_effect = {
+ set_global_variable = { name = segrellion_pact_renewal_clock_initialized value = yes }
+ global_var:segrellion_pact_founder ?= {
+  remove_character_flag = segrellion_pact_renewal_period
+  remove_character_flag = segrellion_pact_manual_renewal_lock
+  add_character_flag = { flag = segrellion_pact_renewal_period years = 5 }
+  add_character_flag = { flag = segrellion_pact_manual_renewal_lock years = 2 }
+ }
+}
+
+# Runs on the founder's existing monthly maintenance pulse. Old established saves
+# receive one fresh clock; the clock is not restarted on every load.
+segrellion_pact_check_renewal_clock_effect = {
+ if = {
+  limit = { has_global_variable = segrellion_pact_established }
+  if = {
+   limit = { NOT = { has_global_variable = segrellion_pact_renewal_clock_initialized } }
+   segrellion_pact_reset_renewal_clock_effect = yes
+  }
+  else_if = {
+   limit = {
+    segrellion_pact_council_idle_trigger = yes
+    NOT = { has_character_flag = segrellion_pact_renewal_period }
+   }
+   if = {
+    limit = { global_var:segrellion_pact_leader ?= { segrellion_pact_member_trigger = yes } }
+    global_var:segrellion_pact_leader = { trigger_event = segrellion_four_banners.0095 }
+   }
+   else = { random_ruler = { limit = { segrellion_pact_member_trigger = yes } trigger_event = segrellion_four_banners.0095 } }
+  }
+ }
+}
+
+# Snapshot the individual votes for each human reader before clearing the ballot.
+# The list on the founder preserves the original electorate, not just current members.
+segrellion_pact_snapshot_vote_result_effect = {
+ save_scope_as = segrellion_pact_result_viewer
+ set_variable = { name = segrellion_pact_result_yes value = global_var:segrellion_pact_vote_yes }
+ set_variable = { name = segrellion_pact_result_total value = global_var:segrellion_pact_vote_total }
+ set_variable = { name = segrellion_pact_result_type value = global_var:segrellion_pact_vote_type }
+ remove_variable = segrellion_pact_result_proposer
+ if = {
+  limit = { exists = global_var:segrellion_pact_vote_proposer }
+  set_variable = { name = segrellion_pact_result_proposer value = global_var:segrellion_pact_vote_proposer }
+ }
+ clear_variable_list = segrellion_pact_result_voters
+ clear_variable_list = segrellion_pact_result_yes_voters
+ clear_variable_list = segrellion_pact_result_no_voters
+ clear_variable_list = segrellion_pact_result_abstain_voters
+ clear_variable_list = segrellion_pact_result_seen
+ global_var:segrellion_pact_founder ?= {
+  every_in_list = {
+   variable = segrellion_pact_electorate
+   save_scope_as = segrellion_pact_result_voter
+   scope:segrellion_pact_result_viewer = {
+    add_to_variable_list = { name = segrellion_pact_result_voters target = scope:segrellion_pact_result_voter }
+   }
+   if = {
+    limit = { has_variable = segrellion_pact_ballot_choice var:segrellion_pact_ballot_choice = 1 }
+    scope:segrellion_pact_result_viewer = { add_to_variable_list = { name = segrellion_pact_result_yes_voters target = scope:segrellion_pact_result_voter } }
+   }
+   else_if = {
+    limit = { has_variable = segrellion_pact_ballot_choice var:segrellion_pact_ballot_choice = 2 }
+    scope:segrellion_pact_result_viewer = { add_to_variable_list = { name = segrellion_pact_result_no_voters target = scope:segrellion_pact_result_voter } }
+   }
+   else_if = {
+    limit = { has_variable = segrellion_pact_ballot_choice var:segrellion_pact_ballot_choice = 3 }
+    scope:segrellion_pact_result_viewer = { add_to_variable_list = { name = segrellion_pact_result_abstain_voters target = scope:segrellion_pact_result_voter } }
+   }
+  }
+ }
+}
+
+# Six rows per result page, with persistent per-reader ballot snapshots.
+segrellion_pact_prepare_result_page_effect = {
+ save_scope_as = segrellion_pact_result_viewer
+ clear_saved_scope = segrellion_pact_result_proposer
+ var:segrellion_pact_result_proposer ?= { save_scope_as = segrellion_pact_result_proposer }
+ clear_saved_scope = segrellion_pact_result_voter_1
+ clear_saved_scope = segrellion_pact_result_voter_2
+ clear_saved_scope = segrellion_pact_result_voter_3
+ clear_saved_scope = segrellion_pact_result_voter_4
+ clear_saved_scope = segrellion_pact_result_voter_5
+ clear_saved_scope = segrellion_pact_result_voter_6
+ every_in_list = {
+  variable = segrellion_pact_result_voters
+  save_scope_as = segrellion_pact_result_row
+  limit = {
+   NOT = { exists = scope:segrellion_pact_result_voter_6 }
+   scope:segrellion_pact_result_viewer = {
+    OR = {
+     NOT = { has_variable_list = segrellion_pact_result_seen }
+     NOT = { is_target_in_variable_list = { name = segrellion_pact_result_seen target = scope:segrellion_pact_result_row } }
+    }
+   }
+  }
+  if = {
+   limit = { NOT = { exists = scope:segrellion_pact_result_voter_1 } }
+   save_scope_as = segrellion_pact_result_voter_1
+   if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_yes_voters is_target_in_variable_list = { name = segrellion_pact_result_yes_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_1 value = 1 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_no_voters is_target_in_variable_list = { name = segrellion_pact_result_no_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_1 value = 2 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_abstain_voters is_target_in_variable_list = { name = segrellion_pact_result_abstain_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_1 value = 3 }
+   }
+   else = { save_scope_value_as = { name = segrellion_pact_result_choice_1 value = 0 } }
+  }
+  else_if = {
+   limit = { NOT = { exists = scope:segrellion_pact_result_voter_2 } }
+   save_scope_as = segrellion_pact_result_voter_2
+   if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_yes_voters is_target_in_variable_list = { name = segrellion_pact_result_yes_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_2 value = 1 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_no_voters is_target_in_variable_list = { name = segrellion_pact_result_no_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_2 value = 2 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_abstain_voters is_target_in_variable_list = { name = segrellion_pact_result_abstain_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_2 value = 3 }
+   }
+   else = { save_scope_value_as = { name = segrellion_pact_result_choice_2 value = 0 } }
+  }
+  else_if = {
+   limit = { NOT = { exists = scope:segrellion_pact_result_voter_3 } }
+   save_scope_as = segrellion_pact_result_voter_3
+   if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_yes_voters is_target_in_variable_list = { name = segrellion_pact_result_yes_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_3 value = 1 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_no_voters is_target_in_variable_list = { name = segrellion_pact_result_no_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_3 value = 2 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_abstain_voters is_target_in_variable_list = { name = segrellion_pact_result_abstain_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_3 value = 3 }
+   }
+   else = { save_scope_value_as = { name = segrellion_pact_result_choice_3 value = 0 } }
+  }
+  else_if = {
+   limit = { NOT = { exists = scope:segrellion_pact_result_voter_4 } }
+   save_scope_as = segrellion_pact_result_voter_4
+   if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_yes_voters is_target_in_variable_list = { name = segrellion_pact_result_yes_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_4 value = 1 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_no_voters is_target_in_variable_list = { name = segrellion_pact_result_no_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_4 value = 2 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_abstain_voters is_target_in_variable_list = { name = segrellion_pact_result_abstain_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_4 value = 3 }
+   }
+   else = { save_scope_value_as = { name = segrellion_pact_result_choice_4 value = 0 } }
+  }
+  else_if = {
+   limit = { NOT = { exists = scope:segrellion_pact_result_voter_5 } }
+   save_scope_as = segrellion_pact_result_voter_5
+   if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_yes_voters is_target_in_variable_list = { name = segrellion_pact_result_yes_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_5 value = 1 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_no_voters is_target_in_variable_list = { name = segrellion_pact_result_no_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_5 value = 2 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_abstain_voters is_target_in_variable_list = { name = segrellion_pact_result_abstain_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_5 value = 3 }
+   }
+   else = { save_scope_value_as = { name = segrellion_pact_result_choice_5 value = 0 } }
+  }
+  else_if = {
+   limit = { NOT = { exists = scope:segrellion_pact_result_voter_6 } }
+   save_scope_as = segrellion_pact_result_voter_6
+   if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_yes_voters is_target_in_variable_list = { name = segrellion_pact_result_yes_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_6 value = 1 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_no_voters is_target_in_variable_list = { name = segrellion_pact_result_no_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_6 value = 2 }
+   }
+   else_if = {
+    limit = { scope:segrellion_pact_result_viewer = { has_variable_list = segrellion_pact_result_abstain_voters is_target_in_variable_list = { name = segrellion_pact_result_abstain_voters target = scope:segrellion_pact_result_row } } }
+    save_scope_value_as = { name = segrellion_pact_result_choice_6 value = 3 }
+   }
+   else = { save_scope_value_as = { name = segrellion_pact_result_choice_6 value = 0 } }
+  }
+  scope:segrellion_pact_result_viewer = { add_to_variable_list = { name = segrellion_pact_result_seen target = scope:segrellion_pact_result_row } }
  }
 }

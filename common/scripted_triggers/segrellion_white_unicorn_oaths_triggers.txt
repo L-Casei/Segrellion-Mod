@@ -195,3 +195,52 @@ segrellion_pact_selectable_war_trigger = {
   }
  }
 }
+
+# All amendments share a council-wide cooldown; renewals have their own clock.
+segrellion_pact_council_idle_trigger = {
+ NOR = {
+  has_global_variable = segrellion_pact_vote_open
+  has_global_variable = segrellion_pact_call_open
+  has_global_variable = segrellion_pact_founding_open
+ }
+}
+segrellion_pact_amendment_available_trigger = {
+ segrellion_pact_member_trigger = yes
+ segrellion_pact_council_idle_trigger = yes
+ global_var:segrellion_pact_founder ?= {
+  is_alive = yes
+  NOT = { has_character_flag = segrellion_pact_amendment_cooldown }
+ }
+}
+segrellion_pact_manual_renewal_available_trigger = {
+ segrellion_pact_member_trigger = yes
+ segrellion_pact_council_idle_trigger = yes
+ global_var:segrellion_pact_founder ?= {
+  is_alive = yes
+  NOT = { has_character_flag = segrellion_pact_manual_renewal_lock }
+ }
+}
+segrellion_pact_dislikes_members_trigger = {
+ save_temporary_scope_as = segrellion_pact_opinion_evaluator
+ any_ruler = {
+  segrellion_pact_member_trigger = yes
+  this != scope:segrellion_pact_opinion_evaluator
+  save_temporary_scope_as = segrellion_pact_opinion_other
+  scope:segrellion_pact_opinion_evaluator = {
+   opinion = { target = scope:segrellion_pact_opinion_other value <= -25 }
+  }
+ }
+}
+segrellion_pact_good_relations_trigger = {
+ save_temporary_scope_as = segrellion_pact_opinion_evaluator
+ NOT = {
+  any_ruler = {
+   segrellion_pact_member_trigger = yes
+   this != scope:segrellion_pact_opinion_evaluator
+   save_temporary_scope_as = segrellion_pact_opinion_other
+   scope:segrellion_pact_opinion_evaluator = {
+    opinion = { target = scope:segrellion_pact_opinion_other value < 40 }
+   }
+  }
+ }
+}
