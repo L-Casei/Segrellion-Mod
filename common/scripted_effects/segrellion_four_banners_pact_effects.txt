@@ -44,6 +44,8 @@ segrellion_pact_dissolve_effect = {
  }
  remove_global_variable = segrellion_pact_established
  remove_global_variable = segrellion_pact_founding_open
+ remove_global_variable = segrellion_pact_founding_v4
+ remove_global_variable = segrellion_pact_founding_replies
  remove_global_variable = segrellion_pact_leader
  remove_global_variable = segrellion_pact_vote_open
  remove_global_variable = segrellion_pact_call_open
@@ -73,18 +75,8 @@ segrellion_pact_check_lifecycle_effect = {
    remove_global_variable = segrellion_pact_leader
   }
  }
- else_if = {
-  limit = { has_global_variable = segrellion_pact_founding_open }
-  if = {
-   limit = { any_ruler = { count >= 3 segrellion_pact_signed_trigger = yes } global_var:segrellion_pact_founder ?= { is_alive = yes } }
-   set_global_variable = { name = segrellion_pact_established value = yes }
-   set_global_variable = { name = segrellion_pact_support_mode value = 1 }
-   every_ruler = { limit = { segrellion_pact_member_trigger = yes NOT = { has_character_modifier = segrellion_sworn_to_pact } } add_character_modifier = { modifier = segrellion_sworn_to_pact } }
-   # Leave the founding window open to allow the third historical reply.
-   global_var:segrellion_pact_founder ?= { trigger_event = { id = segrellion_four_banners.0013 days = 1 } }
-  }
- }
 }
+
 segrellion_pact_leave_effect = {
  if = {
   limit = { segrellion_pact_member_trigger = yes }
@@ -107,33 +99,133 @@ segrellion_pact_send_invitation_effect = {
   trigger_event = { id = segrellion_four_banners.0001 days = 3 }
  }
 }
+# The decision opens Aeryn's audience first. No membership until unanimous ratification.
+segrellion_pact_found_effect = { trigger_event = segrellion_four_banners.0040 }
 segrellion_pact_send_founding_invitation_effect = {
  if = {
-  limit = { segrellion_pact_historical_candidate_trigger = yes }
-  add_character_flag = { flag = segrellion_pact_invitation_pending days = 45 }
-  save_scope_value_as = { name = segrellion_pact_invite_probability value = segrellion_pact_founding_chance }
-  save_scope_value_as = { name = segrellion_pact_invite_rejection value = segrellion_pact_founding_reject_chance }
-  trigger_event = { id = segrellion_four_banners.0001 days = 3 }
+  limit = { segrellion_pact_initial_signatory_trigger = yes }
+  remove_character_flag = segrellion_pact_initial_replied
+  remove_character_flag = segrellion_pact_initial_accepted
+  remove_character_flag = segrellion_pact_initial_delivered
+  add_character_flag = segrellion_pact_initial_invited
+  set_variable = { name = segrellion_pact_initial_ticket value = global_var:segrellion_pact_founding_serial }
+  trigger_event = { id = segrellion_four_banners.0041 days = $DAYS$ }
  }
 }
-segrellion_pact_found_effect = {
- save_scope_as = segrellion_pact_proposer
- set_global_variable = { name = segrellion_pact_founder value = this }
- set_global_variable = { name = segrellion_pact_leader value = this }
- set_global_variable = { name = segrellion_pact_founding_open value = yes }
- add_character_flag = { flag = segrellion_pact_founding_pending days = 60 }
- segrellion_pact_enroll_effect = yes
- character:IAF_Tully_Edmure_1 ?= { segrellion_pact_send_founding_invitation_effect = yes }
- character:Vladwyn_2 ?= { segrellion_pact_send_founding_invitation_effect = yes }
- character:Arryn_90 ?= { segrellion_pact_send_founding_invitation_effect = yes }
- trigger_event = { id = segrellion_four_banners.0090 days = 60 }
+segrellion_pact_begin_unanimous_foundation_effect = {
+ if = {
+  limit = { segrellion_pact_initial_available_trigger = yes }
+  save_scope_as = segrellion_pact_proposer
+  set_global_variable = { name = segrellion_pact_founder value = this }
+  set_global_variable = { name = segrellion_pact_founding_open value = yes }
+  set_global_variable = { name = segrellion_pact_founding_v4 value = yes }
+  if = { limit = { NOT = { has_global_variable = segrellion_pact_founding_serial } } set_global_variable = { name = segrellion_pact_founding_serial value = 0 } }
+  change_global_variable = { name = segrellion_pact_founding_serial add = 1 }
+  save_scope_value_as = { name = segrellion_pact_founding_attempt value = global_var:segrellion_pact_founding_serial }
+  set_global_variable = { name = segrellion_pact_founding_replies value = 0 }
+  add_character_flag = { flag = segrellion_pact_founding_pending days = 61 }
+  # Approximate raven travel: Antlers is local, Riverrun further, Eyrie furthest.
+  character:Vladwyn_2 = { segrellion_pact_send_founding_invitation_effect = { DAYS = 3 } }
+  character:IAF_Tully_Edmure_1 = { segrellion_pact_send_founding_invitation_effect = { DAYS = 7 } }
+  character:Arryn_90 = { segrellion_pact_send_founding_invitation_effect = { DAYS = 10 } }
+  trigger_event = { id = segrellion_four_banners.0090 days = 60 }
+ }
+}
+segrellion_pact_initial_send_reply_effect = {
+ if = {
+  limit = { segrellion_pact_initial_reply_valid_trigger = yes }
+  add_character_flag = segrellion_pact_initial_replied
+  if = { limit = { always = $ACCEPT$ } add_character_flag = segrellion_pact_initial_accepted }
+  save_scope_as = segrellion_pact_initial_reply_sender
+  save_scope_value_as = { name = segrellion_pact_founding_attempt value = global_var:segrellion_pact_founding_serial }
+  if = {
+   limit = { this = character:Vladwyn_2 }
+   global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0042 days = 3 } }
+  }
+  else_if = {
+   limit = { this = character:IAF_Tully_Edmure_1 }
+   global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0042 days = 7 } }
+  }
+  else = { global_var:segrellion_pact_founder = { trigger_event = { id = segrellion_four_banners.0042 days = 10 } } }
+ }
+}
+segrellion_pact_initial_cleanup_effect = {
+ every_living_character = {
+  limit = { has_character_flag = segrellion_pact_initial_invited }
+  remove_character_flag = segrellion_pact_initial_invited
+  remove_character_flag = segrellion_pact_initial_replied
+  remove_character_flag = segrellion_pact_initial_accepted
+  remove_character_flag = segrellion_pact_initial_delivered
+  remove_variable = segrellion_pact_initial_ticket
+ }
+ remove_character_flag = segrellion_pact_founding_pending
+ remove_global_variable = segrellion_pact_founding_open
+ remove_global_variable = segrellion_pact_founding_v4
+ remove_global_variable = segrellion_pact_founding_replies
+}
+segrellion_pact_finalize_unanimous_foundation_effect = {
+ if = {
+  limit = {
+   has_global_variable = segrellion_pact_founding_open
+   has_global_variable = segrellion_pact_founding_v4
+   this = global_var:segrellion_pact_founder
+  }
+  if = {
+   limit = {
+    global_var:segrellion_pact_founding_replies = 3
+    exists = character:IAF_Tully_Edmure_1
+    exists = character:Vladwyn_2
+    exists = character:Arryn_90
+    is_alive = yes is_landed = yes has_title = title:c_farring_cross
+    NOT = { has_global_variable = segrellion_pact_permanently_closed }
+    character:IAF_Tully_Edmure_1 ?= { segrellion_pact_initial_signatory_trigger = yes has_character_flag = segrellion_pact_initial_accepted has_character_flag = segrellion_pact_initial_delivered }
+    character:Vladwyn_2 ?= { segrellion_pact_initial_signatory_trigger = yes has_character_flag = segrellion_pact_initial_accepted has_character_flag = segrellion_pact_initial_delivered }
+    character:Arryn_90 ?= { segrellion_pact_initial_signatory_trigger = yes has_character_flag = segrellion_pact_initial_accepted has_character_flag = segrellion_pact_initial_delivered }
+   }
+   # Only now create the signatures.
+   segrellion_pact_enroll_effect = yes
+   character:IAF_Tully_Edmure_1 = { segrellion_pact_enroll_effect = yes }
+   character:Vladwyn_2 = { segrellion_pact_enroll_effect = yes }
+   character:Arryn_90 = { segrellion_pact_enroll_effect = yes }
+   if = {
+    limit = {
+     segrellion_pact_signed_trigger = yes
+     character:IAF_Tully_Edmure_1 = { segrellion_pact_signed_trigger = yes }
+     character:Vladwyn_2 = { segrellion_pact_signed_trigger = yes }
+     character:Arryn_90 = { segrellion_pact_signed_trigger = yes }
+    }
+    set_global_variable = { name = segrellion_pact_leader value = this }
+    set_global_variable = { name = segrellion_pact_established value = yes }
+    set_global_variable = { name = segrellion_pact_support_mode value = 1 }
+    remove_global_variable = segrellion_pact_offensive
+    segrellion_pact_initial_cleanup_effect = yes
+    every_ruler = {
+     limit = { segrellion_pact_member_trigger = yes }
+     add_character_modifier = { modifier = segrellion_sworn_to_pact }
+     add_prestige = 100
+     trigger_event = { id = segrellion_four_banners.0013 days = 1 }
+    }
+   }
+   else = { segrellion_pact_initial_fail_effect = yes }
+  }
+  else = { segrellion_pact_initial_fail_effect = yes }
+ }
+}
+segrellion_pact_initial_fail_effect = {
+ every_living_character = {
+  limit = { has_character_flag = segrellion_pact_initial_invited }
+  if = { limit = { is_alive = yes } trigger_event = { id = segrellion_four_banners.0015 days = 1 } }
+ }
+ trigger_event = { id = segrellion_four_banners.0015 days = 1 }
+ segrellion_pact_initial_cleanup_effect = yes
+ segrellion_pact_dissolve_effect = yes
 }
 segrellion_pact_accept_invitation_effect = {
  remove_character_flag = segrellion_pact_invitation_pending
  if = {
   limit = {
    segrellion_pact_candidate_trigger = yes
-   scope:segrellion_pact_proposer ?= { is_alive = yes OR = { segrellion_pact_leader_trigger = yes AND = { has_global_variable = segrellion_pact_founding_open this = global_var:segrellion_pact_founder } } }
+   scope:segrellion_pact_proposer ?= { is_alive = yes segrellion_pact_leader_trigger = yes }
    NOT = { is_at_war_with = scope:segrellion_pact_proposer }
   }
   save_scope_as = segrellion_pact_new_signatory

@@ -13,7 +13,7 @@ segrellion_four_banners.0001 = {
   segrellion_pact_candidate_trigger = yes
   scope:segrellion_pact_proposer ?= {
    is_alive = yes
-   OR = { segrellion_pact_leader_trigger = yes AND = { has_global_variable = segrellion_pact_founding_open this = global_var:segrellion_pact_founder } }
+   segrellion_pact_leader_trigger = yes
   }
  }
  immediate = {
@@ -352,14 +352,18 @@ segrellion_four_banners.0090 = {
  hidden = yes
  immediate = {
   if = {
-   limit = { has_global_variable = segrellion_pact_founding_open }
+   limit = {
+    has_global_variable = segrellion_pact_founding_open
+    has_global_variable = segrellion_pact_founding_v4
+    scope:segrellion_pact_founding_attempt = global_var:segrellion_pact_founding_serial
+   }
+   segrellion_pact_finalize_unanimous_foundation_effect = yes
+  }
+  else_if = {
+   limit = { has_global_variable = segrellion_pact_founding_open NOT = { has_global_variable = segrellion_pact_founding_v4 } }
    remove_global_variable = segrellion_pact_founding_open
    remove_character_flag = segrellion_pact_founding_pending
-   if = {
-    limit = { NOT = { has_global_variable = segrellion_pact_established } }
-    segrellion_pact_dissolve_effect = yes
-    trigger_event = { id = segrellion_four_banners.0015 days = 1 }
-   }
+   if = { limit = { NOT = { has_global_variable = segrellion_pact_established } } segrellion_pact_dissolve_effect = yes trigger_event = { id = segrellion_four_banners.0015 days = 1 } }
   }
  }
 }
@@ -387,4 +391,78 @@ segrellion_four_banners.0033 = {
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  left_portrait = root
  option = { name = segrellion_four_banners.ok }
+}
+
+# Aeryn explains the charter before dispatching the ravens.
+segrellion_four_banners.0040 = {
+ type = character_event
+ title = segrellion_four_banners.0040.t
+ desc = segrellion_four_banners.0040.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = character:Vladwyn_2
+ right_portrait = character:IAF_Tully_Edmure_1
+ lower_center_portrait = character:Arryn_90
+ trigger = { segrellion_pact_initial_available_trigger = yes }
+ option = {
+  name = segrellion_four_banners.0040.a
+  trigger = { segrellion_pact_initial_available_trigger = yes }
+  custom_tooltip = segrellion_pact_found_tt
+  hidden_effect = { segrellion_pact_begin_unanimous_foundation_effect = yes }
+  ai_chance = { base = 100 }
+ }
+ option = { name = segrellion_four_banners.0040.b ai_chance = { base = 0 } }
+}
+# Separate founding event: historical AI always accepts, human players may veto.
+segrellion_four_banners.0041 = {
+ type = character_event
+ title = segrellion_four_banners.0041.t
+ desc = segrellion_four_banners.0041.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ left_portrait = { character = scope:segrellion_initial_founder animation = personality_honorable }
+ right_portrait = root
+ trigger = { segrellion_pact_initial_reply_valid_trigger = yes }
+ immediate = { global_var:segrellion_pact_founder = { save_scope_as = segrellion_initial_founder } }
+ option = {
+  name = segrellion_four_banners.0041.a
+  trigger = { segrellion_pact_initial_reply_valid_trigger = yes }
+  custom_tooltip = segrellion_four_banners.initial_accept_tt
+  hidden_effect = { segrellion_pact_initial_send_reply_effect = { ACCEPT = yes } }
+  ai_chance = { base = 100 }
+ }
+ option = {
+  name = segrellion_four_banners.0041.b
+  trigger = { segrellion_pact_initial_reply_valid_trigger = yes }
+  custom_tooltip = segrellion_four_banners.initial_refuse_tt
+  hidden_effect = { segrellion_pact_initial_send_reply_effect = { ACCEPT = no } }
+  ai_chance = { base = 0 }
+ }
+ option = { name = segrellion_four_banners.vote_expired trigger = { NOT = { segrellion_pact_initial_reply_valid_trigger = yes } } }
+}
+# Each raven must physically return before it counts toward ratification.
+segrellion_four_banners.0042 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = {
+    has_global_variable = segrellion_pact_founding_v4
+    has_global_variable = segrellion_pact_founding_open
+    scope:segrellion_pact_founding_attempt = global_var:segrellion_pact_founding_serial
+    exists = scope:segrellion_pact_initial_reply_sender
+    scope:segrellion_pact_initial_reply_sender = {
+     has_character_flag = segrellion_pact_initial_replied
+     NOT = { has_character_flag = segrellion_pact_initial_delivered }
+     var:segrellion_pact_initial_ticket = global_var:segrellion_pact_founding_serial
+    }
+   }
+   scope:segrellion_pact_initial_reply_sender = { add_character_flag = segrellion_pact_initial_delivered }
+   change_global_variable = { name = segrellion_pact_founding_replies add = 1 }
+   if = { limit = { global_var:segrellion_pact_founding_replies = 3 } segrellion_pact_finalize_unanimous_foundation_effect = yes }
+  }
+ }
 }
