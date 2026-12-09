@@ -19,10 +19,23 @@ on_title_gain = { on_actions = { segrellion_white_guard_title_gain } }
 segrellion_white_guard_title_gain = {
  trigger = { has_trait = segrellion_whiteknight is_landed = yes }
  effect = {
-  # Inheritance is blocked by the trait. If an external effect forces land,
-  # invalidate membership instead of silently confiscating arbitrary titles.
-  segrellion_white_guard_release_effect = yes
-  add_trait = segrellion_broken_white_oath
+  # The native inheritance blocker stops succession. Return an externally
+  # granted landed title to its previous holder where that is possible.
+  if = {
+   limit = {
+    scope:title ?= { tier >= tier_barony }
+    scope:previous_holder ?= { is_alive = yes NOT = { has_trait = segrellion_whiteknight } }
+   }
+   create_title_and_vassal_change = { type = granted save_scope_as = wg_title_return add_claim_on_loss = no }
+   scope:title = { change_title_holder = { holder = scope:previous_holder change = scope:wg_title_return } }
+   resolve_title_and_vassal_change = scope:wg_title_return
+  }
+  else = {
+   # Unusual title creation without a legal return target must not
+   # leave a landed Whiteknight in the order.
+   segrellion_white_guard_release_effect = yes
+   add_trait = segrellion_broken_white_oath
+  }
  }
 }
 yearly_global_pulse = { on_actions = { segrellion_white_guard_year } }
