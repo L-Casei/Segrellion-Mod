@@ -1,12 +1,9 @@
 # White Guard court positions
 
-The five positions use priority 10000 to 9996, commander first. This works independently of the optional GUI override and does not change any native AGOT position.
+The active GUI override is based on the exact `window_court_positions.gui` supplied by the mod author. It uses `CourtPositionsWindow.GetCourtPositions`, rather than the newer court/council combined model. All original UI outside the available-position grid is preserved.
 
-The category patch is deliberately generated from the installed AGOT GUI, not from vanilla CK3, to preserve the Kingsguard and other AGOT interface changes. From the mod root:
+The active ruler's court displays The White Guard first (White Horn, First through Fourth Whiteknight), then ordinary Court Positions. Native cards retain their appointment, revoke, replacement and automation controls. Other rulers see the unchanged native grid. The denied-position foldout remains unchanged. Priorities 10000 through 9996 keep the commander first.
 
-```powershell
-python tools/patch_white_guard_court_gui.py "C:\Program Files (x86)\Steam\steamapps\workshop\content\1158310\2962333032" --check
-python tools/patch_white_guard_court_gui.py "C:\Program Files (x86)\Steam\steamapps\workshop\content\1158310\2962333032"
-```
+The header uses the temporary Guardian trait DDS. No new DDS required. The old optional generator was intended for the newer combined-model GUI and is not required for this override. When updating AGOT/CK3, compare the new upstream GUI with this file before carrying the override forward.
 
-Adjust the path to your actual AGOT installation. Alternatively supply the exact original AGOT gui/window_court_positions.gui. The generator inserts a separate heading and filtered native cards before the ordinary positions, only for the current ruler of the White Guard. It leaves the original grid intact for other rulers, and preserves the denied-position section. It never writes to the AGOT installation. The generator expects the CK3 1.19 court/council model and refuses to patch an unfamiliar layout. Review the generated file, test in game and commit it if compatible. The generated GUI is not currently included because the matching AGOT source was not available. No game test has been performed.
+Static checks: exact uploaded source checksum verified, replacement restricted to one grid, balanced braces, mutually exclusive category filters. Actual GUI layout and interaction behaviour still require a game launch.
