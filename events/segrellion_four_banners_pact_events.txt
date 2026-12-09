@@ -476,3 +476,55 @@ segrellion_four_banners.0046 = {
  trigger = { exists = scope:segrellion_pact_initial_reply_sender }
  option = { name = segrellion_four_banners.0046.a }
 }
+
+segrellion_four_banners.0093 = {
+ type = character_event
+ hidden = yes
+ trigger = {
+  segrellion_pact_vote_eligible_trigger = yes
+  NOT = { has_character_flag = segrellion_pact_ballot_delivered }
+  global_var:segrellion_pact_vote_proposer ?= { is_alive = yes }
+  OR = {
+   NOT = { exists = scope:segrellion_pact_ballot_serial }
+   scope:segrellion_pact_ballot_serial = global_var:segrellion_pact_vote_serial
+  }
+ }
+ immediate = {
+  add_character_flag = segrellion_pact_ballot_delivered
+  global_var:segrellion_pact_vote_proposer = { save_scope_as = segrellion_pact_vote_proposer }
+  save_scope_value_as = { name = segrellion_pact_ballot_serial value = global_var:segrellion_pact_vote_serial }
+  trigger_event = segrellion_four_banners.0021
+ }
+}
+
+segrellion_four_banners.0094 = {
+ type = character_event
+ hidden = yes
+ trigger = {
+  has_global_variable = segrellion_pact_call_open
+  has_character_flag = segrellion_pact_call_pending
+  has_variable = segrellion_pact_call_ticket
+  var:segrellion_pact_call_ticket = global_var:segrellion_pact_call_serial
+  NOT = { has_character_flag = segrellion_pact_call_delivered }
+  global_var:segrellion_pact_current_caller ?= { is_alive = yes }
+  exists = global_var:segrellion_pact_current_war
+  OR = {
+   NOT = { exists = scope:segrellion_call_serial }
+   scope:segrellion_call_serial = global_var:segrellion_pact_call_serial
+  }
+ }
+ immediate = {
+  global_var:segrellion_pact_current_caller = { save_scope_as = segrellion_oath_caller }
+  global_var:segrellion_pact_current_war = { save_scope_as = segrellion_pact_war }
+  save_scope_value_as = { name = segrellion_call_serial value = global_var:segrellion_pact_call_serial }
+  if = {
+   limit = { segrellion_pact_call_valid_trigger = yes }
+   add_character_flag = segrellion_pact_call_delivered
+   trigger_event = segrellion_white_unicorn_oaths.0001
+  }
+  else = {
+   remove_character_flag = segrellion_pact_call_pending
+   segrellion_pact_maybe_finish_call_effect = yes
+  }
+ }
+}
