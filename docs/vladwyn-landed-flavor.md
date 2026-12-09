@@ -8,3 +8,8 @@
 - Minor decisions are introductory; no canonical parentage is exposed. White Unicorn knight only transfers with lord's consent.
 - Directional dynastic oath: permanent dynasty modifier plus non-stacking +25 opinion of living Segrellions by Vladwyns, renewed annually and at startup. No overwrite of AGOT generic interaction scripts, and no separate AI acceptance reason.
 - QA: start Eldric 144 AC; check decision requirements, Antlers duchy slot, education and tournament pulses, graduation, academy unlock and MAA recruitment/raise, kingdom de jure and liege, forge succession and insufficient funds, artifacts, bilingual localization and error.log. Static checks only; in-game testing required.
+
+## December rework
+- Black Sentinels recruitment now requires the dynasty flag set by Raise the Sentinels only. Legacy global unlock no longer controls recruitment. The academy accredits the institution but does not unlock the regiment.
+- Chronicle becomes visible from 198.7.2 AC, historical loss of Antlers. Landed and playable landless Vladwyns may commission it. Plain CK3 book visual; narrative expansion pending. Existing Ironsteel uses the exact Deathwish visual (including 3D asset), but its own artifact/template and description.
+- AI decisions use differentiated weights, personality and treasury reserves. Static verification only; balance and engine behaviour require gameplay testing.
