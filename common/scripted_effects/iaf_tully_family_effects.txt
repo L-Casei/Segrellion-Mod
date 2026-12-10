@@ -1,0 +1,142 @@
+# Canon Edmure/Alice: independent marriage rule and native pregnancy story.
+iaf_tully_family_monthly_effect = {
+ if = {
+  limit = { NOT = { has_global_variable = iaf_tully_templates_v1 } }
+  character:Dummy_IAF_Tully_Medgar_1 ?= { make_unprunable = yes }
+  character:Dummy_IAF_Tower_Edwyn_Tully ?= { make_unprunable = yes }
+  character:Dummy_IAF_Tully_Elia_1 ?= { make_unprunable = yes }
+  character:Dummy_IAF_Tully_Marwin_1 ?= { make_unprunable = yes }
+  character:Dummy_IAF_Tully_Martha_1 ?= { make_unprunable = yes }
+  set_global_variable = { name = iaf_tully_templates_v1 value = yes }
+ }
+ if = {
+  limit = { current_date >= 8132.1.1 current_date < 8175.8.6 }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tully_Edmure_1 ID = IAF_Tully_Edmure_1 SCOPE = iaf_tully_edmure }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Vladwyn_4 ID = Vladwyn_4 SCOPE = iaf_tully_alice }
+  if = {
+   limit = { has_game_rule = segrellion_forced_canon_marriages_enabled current_date >= 8138.2.1 current_date < 8138.4.1 scope:iaf_tully_edmure ?= { is_alive = yes is_adult = yes is_married = no NOT = { has_character_flag = iaf_tully_alice_lover } } scope:iaf_tully_alice ?= { is_alive = yes is_adult = yes is_married = no } }
+   scope:iaf_tully_edmure = { set_relation_lover = scope:iaf_tully_alice add_character_flag = iaf_tully_alice_lover }
+  }
+  segrellion_targeted_union_effect = { HUSBAND = scope:iaf_tully_edmure WIFE = scope:iaf_tully_alice BETROTHAL = 8138.4.1 WEDDING = 8138.4.1 DONE = iaf_tully_union_edmure_alice MATRILINEAL = no }
+  if = {
+   limit = { has_game_rule = segrellion_canon_children_enabled current_date >= 8138.1.1 current_date < 8151.1.1 scope:iaf_tully_edmure ?= { is_alive = yes is_spouse_of = scope:iaf_tully_alice NOT = { any_owned_story = { story_type = story_iaf_tully_edmure_alice } } } scope:iaf_tully_alice ?= { is_alive = yes NOT = { agot_canon_children_had_child_trigger = { ID = IAF_Tully_Martha_1 MOTHER = scope:iaf_tully_alice } } } }
+   scope:iaf_tully_edmure = { create_story = { type = story_iaf_tully_edmure_alice } }
+  }
+ }
+}
+
+iaf_harlan_ceryse_union_effect = {
+ if = {
+  limit = { current_date >= 8157.1.1 current_date < 8182.2.13 }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Vladwyn_6 ID = Vladwyn_6 SCOPE = iaf_harlan_ceryse_husband }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Vladwyn_Darklyn_Wife ID = IAF_Vladwyn_Darklyn_Wife SCOPE = iaf_harlan_ceryse_wife }
+  segrellion_targeted_union_effect = { HUSBAND = scope:iaf_harlan_ceryse_husband WIFE = scope:iaf_harlan_ceryse_wife BETROTHAL = 8160.1.1 WEDDING = 8161.1.1 DONE = iaf_lineage_union_24 MATRILINEAL = no }
+ }
+}
+
+iaf_tully_edmure_pregnancies_effect = {
+ story_owner = {
+  save_scope_as = canon_father
+  every_in_list = {
+   variable = canon_mothers
+   save_scope_as = canon_mother
+   if = {
+    limit = { has_game_rule = segrellion_canon_children_enabled iaf_is_canon_identity_trigger = { ID = Vladwyn_4 } is_spouse_of = scope:canon_father agot_canon_children_start_pregnancy_basic_trigger = { FATHER = scope:canon_father MOTHER = scope:canon_mother } }
+    if = {
+     limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Tully_Medgar_1 BIRTH_YEAR = 8138 BIRTH_YEAR_MIN = 8138 } }
+     agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Tully_Medgar_1 BIRTH_FLAG = birth_will_go_smoothly }
+    }
+    else_if = {
+     limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Tower_Edwyn_Tully BIRTH_YEAR = 8140 BIRTH_YEAR_MIN = 8139 } }
+     agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Tower_Edwyn_Tully BIRTH_FLAG = birth_will_go_smoothly }
+    }
+    else_if = {
+     limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Tully_Elia_1 BIRTH_YEAR = 8143 BIRTH_YEAR_MIN = 8142 } }
+     agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Tully_Elia_1 BIRTH_FLAG = birth_will_go_smoothly }
+    }
+    else_if = {
+     limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Tully_Marwin_1 BIRTH_YEAR = 8146 BIRTH_YEAR_MIN = 8145 } }
+     agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Tully_Marwin_1 BIRTH_FLAG = birth_will_go_smoothly }
+    }
+    else_if = {
+     limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Tully_Martha_1 BIRTH_YEAR = 8149 BIRTH_YEAR_MIN = 8148 } }
+     agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Tully_Martha_1 BIRTH_FLAG = birth_will_go_smoothly }
+    }
+    agot_canon_children_life_cycle_effect = { MOTHER = scope:canon_mother FINAL_CHILD_ID = IAF_Tully_Martha_1 }
+   }
+  }
+ }
+}
+
+iaf_tully_IAF_Tully_Medgar_1_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_tully_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Tully_Medgar_1 } } agot_canon_children_generic_birth_effect = { ID = IAF_Tully_Medgar_1 } }
+  add_character_flag = iaf_tully_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Tully_Medgar_1 }
+  add_character_flag = canon_status_canon
+  set_house = dynasty:dynn_Tully.dynasty_founder.house
+  make_unprunable = yes
+ }
+}
+
+agot_canon_children_IAF_Tully_Medgar_1_birth_effect = { iaf_tully_IAF_Tully_Medgar_1_birth_effect = yes }
+
+iaf_tully_IAF_Tower_Edwyn_Tully_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_tully_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Tower_Edwyn_Tully } } agot_canon_children_generic_birth_effect = { ID = IAF_Tower_Edwyn_Tully } }
+  add_character_flag = iaf_tully_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Tower_Edwyn_Tully }
+  add_character_flag = canon_status_canon
+  set_house = dynasty:dynn_Tully.dynasty_founder.house
+  make_unprunable = yes
+  add_character_flag = iaf_tower_identity
+  segrellion_add_canon_modifier_effect = { MODIFIER = tower_canon_edwyn_tully_modifier }
+ }
+}
+
+agot_canon_children_IAF_Tower_Edwyn_Tully_birth_effect = { iaf_tully_IAF_Tower_Edwyn_Tully_birth_effect = yes }
+
+iaf_tully_IAF_Tully_Elia_1_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_tully_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Tully_Elia_1 } } agot_canon_children_generic_birth_effect = { ID = IAF_Tully_Elia_1 } }
+  add_character_flag = iaf_tully_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Tully_Elia_1 }
+  add_character_flag = canon_status_canon
+  set_house = dynasty:dynn_Tully.dynasty_founder.house
+  make_unprunable = yes
+ }
+}
+
+agot_canon_children_IAF_Tully_Elia_1_birth_effect = { iaf_tully_IAF_Tully_Elia_1_birth_effect = yes }
+
+iaf_tully_IAF_Tully_Marwin_1_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_tully_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Tully_Marwin_1 } } agot_canon_children_generic_birth_effect = { ID = IAF_Tully_Marwin_1 } }
+  add_character_flag = iaf_tully_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Tully_Marwin_1 }
+  add_character_flag = canon_status_canon
+  set_house = dynasty:dynn_Tully.dynasty_founder.house
+  make_unprunable = yes
+ }
+}
+
+agot_canon_children_IAF_Tully_Marwin_1_birth_effect = { iaf_tully_IAF_Tully_Marwin_1_birth_effect = yes }
+
+iaf_tully_IAF_Tully_Martha_1_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_tully_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Tully_Martha_1 } } agot_canon_children_generic_birth_effect = { ID = IAF_Tully_Martha_1 } }
+  add_character_flag = iaf_tully_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Tully_Martha_1 }
+  add_character_flag = canon_status_canon
+  set_house = dynasty:dynn_Tully.dynasty_founder.house
+  make_unprunable = yes
+  trigger_event = { id = iaf_tully_family.0001 days = 1 }
+ }
+}
+
+agot_canon_children_IAF_Tully_Martha_1_birth_effect = { iaf_tully_IAF_Tully_Martha_1_birth_effect = yes }
