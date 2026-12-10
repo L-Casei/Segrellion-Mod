@@ -56,7 +56,7 @@ segrellion_fix_historical_flamelands_capital_effect = {
 
 segrellion_set_historical_splendor_effect = {
 
-	segrellion_repair_historical_renown_effect = yes
+	# Reconcile legacy debt after all game-start grants, not before them.
 
 	dynasty:dynn_Segrellion = {
 
@@ -230,7 +230,7 @@ vladwyn_historical_dynasty_progression_effect = {
 				current_date >= 8129.1.1
 				NOT = { has_dynasty_perk = vladwyn_legacy_1 }
 			}
-			add_dynasty_perk = vladwyn_legacy_1
+			iaf_grant_historical_dynasty_perk_effect = { PERK = vladwyn_legacy_1 }
 		}
 
 
@@ -244,7 +244,7 @@ vladwyn_historical_dynasty_progression_effect = {
 				current_date >= 8174.1.2
 				NOT = { has_dynasty_perk = vladwyn_legacy_2 }
 			}
-			add_dynasty_perk = vladwyn_legacy_2
+			iaf_grant_historical_dynasty_perk_effect = { PERK = vladwyn_legacy_2 }
 		}
 
 
@@ -258,7 +258,7 @@ vladwyn_historical_dynasty_progression_effect = {
 				current_date >= 8196.8.1
 				NOT = { has_dynasty_perk = vladwyn_legacy_3 }
 			}
-			add_dynasty_perk = vladwyn_legacy_3
+			iaf_grant_historical_dynasty_perk_effect = { PERK = vladwyn_legacy_3 }
 		}
 
 
@@ -272,7 +272,7 @@ vladwyn_historical_dynasty_progression_effect = {
 				current_date >= 8217.1.1
 				NOT = { has_dynasty_perk = vladwyn_legacy_4 }
 			}
-			add_dynasty_perk = vladwyn_legacy_4
+			iaf_grant_historical_dynasty_perk_effect = { PERK = vladwyn_legacy_4 }
 		}
 
 
@@ -286,7 +286,7 @@ vladwyn_historical_dynasty_progression_effect = {
 				current_date >= 8250.1.1
 				NOT = { has_dynasty_perk = vladwyn_legacy_5 }
 			}
-			add_dynasty_perk = vladwyn_legacy_5
+			iaf_grant_historical_dynasty_perk_effect = { PERK = vladwyn_legacy_5 }
 		}
 
 
@@ -388,7 +388,7 @@ segrellion_set_historical_legacies_effect = {
 			}
 
 
-			add_dynasty_perk = segrellion_legacy_1
+			iaf_grant_historical_dynasty_perk_effect = { PERK = segrellion_legacy_1 }
 		}
 
 
@@ -409,7 +409,7 @@ segrellion_set_historical_legacies_effect = {
 			}
 
 
-			add_dynasty_perk = segrellion_legacy_2
+			iaf_grant_historical_dynasty_perk_effect = { PERK = segrellion_legacy_2 }
 		}
 
 
@@ -430,7 +430,7 @@ segrellion_set_historical_legacies_effect = {
 			}
 
 
-			add_dynasty_perk = segrellion_legacy_3
+			iaf_grant_historical_dynasty_perk_effect = { PERK = segrellion_legacy_3 }
 		}
 
 
@@ -451,7 +451,7 @@ segrellion_set_historical_legacies_effect = {
 			}
 
 
-			add_dynasty_perk = segrellion_legacy_4
+			iaf_grant_historical_dynasty_perk_effect = { PERK = segrellion_legacy_4 }
 		}
 
 
@@ -472,7 +472,7 @@ segrellion_set_historical_legacies_effect = {
 			}
 
 
-			add_dynasty_perk = segrellion_legacy_5
+			iaf_grant_historical_dynasty_perk_effect = { PERK = segrellion_legacy_5 }
 		}
 
 
@@ -493,7 +493,7 @@ segrellion_set_historical_legacies_effect = {
 			}
 
 
-			add_dynasty_perk = dragonrider_dynasty_legacy_1
+			iaf_grant_historical_dynasty_perk_effect = { PERK = dragonrider_dynasty_legacy_1 }
 		}
 
 
@@ -514,7 +514,7 @@ segrellion_set_historical_legacies_effect = {
 			}
 
 
-			add_dynasty_perk = dragonrider_dynasty_legacy_2
+			iaf_grant_historical_dynasty_perk_effect = { PERK = dragonrider_dynasty_legacy_2 }
 		}
 
 
@@ -535,7 +535,7 @@ segrellion_set_historical_legacies_effect = {
 			}
 
 
-			add_dynasty_perk = dragonrider_dynasty_legacy_3
+			iaf_grant_historical_dynasty_perk_effect = { PERK = dragonrider_dynasty_legacy_3 }
 		}
 	}
 }
@@ -579,48 +579,9 @@ segrellion_black_moon_house_feud_effect = {
 		}
 	}
 }
-# Historical legacy costs must not leave the starting dynasty in debt.
-# Called after legacy setup and on loading existing saves. The dynasty
-# marker prevents later gameplay spending from being refunded repeatedly.
+# Compatibility entry point; the v2 repair covers all three dynasties.
 segrellion_repair_historical_renown_effect = {
-    dynasty:dynn_Segrellion = {
-        if = {
-            limit = {
-                current_date >= 8106.4.18
-                has_dynasty_perk = segrellion_legacy_1
-                NOT = { has_variable = segrellion_historical_renown_reconciled }
-            }
-
-            if = {
-                limit = { dynasty_prestige < 0 }
-
-                set_variable = {
-                    name = segrellion_splendor_before_renown_repair
-                    value = dynasty_prestige_level
-                }
-
-                # Refund exactly the deficit, not a fixed 16,000-point reward.
-                add_dynasty_prestige = {
-                    value = dynasty_prestige
-                    multiply = -1
-                }
-
-                # Renown compensation must not raise the existing Splendor tier.
-                while = {
-                    limit = {
-                        dynasty_prestige_level > var:segrellion_splendor_before_renown_repair
-                    }
-                    add_dynasty_prestige_level = -1
-                }
-                remove_variable = segrellion_splendor_before_renown_repair
-            }
-
-            set_variable = {
-                name = segrellion_historical_renown_reconciled
-                value = yes
-            }
-        }
-    }
+    iaf_reconcile_historical_dynasty_renown_effect = yes
 }
 
 # =========================================================
