@@ -172,3 +172,36 @@ vladwyn_sword.0000 = {
  trigger = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 1 }
  immediate = { if = { limit = { exists = character:Vladwyn_1 character:Vladwyn_1 = { is_alive = yes has_trait = kingsguard location.county = title:c_kings_landing } } trigger_event = vladwyn_sword.0001 } else = { trigger_event = vladwyn_sword.0002 } }
 }
+
+
+# Backup for travel plans that do not dispatch the destination callback.
+# Only inspect the live route position, never the character's home court while travelling.
+vladwyn_sword.0091 = {
+ type = character_event
+ hidden = yes
+ trigger = {
+  has_variable = vladwyn_sword_stage
+  OR = { var:vladwyn_sword_stage = 1 var:vladwyn_sword_stage = 4 }
+ }
+ immediate = {
+  if = {
+   limit = {
+    var:vladwyn_sword_stage = 1
+    OR = {
+     AND = { exists = current_travel_plan current_travel_plan.current_location = title:b_the_red_keep.title_province }
+     AND = { NOT = { exists = current_travel_plan } location = title:b_the_red_keep.title_province }
+    }
+   }
+   trigger_event = vladwyn_sword.0000
+  }
+  else_if = {
+   limit = { var:vladwyn_sword_stage = 4 vladwyn_sword_at_beacon_trigger = yes }
+   trigger_event = vladwyn_sword.0004
+  }
+  else_if = {
+   limit = { OR = { exists = current_travel_plan has_character_flag = vladwyn_sword_planner_grace } }
+   trigger_event = { id = vladwyn_sword.0091 days = 1 }
+  }
+  else = { vladwyn_sword_watchdog_effect = yes }
+ }
+}
