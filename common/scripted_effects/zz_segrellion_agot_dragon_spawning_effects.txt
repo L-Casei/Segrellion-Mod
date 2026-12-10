@@ -66,9 +66,23 @@ agot_spawn_owned_hatchling_from_egg_effect = {
 		}
 	}
 
+	else_if = {
+		limit = { scope:egg = { has_variable = iaf_canon_valor_egg } NOT = { exists = global_var:segrellion_historical_valor } }
+		segrellion_spawn_valor_from_egg_effect = { OWNER = scope:owner EGG = scope:egg }
+	}
+
 	else = {
 
 		if = {
+			limit = { has_game_rule = iaf_canon_egg_hatching_alternate scope:egg = { OR = { has_variable = iaf_canon_darkfyre_egg has_variable = iaf_canon_sunflower_egg } } }
+			create_character = { location = $OWNER$.location template = agot_dragon_hatchling_template random_traits = no save_scope_as = dragon }
+			scope:dragon = {
+				if = { limit = { scope:egg = { has_variable = iaf_canon_darkfyre_egg } } change_first_name = Darkfyre }
+				else = { change_first_name = Sunflower }
+				add_character_flag = agot_no_silly_name
+			}
+		}
+		else_if = {
 			limit = {
 				agot_canon_dragons_enabled = yes
 				exists = scope:cradlemate

@@ -426,9 +426,12 @@ segrellion_spawn_nightdancer_from_egg_effect = {
 	}
 
 
-	agot_bond_dragon_relation_effect = {
-		ACTOR = scope:owner
-		DRAGON = scope:dragon
+	if = {
+		limit = { scope:owner = { iaf_is_canon_identity_trigger = { ID = Segrellion_16 } NOT = { has_variable = current_dragon } } }
+		agot_bond_dragon_relation_effect = {
+			ACTOR = scope:owner
+			DRAGON = scope:dragon
+		}
 	}
 
 
@@ -825,6 +828,15 @@ segrellion_force_canon_dragon_rider_effect = {
 			}
 
 			OR = {
+				current_date = game_start_date
+				AND = {
+					agot_canon_dragons_enabled = yes
+					scope:segrellion_canon_rider = { is_ai = yes NOT = { has_variable = current_dragon } }
+					scope:segrellion_canon_rider_dragon = { NOT = { has_variable = current_rider } }
+				}
+			}
+
+			OR = {
 
 				scope:segrellion_canon_rider = {
 					NOT = {
@@ -876,6 +888,7 @@ segrellion_force_canon_dragon_rider_effect = {
 
 			limit = {
 				exists = scope:segrellion_wrong_dragon_rider
+				scope:segrellion_canon_rider_dragon = { var:current_rider ?= scope:segrellion_wrong_dragon_rider }
 			}
 
 			agot_untame_dragon = {
@@ -909,6 +922,7 @@ segrellion_force_canon_dragon_rider_effect = {
 
 			limit = {
 				exists = scope:segrellion_wrong_canon_dragon
+				scope:segrellion_canon_rider = { var:current_dragon ?= scope:segrellion_wrong_canon_dragon }
 			}
 
 			agot_untame_dragon = {
@@ -965,7 +979,7 @@ segrellion_canon_dragon_riders_progression_effect = {
 
 		limit = {
 			current_date >= 8142.4.27
-			current_date < 8178.11.1
+			current_date < 8167.6.13
 
 			character:Segrellion_12 ?= {
 				is_alive = yes
@@ -985,28 +999,26 @@ segrellion_canon_dragon_riders_progression_effect = {
 	}
 
 
-	# Aegon Dragonspear -> Azuron
+	# Resolve canon-born runtime characters rather than only static history IDs.
 	if = {
-
-		limit = {
-			current_date >= 8167.1.1
-			current_date < 8205.1.24
-
-			character:Segrellion_21 ?= {
-				is_alive = yes
+		limit = { current_date >= 8167.1.1 current_date < 8205.1.24 character:dragon_azuron ?= { is_alive = yes } }
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_21 ID = Segrellion_21 SCOPE = iaf_azuron_aegon }
+		scope:iaf_azuron_aegon ?= {
+			if = {
+				limit = { is_alive = yes }
+				segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = character:dragon_azuron }
 			}
-
-			character:dragon_azuron ?= {
-				is_alive = yes
-			}
-		}
-
-		segrellion_force_canon_dragon_rider_effect = {
-			RIDER = character:Segrellion_21
-			DRAGON = character:dragon_azuron
 		}
 	}
 
+	# Aemma inherits Maenor's opportunity, never forcibly removes a living rider.
+	if = {
+		limit = { current_date >= 8148.4.22 current_date < 8178.11.1 character:Segrellion_12 ?= { is_alive = no } global_var:segrellion_historical_maenor ?= { is_alive = yes NOT = { has_variable = current_rider } } }
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_20 ID = Segrellion_20 SCOPE = iaf_maenor_aemma }
+		scope:iaf_maenor_aemma ?= {
+			if = { limit = { is_alive = yes age >= 10 NOT = { has_variable = current_dragon } } segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = global_var:segrellion_historical_maenor } }
+		}
+	}
 
 	# Daena Targaryen -> Rhaenyx
 	if = {
@@ -1031,28 +1043,14 @@ segrellion_canon_dragon_riders_progression_effect = {
 	}
 
 
-	# Valerion Segrellion -> Valor
+	# Valerion -> Valor (static or hatchling created during gameplay).
 	if = {
-
-		limit = {
-			current_date >= 8159.6.9
-			current_date < 8174.9.17
-
-			character:Segrellion_19 ?= {
-				is_alive = yes
-			}
-
-			character:dragon_valor ?= {
-				is_alive = yes
-			}
-		}
-
-		segrellion_force_canon_dragon_rider_effect = {
-			RIDER = character:Segrellion_19
-			DRAGON = character:dragon_valor
+		limit = { current_date >= 8160.6.9 current_date < 8169.12.20 global_var:segrellion_historical_valor ?= { is_alive = yes } }
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_19 ID = Segrellion_19 SCOPE = iaf_valor_valerion }
+		scope:iaf_valor_valerion ?= {
+			if = { limit = { is_alive = yes } segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = global_var:segrellion_historical_valor } }
 		}
 	}
-
 
 	# Targaryen_81 -> Aerox
 	if = {
@@ -1180,7 +1178,12 @@ segrellion_canon_dragon_riders_progression_effect = {
 
 segrellion_historical_dragons_progression_effect = {
 
-	# Canon rider pairs are deterministic, never chance-based.
+	# Link static history or the existing runtime Valor before pairing.
+	if = {
+		limit = { game_start_date >= 8146.6.9 NOT = { exists = global_var:segrellion_historical_valor } character:dragon_valor ?= { is_alive = yes } }
+		set_global_variable = { name = segrellion_historical_valor value = character:dragon_valor }
+	}
+	iaf_canon_egg_progression_effect = yes
 	segrellion_canon_dragon_riders_progression_effect = yes
 
 	# ========================================================
@@ -1298,36 +1301,6 @@ segrellion_historical_dragons_progression_effect = {
 		set_global_variable = {
 			name = segrellion_historical_nightdancer
 			value = character:dragon_nightdancer
-		}
-	}
-
-	# ========================================================
-	# 167 A.C. - AEGON DRAGONSPEAR CLAIMS AZURON
-	# ========================================================
-
-	if = {
-		limit = {
-			current_date >= 8167.1.1
-
-			character:Segrellion_21 ?= {
-				is_alive = yes
-			}
-
-			character:dragon_azuron ?= {
-				is_alive = yes
-				NOT = {
-					has_variable = current_rider
-				}
-			}
-		}
-
-		character:dragon_azuron = {
-			save_scope_as = segrellion_canon_azuron
-		}
-
-		agot_tame_dragon = {
-			TAMER = character:Segrellion_21
-			DRAGON = scope:segrellion_canon_azuron
 		}
 	}
 
@@ -1479,12 +1452,12 @@ segrellion_historical_dragons_progression_effect = {
 		limit = {
 			current_date >= 8169.12.20
 
-			character:dragon_valor ?= {
+			global_var:segrellion_historical_valor ?= {
 				is_alive = yes
 			}
 		}
 
-		character:dragon_valor = {
+		global_var:segrellion_historical_valor = {
 			death = {
 				death_reason = death_segrellion_devoured_by_dragon
 				killer = character:dragon_cannibal
@@ -1586,6 +1559,7 @@ segrellion_historical_dragons_progression_effect = {
 	if = {
 		limit = {
 			game_start_date >= 8150.1.1
+			game_start_date < 8170.1.1
 
 			title:c_blackmark = {
 				exists = holder
@@ -1612,137 +1586,6 @@ segrellion_historical_dragons_progression_effect = {
 				HOST = title:c_blackmark.holder
 				AGE = 29
 			}
-		}
-	}
-
-
-	# ========================================================
-	# VHALYRAX'S FIRST CANON CLUTCH
-	#
-	# Your current chronology has Aeryn born on 8128.4.27.
-	# Maenor was previously created as ~22 in 150, so 128 is
-	# the chronology that actually fits the existing files.
-	#
-	# If you later settle on another exact clutch date, this is
-	# the ONE date to change.
-	# ========================================================
-
-	if = {
-		limit = {
-			game_start_date < 8150.1.1
-			current_date >= 8128.4.27
-
-			exists = global_var:segrellion_historical_vhalyrax
-
-			global_var:segrellion_historical_vhalyrax = {
-				is_alive = yes
-
-				NOT = {
-					has_character_flag = segrellion_vhalyrax_first_clutch_laid
-				}
-			}
-
-			character:Segrellion_1 ?= {
-				is_alive = yes
-			}
-
-			character:Segrellion_12 ?= {
-				is_alive = yes
-			}
-		}
-
-		global_var:segrellion_historical_vhalyrax = {
-			save_scope_as = vhalyrax
-		}
-
-		character:Segrellion_1 = {
-			trigger_event = {
-				id = segrellion_dragon.0100
-			}
-		}
-	}
-
-
-	# ========================================================
-	# MAENOR CANON HATCH
-	# ========================================================
-
-	if = {
-		limit = {
-			exists = global_var:segrellion_historical_maenor_egg
-
-			NOT = {
-				exists = global_var:segrellion_historical_maenor
-			}
-
-			character:Segrellion_12 ?= {
-				is_alive = yes
-			}
-		}
-
-		character:Segrellion_12 = {
-			save_scope_as = cradlemate
-		}
-
-		global_var:segrellion_historical_maenor_egg = {
-			save_scope_as = segrellion_canon_egg
-
-			set_owner = character:Segrellion_12
-
-			set_variable = cradled_egg
-
-			set_variable = {
-				name = cradled_egg_year
-				value = current_year
-			}
-		}
-
-		segrellion_spawn_maenor_from_egg_effect = {
-			OWNER = character:Segrellion_12
-			EGG = scope:segrellion_canon_egg
-		}
-	}
-
-
-	# ========================================================
-	# NIGHTDANCER CANON HATCH
-	#
-	# The egg waits until Rhaenyra exists.
-	# ========================================================
-
-	if = {
-		limit = {
-			exists = global_var:segrellion_historical_nightdancer_egg
-
-			NOT = {
-				exists = global_var:segrellion_historical_nightdancer
-			}
-
-			character:Segrellion_16 ?= {
-				is_alive = yes
-			}
-		}
-
-		character:Segrellion_16 = {
-			save_scope_as = cradlemate
-		}
-
-		global_var:segrellion_historical_nightdancer_egg = {
-			save_scope_as = segrellion_canon_egg
-
-			set_owner = character:Segrellion_16
-
-			set_variable = cradled_egg
-
-			set_variable = {
-				name = cradled_egg_year
-				value = current_year
-			}
-		}
-
-		segrellion_spawn_nightdancer_from_egg_effect = {
-			OWNER = character:Segrellion_16
-			EGG = scope:segrellion_canon_egg
 		}
 	}
 
