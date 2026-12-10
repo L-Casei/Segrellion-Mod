@@ -75,15 +75,45 @@ segrellion_pact_defensive_war_notice = {
   }
  }
  effect = {
-  scope:war = { save_scope_as = segrellion_pact_notice_war }
-  scope:defender = { save_scope_as = segrellion_pact_notice_defender }
-  scope:attacker = {
-   save_scope_as = segrellion_pact_notice_attacker
-   add_character_flag = { flag = segrellion_pact_reconsider_war days = 3 }
-   trigger_event = segrellion_four_banners.0050
+  if = {
+   limit = { scope:attacker ?= { segrellion_pact_member_trigger = yes } }
+   # Internal aggression breaks the charter immediately, regardless of aid mode.
+   scope:attacker = { save_scope_as = segrellion_pact_betraying_member }
+   scope:defender = { save_scope_as = segrellion_pact_betrayed_member }
+   scope:war = { save_scope_as = segrellion_pact_betrayal_war }
+   every_ruler = {
+    limit = { segrellion_pact_member_trigger = yes this != scope:segrellion_pact_betraying_member }
+    add_opinion = { target = scope:segrellion_pact_betraying_member modifier = segrellion_pact_refused_opinion }
+    if = {
+     limit = { this != scope:segrellion_pact_betrayed_member }
+     save_scope_as = segrellion_pact_betrayal_ally
+     scope:segrellion_pact_betrayal_war = {
+      if = {
+       limit = { NOT = { is_participant = scope:segrellion_pact_betrayal_ally } }
+       if = { limit = { NOT = { was_called = scope:segrellion_pact_betrayal_ally } } set_called_to = scope:segrellion_pact_betrayal_ally }
+       add_defender = scope:segrellion_pact_betrayal_ally
+      }
+     }
+    }
+   }
+   scope:segrellion_pact_betraying_member = {
+    add_character_modifier = { modifier = segrellion_pact_traitor years = 10 }
+    segrellion_pact_clear_charter_effect = yes
+    add_character_flag = { flag = segrellion_pact_invitation_cooldown years = 5 }
+   }
+   segrellion_pact_check_lifecycle_effect = yes
   }
-  scope:defender = {
-   trigger_event = { id = segrellion_four_banners.0096 days = 3 }
+  else = {
+   scope:war = { save_scope_as = segrellion_pact_notice_war }
+   scope:defender = { save_scope_as = segrellion_pact_notice_defender }
+   scope:attacker = {
+    save_scope_as = segrellion_pact_notice_attacker
+    add_character_flag = { flag = segrellion_pact_reconsider_war days = 3 }
+    trigger_event = segrellion_four_banners.0050
+   }
+   scope:defender = {
+    trigger_event = { id = segrellion_four_banners.0096 days = 3 }
+   }
   }
  }
 }
