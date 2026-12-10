@@ -1,5 +1,6 @@
 # Canon Edmure/Alice: independent marriage rule and native pregnancy story.
 iaf_tully_family_monthly_effect = {
+ iaf_tully_medgar_mellara_union_effect = yes
  if = {
   limit = { NOT = { has_global_variable = iaf_tully_templates_v1 } }
   character:Dummy_IAF_Tully_Medgar_1 ?= { make_unprunable = yes }
@@ -140,3 +141,14 @@ iaf_tully_IAF_Tully_Martha_1_birth_effect = {
 }
 
 agot_canon_children_IAF_Tully_Martha_1_birth_effect = { iaf_tully_IAF_Tully_Martha_1_birth_effect = yes }
+
+# Historical marriage repair; does not divorce divergent spouses.
+iaf_tully_medgar_mellara_union_effect = {
+ if = {
+  limit = { current_date >= 8166.1.1 current_date < 8194.1.1 }
+  if = { limit = { character:IAF_Tully_Medgar_1 ?= { is_alive = yes } } character:IAF_Tully_Medgar_1 = { save_scope_as = iaf_medgar_husband } }
+  else = { agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tully_Medgar_1 ID = IAF_Tully_Medgar_1 SCOPE = iaf_medgar_husband } }
+  character:IAF_Tully_Mellara_Mallister ?= { if = { limit = { is_alive = yes } save_scope_as = iaf_mellara_wife } }
+  segrellion_targeted_union_effect = { HUSBAND = scope:iaf_medgar_husband WIFE = scope:iaf_mellara_wife BETROTHAL = 8166.1.1 WEDDING = 8168.1.1 DONE = iaf_tully_union_medgar_mellara MATRILINEAL = no }
+ }
+}
