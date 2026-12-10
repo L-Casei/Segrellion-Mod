@@ -3,7 +3,8 @@ iaf_golden_falcon_family_effect = {
   if = { limit = { is_alive = yes has_trait = ambitious has_trait = arrogant has_trait = brave has_trait = gregarious has_trait = lustful has_trait = honest } remove_trait = ambitious remove_trait = lustful remove_trait = honest }
  }
  if = {
-  limit = { NOT = { has_global_variable = iaf_golden_falcon_templates_v2 } }
+  limit = { NOT = { has_global_variable = iaf_golden_falcon_templates_v3 } }
+  character:Dummy_IAF_Arryn_Denys_Falcon ?= { make_unprunable = yes }
   character:Dummy_IAF_Arryn_Hamaria_Falcon ?= { make_unprunable = yes }
   character:Dummy_IAF_Arryn_Rienne_Falcon ?= { make_unprunable = yes }
   character:Dummy_IAF_Arryn_Urlon_Falcon ?= { make_unprunable = yes }
@@ -11,12 +12,14 @@ iaf_golden_falcon_family_effect = {
  }
  if = {
   limit = { current_date >= 8154.1.1 current_date < 8197.1.1 }
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Arryn_90 ID = Arryn_90 SCOPE = iaf_golden_joffrey }
-  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Stark_Alys_Falcon ID = IAF_Stark_Alys_Falcon SCOPE = iaf_golden_alys }
+  if = { limit = { character:Arryn_90 ?= { is_alive = yes } } character:Arryn_90 = { save_scope_as = iaf_golden_joffrey } }
+  else = { agot_canon_children_get_character_scope_effect = { TARGET = character:Arryn_90 ID = Arryn_90 SCOPE = iaf_golden_joffrey } }
+  if = { limit = { character:IAF_Stark_Alys_Falcon ?= { is_alive = yes } } character:IAF_Stark_Alys_Falcon = { save_scope_as = iaf_golden_alys } }
+  else = { agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Stark_Alys_Falcon ID = IAF_Stark_Alys_Falcon SCOPE = iaf_golden_alys } }
   scope:iaf_golden_alys ?= { if = { limit = { is_alive = yes } iaf_canon_children_add_identity_effect = { ID = IAF_Stark_Alys_Falcon } } }
-  segrellion_targeted_union_effect = { HUSBAND = scope:iaf_golden_joffrey WIFE = scope:iaf_golden_alys BETROTHAL = 8160.1.1 WEDDING = 8160.1.1 DONE = iaf_golden_alys_union MATRILINEAL = no }
+  segrellion_targeted_union_effect = { HUSBAND = scope:iaf_golden_joffrey WIFE = scope:iaf_golden_alys BETROTHAL = 8158.1.1 WEDDING = 8158.1.1 DONE = iaf_golden_alys_union MATRILINEAL = no }
   if = {
-   limit = { has_game_rule = segrellion_canon_children_enabled current_date >= 8160.1.1 current_date < 8186.1.1 scope:iaf_golden_joffrey ?= { is_alive = yes is_spouse_of = scope:iaf_golden_alys NOT = { any_owned_story = { story_type = story_agot_canon_children_Arryn_90 } } } scope:iaf_golden_alys ?= { is_alive = yes NOT = { agot_canon_children_had_child_trigger = { ID = Arryn_106 MOTHER = scope:iaf_golden_alys } } } }
+   limit = { has_game_rule = segrellion_canon_children_enabled current_date >= 8158.1.1 current_date < 8186.1.1 scope:iaf_golden_joffrey ?= { is_alive = yes is_spouse_of = scope:iaf_golden_alys NOT = { any_owned_story = { story_type = story_agot_canon_children_Arryn_90 } } } scope:iaf_golden_alys ?= { is_alive = yes NOT = { agot_canon_children_had_child_trigger = { ID = Arryn_106 MOTHER = scope:iaf_golden_alys } } } }
    scope:iaf_golden_joffrey = { create_story = { type = story_agot_canon_children_Arryn_90 } }
   }
   if = { limit = { has_game_rule = segrellion_canon_children_enabled scope:iaf_golden_alys ?= { is_alive = yes is_spouse_of = scope:iaf_golden_joffrey NOT = { has_character_flag = iaf_golden_alys_registered } } } scope:iaf_golden_alys = { agot_add_mother_to_canon_father_story = { FATHER_ID = Arryn_90 } add_character_flag = iaf_golden_alys_registered } }
@@ -78,3 +81,18 @@ iaf_golden_Arryn_106_birth_effect = {
 }
 
 agot_canon_children_Arryn_106_birth_effect = { iaf_golden_Arryn_106_birth_effect = yes }
+
+iaf_golden_IAF_Arryn_Denys_Falcon_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_golden_falcon_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Arryn_Denys_Falcon } } agot_canon_children_generic_birth_effect = { ID = IAF_Arryn_Denys_Falcon } }
+  add_character_flag = iaf_golden_falcon_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Arryn_Denys_Falcon }
+  add_character_flag = canon_status_canon
+  set_house = dynasty:dynn_Arryn.dynasty_founder.house
+  make_unprunable = yes
+ }
+}
+
+agot_canon_children_IAF_Arryn_Denys_Falcon_birth_effect = { iaf_golden_IAF_Arryn_Denys_Falcon_birth_effect = yes }
+
