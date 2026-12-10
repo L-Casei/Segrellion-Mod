@@ -1,0 +1,59 @@
+# Dynasty scope. CK3 charges renown for add_dynasty_perk even from a script.
+# Restore only the actual amount charged, not a guessed flat legacy cost.
+# Never use this helper for ordinary player/AI legacy purchases.
+iaf_grant_historical_dynasty_perk_effect = {
+    if = {
+        limit = { NOT = { has_dynasty_perk = $PERK$ } }
+        set_variable = { name = iaf_historical_perk_renown_before value = dynasty_prestige }
+        set_variable = { name = iaf_historical_perk_splendor_before value = dynasty_prestige_level }
+        add_dynasty_perk = $PERK$
+        if = {
+            limit = { dynasty_prestige < var:iaf_historical_perk_renown_before }
+            add_dynasty_prestige = {
+                value = var:iaf_historical_perk_renown_before
+                subtract = dynasty_prestige
+            }
+            # Compensation is not new historical fame.
+            while = {
+                limit = { dynasty_prestige_level > var:iaf_historical_perk_splendor_before }
+                add_dynasty_prestige_level = -1
+            }
+        }
+        remove_variable = iaf_historical_perk_renown_before
+        remove_variable = iaf_historical_perk_splendor_before
+    }
+}
+
+# Dynasty scope. Repair historical debt exactly once, including saves where
+# the previous Segrellion-only reconciliation marker was set too early.
+# No positive renown is reset or granted as a reward.
+iaf_reconcile_single_dynasty_renown_effect = {
+    if = {
+        limit = {
+            NOT = { has_variable = iaf_historical_renown_reconciled_v2 }
+            any_dynasty_member = { is_alive = yes }
+        }
+        if = {
+            limit = { dynasty_prestige < 0 }
+            set_variable = { name = iaf_renown_repair_splendor_before value = dynasty_prestige_level }
+            add_dynasty_prestige = {
+                value = dynasty_prestige
+                multiply = -1
+            }
+            while = {
+                limit = { dynasty_prestige_level > var:iaf_renown_repair_splendor_before }
+                add_dynasty_prestige_level = -1
+            }
+            remove_variable = iaf_renown_repair_splendor_before
+        }
+        set_variable = { name = iaf_historical_renown_reconciled_v2 value = yes }
+    }
+}
+
+# The three independent dynasties only. Starborn and Stormflame share
+# Segrellion renown and must not be reconciled separately.
+iaf_reconcile_historical_dynasty_renown_effect = {
+    dynasty:dynn_Segrellion ?= { iaf_reconcile_single_dynasty_renown_effect = yes }
+    dynasty:dynn_Vladwyn ?= { iaf_reconcile_single_dynasty_renown_effect = yes }
+    dynasty:dynn_Tower ?= { iaf_reconcile_single_dynasty_renown_effect = yes }
+}
