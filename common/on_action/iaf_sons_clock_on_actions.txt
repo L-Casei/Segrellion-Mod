@@ -1,0 +1,21 @@
+# Native hooks bootstrap a single delayed event chain.
+on_game_start_after_lobby = { on_actions = { iaf_sons_clock_bootstrap } }
+yearly_global_pulse = { on_actions = { iaf_sons_clock_bootstrap } }
+quarterly_playable_pulse = { on_actions = { iaf_sons_clock_recover } }
+on_death = { on_actions = { iaf_sons_clock_death_handoff } }
+
+iaf_sons_clock_bootstrap = {
+ trigger = { game_start_date <= 8166.1.1 OR = { current_date < 8169.1.1 has_global_variable = iaf_dance_active has_global_variable = iaf_pact_after_aeryn_pending } }
+ effect = {
+  if = { limit = { has_game_rule = segrellion_aeryn_illness_full_canon } character:Segrellion_12 ?= { if = { limit = { is_alive = yes } segrellion_aeryn_canon_guard_effect = yes } } }
+  iaf_sons_clock_ensure_effect = yes
+ }
+}
+iaf_sons_clock_recover = {
+ trigger = { game_start_date <= 8166.1.1 current_date >= 8166.1.1 OR = { current_date < 8169.1.1 has_global_variable = iaf_dance_active has_global_variable = iaf_pact_after_aeryn_pending } OR = { this = character:Segrellion_12 this = character:Segrellion_18 this = character:Segrellion_19 this = title:k_flamelands.holder } }
+ effect = { iaf_sons_clock_ensure_effect = yes }
+}
+iaf_sons_clock_death_handoff = {
+ trigger = { OR = { this = character:Segrellion_12 this = character:Segrellion_18 this = character:Segrellion_19 this = global_var:segrellion_pact_founder } }
+ effect = { iaf_sons_clock_ensure_effect = yes }
+}
