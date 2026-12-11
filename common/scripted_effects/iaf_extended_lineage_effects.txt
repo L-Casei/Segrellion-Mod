@@ -2047,11 +2047,12 @@ iaf_lineage_supporting_births_effect = {
 }
 
 iaf_lineage_marriage_effect = {
+	# A completed union must never be recreated after a divorce.
 	if = {
 		limit = {
 			has_game_rule = segrellion_forced_canon_marriages_enabled
-			$FATHER$ ?= { is_alive = yes is_married = no is_betrothed = no }
-			$MOTHER$ ?= { is_alive = yes is_married = no is_betrothed = no }
+			$FATHER$ ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = $DONE$ } }
+			$MOTHER$ ?= { is_alive = yes is_married = no is_betrothed = no NOT = { has_character_flag = $DONE$ } }
 			OR = { $FATHER$ = { is_adult = no } $MOTHER$ = { is_adult = no } }
 		}
 		$FATHER$ = { iaf_lineage_release_partner_effect = yes }
@@ -2062,19 +2063,27 @@ iaf_lineage_marriage_effect = {
 		limit = {
 			has_game_rule = segrellion_forced_canon_marriages_enabled
 			current_date >= $WEDDING$
-			$FATHER$ ?= { is_alive = yes is_adult = yes is_married = no }
-			$MOTHER$ ?= { is_alive = yes is_adult = yes is_married = no }
+			$FATHER$ ?= {
+				is_alive = yes is_adult = yes is_married = no
+				NOT = { has_character_flag = $DONE$ }
+				OR = { is_betrothed = no betrothed = $MOTHER$ }
+			}
+			$MOTHER$ ?= {
+				is_alive = yes is_adult = yes is_married = no
+				NOT = { has_character_flag = $DONE$ }
+				OR = { is_betrothed = no betrothed = $FATHER$ }
+			}
 		}
 		$FATHER$ = { iaf_lineage_release_partner_effect = yes }
 		$MOTHER$ = { iaf_lineage_release_partner_effect = yes }
-		# Elyse's original historical refusal is intentionally released for Tristan.
 		$MOTHER$ = { if = { limit = { iaf_is_canon_identity_trigger = { ID = IAF_Sunglass_2 } } remove_trait = refusing_marriage } }
-		$FATHER$ = {
-			add_spouse = $MOTHER$
-			if = { limit = { NOT = { is_spouse_of = $MOTHER$ } is_married = no $MOTHER$ ?= { is_married = no } } marry = $MOTHER$ }
+		# Use the live engine marriage effect, not the history command add_spouse.
+		if = {
+			limit = { $MOTHER$ = { iaf_is_canon_identity_trigger = { ID = IAF_Baratheon_2 } } }
+			$FATHER$ = { marry_matrilineal = $MOTHER$ }
 		}
+		else = { $FATHER$ = { marry = $MOTHER$ } }
 	}
-
 	if = {
 		limit = { $FATHER$ ?= { is_spouse_of = $MOTHER$ } }
 		$FATHER$ = { add_character_flag = $DONE$ iaf_lineage_release_partner_effect = yes }
@@ -2086,11 +2095,13 @@ iaf_lineage_arranged_marriages_effect = {
 	segrellion_repair_three_canon_unions_effect = yes
 	if = {
 		limit = { current_date >= 8141.1.1 current_date < 8181.1.1 NOT = { iaf_dynastic_canon_enabled_trigger = yes } }
+		clear_saved_scope = iaf_match_f_1
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Fell_Elys_1
 			ID = IAF_Fell_Elys_1
 			SCOPE = iaf_match_f_1
 		}
+		clear_saved_scope = iaf_match_m_1
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Baratheon_2
 			ID = IAF_Baratheon_2
@@ -2102,11 +2113,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8153.1.1 current_date < 8197.1.1 }
+		clear_saved_scope = iaf_match_f_2
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Starborn_1
 			ID = Starborn_1
 			SCOPE = iaf_match_f_2
 		}
+		clear_saved_scope = iaf_match_m_2
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Ethelide
 			ID = IAF_Ethelide
@@ -2118,11 +2131,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8191.1.1 current_date < 8221.1.1 }
+		clear_saved_scope = iaf_match_f_3
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Stormflame_1
 			ID = Stormflame_1
 			SCOPE = iaf_match_f_3
 		}
+		clear_saved_scope = iaf_match_m_3
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Baratheon_Cassandra_Stormflame
 			ID = IAF_Baratheon_Cassandra_Stormflame
@@ -2134,11 +2149,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8214.1.1 current_date < 8250.1.1 }
+		clear_saved_scope = iaf_match_f_4
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Stormflame_2
 			ID = Stormflame_2
 			SCOPE = iaf_match_f_4
 		}
+		clear_saved_scope = iaf_match_m_4
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Baratheon_8
 			ID = IAF_Baratheon_8
@@ -2146,15 +2163,17 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_4 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_4 } }
 		scope:iaf_match_m_4 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_4 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_4 MOTHER = scope:iaf_match_m_4 WEDDING = 8238.1.1 DONE = iaf_lineage_union_4 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_4 MOTHER = scope:iaf_match_m_4 WEDDING = 8238.4.26 DONE = iaf_lineage_union_4 }
 	}
 	if = {
 		limit = { current_date >= 8236.1.1 current_date < 8273.1.1 }
+		clear_saved_scope = iaf_match_f_5
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Stormflame_3
 			ID = Stormflame_3
 			SCOPE = iaf_match_f_5
 		}
+		clear_saved_scope = iaf_match_m_5
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Mary_Mertyns
 			ID = IAF_Mary_Mertyns
@@ -2166,11 +2185,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8255.1.1 current_date < 8286.1.1 }
+		clear_saved_scope = iaf_match_f_6
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Stormflame_7
 			ID = Stormflame_7
 			SCOPE = iaf_match_f_6
 		}
+		clear_saved_scope = iaf_match_m_6
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Tya_Celtigar
 			ID = IAF_Tya_Celtigar
@@ -2182,11 +2203,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8189.1.1 current_date < 8225.1.1 }
+		clear_saved_scope = iaf_match_f_7
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_25
 			ID = Segrellion_25
 			SCOPE = iaf_match_f_7
 		}
+		clear_saved_scope = iaf_match_m_7
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Targaryen_Vaella_1
 			ID = IAF_Targaryen_Vaella_1
@@ -2194,15 +2217,17 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_7 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_7 } }
 		scope:iaf_match_m_7 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_7 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_7 MOTHER = scope:iaf_match_m_7 WEDDING = 8213.1.1 DONE = iaf_lineage_union_7 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_7 MOTHER = scope:iaf_match_m_7 WEDDING = 8213.4.12 DONE = iaf_lineage_union_7 }
 	}
 	if = {
 		limit = { current_date >= 8211.1.1 current_date < 8242.1.1 }
+		clear_saved_scope = iaf_match_f_8
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_30
 			ID = Segrellion_30
 			SCOPE = iaf_match_f_8
 		}
+		clear_saved_scope = iaf_match_m_8
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_32
 			ID = Segrellion_32
@@ -2210,15 +2235,17 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_8 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_8 } }
 		scope:iaf_match_m_8 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_8 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_8 MOTHER = scope:iaf_match_m_8 WEDDING = 8235.1.1 DONE = iaf_lineage_union_8 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_8 MOTHER = scope:iaf_match_m_8 WEDDING = 8235.1.5 DONE = iaf_lineage_union_8 }
 	}
 	if = {
 		limit = { current_date >= 8216.1.1 current_date < 8246.1.1 }
+		clear_saved_scope = iaf_match_f_9
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_30
 			ID = Segrellion_30
 			SCOPE = iaf_match_f_9
 		}
+		clear_saved_scope = iaf_match_m_9
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_33
 			ID = Segrellion_33
@@ -2226,15 +2253,17 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_9 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_9 } }
 		scope:iaf_match_m_9 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_9 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_9 MOTHER = scope:iaf_match_m_9 WEDDING = 8240.1.1 DONE = iaf_lineage_union_9 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_9 MOTHER = scope:iaf_match_m_9 WEDDING = 8240.2.6 DONE = iaf_lineage_union_9 }
 	}
 	if = {
 		limit = { current_date >= 8234.1.1 current_date < 8269.1.1 }
+		clear_saved_scope = iaf_match_f_10
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_39
 			ID = Segrellion_39
 			SCOPE = iaf_match_f_10
 		}
+		clear_saved_scope = iaf_match_m_10
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_41
 			ID = Segrellion_41
@@ -2242,15 +2271,17 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_10 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_10 } }
 		scope:iaf_match_m_10 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_10 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_10 MOTHER = scope:iaf_match_m_10 WEDDING = 8258.1.1 DONE = iaf_lineage_union_10 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_10 MOTHER = scope:iaf_match_m_10 WEDDING = 8258.7.8 DONE = iaf_lineage_union_10 }
 	}
 	if = {
 		limit = { current_date >= 8167.1.1 current_date < 8197.1.1 }
+		clear_saved_scope = iaf_match_f_11
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_37
 			ID = Segrellion_37
 			SCOPE = iaf_match_f_11
 		}
+		clear_saved_scope = iaf_match_m_11
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Baratheon_6
 			ID = IAF_Baratheon_6
@@ -2261,12 +2292,14 @@ iaf_lineage_arranged_marriages_effect = {
 		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_11 MOTHER = scope:iaf_match_m_11 WEDDING = 8191.1.1 DONE = iaf_lineage_union_11 }
 	}
 	if = {
-		limit = { current_date >= 8237.1.1 current_date < 8265.1.1 }
+		limit = { current_date >= 8237.1.1 current_date < 8281.1.1 }
+		clear_saved_scope = iaf_match_f_12
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_34
 			ID = Segrellion_34
 			SCOPE = iaf_match_f_12
 		}
+		clear_saved_scope = iaf_match_m_12
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Darklyn_Lucy
 			ID = IAF_Darklyn_Lucy
@@ -2278,26 +2311,30 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8239.1.1 current_date < 8267.1.1 }
+		clear_saved_scope = iaf_match_f_13
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Arryn_3
 			ID = Arryn_3
 			SCOPE = iaf_match_f_13
 		}
+		clear_saved_scope = iaf_match_m_13
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_42
 			ID = Segrellion_42
 			SCOPE = iaf_match_m_13
 		}
 		scope:iaf_match_m_13 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_13 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_13 MOTHER = scope:iaf_match_m_13 WEDDING = 8263.1.1 DONE = iaf_lineage_union_13 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_13 MOTHER = scope:iaf_match_m_13 WEDDING = 8263.3.1 DONE = iaf_lineage_union_13 }
 	}
 	if = {
 		limit = { current_date >= 8236.1.1 current_date < 8270.1.1 }
+		clear_saved_scope = iaf_match_f_14
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Selmy_9
 			ID = Selmy_9
 			SCOPE = iaf_match_f_14
 		}
+		clear_saved_scope = iaf_match_m_14
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Stormflame_4
 			ID = Stormflame_4
@@ -2308,11 +2345,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8240.1.1 current_date < 8271.1.1 }
+		clear_saved_scope = iaf_match_f_15
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Tyrell_6
 			ID = Tyrell_6
 			SCOPE = iaf_match_f_15
 		}
+		clear_saved_scope = iaf_match_m_15
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Stormflame_10
 			ID = Stormflame_10
@@ -2323,11 +2362,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8138.1.1 current_date < 8167.1.1 }
+		clear_saved_scope = iaf_match_f_16
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Daisy_Mallister_Husband
 			ID = IAF_Vladwyn_Daisy_Mallister_Husband
 			SCOPE = iaf_match_f_16
 		}
+		clear_saved_scope = iaf_match_m_16
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_8
 			ID = Vladwyn_8
@@ -2339,11 +2380,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8160.1.1 current_date < 8202.1.1 }
+		clear_saved_scope = iaf_match_f_18
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Alyssa_Lannister_Husband
 			ID = IAF_Vladwyn_Alyssa_Lannister_Husband
 			SCOPE = iaf_match_f_18
 		}
+		clear_saved_scope = iaf_match_m_18
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_12
 			ID = Vladwyn_12
@@ -2355,11 +2398,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8164.1.1 current_date < 8195.1.1 }
+		clear_saved_scope = iaf_match_f_19
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Rosey_Costayne_Husband
 			ID = IAF_Vladwyn_Rosey_Costayne_Husband
 			SCOPE = iaf_match_f_19
 		}
+		clear_saved_scope = iaf_match_m_19
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_13
 			ID = Vladwyn_13
@@ -2371,11 +2416,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8108.1.1 current_date < 8136.1.1 }
+		clear_saved_scope = iaf_match_f_20
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_Daeryn_Younger_Braavosi
 			ID = Segrellion_Daeryn_Younger_Braavosi
 			SCOPE = iaf_match_f_20
 		}
+		clear_saved_scope = iaf_match_m_20
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_Alison_Hightower
 			ID = Segrellion_Alison_Hightower
@@ -2387,11 +2434,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8126.1.1 current_date < 8156.1.1 }
+		clear_saved_scope = iaf_match_f_21
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_Maegor_Usurper
 			ID = Segrellion_Maegor_Usurper
 			SCOPE = iaf_match_f_21
 		}
+		clear_saved_scope = iaf_match_m_21
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Alysanne_Usurper_Wife
 			ID = IAF_Alysanne_Usurper_Wife
@@ -2403,11 +2452,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8112.1.1 current_date < 8140.1.1 }
+		clear_saved_scope = iaf_match_f_22
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Hugh_Correy
 			ID = IAF_Hugh_Correy
 			SCOPE = iaf_match_f_22
 		}
+		clear_saved_scope = iaf_match_m_22
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_Aerea_Braavosi
 			ID = Segrellion_Aerea_Braavosi
@@ -2419,11 +2470,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8137.1.1 current_date < 8167.1.1 }
+		clear_saved_scope = iaf_match_f_24
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_6
 			ID = Vladwyn_6
 			SCOPE = iaf_match_f_24
 		}
+		clear_saved_scope = iaf_match_m_24
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Darklyn_Wife
 			ID = IAF_Vladwyn_Darklyn_Wife
@@ -2435,11 +2488,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8140.1.1 current_date < 8170.1.1 }
+		clear_saved_scope = iaf_match_f_25
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_7
 			ID = Vladwyn_7
 			SCOPE = iaf_match_f_25
 		}
+		clear_saved_scope = iaf_match_m_25
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Donnel_Wife
 			ID = IAF_Vladwyn_Donnel_Wife
@@ -2451,11 +2506,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8157.1.1 current_date < 8187.1.1 }
+		clear_saved_scope = iaf_match_f_26
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Lymos_Kyndall
 			ID = IAF_Vladwyn_Lymos_Kyndall
 			SCOPE = iaf_match_f_26
 		}
+		clear_saved_scope = iaf_match_m_26
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_11
 			ID = Vladwyn_11
@@ -2467,11 +2524,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8162.1.1 current_date < 8192.1.1 }
+		clear_saved_scope = iaf_match_f_27
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_16
 			ID = Vladwyn_16
 			SCOPE = iaf_match_f_27
 		}
+		clear_saved_scope = iaf_match_m_27
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Arlan_First_Wife
 			ID = IAF_Vladwyn_Arlan_First_Wife
@@ -2483,11 +2542,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8172.1.1 current_date < 8202.1.1 }
+		clear_saved_scope = iaf_match_f_28
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_16
 			ID = Vladwyn_16
 			SCOPE = iaf_match_f_28
 		}
+		clear_saved_scope = iaf_match_m_28
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Ellaria
 			ID = IAF_Vladwyn_Ellaria
@@ -2499,11 +2560,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8196.1.1 current_date < 8226.1.1 }
+		clear_saved_scope = iaf_match_f_29
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_21
 			ID = Vladwyn_21
 			SCOPE = iaf_match_f_29
 		}
+		clear_saved_scope = iaf_match_m_29
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Lyra
 			ID = IAF_Vladwyn_Lyra
@@ -2515,11 +2578,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8229.1.1 current_date < 8259.1.1 }
+		clear_saved_scope = iaf_match_f_30
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Vladwyn_22
 			ID = Vladwyn_22
 			SCOPE = iaf_match_f_30
 		}
+		clear_saved_scope = iaf_match_m_30
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Vallia_Orthys
 			ID = IAF_Vladwyn_Vallia_Orthys
@@ -2531,11 +2596,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8175.1.1 current_date < 8205.1.1 }
+		clear_saved_scope = iaf_match_f_31
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Ellaria_Uller_Retainer_Husband
 			ID = IAF_Vladwyn_Ellaria_Uller_Retainer_Husband
 			SCOPE = iaf_match_f_31
 		}
+		clear_saved_scope = iaf_match_m_31
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Vladwyn_Ellaria
 			ID = IAF_Vladwyn_Ellaria
@@ -2547,11 +2614,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8176.1.1 current_date < 8206.1.1 }
+		clear_saved_scope = iaf_match_f_32
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_23
 			ID = Segrellion_23
 			SCOPE = iaf_match_f_32
 		}
+		clear_saved_scope = iaf_match_m_32
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Tower_Lyra
 			ID = IAF_Tower_Lyra
@@ -2563,11 +2632,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8258.1.1 current_date < 8288.1.1 }
+		clear_saved_scope = iaf_match_f_33
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_58
 			ID = Segrellion_58
 			SCOPE = iaf_match_f_33
 		}
+		clear_saved_scope = iaf_match_m_33
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Belmore_Jeyne
 			ID = IAF_Belmore_Jeyne
@@ -2579,11 +2650,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8276.1.1 current_date < 8306.1.1 }
+		clear_saved_scope = iaf_match_f_34
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_43
 			ID = Segrellion_43
 			SCOPE = iaf_match_f_34
 		}
+		clear_saved_scope = iaf_match_m_34
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Velaryon_61
 			ID = Velaryon_61
@@ -2596,26 +2669,30 @@ iaf_lineage_arranged_marriages_effect = {
 	# Do not reserve or marry the same couple in a competing legacy path.
 	if = {
 		limit = { current_date >= 8209.1.1 current_date < 8239.1.1 }
+		clear_saved_scope = iaf_match_f_36
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Reyne_45
 			ID = Reyne_45
 			SCOPE = iaf_match_f_36
 		}
+		clear_saved_scope = iaf_match_m_36
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_31
 			ID = Segrellion_31
 			SCOPE = iaf_match_m_36
 		}
 		scope:iaf_match_m_36 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_36 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_36 MOTHER = scope:iaf_match_m_36 WEDDING = 8233.1.1 DONE = iaf_lineage_union_36 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_36 MOTHER = scope:iaf_match_m_36 WEDDING = 8233.6.18 DONE = iaf_lineage_union_36 }
 	}
 	if = {
 		limit = { current_date >= 8102.1.1 current_date < 8131.1.1 }
+		clear_saved_scope = iaf_match_f_50
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_10
 			ID = Segrellion_10
 			SCOPE = iaf_match_f_50
 		}
+		clear_saved_scope = iaf_match_m_50
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_9
 			ID = Segrellion_9
@@ -2627,11 +2704,13 @@ iaf_lineage_arranged_marriages_effect = {
 	}
 	if = {
 		limit = { current_date >= 8120.1.1 current_date < 8149.1.1 }
+		clear_saved_scope = iaf_match_f_51
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_12
 			ID = Segrellion_12
 			SCOPE = iaf_match_f_51
 		}
+		clear_saved_scope = iaf_match_m_51
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_17
 			ID = Segrellion_17
@@ -2639,16 +2718,18 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_51 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_51 } }
 		scope:iaf_match_m_51 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_51 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_51 MOTHER = scope:iaf_match_m_51 WEDDING = 8144.1.1 DONE = iaf_lineage_union_51 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_51 MOTHER = scope:iaf_match_m_51 WEDDING = 8144.4.27 DONE = iaf_lineage_union_51 }
 	}
 	# Valerion/Aemma have a single independent marriage path.
 	if = {
 		limit = { current_date >= 8157.1.1 current_date < 8186.1.1 NOT = { has_global_variable = iaf_dragonspear_no_marriage } OR = { current_date >= 8172.1.1 has_global_variable = iaf_dragonspear_match_chosen game_start_date >= 8170.12.1 } }
+		clear_saved_scope = iaf_match_f_53
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_21
 			ID = Segrellion_21
 			SCOPE = iaf_match_f_53
 		}
+		clear_saved_scope = iaf_match_m_53
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_22
 			ID = Segrellion_22
@@ -2656,15 +2737,17 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_53 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_53 } }
 		scope:iaf_match_m_53 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_53 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_53 MOTHER = scope:iaf_match_m_53 WEDDING = 8181.1.1 DONE = iaf_lineage_union_53 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_53 MOTHER = scope:iaf_match_m_53 WEDDING = 8181.11.10 DONE = iaf_lineage_union_53 }
 	}
 	if = {
 		limit = { current_date >= 8171.1.1 current_date < 8200.1.1 NOT = { iaf_dynastic_canon_enabled_trigger = yes } }
+		clear_saved_scope = iaf_match_f_54
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_21
 			ID = Segrellion_21
 			SCOPE = iaf_match_f_54
 		}
+		clear_saved_scope = iaf_match_m_54
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:IAF_Baratheon_7
 			ID = IAF_Baratheon_Tyana_1
@@ -2672,15 +2755,17 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_54 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_54 } }
 		scope:iaf_match_m_54 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_54 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_54 MOTHER = scope:iaf_match_m_54 WEDDING = 8195.1.1 DONE = iaf_lineage_union_54 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_54 MOTHER = scope:iaf_match_m_54 WEDDING = 8195.6.2 DONE = iaf_lineage_union_54 }
 	}
 	if = {
 		limit = { current_date >= 8255.1.1 current_date < 8284.1.1 }
+		clear_saved_scope = iaf_match_f_55
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_55
 			ID = Segrellion_55
 			SCOPE = iaf_match_f_55
 		}
+		clear_saved_scope = iaf_match_m_55
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_56
 			ID = Segrellion_56
@@ -2688,15 +2773,17 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_55 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_55 } }
 		scope:iaf_match_m_55 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_55 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_55 MOTHER = scope:iaf_match_m_55 WEDDING = 8279.1.1 DONE = iaf_lineage_union_55 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_55 MOTHER = scope:iaf_match_m_55 WEDDING = 8279.1.12 DONE = iaf_lineage_union_55 }
 	}
 	if = {
 		limit = { current_date >= 8258.1.1 current_date < 8287.1.1 }
+		clear_saved_scope = iaf_match_f_56
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_57
 			ID = Segrellion_57
 			SCOPE = iaf_match_f_56
 		}
+		clear_saved_scope = iaf_match_m_56
 		agot_canon_children_get_character_scope_effect = {
 			TARGET = character:Segrellion_59
 			ID = Segrellion_59
@@ -2704,7 +2791,7 @@ iaf_lineage_arranged_marriages_effect = {
 		}
 		scope:iaf_match_f_56 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_56 } }
 		scope:iaf_match_m_56 ?= { iaf_lineage_reserve_partner_effect = { DONE = iaf_lineage_union_56 } }
-		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_56 MOTHER = scope:iaf_match_m_56 WEDDING = 8282.1.1 DONE = iaf_lineage_union_56 }
+		iaf_lineage_marriage_effect = { FATHER = scope:iaf_match_f_56 MOTHER = scope:iaf_match_m_56 WEDDING = 8282.5.1 DONE = iaf_lineage_union_56 }
 	}
 	segrellion_repair_alex_canon_marriages_effect = yes
 	segrellion_repair_elyse_refusal_effect = yes
@@ -3333,7 +3420,12 @@ iaf_lineage_monthly_effect = {
 		iaf_lineage_supporting_births_effect = yes
 		iaf_tower_init_effect = yes
 		iaf_tower_supporting_births_effect = yes
-		iaf_lineage_arranged_marriages_effect = yes
+	}
+	# The marriage rule is independent of Canon Children. Resolve history
+	# characters even when native canonical pregnancies are disabled.
+	if = { limit = { current_date < 8302.1.1 } iaf_lineage_arranged_marriages_effect = yes }
+	if = {
+		limit = { has_game_rule = segrellion_canon_children_enabled current_date < 8302.1.1 }
 		iaf_lineage_start_stories_effect = yes
 		if = { limit = { iaf_dynastic_canon_enabled_trigger = yes } iaf_dynastic_canon_monthly_effect = yes }
 		iaf_lineage_existing_story_bridge_effect = yes
@@ -3530,4 +3622,115 @@ iaf_heartsmere_canon_heirs_effect = {
    }
   }
  }
+}
+
+# Historical marriages are independent of future Canon Marriages / Children.
+# Called only by the new-game startup hook. Never dissolve a different union.
+# Special second-wife and Elaena history paths remain under their dedicated logic.
+iaf_restore_historical_union_effect = {
+	if = {
+		limit = {
+			$FIRST$ ?= { is_alive = yes is_adult = yes is_married = no OR = { is_betrothed = no betrothed = $SECOND$ } }
+			$SECOND$ ?= { is_alive = yes is_adult = yes is_married = no OR = { is_betrothed = no betrothed = $FIRST$ } }
+		}
+		$FIRST$ = { iaf_lineage_release_partner_effect = yes }
+		$SECOND$ = { iaf_lineage_release_partner_effect = yes }
+		if = { limit = { $SECOND$ = { iaf_is_canon_identity_trigger = { ID = IAF_Sunglass_2 } } } $SECOND$ = { remove_trait = refusing_marriage } }
+		if = {
+			limit = { always = $MATRILINEAL$ }
+			$FIRST$ = { marry_matrilineal = $SECOND$ }
+		}
+		else = {
+			if = { limit = { $FIRST$ = { is_female = yes } } $SECOND$ = { marry = $FIRST$ } }
+			else = { $FIRST$ = { marry = $SECOND$ } }
+		}
+	}
+}
+iaf_restore_historical_unions_effect = {
+	if = { limit = { game_start_date >= 8057.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_7 SECOND = character:Segrellion_8 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8087.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_4 SECOND = character:Segrellion_5 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8088.7.18 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_13 SECOND = character:Segrellion_14 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8107.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_1 SECOND = character:Segrellion_2 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8126.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_10 SECOND = character:Segrellion_9 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8136.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_Aerea_Braavosi SECOND = character:IAF_Hugh_Correy MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8132.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_Daeryn_Younger_Braavosi SECOND = character:Segrellion_Alison_Hightower MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8144.4.27 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_12 SECOND = character:Segrellion_17 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8164.5.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_19 SECOND = character:Segrellion_20 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8181.11.10 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_21 SECOND = character:Segrellion_22 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8195.6.2 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_21 SECOND = character:IAF_Baratheon_7 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8200.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_23 SECOND = character:IAF_Tower_Lyra MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8213.4.12 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_25 SECOND = character:IAF_Targaryen_Vaella_1 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8235.1.5 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_30 SECOND = character:Segrellion_32 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8240.2.6 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_30 SECOND = character:Segrellion_33 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8233.6.18 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_31 SECOND = character:Reyne_45 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8261.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_34 SECOND = character:IAF_Darklyn_Lucy MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8191.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_37 SECOND = character:IAF_Baratheon_6 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8258.7.8 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_39 SECOND = character:Segrellion_41 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8263.3.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_42 SECOND = character:Arryn_3 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8290.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_43 SECOND = character:Velaryon_61 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8279.1.12 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_55 SECOND = character:Segrellion_56 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8282.5.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_57 SECOND = character:Segrellion_59 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8282.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_58 SECOND = character:IAF_Belmore_Jeyne MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8070.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_0 SECOND = character:Vladwyn_0_Wife MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8114.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_1 SECOND = character:IAF_Sunglass_2 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8134.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_2 SECOND = character:Segrellion_11 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8161.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_6 SECOND = character:IAF_Vladwyn_Darklyn_Wife MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8164.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_7 SECOND = character:IAF_Vladwyn_Donnel_Wife MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8162.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_8 SECOND = character:IAF_Vladwyn_Daisy_Mallister_Husband MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8165.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_10 SECOND = character:IAF_Arryn_Arlin_Vladwyn MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8181.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_11 SECOND = character:IAF_Vladwyn_Lymos_Kyndall MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8184.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_12 SECOND = character:IAF_Vladwyn_Alyssa_Lannister_Husband MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8188.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_13 SECOND = character:IAF_Vladwyn_Rosey_Costayne_Husband MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8186.1.1 game_start_date < 8196.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_16 SECOND = character:IAF_Vladwyn_Arlan_First_Wife MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8196.1.1 game_start_date < 8199.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_16 SECOND = character:IAF_Vladwyn_Ellaria MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8199.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Vladwyn_Ellaria SECOND = character:IAF_Vladwyn_Ellaria_Uller_Retainer_Husband MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8220.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_21 SECOND = character:IAF_Vladwyn_Lyra MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8253.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Vladwyn_22 SECOND = character:IAF_Vladwyn_Vallia_Orthys MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8104.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_1 SECOND = character:IAF_Tower_2 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8133.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_4 SECOND = character:Vladwyn_3 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8170.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Marwyn SECOND = character:IAF_Tower_Maia_Celtigar MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8171.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Hal SECOND = character:IAF_Tower_Noah_Vladwyn MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8165.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Jon SECOND = character:IAF_Tower_Alicent_Penrose MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8194.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Humfrey SECOND = character:IAF_Tower_Lily_Stokeworth MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8196.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Robert SECOND = character:IAF_Tower_Rohanne_Hewett MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8218.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Gerold_Tarly SECOND = character:IAF_Tower_Jenny MATRILINEAL = yes } }
+	if = { limit = { game_start_date >= 8238.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Brandon SECOND = character:IAF_Tower_Myranda_Crakehall MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8266.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Valerion SECOND = character:IAF_Tower_Alys_Stark MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8239.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Dickon SECOND = character:IAF_Tower_Malia_Tyrell MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8260.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Benedict SECOND = character:IAF_Tower_Sabitha_Piper MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8262.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Eldon SECOND = character:IAF_Tower_Alysanne_Vance MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8268.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Horas SECOND = character:IAF_Tower_Ellyn_Rosby MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8156.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Edwyn_Tully SECOND = character:IAF_Tower_Elyse MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8188.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Garth_Caswell SECOND = character:IAF_Tower_Samantha MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8196.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Hugh_Grandison SECOND = character:IAF_Tower_Rhaella MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8266.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Tybolt_Lannister SECOND = character:IAF_Tower_Martha MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8272.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Arlan_Fell SECOND = character:IAF_Tower_Elenei MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8276.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Harrion_Karstark SECOND = character:IAF_Tower_Catelyn MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8282.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Jaremy_Darry SECOND = character:IAF_Tower_Olene MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8285.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Lyman_Mooton SECOND = character:IAF_Tower_Priscella MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8286.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Olyvar_Costayne SECOND = character:IAF_Tower_Samantha_Eldon MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8283.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tower_Alyn_Massey SECOND = character:IAF_Tower_Lyra_Eldon MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8082.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Lythene_Pentos_Father SECOND = character:IAF_Lythene_Pentos_Mother MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8215.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Stormflame_1 SECOND = character:IAF_Baratheon_Cassandra_Stormflame MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8238.4.26 } iaf_restore_historical_union_effect = { FIRST = character:Stormflame_2 SECOND = character:IAF_Baratheon_8 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8260.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Stormflame_3 SECOND = character:IAF_Mary_Mertyns MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8260.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Stormflame_4 SECOND = character:Selmy_9 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8279.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Stormflame_7 SECOND = character:IAF_Tya_Celtigar MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8264.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Stormflame_10 SECOND = character:Tyrell_6 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8144.3.24 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tully_Molden_1 SECOND = character:IAF_Baratheon_1 MATRILINEAL = yes } }
+	if = { limit = { game_start_date >= 8165.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Fell_Elys_1 SECOND = character:IAF_Baratheon_2 MATRILINEAL = yes } }
+	if = { limit = { game_start_date >= 8117.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Baratheon_38 SECOND = character:Fell_31 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8177.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Starborn_1 SECOND = character:IAF_Ethelide MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8204.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Starborn_Maekar SECOND = character:IAF_Blackwood_Bella MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8170.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Segrellion_Jaehaera SECOND = character:Lantell_58 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8138.4.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tully_Edmure_1 SECOND = character:Vladwyn_4 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8168.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Tully_Medgar_1 SECOND = character:IAF_Tully_Mellara_Mallister MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8130.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Stark_Elric_Hornwood_Wife SECOND = character:Stark_91 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8136.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Arryn_Martyn_Vladwyn SECOND = character:IAF_Arryn_Martyn_Wife MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8159.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Fair_Roland SECOND = character:IAF_Fair_Roland_Wife MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8189.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Fair_Jasper SECOND = character:IAF_Fair_Jasper_Wife MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8218.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Fair_Raymond SECOND = character:IAF_Fair_Raymond_Wife MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8248.1.1 } iaf_restore_historical_union_effect = { FIRST = character:IAF_Fair_Gerald_II SECOND = character:IAF_Fair_Gerald_II_Wife MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8168.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_Benjen_Snow SECOND = character:IAF_Karstark_Alysanne_1 MATRILINEAL = no } }
+	if = { limit = { game_start_date >= 8150.1.1 } iaf_restore_historical_union_effect = { FIRST = character:Segrellion_Maegor_Usurper SECOND = character:IAF_Alysanne_Usurper_Wife MATRILINEAL = no } }
 }
