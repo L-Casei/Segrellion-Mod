@@ -32,3 +32,5 @@ Reformatted the existing visible canon-character descriptions for Segrellion, Ba
 
 ## Validation
 English and Spanish descriptions retain the existing localization keys and trait references. Runtime rendering of CK3 tooltip formatting remains to be tested in game.
+
+Static coverage: 200 trait definitions across the five biography trait files; 191 structured biographies per language, one retired non-canonical record (Johanna), and eight compatibility/shared references. Legacy Spanish name and description aliases have been restored.
