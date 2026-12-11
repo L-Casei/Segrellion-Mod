@@ -828,6 +828,12 @@ segrellion_pact_snapshot_vote_result_effect = {
  save_scope_as = segrellion_pact_result_viewer
  set_variable = { name = segrellion_pact_result_yes value = global_var:segrellion_pact_vote_yes }
  set_variable = { name = segrellion_pact_result_total value = global_var:segrellion_pact_vote_total }
+ set_variable = { name = segrellion_pact_result_serial value = global_var:segrellion_pact_vote_serial }
+ set_variable = { name = segrellion_pact_result_no value = 0 }
+ set_variable = { name = segrellion_pact_result_abstain value = 0 }
+ if = { limit = { has_global_variable = segrellion_pact_vote_no } set_variable = { name = segrellion_pact_result_no value = global_var:segrellion_pact_vote_no } }
+ if = { limit = { has_global_variable = segrellion_pact_vote_abstain } set_variable = { name = segrellion_pact_result_abstain value = global_var:segrellion_pact_vote_abstain } }
+ set_variable = { name = segrellion_pact_result_unanswered value = { value = var:segrellion_pact_result_total subtract = var:segrellion_pact_result_yes subtract = var:segrellion_pact_result_no subtract = var:segrellion_pact_result_abstain min = 0 } }
  set_variable = { name = segrellion_pact_result_type value = global_var:segrellion_pact_vote_type }
  remove_variable = segrellion_pact_result_proposer
  if = {
@@ -865,6 +871,18 @@ segrellion_pact_snapshot_vote_result_effect = {
 # Six rows per result page, with persistent per-reader ballot snapshots.
 segrellion_pact_prepare_result_page_effect = {
  save_scope_as = segrellion_pact_result_viewer
+ if = { limit = { has_variable = segrellion_pact_result_serial } save_scope_value_as = { name = iaf_pact_result_page_serial value = var:segrellion_pact_result_serial } }
+ if = {
+  limit = { has_variable = segrellion_pact_result_yes has_variable = segrellion_pact_result_total }
+  save_scope_value_as = { name = iaf_pact_result_yes_display value = var:segrellion_pact_result_yes }
+  save_scope_value_as = { name = iaf_pact_result_total_display value = var:segrellion_pact_result_total }
+ }
+ if = {
+  limit = { has_variable = segrellion_pact_result_no has_variable = segrellion_pact_result_abstain has_variable = segrellion_pact_result_unanswered }
+  save_scope_value_as = { name = iaf_pact_result_no_display value = var:segrellion_pact_result_no }
+  save_scope_value_as = { name = iaf_pact_result_abstain_display value = var:segrellion_pact_result_abstain }
+  save_scope_value_as = { name = iaf_pact_result_unanswered_display value = var:segrellion_pact_result_unanswered }
+ }
  clear_saved_scope = segrellion_pact_result_proposer
  var:segrellion_pact_result_proposer ?= { save_scope_as = segrellion_pact_result_proposer }
  clear_saved_scope = segrellion_pact_result_voter_1
