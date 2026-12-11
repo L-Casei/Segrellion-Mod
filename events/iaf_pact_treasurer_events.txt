@@ -1,0 +1,126 @@
+namespace = iaf_pact_treasurer
+iaf_pact_treasurer.0001 = {
+ type = character_event
+ title = iaf_pact_treasurer.0001.t
+ desc = iaf_pact_treasurer.0001.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_iron_bank_braavos_event_background }
+ left_portrait = root
+ trigger = { iaf_pact_treasurer_trigger = yes }
+ option = { name = iaf_pact_treasurer.ledger trigger = { iaf_pact_treasurer_trigger = yes } hidden_effect = { trigger_event = iaf_four_banners_expansion.0020 } }
+ option = { name = iaf_pact_bank.vote_11 trigger = { iaf_pact_treasurer_trigger = yes iaf_pact_bank_proposal_available_trigger = yes NOT = { has_global_variable = iaf_pact_bank_enabled } } hidden_effect = { segrellion_pact_start_vote_effect = { TYPE = 11 } } }
+ option = { name = iaf_pact_bank.vote_12 trigger = { iaf_pact_treasurer_trigger = yes iaf_pact_bank_proposal_available_trigger = yes iaf_pact_bank_active_trigger = yes } hidden_effect = { segrellion_pact_start_vote_effect = { TYPE = 12 } } }
+ option = { name = iaf_pact_bank.rates trigger = { iaf_pact_treasurer_trigger = yes iaf_pact_bank_active_trigger = yes } hidden_effect = { trigger_event = iaf_pact_bank.0002 } }
+ option = { name = iaf_pact_bank.investments trigger = { iaf_pact_treasurer_trigger = yes iaf_pact_bank_active_trigger = yes } hidden_effect = { trigger_event = iaf_pact_bank.0003 } }
+ option = { name = iaf_pact_treasurer.loans trigger = { iaf_pact_treasurer_trigger = yes iaf_pact_bank_proposal_available_trigger = yes iaf_pact_bank_can_allocate_trigger = { AMOUNT = 100 } } hidden_effect = { trigger_event = iaf_pact_treasurer.0002 } }
+ option = { name = iaf_pact_treasurer.grants trigger = { iaf_pact_treasurer_trigger = yes global_var:iaf_pact_treasury_gold >= 50 } hidden_effect = { trigger_event = iaf_pact_treasurer.0003 } }
+ option = { name = iaf_pact_bank.close }
+}
+iaf_pact_treasurer.0002 = {
+ type = character_event
+ title = iaf_pact_treasurer.loan.t
+ desc = {
+  desc = iaf_pact_treasurer.loan.desc
+  triggered_desc = { trigger = { NOT = { exists = scope:iaf_pact_treasurer_target_1 } } desc = iaf_pact_treasurer.no_target }
+ }
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_iron_bank_braavos_event_background }
+ left_portrait = root
+ right_portrait = { character = scope:iaf_pact_treasurer_target_1 }
+ lower_right_portrait = { character = scope:iaf_pact_treasurer_target_2 }
+ trigger = { iaf_pact_treasurer_trigger = yes iaf_pact_bank_active_trigger = yes }
+ immediate = {
+  clear_saved_scope = iaf_pact_treasurer_target_1
+  clear_saved_scope = iaf_pact_treasurer_target_2
+  clear_saved_scope = iaf_pact_treasurer_target_3
+  random_ruler = { limit = { iaf_pact_bank_external_borrower_trigger = yes in_diplomatic_range = root gold < 500 } save_scope_as = iaf_pact_treasurer_target_1 }
+  random_ruler = { limit = { iaf_pact_bank_external_borrower_trigger = yes in_diplomatic_range = root gold < 500 NOT = { this = scope:iaf_pact_treasurer_target_1 } } save_scope_as = iaf_pact_treasurer_target_2 }
+  random_ruler = { limit = { iaf_pact_bank_external_borrower_trigger = yes in_diplomatic_range = root gold < 500 NOT = { this = scope:iaf_pact_treasurer_target_1 } NOT = { this = scope:iaf_pact_treasurer_target_2 } } save_scope_as = iaf_pact_treasurer_target_3 }
+ }
+ option = {
+  name = iaf_pact_treasurer.target_1
+  trigger = { iaf_pact_treasurer_trigger = yes scope:iaf_pact_treasurer_target_1 ?= { iaf_pact_bank_external_borrower_trigger = yes in_diplomatic_range = root gold < 500 } iaf_pact_bank_proposal_available_trigger = yes iaf_pact_bank_can_allocate_trigger = { AMOUNT = 100 } }
+  hidden_effect = {
+   scope:iaf_pact_treasurer_target_1 = { save_scope_as = iaf_pact_bank_candidate }
+   save_scope_as = iaf_pact_bank_lender
+   trigger_event = iaf_pact_bank.0004
+  }
+ }
+ option = {
+  name = iaf_pact_treasurer.target_2
+  trigger = { iaf_pact_treasurer_trigger = yes scope:iaf_pact_treasurer_target_2 ?= { iaf_pact_bank_external_borrower_trigger = yes in_diplomatic_range = root gold < 500 } iaf_pact_bank_proposal_available_trigger = yes iaf_pact_bank_can_allocate_trigger = { AMOUNT = 100 } }
+  hidden_effect = {
+   scope:iaf_pact_treasurer_target_2 = { save_scope_as = iaf_pact_bank_candidate }
+   save_scope_as = iaf_pact_bank_lender
+   trigger_event = iaf_pact_bank.0004
+  }
+ }
+ option = {
+  name = iaf_pact_treasurer.target_3
+  trigger = { iaf_pact_treasurer_trigger = yes scope:iaf_pact_treasurer_target_3 ?= { iaf_pact_bank_external_borrower_trigger = yes in_diplomatic_range = root gold < 500 } iaf_pact_bank_proposal_available_trigger = yes iaf_pact_bank_can_allocate_trigger = { AMOUNT = 100 } }
+  hidden_effect = {
+   scope:iaf_pact_treasurer_target_3 = { save_scope_as = iaf_pact_bank_candidate }
+   save_scope_as = iaf_pact_bank_lender
+   trigger_event = iaf_pact_bank.0004
+  }
+ }
+ option = { name = iaf_pact_treasurer.refresh hidden_effect = { trigger_event = iaf_pact_treasurer.0002 } }
+ option = { name = iaf_pact_treasurer.back hidden_effect = { trigger_event = iaf_pact_treasurer.0001 } }
+}
+iaf_pact_treasurer.0003 = {
+ type = character_event
+ title = iaf_pact_treasurer.grant.t
+ desc = {
+  desc = iaf_pact_treasurer.grant.desc
+  triggered_desc = { trigger = { NOT = { exists = scope:iaf_pact_treasurer_target_1 } } desc = iaf_pact_treasurer.no_target }
+ }
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_iron_bank_braavos_event_background }
+ left_portrait = root
+ right_portrait = { character = scope:iaf_pact_treasurer_target_1 }
+ lower_right_portrait = { character = scope:iaf_pact_treasurer_target_2 }
+ trigger = { iaf_pact_treasurer_trigger = yes  }
+ immediate = {
+  clear_saved_scope = iaf_pact_treasurer_target_1
+  clear_saved_scope = iaf_pact_treasurer_target_2
+  clear_saved_scope = iaf_pact_treasurer_target_3
+  random_ruler = { limit = { iaf_pact_available_member_trigger = yes this != root NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } save_scope_as = iaf_pact_treasurer_target_1 }
+  random_ruler = { limit = { iaf_pact_available_member_trigger = yes this != root NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } NOT = { this = scope:iaf_pact_treasurer_target_1 } } save_scope_as = iaf_pact_treasurer_target_2 }
+  random_ruler = { limit = { iaf_pact_available_member_trigger = yes this != root NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } NOT = { this = scope:iaf_pact_treasurer_target_1 } NOT = { this = scope:iaf_pact_treasurer_target_2 } } save_scope_as = iaf_pact_treasurer_target_3 }
+ }
+ option = {
+  name = iaf_pact_treasurer.target_1
+  trigger = { iaf_pact_treasurer_trigger = yes scope:iaf_pact_treasurer_target_1 ?= { iaf_pact_available_member_trigger = yes this != root NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } global_var:iaf_pact_treasury_gold >= 50 }
+  hidden_effect = {
+   scope:iaf_pact_treasurer_target_1 = { save_scope_as = iaf_pact_fund_applicant }
+   save_scope_as = iaf_pact_fund_approver
+   trigger_event = iaf_four_banners_expansion.0024
+  }
+ }
+ option = {
+  name = iaf_pact_treasurer.target_2
+  trigger = { iaf_pact_treasurer_trigger = yes scope:iaf_pact_treasurer_target_2 ?= { iaf_pact_available_member_trigger = yes this != root NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } global_var:iaf_pact_treasury_gold >= 50 }
+  hidden_effect = {
+   scope:iaf_pact_treasurer_target_2 = { save_scope_as = iaf_pact_fund_applicant }
+   save_scope_as = iaf_pact_fund_approver
+   trigger_event = iaf_four_banners_expansion.0024
+  }
+ }
+ option = {
+  name = iaf_pact_treasurer.target_3
+  trigger = { iaf_pact_treasurer_trigger = yes scope:iaf_pact_treasurer_target_3 ?= { iaf_pact_available_member_trigger = yes this != root NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } global_var:iaf_pact_treasury_gold >= 50 }
+  hidden_effect = {
+   scope:iaf_pact_treasurer_target_3 = { save_scope_as = iaf_pact_fund_applicant }
+   save_scope_as = iaf_pact_fund_approver
+   trigger_event = iaf_four_banners_expansion.0024
+  }
+ }
+ option = { name = iaf_pact_treasurer.refresh hidden_effect = { trigger_event = iaf_pact_treasurer.0003 } }
+ option = { name = iaf_pact_treasurer.back hidden_effect = { trigger_event = iaf_pact_treasurer.0001 } }
+}
