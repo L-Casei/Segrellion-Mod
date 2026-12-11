@@ -53,6 +53,7 @@ segrellion_pact_dissolve_effect = {
  }
  remove_global_variable = iaf_pact_crown_mandate
  remove_global_variable = segrellion_pact_established
+ remove_global_variable = iaf_pact_after_aeryn_pending
  remove_global_variable = iaf_pact_nine_banners_active
  remove_global_variable = segrellion_pact_founding_open
  remove_global_variable = segrellion_pact_founding_v4
@@ -75,6 +76,12 @@ segrellion_pact_dissolve_effect = {
 }
 # Active members, not the number of invitations, determine the minimum.
 segrellion_pact_check_lifecycle_effect = {
+ # Death can be observed through title succession before on_death executes.
+ if = {
+  limit = { has_global_variable = segrellion_pact_established NOT = { has_game_rule = iaf_pact_end_at_aeryn } NOT = { global_var:segrellion_pact_founder ?= { is_alive = yes } } }
+  if = { limit = { NOT = { has_global_variable = iaf_pact_after_aeryn_handled } } iaf_pact_after_aeryn_effect = yes }
+  else = { iaf_pact_replace_custodian_effect = yes }
+ }
  if = {
   limit = { has_global_variable = segrellion_pact_established }
   if = {
@@ -288,7 +295,7 @@ segrellion_pact_decline_invitation_effect = {
 segrellion_pact_start_vote_effect = {
  save_scope_value_as = { name = iaf_pact_requested_ballot_type value = $TYPE$ }
  if = {
-  limit = { segrellion_pact_member_trigger = yes OR = { is_ai = no NOT = { scope:iaf_pact_requested_ballot_type = 5 } } NOR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_founding_open } OR = { NOT = { has_global_variable = iaf_pact_election_stage } AND = { global_var:iaf_pact_election_stage = 2 scope:iaf_pact_requested_ballot_type = 1 } AND = { global_var:iaf_pact_election_stage = 3 scope:iaf_pact_requested_ballot_type = 10 } AND = { global_var:iaf_pact_election_stage = 5 scope:iaf_pact_requested_ballot_type = 1 } AND = { global_var:iaf_pact_election_stage = 7 scope:iaf_pact_requested_ballot_type = 10 } } }
+  limit = { segrellion_pact_member_trigger = yes NOT = { has_global_variable = iaf_pact_after_aeryn_pending } OR = { is_ai = no NOT = { scope:iaf_pact_requested_ballot_type = 5 } } NOR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_founding_open } OR = { NOT = { has_global_variable = iaf_pact_election_stage } AND = { global_var:iaf_pact_election_stage = 2 scope:iaf_pact_requested_ballot_type = 1 } AND = { global_var:iaf_pact_election_stage = 3 scope:iaf_pact_requested_ballot_type = 10 } AND = { global_var:iaf_pact_election_stage = 5 scope:iaf_pact_requested_ballot_type = 1 } AND = { global_var:iaf_pact_election_stage = 7 scope:iaf_pact_requested_ballot_type = 10 } } }
   save_scope_as = segrellion_pact_vote_proposer
   set_global_variable = { name = segrellion_pact_vote_open value = yes }
   set_global_variable = { name = segrellion_pact_vote_type value = $TYPE$ }
@@ -365,6 +372,7 @@ segrellion_pact_cast_vote_no_effect = {
 segrellion_pact_finish_vote_effect = {
  if = {
   limit = { has_global_variable = segrellion_pact_vote_open }
+  if = { limit = { global_var:segrellion_pact_vote_type = 7 has_global_variable = iaf_pact_continuity_vote_pending } remove_global_variable = iaf_pact_continuity_vote_pending }
   # Snapshot every ballot and the proposal before opening the result window.
   if = {
    limit = { exists = global_var:segrellion_pact_vote_proposer }
@@ -991,7 +999,7 @@ segrellion_pact_initialize_historical_effect = {
  if = {
   limit = {
    game_start_date >= 8145.12.1
-   game_start_date < 8167.6.13
+   game_start_date < 8168.1.1
    iaf_is_canon_identity_trigger = { ID = Segrellion_12 }
    is_alive = yes
    is_landed = yes

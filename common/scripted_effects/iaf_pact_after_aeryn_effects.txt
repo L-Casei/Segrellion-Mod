@@ -1,0 +1,86 @@
+# Aeryn remains the historical founder. The old founder scope is also the
+# administrative anchor for treasury, renewal and votes; move that anchor
+# to a surviving signatory, never silently appoint a political leader.
+iaf_pact_cancel_interrupted_ballots_effect = {
+ if = {
+  limit = { has_global_variable = segrellion_pact_call_open }
+  remove_global_variable = segrellion_pact_call_binding
+  segrellion_pact_finish_call_effect = yes
+ }
+ if = {
+  limit = { has_global_variable = segrellion_pact_vote_open }
+  if = { limit = { has_global_variable = iaf_pact_continuity_vote_pending } remove_global_variable = iaf_pact_continuity_vote_pending remove_global_variable = iaf_pact_continuity_vote_held }
+  every_ruler = {
+   limit = { OR = { has_variable = segrellion_pact_vote_ticket has_character_flag = segrellion_pact_vote_cast has_character_flag = segrellion_pact_ballot_delivered } }
+   remove_variable = segrellion_pact_vote_ticket
+   remove_character_flag = segrellion_pact_vote_cast
+   remove_character_flag = segrellion_pact_ballot_delivered
+  }
+  global_var:segrellion_pact_founder ?= { clear_variable_list = segrellion_pact_electorate remove_character_flag = segrellion_pact_vote_timer }
+  remove_global_variable = segrellion_pact_vote_open
+  remove_global_variable = segrellion_pact_vote_received
+  remove_global_variable = iaf_pact_bank_loan_target
+ }
+ remove_global_variable = iaf_pact_election_stage
+}
+iaf_pact_replace_custodian_effect = {
+ if = {
+  limit = { has_global_variable = segrellion_pact_established }
+  iaf_pact_cancel_interrupted_ballots_effect = yes
+  if = {
+   limit = { any_ruler = { segrellion_pact_member_trigger = yes this != character:Segrellion_12 NOT = { this = global_var:segrellion_pact_founder } } }
+   ordered_ruler = {
+    limit = { segrellion_pact_member_trigger = yes this != character:Segrellion_12 NOT = { this = global_var:segrellion_pact_founder } }
+    order_by = diplomacy position = 0 check_range_bounds = no
+    set_global_variable = { name = segrellion_pact_founder value = this }
+    add_character_flag = { flag = segrellion_pact_succession_grace days = 35 }
+    add_character_flag = { flag = iaf_pact_continuity_delay days = 7 }
+    if = { limit = { has_global_variable = iaf_pact_bank_investment_principal } add_character_flag = { flag = iaf_pact_bank_investment_term years = 1 } }
+   }
+   remove_global_variable = segrellion_pact_leader
+   set_global_variable = { name = iaf_pact_after_aeryn_pending value = yes }
+  }
+  else = { set_global_variable = { name = segrellion_pact_permanently_closed value = yes } segrellion_pact_dissolve_effect = yes }
+ }
+}
+iaf_pact_after_aeryn_effect = {
+ if = {
+  limit = { NOT = { has_global_variable = iaf_pact_after_aeryn_handled } }
+  set_global_variable = { name = iaf_pact_after_aeryn_handled value = yes }
+  set_global_variable = { name = iaf_pact_original_founder value = character:Segrellion_12 }
+  if = {
+   limit = { OR = { has_game_rule = iaf_pact_end_at_aeryn NOT = { has_global_variable = segrellion_pact_established } } }
+   set_global_variable = { name = segrellion_pact_permanently_closed value = yes }
+   segrellion_pact_dissolve_effect = yes
+  }
+  else = { iaf_pact_replace_custodian_effect = yes }
+ }
+}
+iaf_pact_continuity_tick_effect = {
+ if = {
+  limit = { has_global_variable = iaf_pact_after_aeryn_pending has_global_variable = segrellion_pact_established }
+  if = {
+   limit = { NOT = { global_var:segrellion_pact_founder ?= { is_alive = yes segrellion_pact_member_trigger = yes } } }
+   iaf_pact_replace_custodian_effect = yes
+  }
+  else_if = {
+   limit = { NOT = { global_var:segrellion_pact_founder ?= { has_character_flag = iaf_pact_continuity_delay } } any_ruler = { count >= 3 segrellion_pact_member_trigger = yes } }
+   remove_global_variable = iaf_pact_after_aeryn_pending
+   if = {
+    limit = { has_game_rule = iaf_pact_vote_after_aeryn NOT = { has_global_variable = iaf_pact_continuity_vote_held } }
+    set_global_variable = { name = iaf_pact_continuity_vote_held value = yes }
+    set_global_variable = { name = iaf_pact_continuity_vote_pending value = yes }
+    global_var:segrellion_pact_founder = { segrellion_pact_start_vote_effect = { TYPE = 7 } }
+   }
+   else = {
+    segrellion_pact_reset_renewal_clock_effect = yes
+    set_global_variable = { name = iaf_pact_election_stage value = 1 }
+   }
+  }
+  else_if = {
+   limit = { NOT = { global_var:segrellion_pact_founder ?= { has_character_flag = segrellion_pact_succession_grace } } }
+   set_global_variable = { name = segrellion_pact_permanently_closed value = yes }
+   segrellion_pact_dissolve_effect = yes
+  }
+ }
+}
