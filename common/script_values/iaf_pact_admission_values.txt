@@ -1,0 +1,27 @@
+# Current scope is the leader. A petition is much harder to approve than an invitation.
+iaf_pact_petition_acceptance_value = {
+ value = 3
+ if = { limit = { opinion = { target = scope:iaf_pact_petitioner value >= 80 } } add = 10 }
+ else_if = { limit = { opinion = { target = scope:iaf_pact_petitioner value >= 40 } } add = 5 }
+ else_if = { limit = { opinion = { target = scope:iaf_pact_petitioner value < 0 } } subtract = 15 }
+ if = { limit = { has_relation_best_friend = scope:iaf_pact_petitioner } add = 15 }
+ else_if = { limit = { has_relation_friend = scope:iaf_pact_petitioner } add = 10 }
+ if = { limit = { has_relation_rival = scope:iaf_pact_petitioner } subtract = 30 }
+ if = { limit = { faith = scope:iaf_pact_petitioner.faith } add = 3 }
+ else = { subtract = 10 }
+ scope:iaf_pact_petitioner ?= {
+  if = { limit = { highest_held_title_tier >= tier_duchy } add = 5 }
+  if = { limit = { highest_held_title_tier >= tier_kingdom } add = 5 }
+  if = { limit = { max_military_strength >= 5000 } add = 5 }
+  if = { limit = { max_military_strength < 1000 } subtract = 5 }
+  if = { limit = { is_at_war = yes } subtract = 10 }
+  if = { limit = { has_trait = loyal } add = 5 }
+  if = { limit = { has_trait = disloyal } subtract = 10 }
+ }
+ if = { limit = { has_trait = paranoid } subtract = 10 }
+ if = { limit = { has_trait = arrogant } subtract = 5 }
+ if = { limit = { iaf_pact_seats_used_value >= { value = iaf_pact_capacity_value subtract = 1 } } subtract = 8 }
+ min = 1
+ max = 35
+ round = yes
+}
