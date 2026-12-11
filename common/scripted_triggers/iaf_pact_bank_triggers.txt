@@ -1,0 +1,84 @@
+# The treasury belongs to the covenant; offices never confer personal ownership.
+iaf_pact_treasurer_trigger = {
+ iaf_pact_available_member_trigger = yes
+ exists = global_var:iaf_pact_treasurer
+ this = global_var:iaf_pact_treasurer
+}
+iaf_pact_treasurer_candidate_trigger = {
+ iaf_pact_available_member_trigger = yes
+ NOT = { segrellion_pact_leader_trigger = yes }
+}
+iaf_pact_bank_proposal_available_trigger = {
+ iaf_pact_available_member_trigger = yes
+ segrellion_pact_council_idle_trigger = yes
+ NOT = { has_global_variable = iaf_pact_election_stage }
+}
+iaf_pact_bank_active_trigger = {
+ has_global_variable = segrellion_pact_established
+ has_global_variable = iaf_pact_bank_enabled
+ NOT = { has_global_variable = segrellion_pact_permanently_closed }
+}
+# Preserve a reserve equal to the proposed allocation.
+iaf_pact_bank_can_allocate_trigger = {
+ iaf_pact_bank_active_trigger = yes
+ has_global_variable = iaf_pact_treasury_gold
+ global_var:iaf_pact_treasury_gold >= { value = $AMOUNT$ multiply = 2 }
+}
+iaf_pact_bank_external_borrower_trigger = {
+ is_alive = yes
+ is_landed = yes
+ is_adult = yes
+ is_imprisoned = no
+ is_incapable = no
+ NOT = { segrellion_pact_signed_trigger = yes }
+ NOT = { segrellion_pact_member_trigger = yes }
+ NOR = {
+  has_variable = iaf_pact_bank_debt
+  has_character_flag = iaf_pact_bank_offer_pending
+  has_character_flag = iaf_pact_bank_default_cooldown
+ }
+}
+iaf_pact_bank_offer_valid_trigger = {
+ iaf_pact_bank_active_trigger = yes
+ is_alive = yes is_landed = yes is_adult = yes
+ NOT = { segrellion_pact_signed_trigger = yes }
+ NOT = { segrellion_pact_member_trigger = yes }
+ has_character_flag = iaf_pact_bank_offer_pending
+ has_variable = iaf_pact_bank_offer_amount
+ has_variable = iaf_pact_bank_offer_rate
+ NOT = { has_variable = iaf_pact_bank_debt }
+ iaf_pact_bank_can_allocate_trigger = { AMOUNT = var:iaf_pact_bank_offer_amount }
+}
+iaf_pact_bank_investment_valid_trigger = {
+ iaf_pact_bank_can_allocate_trigger = { AMOUNT = $AMOUNT$ }
+ NOT = { has_global_variable = iaf_pact_bank_investment_principal }
+ global_var:iaf_pact_treasurer ?= { iaf_pact_treasurer_trigger = yes }
+}
+iaf_pact_bank_loan_ballot_valid_trigger = {
+ iaf_pact_bank_can_allocate_trigger = { AMOUNT = $AMOUNT$ }
+ global_var:segrellion_pact_vote_proposer ?= { iaf_pact_treasurer_trigger = yes }
+ global_var:iaf_pact_bank_loan_target ?= { iaf_pact_bank_external_borrower_trigger = yes }
+}
+iaf_pact_bank_ballot_valid_trigger = {
+ trigger_if = { limit = { global_var:segrellion_pact_vote_type = 10 } global_var:segrellion_pact_vote_proposer ?= { iaf_pact_treasurer_candidate_trigger = yes } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 11 } NOT = { has_global_variable = iaf_pact_bank_enabled } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type >= 12 global_var:segrellion_pact_vote_type <= 15 } iaf_pact_bank_active_trigger = yes }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 16 } iaf_pact_bank_investment_valid_trigger = { AMOUNT = 100 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 17 } iaf_pact_bank_investment_valid_trigger = { AMOUNT = 250 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 18 } iaf_pact_bank_investment_valid_trigger = { AMOUNT = 500 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 19 } iaf_pact_bank_loan_ballot_valid_trigger = { AMOUNT = 100 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 20 } iaf_pact_bank_loan_ballot_valid_trigger = { AMOUNT = 250 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 21 } iaf_pact_bank_loan_ballot_valid_trigger = { AMOUNT = 500 } }
+}
+# A treasurer may never authorize a payment to themself.
+iaf_pact_fund_office_pair_trigger = {
+ scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes }
+ scope:iaf_pact_fund_approver ?= {
+  iaf_pact_available_member_trigger = yes
+  this != scope:iaf_pact_fund_applicant
+  OR = {
+   iaf_pact_treasurer_trigger = yes
+   AND = { segrellion_pact_leader_trigger = yes scope:iaf_pact_fund_applicant ?= { iaf_pact_treasurer_trigger = yes } }
+  }
+ }
+}
