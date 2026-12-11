@@ -282,7 +282,7 @@ iaf_lineage_init_effect = {
 			iaf_canon_children_add_identity_effect = { ID = IAF_Baratheon_4 }
 		}
 	}
-	character:IAF_Baratheon_Lyonel_1 ?= {
+	character:Baratheon_71 ?= {
 		if = {
 			limit = { is_alive = yes NOT = { has_character_flag = is_IAF_Baratheon_Lyonel_1 } }
 			iaf_canon_children_add_identity_effect = { ID = IAF_Baratheon_Lyonel_1 }
@@ -3321,6 +3321,7 @@ iaf_lineage_historical_milestones_effect = {
 
 iaf_lineage_monthly_effect = {
 	iaf_tully_family_monthly_effect = yes
+	iaf_heartsmere_canon_heirs_effect = yes
 	iaf_harlan_ceryse_union_effect = yes
 	iaf_vera_arryn_init_effect = yes
 	if = { limit = { has_game_rule = segrellion_canon_children_enabled } iaf_vera_arryn_support_effect = yes }
@@ -3511,3 +3512,20 @@ segrellion_repair_alex_canon_marriages_effect = {
 }
 
 segrellion_repair_elyse_refusal_effect = { segrellion_repair_elyse_canon_union_effect = yes }
+
+# Historical title ID verified against the retained AGOT landed-title reference.
+# Only designate the intended heir of an AI holder; never confiscate a player's county.
+# Nella's exact historical ID and the original succession dates are still required.
+iaf_heartsmere_canon_heirs_effect = {
+ if = {
+  limit = { has_game_rule = segrellion_canon_children_enabled current_date >= 8168.1.1 current_date < 8200.1.1 }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Vladwyn_Arlan_First_Wife ID = IAF_Vladwyn_Arlan_First_Wife SCOPE = iaf_heartsmere_jacey }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Vladwyn_29 ID = Vladwyn_29 SCOPE = iaf_heartsmere_cerei }
+  title:c_heartsmere ?= {
+   holder ?= {
+    if = { limit = { is_ai = yes this = character:Lush_50 scope:iaf_heartsmere_jacey ?= { is_alive = yes } NOT = { has_character_flag = iaf_heartsmere_jacey_designated } } set_designated_heir_unsafe = scope:iaf_heartsmere_jacey add_character_flag = iaf_heartsmere_jacey_designated }
+    else_if = { limit = { is_ai = yes exists = scope:iaf_heartsmere_jacey this = scope:iaf_heartsmere_jacey scope:iaf_heartsmere_cerei ?= { is_alive = yes } NOT = { has_character_flag = iaf_heartsmere_cerei_designated } } set_designated_heir_unsafe = scope:iaf_heartsmere_cerei add_character_flag = iaf_heartsmere_cerei_designated }
+   }
+  }
+ }
+}
