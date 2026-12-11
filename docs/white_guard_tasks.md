@@ -38,6 +38,6 @@ Static validation performed; test native task buttons, aptitude scaling, task sw
 - `segrellion_white_guard_task_patrol` → `seneschal_improve_domain`
 - `segrellion_white_guard_task_train_heirs` → `champion_compete_task`
 - `segrellion_white_guard_task_chivalry` → `court_tutor_teach_kids`
-- `segrellion_white_guard_task_guard_heirs` → `executioner_terrify_court`
+- `segrellion_white_guard_task_guard_heirs` → `cherbi_double_the_guard`
 
 The fifteen obsolete task-specific DDS copies are removed. Original trait, court-seat, artifact and decision art remain untouched. New equipment uses static localized names; monthly reconciliation repairs existing equipment once without duplication.
