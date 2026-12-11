@@ -61,7 +61,28 @@ segrellion_elaena_initial_setup_effect = {
     scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes }
     create_betrothal = scope:iaf_elaena_rhaegar
    }
-   if = { limit = { betrothed ?= scope:iaf_elaena_rhaegar } add_character_flag = segrellion_elaena_historical_engagement_v1 }
+   # A historical start during the marriage must not depend on the future-marriage rule.
+   if = {
+    limit = {
+     game_start_date >= 8166.11.1
+     is_adult = yes is_married = no
+     scope:iaf_elaena_rhaegar = { is_adult = yes is_married = no is_imprisoned = no }
+    }
+    if = {
+     limit = { has_character_modifier = locked_in_maidenvault }
+     if = { limit = { is_imprisoned = yes } release_from_prison = yes }
+     remove_character_modifier = locked_in_maidenvault
+    }
+    if = {
+     limit = { is_imprisoned = no }
+     iaf_lineage_release_partner_effect = yes
+     scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes marry = scope:iaf_elaena }
+    }
+   }
+   if = {
+    limit = { OR = { betrothed ?= scope:iaf_elaena_rhaegar is_spouse_of = scope:iaf_elaena_rhaegar } }
+    add_character_flag = segrellion_elaena_historical_engagement_v1
+   }
    segrellion_elaena_marriage_pair_effect = yes
   }
  }
