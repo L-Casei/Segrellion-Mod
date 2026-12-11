@@ -11,3 +11,7 @@ Static checks: exact uploaded source checksum verified, replacement restricted t
 ## Appointment and layout repair
 
 All five seat keys resolve to their own DDS in `gfx/interface/icons/court_position_types`, using the existing Whiteknight image. The category grids now filter at their immediate container level and use `maxhorizontalslots = 3` instead of source-index wrapping. Native cards remain intact. Newly appointed knights receive and equip their sword and regalia cloak automatically; monthly reconciliation backfills missing first-time equipment to active sworn members. Lifetime flags prevent duplicates and the paid armour commissions remain separate. Verify grid compaction and both artifact slots in-game.
+
+## Layout regression repair
+
+The active category grids use native `datamodel_wrap = 3`, direct 180 x 228 court-card items with visibility on the item, and a two-row minimum for the five White Guard seats. The standard non-White Guard and denied grids remain untouched. Static checks do not replace an in-game layout test.
