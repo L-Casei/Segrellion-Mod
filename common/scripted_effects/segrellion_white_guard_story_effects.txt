@@ -1,0 +1,93 @@
+# Member scope. Preserve the existing dynasty list and fill gaps for older saves.
+segrellion_white_guard_register_member_effect = {
+ save_scope_as = wg_register_member
+ dynasty:dynn_Segrellion = {
+  if = {
+   limit = { NOT = { is_target_in_variable_list = { name = segrellion_white_guard_historical_members target = scope:wg_register_member } } }
+   add_to_variable_list = { name = segrellion_white_guard_historical_members target = scope:wg_register_member }
+  }
+ }
+ if = { limit = { NOT = { has_variable = segrellion_white_guard_member_years } } set_variable = { name = segrellion_white_guard_member_years value = 0 } }
+ if = { limit = { NOT = { has_variable = segrellion_white_guard_personal_victories } } set_variable = { name = segrellion_white_guard_personal_victories value = 0 } }
+ if = { limit = { NOT = { has_variable = segrellion_white_guard_commissions } } set_variable = { name = segrellion_white_guard_commissions value = 0 } }
+ if = { limit = { NOT = { has_variable = segrellion_white_guard_first_lord } exists = employer } set_variable = { name = segrellion_white_guard_first_lord value = employer } }
+ if = { limit = { exists = global_var:segrellion_white_guard_horn this = global_var:segrellion_white_guard_horn } add_character_flag = segrellion_white_guard_ever_horn }
+}
+# One-time founder reward after all five offices are truly occupied.
+segrellion_white_guard_foundation_reward_effect = {
+ set_global_variable = { name = segrellion_white_guard_first_foundation_reward value = yes }
+ remove_global_variable = segrellion_white_guard_foundation_pending
+ add_prestige = 500
+ dynasty = { add_dynasty_prestige = 100 }
+ add_character_modifier = { modifier = segrellion_white_guard_founder years = 15 }
+ segrellion_white_guard_create_book_effect = yes
+}
+# The event cursor belongs to the reader; member order comes from the dynasty variable list.
+segrellion_white_guard_prepare_book_effect = {
+ save_scope_as = wg_book_reader
+ clear_saved_scope = wg_book_member
+ clear_saved_scope = wg_book_first_lord
+ set_variable = { name = wg_book_scan value = 0 }
+ set_variable = { name = wg_book_total value = 0 }
+ dynasty:dynn_Segrellion = {
+  every_in_list = {
+   variable = segrellion_white_guard_historical_members
+   scope:wg_book_reader = { change_variable = { name = wg_book_total add = 1 } }
+   if = {
+    limit = { scope:wg_book_reader = { var:wg_book_scan = var:wg_book_page } }
+    save_scope_as = wg_book_member
+   }
+   scope:wg_book_reader = { change_variable = { name = wg_book_scan add = 1 } }
+  }
+ }
+ save_scope_value_as = { name = wg_book_total value = var:wg_book_total }
+ save_scope_value_as = { name = wg_book_page_display value = { value = var:wg_book_page add = 1 } }
+ save_scope_value_as = { name = wg_book_member_years value = 0 }
+ save_scope_value_as = { name = wg_book_member_victories value = 0 }
+ save_scope_value_as = { name = wg_book_member_commissions value = 0 }
+ scope:wg_book_member ?= {
+  if = { limit = { exists = var:segrellion_white_guard_first_lord } var:segrellion_white_guard_first_lord = { save_scope_as = wg_book_first_lord } }
+  if = { limit = { has_variable = segrellion_white_guard_member_years } save_scope_value_as = { name = wg_book_member_years value = var:segrellion_white_guard_member_years } }
+  if = { limit = { has_variable = segrellion_white_guard_personal_victories } save_scope_value_as = { name = wg_book_member_victories value = var:segrellion_white_guard_personal_victories } }
+  if = { limit = { has_variable = segrellion_white_guard_commissions } save_scope_value_as = { name = wg_book_member_commissions value = var:segrellion_white_guard_commissions } }
+ }
+ remove_variable = wg_book_scan
+ remove_variable = wg_book_total
+}
+# Select an available sworn officer who is allowed to undertake the actual native scheme.
+# Called in the ruler's scope; TYPE is a CK3 scheme key, target is saved by the audience.
+segrellion_white_guard_pick_agent_effect = {
+ clear_saved_scope = wg_order_agent
+ global_var:segrellion_white_guard_horn ?= {
+  if = { limit = { is_alive = yes is_imprisoned = no is_incapable = no has_trait = segrellion_whiteknight can_start_scheme = { type = $TYPE$ target = scope:wg_mission_target } } save_scope_as = wg_order_agent }
+ }
+ if = {
+  limit = { NOT = { exists = scope:wg_order_agent } }
+  random_courtier = {
+   limit = { is_alive = yes is_adult = yes is_imprisoned = no is_incapable = no has_trait = segrellion_whiteknight can_start_scheme = { type = $TYPE$ target = scope:wg_mission_target } }
+   save_scope_as = wg_order_agent
+  }
+ }
+}
+segrellion_white_guard_record_commission_effect = {
+ add_character_flag = { flag = segrellion_white_guard_commission_cooldown months = 6 }
+ scope:wg_order_agent ?= {
+  if = { limit = { NOT = { has_variable = segrellion_white_guard_commissions } } set_variable = { name = segrellion_white_guard_commissions value = 0 } }
+  change_variable = { name = segrellion_white_guard_commissions add = 1 }
+ }
+}
+segrellion_white_guard_launch_scheme_effect = {
+ clear_saved_scope = wg_order_scheme
+ segrellion_white_guard_pick_agent_effect = { TYPE = $TYPE$ }
+ if = {
+  limit = { exists = scope:wg_order_agent }
+  scope:wg_order_agent = { start_scheme = { type = $TYPE$ target_character = scope:wg_mission_target save_scope_as = wg_order_scheme } }
+ }
+ if = {
+  limit = { exists = scope:wg_order_scheme }
+  add_gold = -$COST$
+  segrellion_white_guard_record_commission_effect = yes
+  trigger_event = segrellion_white_guard_story.0102
+ }
+ else = { trigger_event = segrellion_white_guard_story.0103 }
+}

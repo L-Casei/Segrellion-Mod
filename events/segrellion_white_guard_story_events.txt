@@ -1,0 +1,254 @@
+namespace = segrellion_white_guard_story
+
+segrellion_white_guard_story.0001 = {
+ type = character_event
+ theme = learning
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0001.t
+ desc = segrellion_white_guard_story.0001.desc
+ left_portrait = root
+ immediate = {
+  segrellion_white_guard_initialize_effect = yes
+  save_scope_value_as = { name = wg_book_appointed value = global_var:segrellion_white_guard_appointed }
+  save_scope_value_as = { name = wg_book_fallen value = global_var:segrellion_white_guard_fallen }
+  save_scope_value_as = { name = wg_book_victories value = global_var:segrellion_white_guard_victories }
+  save_scope_value_as = { name = wg_book_years value = global_var:segrellion_white_guard_years }
+  set_variable = { name = wg_book_page value = 0 }
+  segrellion_white_guard_prepare_book_effect = yes
+ }
+ option = { name = segrellion_white_guard_story.open trigger = { scope:wg_book_total > 0 } trigger_event = segrellion_white_guard_story.0002 ai_chance = { base = 0 } }
+ option = { name = segrellion_white_guard_story.close remove_variable = wg_book_page ai_chance = { base = 100 } }
+}
+segrellion_white_guard_story.0002 = {
+ type = character_event
+ theme = learning
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0002.t
+ desc = {
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:wg_book_member } desc = segrellion_white_guard_story.0002.desc }
+   desc = segrellion_white_guard_story.0002.empty
+  }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { has_character_flag = segrellion_white_guard_ever_horn } } desc = segrellion_white_guard_story.book_horn }
+  triggered_desc = { trigger = { exists = scope:wg_book_first_lord } desc = segrellion_white_guard_story.book_first_lord }
+  first_valid = {
+   triggered_desc = { trigger = { scope:wg_book_member ?= { has_trait = segrellion_broken_white_oath } } desc = segrellion_white_guard_story.book_broken }
+   triggered_desc = { trigger = { scope:wg_book_member ?= { has_character_flag = segrellion_white_guard_died_in_service } } desc = segrellion_white_guard_story.book_fallen }
+   triggered_desc = { trigger = { scope:wg_book_member ?= { is_alive = no } } desc = segrellion_white_guard_story.book_dead }
+   triggered_desc = { trigger = { scope:wg_book_member ?= { has_trait = segrellion_whiteknight } } desc = segrellion_white_guard_story.book_active }
+   triggered_desc = { trigger = { exists = scope:wg_book_member } desc = segrellion_white_guard_story.book_released }
+  }
+ }
+ immediate = {
+  if = { limit = { NOT = { has_variable = wg_book_page } } set_variable = { name = wg_book_page value = 0 } }
+  segrellion_white_guard_prepare_book_effect = yes
+ }
+ left_portrait = { character = scope:wg_book_member }
+ option = { name = segrellion_white_guard_story.next trigger = { scope:wg_book_page_display < scope:wg_book_total } hidden_effect = { change_variable = { name = wg_book_page add = 1 } trigger_event = segrellion_white_guard_story.0002 } ai_chance = { base = 0 } }
+ option = { name = segrellion_white_guard_story.previous trigger = { var:wg_book_page > 0 } hidden_effect = { change_variable = { name = wg_book_page subtract = 1 } trigger_event = segrellion_white_guard_story.0002 } ai_chance = { base = 0 } }
+ option = { name = segrellion_white_guard_story.index hidden_effect = { trigger_event = segrellion_white_guard_story.0001 } ai_chance = { base = 0 } }
+ option = { name = segrellion_white_guard_story.close hidden_effect = { remove_variable = wg_book_page } ai_chance = { base = 100 } }
+}
+segrellion_white_guard_story.0100 = {
+ type = character_event
+ theme = crown
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = council_chamber }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0100.t
+ desc = segrellion_white_guard_story.0100.desc
+ trigger = { segrellion_white_guard_horn_available_trigger = yes }
+ left_portrait = root
+ right_portrait = { character = global_var:segrellion_white_guard_horn }
+ immediate = {
+  clear_saved_scope = wg_audience_kin
+  clear_saved_scope = wg_audience_target
+  random_close_family_member = { limit = { is_alive = yes is_courtier_of = root NOT = { has_character_modifier = segrellion_white_guard_personal_protection } } save_scope_as = wg_audience_kin }
+  random_vassal = { limit = { is_adult = yes is_alive = yes is_imprisoned = no NOT = { house = house:house_Segrellion } NOT = { is_close_family_of = root } NOT = { is_spouse_of = root } } weight = { base = 10 modifier = { add = 30 has_relation_rival = root } } save_scope_as = wg_audience_target }
+ }
+ option = {
+  name = segrellion_white_guard_story.audience_family
+  trigger = { exists = scope:wg_audience_kin NOT = { has_character_flag = segrellion_white_guard_commission_cooldown } }
+  hidden_effect = { scope:wg_audience_kin = { save_scope_as = wg_mission_target } trigger_event = segrellion_white_guard_story.0101 }
+ }
+ option = {
+  name = segrellion_white_guard_story.audience_target
+  trigger = { exists = scope:wg_audience_target NOT = { has_character_flag = segrellion_white_guard_commission_cooldown } }
+  hidden_effect = { scope:wg_audience_target = { save_scope_as = wg_mission_target } trigger_event = segrellion_white_guard_story.0101 }
+ }
+ option = { name = segrellion_white_guard_story.audience_assemble trigger = { segrellion_white_guard_full_trigger = yes } add_prestige = 50 add_stress = -10 hidden_effect = { trigger_event = segrellion_white_guard.0010 } }
+ option = { name = segrellion_white_guard_story.audience_other custom_tooltip = segrellion_white_guard_story.target_instruction }
+ option = { name = segrellion_white_guard_story.close }
+}
+segrellion_white_guard_story.0101 = {
+ type = character_event
+ theme = intrigue
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0101.t
+ desc = segrellion_white_guard_story.0101.desc
+ trigger = { segrellion_white_guard_commission_available_trigger = yes }
+ left_portrait = { character = global_var:segrellion_white_guard_horn }
+ right_portrait = { character = scope:wg_mission_target }
+ option = {
+  name = segrellion_white_guard_story.order_murder
+  show_as_unavailable = { always = yes }
+  trigger = {
+   segrellion_white_guard_hostile_target_trigger = yes
+   gold >= 50
+   any_courtier = { has_trait = segrellion_whiteknight is_alive = yes is_imprisoned = no is_incapable = no can_start_scheme = { type = murder target = scope:wg_mission_target } }
+  }
+  custom_tooltip = segrellion_white_guard_story.order_murder_tt
+  hidden_effect = { segrellion_white_guard_launch_scheme_effect = { TYPE = murder COST = 50 } }
+  ai_chance = { base = 0 }
+ }
+ option = {
+  name = segrellion_white_guard_story.order_abduct
+  show_as_unavailable = { always = yes }
+  trigger = {
+   segrellion_white_guard_hostile_target_trigger = yes
+   gold >= 75
+   any_courtier = { has_trait = segrellion_whiteknight is_alive = yes is_imprisoned = no is_incapable = no can_start_scheme = { type = abduct target = scope:wg_mission_target } }
+  }
+  custom_tooltip = segrellion_white_guard_story.order_abduct_tt
+  hidden_effect = { segrellion_white_guard_launch_scheme_effect = { TYPE = abduct COST = 75 } }
+  ai_chance = { base = 0 }
+ }
+ option = {
+  name = segrellion_white_guard_story.order_seduce
+  show_as_unavailable = { always = yes }
+  trigger = {
+   segrellion_white_guard_hostile_target_trigger = yes
+   gold >= 25
+   any_courtier = { has_trait = segrellion_whiteknight is_alive = yes is_imprisoned = no is_incapable = no can_start_scheme = { type = seduce target = scope:wg_mission_target } }
+  }
+  custom_tooltip = segrellion_white_guard_story.order_seduce_tt
+  hidden_effect = { segrellion_white_guard_launch_scheme_effect = { TYPE = seduce COST = 25 } }
+  ai_chance = { base = 0 }
+ }
+ option = {
+  name = segrellion_white_guard_story.order_protect
+  show_as_unavailable = { always = yes }
+  trigger = { segrellion_white_guard_protection_target_trigger = yes gold >= 25 }
+  add_gold = -25
+  scope:wg_mission_target = { add_character_modifier = { modifier = segrellion_white_guard_personal_protection years = 2 } }
+  hidden_effect = { global_var:segrellion_white_guard_horn = { save_scope_as = wg_order_agent } segrellion_white_guard_record_commission_effect = yes trigger_event = segrellion_white_guard_story.0104 }
+  ai_chance = { base = 0 }
+ }
+ option = { name = segrellion_white_guard_story.close ai_chance = { base = 100 } }
+}
+segrellion_white_guard_story.0102 = {
+ type = character_event
+ theme = intrigue
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = corridor_night }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0102.t
+ desc = segrellion_white_guard_story.0102.desc
+ left_portrait = { character = scope:wg_order_agent }
+ right_portrait = { character = scope:wg_mission_target }
+ option = { name = segrellion_white_guard_story.order_ack }
+}
+segrellion_white_guard_story.0103 = {
+ type = character_event
+ theme = intrigue
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0103.t
+ desc = segrellion_white_guard_story.0103.desc
+ left_portrait = root
+ option = { name = segrellion_white_guard_story.close }
+}
+segrellion_white_guard_story.0104 = {
+ type = character_event
+ theme = family
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = courtyard }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0104.t
+ desc = segrellion_white_guard_story.0104.desc
+ left_portrait = { character = scope:wg_order_agent }
+ right_portrait = { character = scope:wg_mission_target }
+ option = { name = segrellion_white_guard_story.order_ack }
+}
+
+segrellion_white_guard_story.0200 = {
+ type = character_event
+ theme = friendly
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = armory }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0200.t
+ desc = segrellion_white_guard_story.0200.desc
+ trigger = { segrellion_white_guard_horn_available_trigger = yes }
+ left_portrait = root
+ right_portrait = { character = global_var:segrellion_white_guard_horn }
+ option = { name = segrellion_white_guard_story.0200.a trigger = { gold >= 40 } add_gold = -40 add_prestige = 50 global_var:segrellion_white_guard_horn ?= { add_character_modifier = { modifier = segrellion_white_guard_brotherhood years = 3 } } ai_chance = { base = 50 } }
+ option = { name = segrellion_white_guard_story.0200.b add_prestige = 25 global_var:segrellion_white_guard_horn ?= { add_prestige = 40 } ai_chance = { base = 50 } }
+}
+
+segrellion_white_guard_story.0201 = {
+ type = character_event
+ theme = dynasty
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = throne_room }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0201.t
+ desc = segrellion_white_guard_story.0201.desc
+ trigger = { segrellion_white_guard_horn_available_trigger = yes }
+ left_portrait = root
+ right_portrait = { character = global_var:segrellion_white_guard_horn }
+ option = { name = segrellion_white_guard_story.0201.a trigger = { always = yes } add_prestige = 60 dynasty = { add_dynasty_prestige = 10 } ai_chance = { base = 50 } }
+ option = { name = segrellion_white_guard_story.0201.b trigger = { gold >= 15 } add_gold = -15 add_prestige = 30 add_stress = -10 ai_chance = { base = 50 } }
+}
+
+segrellion_white_guard_story.0202 = {
+ type = character_event
+ theme = martial
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = courtyard }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0202.t
+ desc = segrellion_white_guard_story.0202.desc
+ trigger = { segrellion_white_guard_horn_available_trigger = yes }
+ left_portrait = root
+ right_portrait = { character = global_var:segrellion_white_guard_horn }
+ option = { name = segrellion_white_guard_story.0202.a trigger = { is_adult = yes is_incapable = no } add_martial_lifestyle_xp = 100 add_stress = -10 add_character_modifier = { modifier = segrellion_white_guard_training years = 1 } ai_chance = { base = 50 } }
+ option = { name = segrellion_white_guard_story.0202.b add_prestige = 35 ai_chance = { base = 50 } }
+}
+
+segrellion_white_guard_story.0203 = {
+ type = character_event
+ theme = intrigue
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = corridor_night }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0203.t
+ desc = segrellion_white_guard_story.0203.desc
+ trigger = { segrellion_white_guard_horn_available_trigger = yes }
+ left_portrait = root
+ right_portrait = { character = global_var:segrellion_white_guard_horn }
+ option = { name = segrellion_white_guard_story.0203.a trigger = { gold >= 25 } add_gold = -25 add_character_modifier = { modifier = segrellion_white_guard_vigilant_watch years = 2 } ai_chance = { base = 50 } }
+ option = { name = segrellion_white_guard_story.0203.b add_prestige = 25 add_stress = -5 ai_chance = { base = 50 } }
+}
+
+segrellion_white_guard_story.0204 = {
+ type = character_event
+ theme = dynasty
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0204.t
+ desc = segrellion_white_guard_story.0204.desc
+ trigger = { segrellion_white_guard_horn_available_trigger = yes }
+ left_portrait = root
+ right_portrait = { character = global_var:segrellion_white_guard_horn }
+ option = { name = segrellion_white_guard_story.0204.a trigger = { always = yes } add_prestige = 75 dynasty = { add_dynasty_prestige = 15 } global_var:segrellion_white_guard_horn ?= { add_character_modifier = { modifier = segrellion_white_guard_duty years = 3 } } ai_chance = { base = 50 } }
+ option = { name = segrellion_white_guard_story.0204.b add_piety = 40 add_stress = -5 ai_chance = { base = 50 } }
+}

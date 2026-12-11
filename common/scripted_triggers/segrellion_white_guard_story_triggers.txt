@@ -1,0 +1,36 @@
+# Character scope: the ruler who commands the sworn order.
+segrellion_white_guard_horn_available_trigger = {
+ segrellion_white_guard_institution_trigger = yes
+ employs_court_position = segrellion_white_guard_horn_court_position
+ global_var:segrellion_white_guard_horn ?= {
+  is_alive = yes
+  is_imprisoned = no
+  is_incapable = no
+  has_trait = segrellion_whiteknight
+  has_court_position = segrellion_white_guard_horn_court_position
+ }
+}
+# Character scope: the ruler. Target scope supplied by audience/interaction.
+segrellion_white_guard_commission_available_trigger = {
+ segrellion_white_guard_horn_available_trigger = yes
+ NOT = { has_character_flag = segrellion_white_guard_commission_cooldown }
+ scope:wg_mission_target ?= { is_alive = yes this != root NOT = { has_trait = segrellion_whiteknight } }
+}
+segrellion_white_guard_hostile_target_trigger = {
+ segrellion_white_guard_commission_available_trigger = yes
+ scope:wg_mission_target = {
+  is_adult = yes
+  is_imprisoned = no
+  NOT = { is_close_family_of = root }
+  NOT = { is_spouse_of = root }
+  NOT = { house = house:house_Segrellion }
+ }
+}
+segrellion_white_guard_protection_target_trigger = {
+ segrellion_white_guard_commission_available_trigger = yes
+ scope:wg_mission_target = {
+  is_courtier_of = root
+  OR = { is_close_family_of = root is_spouse_of = root }
+  NOT = { has_character_modifier = segrellion_white_guard_personal_protection }
+ }
+}
