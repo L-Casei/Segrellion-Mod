@@ -48,36 +48,30 @@ segrellion_aeryn_apply_historical_dissent_effect = {
 	}
 }
 
-# Replace only the illness stage, never the three personal legacy modifiers.
+# Migrate old saves and progress the native illness track without stacking
+# the previous modifiers or rewriting inherited physique/DNA.
 segrellion_aeryn_update_illness_effect = {
 	if = {
-		limit = { this = character:Segrellion_12 is_alive = yes has_character_flag = segrellion_aeryn_legacy_completed current_date >= 8157.1.1 }
+		limit = { this = character:Segrellion_12 is_alive = yes current_date >= 8157.1.1 }
+		if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_early_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_early_modifier }
+		if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier }
+		if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier }
+		if = { limit = { NOT = { has_trait = segrellion_aeryn_illness } } add_trait = segrellion_aeryn_illness }
 		if = {
-			limit = { current_date >= 8164.1.1 }
-			if = {
-				limit = { NOT = { has_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier } }
-				if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_early_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_early_modifier }
-				if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier }
-				add_character_modifier = { modifier = segrellion_aeryn_lingering_illness_advanced_modifier }
-			}
+			limit = { current_date >= 8160.1.1 NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 25 } } }
+			add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 25 }
 		}
-		else_if = {
-			limit = { current_date >= 8160.1.1 }
-			if = {
-				limit = { NOT = { has_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier } }
-				if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_early_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_early_modifier }
-				if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier }
-				add_character_modifier = { modifier = segrellion_aeryn_lingering_illness_progressing_modifier }
-			}
+		if = {
+			limit = { current_date >= 8164.1.1 NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 50 } } }
+			add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 25 }
 		}
-		else_if = {
-			limit = { current_date >= 8157.1.1 }
-			if = {
-				limit = { NOT = { has_character_modifier = segrellion_aeryn_lingering_illness_early_modifier } }
-				if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier }
-				if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier }
-				add_character_modifier = { modifier = segrellion_aeryn_lingering_illness_early_modifier }
-			}
+		if = {
+			limit = { current_date >= 8166.1.1 NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 75 } } }
+			add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 25 }
+		}
+		if = {
+			limit = { current_date >= 8167.1.1 NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 100 } } }
+			add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 25 }
 		}
 	}
 }
