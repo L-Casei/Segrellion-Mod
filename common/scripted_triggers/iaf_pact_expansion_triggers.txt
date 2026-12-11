@@ -46,3 +46,31 @@ iaf_pact_can_convene_trigger = {
  NOT = { exists = current_travel_plan }
  gold >= 75
 }
+
+# Mediation is initiated from the pact menu, not a random character interaction.
+iaf_pact_mediation_menu_available_trigger = {
+ iaf_pact_available_member_trigger = yes
+ segrellion_pact_leader_trigger = yes
+ NOT = { has_character_flag = iaf_pact_mediation_pending }
+ global_var:segrellion_pact_founder ?= { NOT = { has_character_flag = iaf_pact_mediation_cooldown } }
+}
+# Current scope is the second party. The first party and mediator are saved.
+iaf_pact_dispute_candidate_trigger = {
+ iaf_pact_available_member_trigger = yes
+ exists = scope:iaf_pact_scan_first
+ exists = scope:iaf_pact_mediator
+ this != scope:iaf_pact_scan_first
+ this != scope:iaf_pact_mediator
+ NOT = { is_at_war_with = scope:iaf_pact_scan_first }
+ save_temporary_scope_as = iaf_pact_scan_second
+ OR = {
+  opinion = { target = scope:iaf_pact_scan_first value <= -20 }
+  has_relation_rival = scope:iaf_pact_scan_first
+  scope:iaf_pact_scan_first = {
+   OR = {
+    opinion = { target = scope:iaf_pact_scan_second value <= -20 }
+    has_relation_rival = scope:iaf_pact_scan_second
+   }
+  }
+ }
+}

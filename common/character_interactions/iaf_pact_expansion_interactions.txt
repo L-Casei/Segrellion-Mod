@@ -7,13 +7,16 @@ iaf_pact_give_aid_interaction = {
  auto_accept = yes
  is_shown = { scope:actor = { segrellion_pact_member_trigger = yes } scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor } }
  is_valid_showing_failures_only = {
-  scope:actor = { iaf_pact_available_member_trigger = yes  gold >= 50 }
-  scope:recipient = { iaf_pact_available_member_trigger = yes  }
+  scope:actor = { custom_description = { text = iaf_pact_interaction_can_act_tt iaf_pact_available_member_trigger = yes } custom_description = { text = iaf_pact_interaction_min_gold_tt gold >= 50 } }
+  scope:recipient = { custom_description = { text = iaf_pact_interaction_recipient_available_tt iaf_pact_available_member_trigger = yes } }
  }
  on_accept = {
-  scope:actor = { save_scope_as = iaf_pact_donor }
-  scope:recipient = { save_scope_as = iaf_pact_beneficiary }
-  scope:actor = { trigger_event = iaf_four_banners_expansion.0010 }
+  scope:actor = { custom_tooltip = iaf_pact_give_aid_interaction_tt }
+  hidden_effect = {
+   scope:actor = { save_scope_as = iaf_pact_donor }
+   scope:recipient = { save_scope_as = iaf_pact_beneficiary }
+   scope:actor = { trigger_event = iaf_four_banners_expansion.0010 }
+  }
  }
  ai_potential = { always = no }
  ai_accept = { base = 100 }
@@ -27,13 +30,16 @@ iaf_pact_request_aid_interaction = {
  auto_accept = yes
  is_shown = { scope:actor = { segrellion_pact_member_trigger = yes } scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor } }
  is_valid_showing_failures_only = {
-  scope:actor = { iaf_pact_available_member_trigger = yes  NOT = { has_character_flag = iaf_pact_direct_request_cooldown } }
-  scope:recipient = { iaf_pact_available_member_trigger = yes gold >= 50 }
+  scope:actor = { custom_description = { text = iaf_pact_interaction_can_act_tt iaf_pact_available_member_trigger = yes } custom_description = { text = iaf_pact_interaction_request_ready_tt NOR = { has_character_flag = iaf_pact_direct_request_cooldown has_character_flag = iaf_pact_direct_request_pending } } }
+  scope:recipient = { custom_description = { text = iaf_pact_interaction_recipient_available_tt iaf_pact_available_member_trigger = yes } custom_description = { text = iaf_pact_interaction_donor_gold_tt gold >= 50 } }
  }
  on_accept = {
-  scope:actor = { save_scope_as = iaf_pact_beneficiary }
-  scope:recipient = { save_scope_as = iaf_pact_donor }
-  scope:actor = { trigger_event = iaf_four_banners_expansion.0011 }
+  scope:actor = { custom_tooltip = iaf_pact_request_aid_interaction_tt }
+  hidden_effect = {
+   scope:actor = { save_scope_as = iaf_pact_beneficiary }
+   scope:recipient = { save_scope_as = iaf_pact_donor }
+   scope:actor = { trigger_event = iaf_four_banners_expansion.0011 }
+  }
  }
  ai_potential = { iaf_pact_available_member_trigger = yes gold < 50 NOT = { has_character_flag = iaf_pact_direct_request_cooldown } }
  ai_targets = { ai_recipients = scripted_relations max = 8 }
@@ -50,33 +56,16 @@ iaf_pact_grant_fund_interaction = {
  auto_accept = yes
  is_shown = { scope:actor = { segrellion_pact_leader_trigger = yes } scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor } }
  is_valid_showing_failures_only = {
-  scope:actor = { iaf_pact_available_member_trigger = yes segrellion_pact_leader_trigger = yes has_global_variable = iaf_pact_treasury_gold global_var:iaf_pact_treasury_gold >= 50 }
-  scope:recipient = { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } }
+  scope:actor = { custom_description = { text = iaf_pact_interaction_can_act_tt iaf_pact_available_member_trigger = yes segrellion_pact_leader_trigger = yes } custom_description = { text = iaf_pact_fund_available_tt has_global_variable = iaf_pact_treasury_gold global_var:iaf_pact_treasury_gold >= 50 } }
+  scope:recipient = { custom_description = { text = iaf_pact_interaction_recipient_available_tt iaf_pact_available_member_trigger = yes } custom_description = { text = iaf_pact_interaction_grant_ready_tt NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } }
  }
  on_accept = {
-  scope:actor = { save_scope_as = iaf_pact_fund_approver }
-  scope:recipient = { save_scope_as = iaf_pact_fund_applicant }
-  scope:actor = { trigger_event = iaf_four_banners_expansion.0024 }
- }
- ai_potential = { always = no }
- ai_accept = { base = 100 }
-}
-iaf_pact_mediate_interaction = {
- category = interaction_category_diplomacy
- common_interaction = yes
- interface_priority = 79
- icon = alliance
- desc = iaf_pact_mediate_interaction_desc
- auto_accept = yes
- is_shown = { scope:actor = { segrellion_pact_leader_trigger = yes } scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor } }
- is_valid_showing_failures_only = {
-  scope:actor = { iaf_pact_available_member_trigger = yes segrellion_pact_leader_trigger = yes global_var:segrellion_pact_founder ?= { NOT = { has_character_flag = iaf_pact_mediation_cooldown } } }
-  scope:recipient = { iaf_pact_available_member_trigger = yes  }
- }
- on_accept = {
-  scope:actor = { save_scope_as = iaf_pact_mediator }
-  scope:recipient = { save_scope_as = iaf_pact_disputant_a }
-  scope:actor = { trigger_event = iaf_four_banners_expansion.0030 }
+  scope:actor = { custom_tooltip = iaf_pact_grant_fund_interaction_tt }
+  hidden_effect = {
+   scope:actor = { save_scope_as = iaf_pact_fund_approver }
+   scope:recipient = { save_scope_as = iaf_pact_fund_applicant }
+   scope:actor = { trigger_event = iaf_four_banners_expansion.0024 }
+  }
  }
  ai_potential = { always = no }
  ai_accept = { base = 100 }

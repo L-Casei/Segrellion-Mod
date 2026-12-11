@@ -21,7 +21,7 @@ iaf_pact_prepare_mediation_effect = {
 }
 iaf_pact_begin_mediation_effect = {
  if = {
-  limit = { iaf_pact_mediation_pair_trigger = yes global_var:segrellion_pact_founder ?= { NOT = { has_character_flag = iaf_pact_mediation_cooldown } } }
+  limit = { iaf_pact_mediation_pair_trigger = yes iaf_pact_mediation_menu_available_trigger = yes this = scope:iaf_pact_mediator }
   global_var:segrellion_pact_founder = { add_character_flag = { flag = iaf_pact_mediation_cooldown years = 1 } }
   add_character_flag = { flag = iaf_pact_mediation_pending days = 60 }
   set_variable = { name = iaf_pact_mediation_stage value = 1 }
@@ -57,4 +57,87 @@ iaf_pact_finish_mediation_effect = {
    iaf_pact_record_effect = { TYPE = 8 ACTOR = scope:iaf_pact_disputant_a TARGET = scope:iaf_pact_disputant_b AMOUNT = 0 DETAIL = 0 RESULT = 0 EXTRA = 0 }
   }
  }
+}
+
+# Each unordered pair is listed once; paginate in six-pair batches.
+# The list of prior first parties is temporary to this scan, not save data.
+iaf_pact_open_dispute_menu_effect = {
+ save_scope_as = iaf_pact_mediator
+ set_variable = { name = iaf_pact_dispute_page_offset value = 0 }
+ trigger_event = iaf_four_banners_expansion.0051
+}
+iaf_pact_prepare_dispute_page_effect = {
+ save_scope_as = iaf_pact_mediator
+ clear_saved_scope = iaf_pact_dispute_1_a
+ clear_saved_scope = iaf_pact_dispute_1_b
+ clear_saved_scope = iaf_pact_dispute_2_a
+ clear_saved_scope = iaf_pact_dispute_2_b
+ clear_saved_scope = iaf_pact_dispute_3_a
+ clear_saved_scope = iaf_pact_dispute_3_b
+ clear_saved_scope = iaf_pact_dispute_4_a
+ clear_saved_scope = iaf_pact_dispute_4_b
+ clear_saved_scope = iaf_pact_dispute_5_a
+ clear_saved_scope = iaf_pact_dispute_5_b
+ clear_saved_scope = iaf_pact_dispute_6_a
+ clear_saved_scope = iaf_pact_dispute_6_b
+ set_variable = { name = iaf_pact_dispute_scan_count value = 0 }
+ every_ruler = {
+  limit = { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_mediator }
+  save_scope_as = iaf_pact_scan_first
+  every_ruler = {
+   limit = {
+    iaf_pact_dispute_candidate_trigger = yes
+    NOT = { is_in_list = iaf_pact_dispute_seen_first }
+   }
+   scope:iaf_pact_mediator = { change_variable = { name = iaf_pact_dispute_scan_count add = 1 } }
+   if = {
+    limit = { scope:iaf_pact_mediator = { var:iaf_pact_dispute_scan_count > var:iaf_pact_dispute_page_offset } }
+    if = {
+     limit = { NOT = { exists = scope:iaf_pact_dispute_1_a } }
+     scope:iaf_pact_scan_first = { save_scope_as = iaf_pact_dispute_1_a }
+     save_scope_as = iaf_pact_dispute_1_b
+    }
+    else_if = {
+     limit = { NOT = { exists = scope:iaf_pact_dispute_2_a } }
+     scope:iaf_pact_scan_first = { save_scope_as = iaf_pact_dispute_2_a }
+     save_scope_as = iaf_pact_dispute_2_b
+    }
+    else_if = {
+     limit = { NOT = { exists = scope:iaf_pact_dispute_3_a } }
+     scope:iaf_pact_scan_first = { save_scope_as = iaf_pact_dispute_3_a }
+     save_scope_as = iaf_pact_dispute_3_b
+    }
+    else_if = {
+     limit = { NOT = { exists = scope:iaf_pact_dispute_4_a } }
+     scope:iaf_pact_scan_first = { save_scope_as = iaf_pact_dispute_4_a }
+     save_scope_as = iaf_pact_dispute_4_b
+    }
+    else_if = {
+     limit = { NOT = { exists = scope:iaf_pact_dispute_5_a } }
+     scope:iaf_pact_scan_first = { save_scope_as = iaf_pact_dispute_5_a }
+     save_scope_as = iaf_pact_dispute_5_b
+    }
+    else_if = {
+     limit = { NOT = { exists = scope:iaf_pact_dispute_6_a } }
+     scope:iaf_pact_scan_first = { save_scope_as = iaf_pact_dispute_6_a }
+     save_scope_as = iaf_pact_dispute_6_b
+    }
+   }
+  }
+  add_to_temporary_list = iaf_pact_dispute_seen_first
+ }
+ save_scope_value_as = { name = iaf_pact_dispute_count value = var:iaf_pact_dispute_scan_count }
+ save_scope_value_as = { name = iaf_pact_dispute_page_end value = { value = var:iaf_pact_dispute_page_offset add = 6 } }
+ remove_variable = iaf_pact_dispute_scan_count
+}
+iaf_pact_select_dispute_effect = {
+ clear_saved_scope = iaf_pact_disputant_a
+ clear_saved_scope = iaf_pact_disputant_b
+ scope:iaf_pact_dispute_$SLOT$_a ?= { save_scope_as = iaf_pact_disputant_a }
+ scope:iaf_pact_dispute_$SLOT$_b ?= { save_scope_as = iaf_pact_disputant_b }
+ if = {
+  limit = { iaf_pact_mediation_pair_trigger = yes }
+  trigger_event = iaf_four_banners_expansion.0052
+ }
+ else = { trigger_event = iaf_four_banners_expansion.0051 }
 }
