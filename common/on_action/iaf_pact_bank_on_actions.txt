@@ -1,7 +1,19 @@
 monthly_playable_pulse = { on_actions = { iaf_pact_bank_borrower_pulse } }
 iaf_pact_bank_borrower_pulse = {
- trigger = { has_variable = iaf_pact_bank_debt }
- effect = { iaf_pact_bank_debt_pulse_effect = yes }
+ trigger = { OR = { has_variable = iaf_pact_bank_debt has_variable = iaf_pact_bank_offer_amount } }
+ effect = {
+  iaf_pact_bank_debt_pulse_effect = yes
+  if = {
+   limit = {
+    has_variable = iaf_pact_bank_offer_amount
+    OR = {
+     NOT = { has_character_flag = iaf_pact_bank_offer_pending }
+     NOT = { iaf_pact_bank_active_trigger = yes }
+    }
+   }
+   iaf_pact_bank_clear_offer_effect = yes
+  }
+ }
 }
 on_death = { on_actions = { iaf_pact_bank_borrower_death } }
 iaf_pact_bank_borrower_death = {

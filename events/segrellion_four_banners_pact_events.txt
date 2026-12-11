@@ -10,6 +10,7 @@ segrellion_four_banners.0001 = {
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
 
  trigger = {
+  iaf_pact_invitation_reply_pending_trigger = yes
   segrellion_pact_candidate_trigger = yes
   scope:segrellion_pact_proposer ?= {
    is_alive = yes
@@ -23,15 +24,25 @@ segrellion_four_banners.0001 = {
  }
  option = {
   name = segrellion_four_banners.0001.a
-  trigger = { iaf_pact_open_seat_trigger = yes NOT = { is_at_war_with = scope:segrellion_pact_proposer } }
+  trigger = { iaf_pact_invitation_reply_valid_trigger = yes }
   segrellion_pact_accept_invitation_effect = yes
   ai_chance = { base = scope:segrellion_pact_invite_probability }
  }
  option = {
   name = segrellion_four_banners.0001.b
+  trigger = { iaf_pact_invitation_reply_valid_trigger = yes }
   segrellion_pact_decline_invitation_effect = yes
   ai_chance = { base = scope:segrellion_pact_invite_rejection }
  }
+ option = {
+  name = iaf_pact_polish.invite_lapsed
+  trigger = { NOT = { iaf_pact_invitation_reply_valid_trigger = yes } }
+  hidden_effect = {
+   if = { limit = { iaf_pact_invitation_reply_pending_trigger = yes } remove_character_flag = segrellion_pact_invitation_pending }
+  }
+  ai_chance = { base = 100 }
+ }
+
 }
 segrellion_four_banners.0002 = {
 	type = letter_event
@@ -281,6 +292,7 @@ segrellion_four_banners.0022 = {
    triggered_desc = { trigger = { has_variable = segrellion_pact_result_yes has_variable = segrellion_pact_result_total } desc = segrellion_four_banners.result_counts }
    desc = segrellion_four_banners.0022.fallback
   }
+  triggered_desc = { trigger = { exists = scope:iaf_pact_result_no_display exists = scope:iaf_pact_result_abstain_display exists = scope:iaf_pact_result_unanswered_display } desc = iaf_pact_polish.result_counts_detail }
   triggered_desc = { trigger = { has_variable_list = segrellion_pact_result_voters } desc = segrellion_four_banners.result_roll_call }
   triggered_desc = { trigger = { exists = scope:segrellion_pact_result_voter_1 scope:segrellion_pact_result_choice_1 = 0 } desc = segrellion_four_banners.result_row_1_0 }
   triggered_desc = { trigger = { exists = scope:segrellion_pact_result_voter_1 scope:segrellion_pact_result_choice_1 = 1 } desc = segrellion_four_banners.result_row_1_1 }
@@ -343,6 +355,10 @@ segrellion_four_banners.0022 = {
  option = {
   name = segrellion_four_banners.result_next
   trigger = {
+   OR = {
+    NOT = { has_variable = segrellion_pact_result_serial }
+    AND = { exists = scope:iaf_pact_result_page_serial var:segrellion_pact_result_serial = scope:iaf_pact_result_page_serial }
+   }
    any_in_list = {
     variable = segrellion_pact_result_voters
     save_temporary_scope_as = segrellion_pact_result_next_voter
@@ -351,7 +367,7 @@ segrellion_four_banners.0022 = {
   }
   hidden_effect = { trigger_event = segrellion_four_banners.0022 }
  }
- option = { name = segrellion_four_banners.ok hidden_effect = { clear_variable_list = segrellion_pact_result_seen } }
+ option = { name = segrellion_four_banners.ok hidden_effect = { if = { limit = { OR = { NOT = { has_variable = segrellion_pact_result_serial } AND = { exists = scope:iaf_pact_result_page_serial var:segrellion_pact_result_serial = scope:iaf_pact_result_page_serial } } } clear_variable_list = segrellion_pact_result_seen } } }
 }
 segrellion_four_banners.0023 = {
  type = character_event
@@ -361,6 +377,7 @@ segrellion_four_banners.0023 = {
    triggered_desc = { trigger = { has_variable = segrellion_pact_result_yes has_variable = segrellion_pact_result_total } desc = segrellion_four_banners.result_counts }
    desc = segrellion_four_banners.0023.fallback
   }
+  triggered_desc = { trigger = { exists = scope:iaf_pact_result_no_display exists = scope:iaf_pact_result_abstain_display exists = scope:iaf_pact_result_unanswered_display } desc = iaf_pact_polish.result_counts_detail }
   triggered_desc = { trigger = { has_variable_list = segrellion_pact_result_voters } desc = segrellion_four_banners.result_roll_call }
   triggered_desc = { trigger = { exists = scope:segrellion_pact_result_voter_1 scope:segrellion_pact_result_choice_1 = 0 } desc = segrellion_four_banners.result_row_1_0 }
   triggered_desc = { trigger = { exists = scope:segrellion_pact_result_voter_1 scope:segrellion_pact_result_choice_1 = 1 } desc = segrellion_four_banners.result_row_1_1 }
@@ -423,6 +440,10 @@ segrellion_four_banners.0023 = {
  option = {
   name = segrellion_four_banners.result_next
   trigger = {
+   OR = {
+    NOT = { has_variable = segrellion_pact_result_serial }
+    AND = { exists = scope:iaf_pact_result_page_serial var:segrellion_pact_result_serial = scope:iaf_pact_result_page_serial }
+   }
    any_in_list = {
     variable = segrellion_pact_result_voters
     save_temporary_scope_as = segrellion_pact_result_next_voter
@@ -431,7 +452,7 @@ segrellion_four_banners.0023 = {
   }
   hidden_effect = { trigger_event = segrellion_four_banners.0023 }
  }
- option = { name = segrellion_four_banners.ok hidden_effect = { clear_variable_list = segrellion_pact_result_seen } }
+ option = { name = segrellion_four_banners.ok hidden_effect = { if = { limit = { OR = { NOT = { has_variable = segrellion_pact_result_serial } AND = { exists = scope:iaf_pact_result_page_serial var:segrellion_pact_result_serial = scope:iaf_pact_result_page_serial } } } clear_variable_list = segrellion_pact_result_seen } } }
 }
 # Select a single conflict. If there are multiple wars on one side,
 # choose the first eligible conflict of that type, and show its exact name.
