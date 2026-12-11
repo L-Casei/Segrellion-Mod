@@ -1,0 +1,110 @@
+# Resolve only registered surviving eggs. Never choose random inventory eggs.
+iaf_canon_assign_children_eggs_effect = {
+ if = {
+  limit = { current_date >= 8144.1.1 current_date < 8284.1.8 }
+  global_var:iaf_canon_darkfyre_egg ?= {
+   if = {
+    limit = { has_variable = dragon_egg has_variable = iaf_canon_darkfyre_egg }
+    set_variable = { name = iaf_canon_recipient_egg value = yes }
+    set_variable = { name = agot_artifact_cannot_gift value = yes }
+    if = {
+     limit = {
+      has_game_rule = iaf_canon_egg_hatching_alternate
+      NOT = { has_variable = iaf_reserved_named_dragon_egg }
+      NOT = { has_variable = iaf_canon_gift_completed }
+      NOT = { has_variable = dud_egg }
+     }
+     set_variable = { name = iaf_egg_waiting_canon_recipient value = yes }
+     set_variable = { name = dud_egg value = yes }
+    }
+   }
+  }
+  if = {
+   limit = { current_date >= 8144.10.21 global_var:iaf_canon_darkfyre_egg ?= { has_variable = dragon_egg has_variable = iaf_canon_darkfyre_egg } }
+   clear_saved_scope = iaf_child_egg_recipient
+   agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_child_egg_recipient }
+   if = {
+    limit = { scope:iaf_child_egg_recipient ?= { is_alive = yes iaf_canon_family_identity_trigger = { ID = Segrellion_18 } } }
+    global_var:iaf_canon_darkfyre_egg = { iaf_canon_deliver_registered_egg_effect = { RECIPIENT = scope:iaf_child_egg_recipient } }
+   }
+  }
+  global_var:iaf_canon_valor_egg ?= {
+   if = {
+    limit = { has_variable = dragon_egg has_variable = iaf_canon_valor_egg }
+    set_variable = { name = iaf_canon_recipient_egg value = yes }
+    set_variable = { name = agot_artifact_cannot_gift value = yes }
+    if = {
+     limit = {
+      has_game_rule = iaf_canon_egg_hatching_alternate
+      NOT = { has_variable = iaf_reserved_named_dragon_egg }
+      NOT = { has_variable = iaf_canon_gift_completed }
+      NOT = { has_variable = dud_egg }
+     }
+     set_variable = { name = iaf_egg_waiting_canon_recipient value = yes }
+     set_variable = { name = dud_egg value = yes }
+    }
+   }
+  }
+  if = {
+   limit = { current_date >= 8146.6.9 global_var:iaf_canon_valor_egg ?= { has_variable = dragon_egg has_variable = iaf_canon_valor_egg } }
+   clear_saved_scope = iaf_child_egg_recipient
+   agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_19 ID = Segrellion_19 SCOPE = iaf_child_egg_recipient }
+   if = {
+    limit = { scope:iaf_child_egg_recipient ?= { is_alive = yes iaf_canon_family_identity_trigger = { ID = Segrellion_19 } } }
+    global_var:iaf_canon_valor_egg = { iaf_canon_deliver_registered_egg_effect = { RECIPIENT = scope:iaf_child_egg_recipient } }
+   }
+  }
+  global_var:iaf_canon_sunflower_egg ?= {
+   if = {
+    limit = { has_variable = dragon_egg has_variable = iaf_canon_sunflower_egg }
+    set_variable = { name = iaf_canon_recipient_egg value = yes }
+    set_variable = { name = agot_artifact_cannot_gift value = yes }
+    if = {
+     limit = {
+      has_game_rule = iaf_canon_egg_hatching_alternate
+      NOT = { has_variable = iaf_reserved_named_dragon_egg }
+      NOT = { has_variable = iaf_canon_gift_completed }
+      NOT = { has_variable = dud_egg }
+     }
+     set_variable = { name = iaf_egg_waiting_canon_recipient value = yes }
+     set_variable = { name = dud_egg value = yes }
+    }
+   }
+  }
+  if = {
+   limit = { current_date >= 8148.4.22 global_var:iaf_canon_sunflower_egg ?= { has_variable = dragon_egg has_variable = iaf_canon_sunflower_egg } }
+   clear_saved_scope = iaf_child_egg_recipient
+   agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_20 ID = Segrellion_20 SCOPE = iaf_child_egg_recipient }
+   if = {
+    limit = { scope:iaf_child_egg_recipient ?= { is_alive = yes iaf_canon_family_identity_trigger = { ID = Segrellion_20 } } }
+    global_var:iaf_canon_sunflower_egg = { iaf_canon_deliver_registered_egg_effect = { RECIPIENT = scope:iaf_child_egg_recipient } }
+   }
+  }
+ }
+}
+iaf_canon_deliver_registered_egg_effect = {
+ if = {
+  limit = { NOT = { has_variable = iaf_black_moon_egg_transferred } $RECIPIENT$ ?= { is_alive = yes } }
+  if = {
+   limit = { NOT = { artifact_owner = $RECIPIENT$ } }
+   if = { limit = { has_variable = cradled_egg } remove_variable = cradled_egg }
+   if = { limit = { has_variable = cradled_egg_year } remove_variable = cradled_egg_year }
+   if = { limit = { has_variable = iaf_canon_gift_completed } remove_variable = iaf_canon_gift_completed }
+   set_owner = { target = $RECIPIENT$ generate_history = yes }
+  }
+  if = {
+   limit = { artifact_owner = $RECIPIENT$ has_variable = iaf_egg_waiting_canon_recipient has_game_rule = iaf_canon_egg_hatching_alternate }
+   remove_variable = iaf_egg_waiting_canon_recipient
+   remove_variable = dud_egg
+  }
+  if = {
+   limit = { artifact_owner = $RECIPIENT$ NOT = { has_variable = iaf_canon_gift_completed } }
+   set_variable = { name = iaf_canon_gift_completed value = yes }
+   if = {
+    limit = { has_game_rule = iaf_canon_egg_hatching_alternate NOT = { has_variable = iaf_reserved_named_dragon_egg } $RECIPIENT$ = { NOT = { has_variable = current_dragon } } }
+    set_variable = { name = cradled_egg value = yes }
+    set_variable = { name = cradled_egg_year value = current_year }
+   }
+  }
+ }
+}

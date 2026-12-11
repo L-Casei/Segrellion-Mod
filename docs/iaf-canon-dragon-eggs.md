@@ -9,3 +9,7 @@
 ## Taming rule
 
 The new independent Ice and Fire rule has three settings: preferred (98/2), exclusive (98/0), and free (normal AGOT formula for the affected dragons, no special AI weighting or runtime automatic rider assignments). Historical day-one pairings, dragon birth/egg rules, access/eligibility and other scheduled storyline events remain separate. AGOT's own rules for unrelated dragons are unchanged. Sheepstealer's static history already overrides the original death with 158.3.1 AC; no duplicate history definition is introduced.
+
+## Targeted ownership and character regression fixes
+- Maenor's three registered eggs are assigned only to Rhaegar (Darkfyre, black), Valerion (Valor, dark blue) and Aemma (Sunflower, whitegold), on their existing canonical dates. Generic newborn/gift selection excludes these eggs even in alternate hatching mode. Ownership is checked before marking completion or hatching Valor. Existing wrongly assigned surviving eggs are returned; no recreation of destroyed or hatched eggs. Ordinary eggs and later Black Moon transfer are unchanged.
+- Elaena's initial setup repairs only the known Penrose_29 betrothal/marriage. Live AI repairs respect the canon-marriages rule and pre-exile window. Targeted startup/monthly/birthday hooks normalize her staged personality and Valerion's authored four traits, then stop changing adult personality after initialization. Test new 144/160 campaigns, existing saves, wrong egg ownership, both egg rules, Penrose marriage and alternate player marriages. Runtime validation required.
