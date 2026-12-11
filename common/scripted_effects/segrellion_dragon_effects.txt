@@ -992,7 +992,7 @@ segrellion_canon_dragon_riders_progression_effect = {
 
 		limit = {
 			current_date >= 8142.4.27
-			current_date < 8167.6.13
+			current_date < 8168.1.1
 
 			character:Segrellion_12 ?= {
 				is_alive = yes
@@ -1243,6 +1243,7 @@ segrellion_historical_dragons_progression_effect = {
 	iaf_canon_egg_progression_effect = yes
 	iaf_canon_named_dragon_births_effect = yes
 	segrellion_canon_dragon_riders_progression_effect = yes
+	segrellion_stormcloud_canon_pairing_effect = yes
 
 	# ========================================================
 	# EXISTING-SAVE REPAIRS
@@ -1761,8 +1762,32 @@ segrellion_silverwing_canon_pairing_effect = {
 			}
 		}
 	}
+
+}
+
+# Stormcloud is the original AGOT dragon, not a duplicate spawned by this mod.
+segrellion_stormcloud_canon_pairing_effect = {
 	if = {
-		limit = { current_date >= 8168.11.14 character:dragon_silverwing ?= { is_alive = yes } }
-		character:dragon_silverwing = { death = { death_reason = death_battle_dragon } }
+		limit = { current_date >= 8129.12.29 current_date < 8157.1.13 character:Targaryen_78 ?= { is_alive = yes } character:dragon_stormcloud ?= { is_alive = yes } }
+		segrellion_force_canon_dragon_rider_effect = { RIDER = character:Targaryen_78 DRAGON = character:dragon_stormcloud }
+	}
+	if = {
+		limit = { current_date >= 8161.1.1 current_date < 8168.11.14 character:dragon_stormcloud ?= { is_alive = yes } character:Targaryen_78 ?= { is_alive = no } }
+		clear_saved_scope = iaf_stormcloud_elaena
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_stormcloud_elaena }
+		scope:iaf_stormcloud_elaena ?= {
+			if = {
+				limit = { is_alive = yes is_adult = yes }
+				if = {
+					limit = {
+						NOT = { var:current_dragon ?= character:dragon_stormcloud }
+						character:dragon_stormcloud = { var:pitted_dragon_location ?= title:c_dragonstone }
+						OR = { has_global_variable = iaf_canon_dragon_initializing AND = { iaf_dragon_taming_preferences_enabled_trigger = yes is_ai = yes NOT = { has_variable = current_dragon } character:dragon_stormcloud = { NOT = { var:current_rider ?= { is_alive = yes } } } } }
+					}
+					agot_remove_from_dragonpit_no_event = { DRAGON = character:dragon_stormcloud DRAGONPIT_COUNTY = title:c_dragonstone }
+				}
+				segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = character:dragon_stormcloud }
+			}
+		}
 	}
 }
