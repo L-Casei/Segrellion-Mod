@@ -1,6 +1,7 @@
 # Canon Edmure/Alice: independent marriage rule and native pregnancy story.
 iaf_tully_family_monthly_effect = {
  iaf_tully_medgar_mellara_union_effect = yes
+ iaf_tully_annis_benjicot_affair_effect = yes
  if = {
   limit = { NOT = { has_global_variable = iaf_tully_templates_v1 } }
   character:Dummy_IAF_Tully_Medgar_1 ?= { make_unprunable = yes }
@@ -150,5 +151,24 @@ iaf_tully_medgar_mellara_union_effect = {
   else = { agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tully_Medgar_1 ID = IAF_Tully_Medgar_1 SCOPE = iaf_medgar_husband } }
   character:IAF_Tully_Mellara_Mallister ?= { if = { limit = { is_alive = yes } save_scope_as = iaf_mellara_wife } }
   segrellion_targeted_union_effect = { HUSBAND = scope:iaf_medgar_husband WIFE = scope:iaf_mellara_wife BETROTHAL = 8166.1.1 WEDDING = 8168.1.1 DONE = iaf_tully_union_medgar_mellara MATRILINEAL = no }
+ }
+}
+
+# Benjicot is Orin's bastard, not Lymos's fourth child.
+iaf_tully_annis_benjicot_affair_effect = {
+ if = {
+  limit = { has_game_rule = segrellion_canon_children_enabled game_start_date < 8196.9.1 current_date >= 8196.7.1 current_date < 8196.9.1 NOT = { has_global_variable = iaf_annis_orin_benjicot_conceived } NOT = { iaf_later_canon_identity_exists_trigger = { ID = Vladwyn_20 } } }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tully_Orin_1 ID = IAF_Tully_Orin_1 SCOPE = iaf_benjicot_father }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Vladwyn_11 ID = Vladwyn_11 SCOPE = iaf_benjicot_mother }
+  if = {
+   limit = { scope:iaf_benjicot_father ?= { is_alive = yes is_adult = yes is_male = yes is_ai = yes } scope:iaf_benjicot_mother ?= { is_alive = yes is_adult = yes is_female = yes is_ai = yes is_pregnant = no } }
+   scope:iaf_benjicot_father = { save_scope_as = canon_father }
+   scope:iaf_benjicot_mother = {
+    save_scope_as = canon_mother
+    if = { limit = { NOT = { has_relation_lover = scope:canon_father } } set_relation_lover = scope:canon_father }
+    agot_canon_children_start_pregnancy_effect = { CHILD_ID = Vladwyn_20 BIRTH_FLAG = birth_will_go_smoothly }
+    if = { limit = { is_pregnant = yes } set_global_variable = { name = iaf_annis_orin_benjicot_conceived value = yes } }
+   }
+  }
  }
 }
