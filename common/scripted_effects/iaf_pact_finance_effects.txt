@@ -4,7 +4,7 @@ iaf_pact_init_treasury_effect = {
 }
 iaf_pact_deposit_effect = {
  if = {
-  limit = { iaf_pact_available_member_trigger = yes gold >= $AMOUNT$ }
+  limit = { iaf_pact_financial_support_trigger = yes iaf_pact_available_member_trigger = yes gold >= $AMOUNT$ }
   iaf_pact_init_treasury_effect = yes
   save_scope_as = iaf_pact_finance_actor
   save_scope_value_as = { name = iaf_pact_deposit_before value = gold }
@@ -54,6 +54,7 @@ iaf_pact_fund_pay_effect = {
   limit = {
    scope:iaf_pact_fund_approver ?= { iaf_pact_available_member_trigger = yes }
    scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_fund_approver NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } }
+   iaf_pact_financial_support_trigger = yes
    iaf_pact_fund_office_pair_trigger = yes
    has_global_variable = iaf_pact_treasury_gold global_var:iaf_pact_treasury_gold >= $AMOUNT$
   }
@@ -86,11 +87,19 @@ iaf_pact_send_fund_request_effect = {
 }
 # Liquidate only among surviving signed rulers, even after the closed flag is set.
 iaf_pact_liquidate_treasury_effect = {
+ iaf_pact_migrate_contributions_effect = yes
+ iaf_pact_ensure_cycle_ledger_effect = yes
  if = {
   limit = { has_global_variable = iaf_pact_treasury_gold global_var:iaf_pact_treasury_gold > 0 iaf_pact_refund_count > 0 }
-  save_scope_value_as = { name = iaf_pact_refund_share value = { value = global_var:iaf_pact_treasury_gold divide = iaf_pact_refund_count floor = yes } }
+  save_scope_value_as = { name = iaf_pact_refund_total value = global_var:iaf_pact_treasury_gold }
+  save_scope_value_as = { name = iaf_pact_refund_weight value = iaf_pact_refund_weight_value }
   every_ruler = {
    limit = { segrellion_pact_signed_trigger = yes }
+   if = {
+    limit = { scope:iaf_pact_refund_weight > 0 }
+    save_scope_value_as = { name = iaf_pact_refund_share value = { value = scope:iaf_pact_refund_total multiply = iaf_pact_cycle_contribution_value divide = scope:iaf_pact_refund_weight floor = yes } }
+   }
+   else = { save_scope_value_as = { name = iaf_pact_refund_share value = { value = scope:iaf_pact_refund_total divide = iaf_pact_refund_count floor = yes } } }
    if = {
     limit = { scope:iaf_pact_refund_share > 0 }
     add_gold = scope:iaf_pact_refund_share
@@ -101,8 +110,9 @@ iaf_pact_liquidate_treasury_effect = {
   }
   if = {
    limit = { global_var:iaf_pact_treasury_gold > 0 }
-   random_ruler = {
+   ordered_ruler = {
     limit = { segrellion_pact_signed_trigger = yes }
+    order_by = iaf_pact_cycle_contribution_value position = 0 check_range_bounds = no
     save_scope_as = iaf_pact_refund_receiver
     save_scope_value_as = { name = iaf_pact_refund_remainder value = global_var:iaf_pact_treasury_gold }
     add_gold = scope:iaf_pact_refund_remainder
@@ -113,7 +123,7 @@ iaf_pact_liquidate_treasury_effect = {
  }
 }
 
-# Pick the same approver for the preview and the actual request. Root/current scope is applicant.
+# Pick the same approver for preview and request.
 iaf_pact_select_fund_approver_effect = {
  save_scope_as = iaf_pact_fund_applicant
  clear_saved_scope = iaf_pact_fund_approver
@@ -126,6 +136,9 @@ iaf_pact_select_fund_approver_effect = {
 
 # Count actual deposits only, independently of grants and archive rollover.
 iaf_pact_add_contribution_effect = {
+ iaf_pact_ensure_cycle_ledger_effect = yes
+ if = { limit = { NOT = { has_variable = iaf_pact_cycle_contributed } } set_variable = { name = iaf_pact_cycle_contributed value = 0 } }
+ change_variable = { name = iaf_pact_cycle_contributed add = $AMOUNT$ }
  if = { limit = { NOT = { has_variable = iaf_pact_total_contributed } } set_variable = { name = iaf_pact_total_contributed value = 0 } }
  change_variable = { name = iaf_pact_total_contributed add = $AMOUNT$ }
 }

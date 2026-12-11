@@ -1,0 +1,94 @@
+namespace = iaf_pact_assembly
+# A decision must present an event even when native activity creation does not open a window.
+iaf_pact_assembly.0001 = {
+ type = character_event
+ title = iaf_pact_assembly.0001.t
+ desc = iaf_pact_assembly.0001.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ right_portrait = { character = scope:iaf_pact_council_guest_1 }
+ lower_right_portrait = { character = scope:iaf_pact_council_guest_2 }
+ trigger = { iaf_pact_can_convene_trigger = yes }
+ immediate = { iaf_pact_prepare_assembly_effect = yes }
+ option = {
+  name = iaf_pact_assembly.confirm
+  trigger = { iaf_pact_can_convene_trigger = yes }
+  custom_tooltip = iaf_pact_assembly.cost_tt
+  hidden_effect = {
+   set_global_variable = { name = iaf_pact_assembly_launch_migrated value = yes }
+   remove_short_term_gold = 75
+   add_character_flag = { flag = iaf_pact_assembly_in_session days = 30 }
+   global_var:segrellion_pact_founder ?= { add_character_flag = { flag = iaf_pact_council_cooldown years = 2 } }
+   trigger_event = iaf_pact_assembly.0002
+  }
+  ai_chance = { base = 100 }
+ }
+ option = { name = iaf_pact_assembly.cancel ai_chance = { base = 0 } }
+}
+iaf_pact_assembly.0002 = {
+ type = character_event
+ title = iaf_pact_assembly.0002.t
+ desc = iaf_pact_assembly.0002.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ right_portrait = { character = scope:iaf_pact_council_guest_1 }
+ lower_right_portrait = { character = scope:iaf_pact_council_guest_2 }
+ trigger = { segrellion_pact_leader_trigger = yes has_character_flag = iaf_pact_assembly_in_session }
+ immediate = { iaf_pact_prepare_assembly_effect = yes }
+ option = {
+  name = iaf_pact_assembly.debate
+  trigger = { segrellion_pact_amendment_available_trigger = yes }
+  hidden_effect = { trigger_event = segrellion_four_banners.0020 trigger_event = { id = iaf_pact_assembly.0003 days = 1 } }
+  ai_chance = { base = 15 }
+ }
+ option = {
+  name = iaf_pact_assembly.mediation
+  trigger = { iaf_pact_mediation_menu_available_trigger = yes }
+  hidden_effect = { iaf_pact_open_dispute_menu_effect = yes trigger_event = { id = iaf_pact_assembly.0003 days = 1 } }
+  ai_chance = { base = 20 }
+ }
+ option = {
+  name = iaf_pact_assembly.contribute
+  trigger = { iaf_pact_financial_support_trigger = yes gold >= 50 }
+  custom_tooltip = iaf_pact_exp.deposit_tt_50
+  hidden_effect = { iaf_pact_deposit_effect = { AMOUNT = 50 } trigger_event = iaf_pact_assembly.0003 }
+  ai_chance = { base = 20 modifier = { add = 30 has_trait = generous } }
+ }
+ option = { name = iaf_pact_assembly.close_debate hidden_effect = { trigger_event = iaf_pact_assembly.0003 } ai_chance = { base = 60 } }
+}
+iaf_pact_assembly.0003 = {
+ type = character_event
+ title = iaf_pact_assembly.0003.t
+ desc = iaf_pact_assembly.0003.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ right_portrait = { character = scope:iaf_pact_council_guest_1 }
+ lower_right_portrait = { character = scope:iaf_pact_council_guest_2 }
+ trigger = { segrellion_pact_leader_trigger = yes has_character_flag = iaf_pact_assembly_in_session }
+ immediate = { iaf_pact_prepare_assembly_effect = yes }
+ option = {
+  name = iaf_pact_assembly.finish
+  trigger = { segrellion_pact_leader_trigger = yes has_character_flag = iaf_pact_assembly_in_session }
+  add_prestige = 50
+  custom_tooltip = iaf_pact_assembly.bond_tt
+  hidden_effect = {
+   remove_character_flag = iaf_pact_assembly_in_session
+   save_scope_as = iaf_pact_council_record_host
+   every_ruler = {
+    limit = { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_council_record_host }
+    add_opinion = { target = scope:iaf_pact_council_record_host modifier = iaf_pact_council_bond_opinion }
+   }
+   iaf_pact_record_effect = { TYPE = 9 ACTOR = scope:iaf_pact_council_record_host TARGET = scope:iaf_pact_council_record_host AMOUNT = 0 DETAIL = 0 RESULT = 1 EXTRA = 0 }
+  }
+  ai_chance = { base = 100 }
+ }
+}

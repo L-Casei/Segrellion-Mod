@@ -1,0 +1,178 @@
+# New games use the ratified historical baseline. Existing campaigns are never
+# forced to add seats merely because a calendar milestone passes.
+iaf_pact_initialize_charter_policy_effect = {
+ if = {
+  limit = { has_global_variable = segrellion_pact_established NOT = { has_global_variable = iaf_pact_capacity } }
+  set_global_variable = { name = iaf_pact_capacity value = { value = iaf_pact_capacity_value min = iaf_pact_seats_used_value } }
+ }
+ iaf_pact_migrate_legacy_support_policy_effect = yes
+ iaf_pact_recover_legacy_assembly_effect = yes
+ if = {
+  limit = { has_global_variable = segrellion_pact_historical_initialized has_global_variable = segrellion_pact_established NOT = { has_global_variable = iaf_pact_historical_charter_policy_initialized } }
+  set_global_variable = { name = iaf_pact_historical_charter_policy_initialized value = yes }
+  # Migrate only untouched historical starts; retain a player's actual votes.
+  if = {
+   limit = { NOT = { has_global_variable = segrellion_pact_vote_serial } }
+   iaf_pact_seed_historical_treasury_effect = yes
+   if = {
+    limit = { game_start_date >= 8150.1.1 iaf_pact_open_seat_trigger = yes title:c_hayford.holder ?= { OR = { this = character:IAF_Tower_4 this = character:IAF_Tower_Marwyn } segrellion_pact_candidate_trigger = yes } }
+    title:c_hayford.holder = {
+     save_scope_as = iaf_pact_tower_signatory
+     save_scope_as = iaf_pact_historical_tower_actor
+     character:IAF_Tower_4 ?= { save_scope_as = iaf_pact_historical_tower_actor }
+     segrellion_pact_enroll_effect = yes
+     iaf_pact_record_effect = { TYPE = 18 ACTOR = scope:iaf_pact_historical_tower_actor TARGET = scope:iaf_pact_tower_signatory AMOUNT = 0 DETAIL = 0 RESULT = 1 EXTRA = 150 }
+    }
+   }
+  }
+ }
+}
+iaf_pact_expand_capacity_effect = {
+ iaf_pact_initialize_charter_policy_effect = yes
+ if = {
+  limit = { iaf_pact_capacity_motion_trigger = { INCREASE = $INCREASE$ } }
+  change_global_variable = { name = iaf_pact_capacity add = $INCREASE$ }
+ }
+}
+# Snapshot the active fund's shares separately from lifetime contribution statistics.
+iaf_pact_ensure_cycle_ledger_effect = {
+ if = {
+  limit = { NOT = { has_global_variable = iaf_pact_cycle_ledger_initialized } }
+  every_living_character = {
+   limit = { has_variable = iaf_pact_total_contributed }
+   set_variable = { name = iaf_pact_cycle_contributed value = var:iaf_pact_total_contributed }
+  }
+  set_global_variable = { name = iaf_pact_cycle_ledger_initialized value = yes }
+ }
+}
+iaf_pact_reset_cycle_ledger_effect = {
+ every_living_character = {
+  limit = { has_variable = iaf_pact_cycle_contributed }
+  remove_variable = iaf_pact_cycle_contributed
+ }
+ set_global_variable = { name = iaf_pact_cycle_ledger_initialized value = yes }
+}
+iaf_pact_close_financial_support_effect = {
+ # Close the bank first; then distribute the liquid assets, not the former gross balance.
+ iaf_pact_bank_close_effect = yes
+ iaf_pact_liquidate_treasury_effect = yes
+ iaf_pact_reset_cycle_ledger_effect = yes
+ remove_global_variable = iaf_pact_treasury_gold
+}
+
+# Old versions initialized historic bookmarks with military-only support even
+# though their common chest already existed. Recover the most recent surviving
+# successful support motion before correcting an untouched historical default.
+iaf_pact_migrate_legacy_support_policy_effect = {
+ if = {
+  limit = {
+   has_global_variable = segrellion_pact_established
+   NOT = { has_global_variable = iaf_pact_support_policy_migrated }
+   NOT = { has_global_variable = segrellion_pact_vote_open }
+  }
+  set_global_variable = { name = iaf_pact_support_policy_migrated value = yes }
+  if = {
+   limit = { global_var:segrellion_pact_support_mode = 1 }
+   save_scope_value_as = { name = iaf_pact_legacy_mode_motion value = 0 }
+   save_scope_value_as = { name = iaf_pact_legacy_mode_sequence value = 0 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 1 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 2 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 3 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 4 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 5 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 6 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 7 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 8 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 9 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 10 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 11 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 12 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 13 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 14 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 15 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 16 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 17 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 18 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 19 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 20 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 21 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 22 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 23 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 24 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 25 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 26 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 27 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 28 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 29 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 30 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 31 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 32 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 33 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 34 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 35 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 36 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 37 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 38 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 39 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 40 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 41 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 42 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 43 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 44 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 45 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 46 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 47 }
+   iaf_pact_read_legacy_support_motion_effect = { SLOT = 48 }
+   if = {
+    limit = { scope:iaf_pact_legacy_mode_motion = 4 }
+    iaf_pact_close_financial_support_effect = yes
+   }
+   else_if = {
+    limit = {
+     scope:iaf_pact_legacy_mode_motion = 0
+     OR = {
+      has_global_variable = segrellion_pact_historical_initialized
+      global_var:iaf_pact_treasury_gold > 0
+     }
+    }
+    set_global_variable = { name = segrellion_pact_support_mode value = 3 }
+   }
+  }
+ }
+}
+iaf_pact_read_legacy_support_motion_effect = {
+ if = {
+  limit = {
+   has_global_variable = iaf_pact_log_$SLOT$_type
+   global_var:iaf_pact_log_$SLOT$_type = 1
+   global_var:iaf_pact_log_$SLOT$_result = 1
+   global_var:iaf_pact_log_$SLOT$_extra >= 4
+   global_var:iaf_pact_log_$SLOT$_extra <= 6
+   global_var:iaf_pact_log_$SLOT$_sequence > scope:iaf_pact_legacy_mode_sequence
+  }
+  save_scope_value_as = { name = iaf_pact_legacy_mode_motion value = global_var:iaf_pact_log_$SLOT$_extra }
+  save_scope_value_as = { name = iaf_pact_legacy_mode_sequence value = global_var:iaf_pact_log_$SLOT$_sequence }
+ }
+}
+# One-time migration of the old spawn_activity path. Do not disturb an active
+# native council. Clear an inactive spawned council and its stale cooldown.
+iaf_pact_recover_legacy_assembly_effect = {
+ if = {
+  limit = { has_global_variable = segrellion_pact_established NOT = { has_global_variable = iaf_pact_assembly_launch_migrated } }
+  set_global_variable = { name = iaf_pact_assembly_launch_migrated value = yes }
+  global_var:segrellion_pact_leader ?= {
+   if = {
+    limit = {
+     exists = involved_activity
+     in_activity_type = activity_iaf_four_banners_council
+     involved_activity = { activity_has_been_activated = no }
+    }
+    involved_activity = { complete_activity = no }
+   }
+  }
+  if = {
+   limit = { NOT = { any_ruler = { in_activity_type = activity_iaf_four_banners_council } } }
+   global_var:segrellion_pact_founder ?= { remove_character_flag = iaf_pact_council_cooldown }
+  }
+ }
+}

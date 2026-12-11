@@ -1,0 +1,24 @@
+iaf_pact_financial_support_trigger = {
+ has_global_variable = segrellion_pact_established
+ OR = { global_var:segrellion_pact_support_mode = 2 global_var:segrellion_pact_support_mode = 3 }
+ NOT = { has_global_variable = segrellion_pact_permanently_closed }
+}
+iaf_pact_military_support_trigger = {
+ NOT = { global_var:segrellion_pact_support_mode = 2 }
+}
+iaf_pact_open_seat_trigger = {
+ iaf_pact_seats_used_value < iaf_pact_capacity_value
+}
+iaf_pact_capacity_motion_trigger = {
+ has_global_variable = segrellion_pact_established
+ iaf_pact_capacity_value <= { value = 20 subtract = $INCREASE$ }
+}
+iaf_pact_charter_motion_valid_trigger = {
+ trigger_if = { limit = { global_var:segrellion_pact_vote_type = 4 } NOT = { global_var:segrellion_pact_support_mode = 1 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 5 } NOT = { global_var:segrellion_pact_support_mode = 2 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 6 } NOT = { global_var:segrellion_pact_support_mode = 3 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 22 } iaf_pact_capacity_motion_trigger = { INCREASE = 1 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 23 } current_date >= 8155.1.1 iaf_pact_capacity_motion_trigger = { INCREASE = 2 } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 24 } current_date >= 8160.1.1 iaf_pact_capacity_motion_trigger = { INCREASE = 3 } }
+ trigger_else = { always = yes }
+}

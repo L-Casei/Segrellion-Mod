@@ -1,0 +1,24 @@
+# Seats remain reserved during hereditary renewal.
+iaf_pact_seats_used_value = {
+ value = 0
+ every_ruler = {
+  limit = { OR = { segrellion_pact_member_trigger = yes segrellion_pact_renewable_trigger = yes } }
+  add = 1
+ }
+}
+iaf_pact_capacity_value = {
+ value = 4
+ if = { limit = { has_global_variable = iaf_pact_capacity } add = global_var:iaf_pact_capacity subtract = 4 }
+ else_if = { limit = { game_start_date >= 8160.1.1 } add = 6 }
+ else_if = { limit = { game_start_date >= 8155.1.1 } add = 3 }
+ else_if = { limit = { game_start_date >= 8150.1.1 } add = 1 }
+}
+iaf_pact_cycle_contribution_value = {
+ value = 0
+ if = { limit = { has_global_variable = iaf_pact_cycle_ledger_initialized } if = { limit = { has_variable = iaf_pact_cycle_contributed } add = var:iaf_pact_cycle_contributed } }
+ else = { add = iaf_pact_contribution_value }
+}
+iaf_pact_refund_weight_value = {
+ value = 0
+ every_ruler = { limit = { segrellion_pact_signed_trigger = yes } add = iaf_pact_cycle_contribution_value }
+}
