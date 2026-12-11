@@ -1,11 +1,13 @@
 # The treasury belongs to the covenant; offices never confer personal ownership.
 iaf_pact_treasurer_trigger = {
+ iaf_pact_financial_support_trigger = yes
  iaf_pact_available_member_trigger = yes
  exists = global_var:iaf_pact_treasurer
  this = global_var:iaf_pact_treasurer
  NOT = { segrellion_pact_leader_trigger = yes }
 }
 iaf_pact_treasurer_candidate_trigger = {
+ iaf_pact_financial_support_trigger = yes
  iaf_pact_available_member_trigger = yes
  NOT = { segrellion_pact_leader_trigger = yes }
 }
@@ -15,6 +17,7 @@ iaf_pact_bank_proposal_available_trigger = {
  NOT = { has_global_variable = iaf_pact_election_stage }
 }
 iaf_pact_bank_active_trigger = {
+ iaf_pact_financial_support_trigger = yes
  has_global_variable = segrellion_pact_established
  has_global_variable = iaf_pact_bank_enabled
  NOT = { has_global_variable = segrellion_pact_permanently_closed }
@@ -62,7 +65,7 @@ iaf_pact_bank_loan_ballot_valid_trigger = {
 }
 iaf_pact_bank_ballot_valid_trigger = {
  trigger_if = { limit = { global_var:segrellion_pact_vote_type = 10 } global_var:segrellion_pact_vote_proposer ?= { iaf_pact_treasurer_candidate_trigger = yes } }
- trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 11 } NOT = { has_global_variable = iaf_pact_bank_enabled } }
+ trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 11 } iaf_pact_financial_support_trigger = yes NOT = { has_global_variable = iaf_pact_bank_enabled } }
  trigger_else_if = { limit = { global_var:segrellion_pact_vote_type >= 12 global_var:segrellion_pact_vote_type <= 15 } iaf_pact_bank_active_trigger = yes }
  trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 16 } iaf_pact_bank_investment_valid_trigger = { AMOUNT = 100 } }
  trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 17 } iaf_pact_bank_investment_valid_trigger = { AMOUNT = 250 } }
@@ -70,7 +73,7 @@ iaf_pact_bank_ballot_valid_trigger = {
  trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 19 } iaf_pact_bank_loan_ballot_valid_trigger = { AMOUNT = 100 } }
  trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 20 } iaf_pact_bank_loan_ballot_valid_trigger = { AMOUNT = 250 } }
  trigger_else_if = { limit = { global_var:segrellion_pact_vote_type = 21 } iaf_pact_bank_loan_ballot_valid_trigger = { AMOUNT = 500 } }
- trigger_else = { global_var:segrellion_pact_vote_type < 10 }
+ trigger_else = { OR = { global_var:segrellion_pact_vote_type < 10 AND = { global_var:segrellion_pact_vote_type >= 22 global_var:segrellion_pact_vote_type <= 24 } } }
 }
 # A treasurer may never authorize a payment to themself.
 iaf_pact_fund_office_pair_trigger = {
