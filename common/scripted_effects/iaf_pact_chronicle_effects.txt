@@ -10,6 +10,13 @@ iaf_pact_record_effect = {
   save_scope_value_as = { name = iaf_pact_log_write_detail value = $DETAIL$ }
   save_scope_value_as = { name = iaf_pact_log_write_result value = $RESULT$ }
   save_scope_value_as = { name = iaf_pact_log_write_extra value = $EXTRA$ }
+  save_scope_value_as = { name = iaf_pact_log_write_no value = 0 }
+  save_scope_value_as = { name = iaf_pact_log_write_abstain value = 0 }
+  if = {
+   limit = { scope:iaf_pact_log_write_type = 1 }
+   if = { limit = { has_global_variable = segrellion_pact_vote_no } save_scope_value_as = { name = iaf_pact_log_write_no value = global_var:segrellion_pact_vote_no } }
+   if = { limit = { has_global_variable = segrellion_pact_vote_abstain } save_scope_value_as = { name = iaf_pact_log_write_abstain value = global_var:segrellion_pact_vote_abstain } }
+  }
   if = { limit = { NOT = { has_global_variable = iaf_pact_log_head } } set_global_variable = { name = iaf_pact_log_head value = 0 } set_global_variable = { name = iaf_pact_log_count value = 0 } set_global_variable = { name = iaf_pact_log_sequence value = 0 } }
   change_global_variable = { name = iaf_pact_log_head add = 1 }
   if = { limit = { global_var:iaf_pact_log_head > 48 } set_global_variable = { name = iaf_pact_log_head value = 1 } }
@@ -74,6 +81,8 @@ iaf_pact_write_log_slot_effect = {
  set_global_variable = { name = iaf_pact_log_$SLOT$_result value = scope:iaf_pact_log_write_result }
  set_global_variable = { name = iaf_pact_log_$SLOT$_extra value = scope:iaf_pact_log_write_extra }
  set_global_variable = { name = iaf_pact_log_$SLOT$_sequence value = global_var:iaf_pact_log_sequence }
+ set_global_variable = { name = iaf_pact_log_$SLOT$_no value = scope:iaf_pact_log_write_no }
+ set_global_variable = { name = iaf_pact_log_$SLOT$_abstain value = scope:iaf_pact_log_write_abstain }
 }
 iaf_pact_read_log_effect = {
  clear_saved_scope = iaf_pact_log_actor
@@ -136,4 +145,8 @@ iaf_pact_read_log_slot_effect = {
  save_scope_value_as = { name = iaf_pact_log_result value = global_var:iaf_pact_log_$SLOT$_result }
  save_scope_value_as = { name = iaf_pact_log_extra value = global_var:iaf_pact_log_$SLOT$_extra }
  save_scope_value_as = { name = iaf_pact_log_sequence value = global_var:iaf_pact_log_$SLOT$_sequence }
+ save_scope_value_as = { name = iaf_pact_log_no value = 0 }
+ save_scope_value_as = { name = iaf_pact_log_abstain value = 0 }
+ if = { limit = { has_global_variable = iaf_pact_log_$SLOT$_no } save_scope_value_as = { name = iaf_pact_log_no value = global_var:iaf_pact_log_$SLOT$_no } }
+ if = { limit = { has_global_variable = iaf_pact_log_$SLOT$_abstain } save_scope_value_as = { name = iaf_pact_log_abstain value = global_var:iaf_pact_log_$SLOT$_abstain } }
 }
