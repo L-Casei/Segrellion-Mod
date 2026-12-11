@@ -1,0 +1,141 @@
+# Native canon pregnancy lifecycle; real father and mother must remain a married pair.
+iaf_second_dance_rhaegar_pregnancies_effect = {
+ story_owner = {
+  save_scope_as = canon_father
+  every_in_list = {
+   variable = canon_mothers
+   save_scope_as = canon_mother
+   if = {
+    limit = {
+     iaf_canon_family_identity_trigger = { ID = Targaryen_85 }
+     is_spouse_of = scope:canon_father
+     is_adult = yes
+     scope:canon_father = { is_adult = yes }
+     agot_canon_children_start_pregnancy_basic_trigger = { FATHER = scope:canon_father MOTHER = scope:canon_mother }
+    }
+    if = {
+     limit = {
+      current_date >= 8166.11.1 current_date < 8167.3.1
+      agot_canon_children_child_pregnancy_trigger = { ID = Segrellion_37 BIRTH_YEAR = 8167 BIRTH_YEAR_MIN = 8166 }
+     }
+     agot_canon_children_start_pregnancy_effect = { CHILD_ID = Segrellion_37 BIRTH_FLAG = birth_will_go_smoothly }
+    }
+    else_if = {
+     limit = {
+      current_date >= 8167.9.1 current_date < 8168.2.1
+      iaf_later_canon_identity_exists_trigger = { ID = Segrellion_37 }
+      agot_canon_children_child_pregnancy_trigger = { ID = Segrellion_38 BIRTH_YEAR = 8168 BIRTH_YEAR_MIN = 8167 }
+     }
+     agot_canon_children_start_pregnancy_effect = { CHILD_ID = Segrellion_38 BIRTH_FLAG = birth_will_go_smoothly }
+    }
+    agot_canon_children_life_cycle_effect = { MOTHER = scope:canon_mother FINAL_CHILD_ID = Segrellion_38 }
+   }
+  }
+ }
+}
+iaf_second_dance_aemon_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = is_Segrellion_37 } }
+  agot_canon_children_generic_birth_effect = { ID = Segrellion_37 }
+  iaf_canon_children_add_identity_effect = { ID = Segrellion_37 }
+  add_character_flag = canon_status_canon
+  make_unprunable = yes
+ }
+}
+iaf_second_dance_maelor_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = is_Segrellion_38 } }
+  agot_canon_children_generic_birth_effect = { ID = Segrellion_38 }
+  iaf_canon_children_add_identity_effect = { ID = Segrellion_38 }
+  add_character_flag = canon_status_canon
+  add_trait = physique_good_1
+  make_unprunable = yes
+ }
+}
+agot_canon_children_Segrellion_37_birth_effect = { iaf_second_dance_aemon_birth_effect = yes }
+agot_canon_children_Segrellion_38_birth_effect = { iaf_second_dance_maelor_birth_effect = yes }
+
+segrellion_second_dance_family_aftermath_effect = {
+ if = {
+  limit = { has_game_rule = segrellion_canon_children_enabled current_date < 8168.2.1 }
+  character:Dummy_Segrellion_37 ?= { make_unprunable = yes }
+  character:Dummy_Segrellion_38 ?= { make_unprunable = yes }
+  clear_saved_scope = sd_family_rhaegar
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = sd_family_rhaegar }
+  scope:sd_family_rhaegar ?= {
+   if = {
+    limit = {
+     is_alive = yes
+     is_spouse_of = character:Targaryen_85
+     NOT = { has_character_flag = iaf_second_dance_children_started }
+     NOT = { iaf_later_canon_identity_exists_trigger = { ID = Segrellion_38 } }
+    }
+    add_character_flag = iaf_second_dance_children_started
+    create_story = { type = story_iaf_second_dance_rhaegar_children }
+   }
+  }
+ }
+ # After the historical victory, gift only the real sword and only to a
+ # living Kingsguard Maelor. No duplicate sword or confiscation from outsiders.
+ if = {
+  limit = {
+   current_date >= 8190.1.1
+   has_game_rule = segrellion_second_dance_canon_enabled
+   NOT = { has_global_variable = iaf_second_dance_maelor_trueflame }
+   OR = { has_global_variable = iaf_second_dance_valerion_won game_start_date >= 8168.12.1 }
+  }
+  clear_saved_scope = sd_gift_aegon
+  clear_saved_scope = sd_gift_maelor
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_21 ID = Segrellion_21 SCOPE = sd_gift_aegon }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_38 ID = Segrellion_38 SCOPE = sd_gift_maelor }
+  segrellion_find_trueflame_effect = yes
+  segrellion_find_icebringer_effect = yes
+  if = {
+   limit = {
+    scope:sd_gift_aegon ?= { is_alive = yes }
+    scope:sd_gift_maelor ?= { is_alive = yes is_adult = yes has_trait = kingsguard }
+    global_var:segrellion_icebringer ?= { artifact_owner = scope:sd_gift_aegon }
+    global_var:segrellion_trueflame ?= { artifact_owner = scope:sd_gift_aegon }
+   }
+   global_var:segrellion_trueflame = {
+    set_owner = { target = scope:sd_gift_maelor generate_history = yes }
+    equip_artifact_to_owner_replace = yes
+   }
+   set_global_variable = { name = iaf_second_dance_maelor_trueflame value = yes }
+  }
+ }
+}
+
+# The second dragon's historical identity is not yet documented. Use the
+# actual living ridden dragon, not a random dragon or a fabricated ID.
+segrellion_second_dance_collision_effect = {
+ clear_saved_scope = sd_collision_rhaenys
+ clear_saved_scope = sd_collision_elaena_dragon
+ clear_saved_scope = sd_collision_valerion
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_17 ID = Segrellion_17 SCOPE = sd_collision_rhaenys }
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_19 ID = Segrellion_19 SCOPE = sd_collision_valerion }
+ if = {
+  limit = {
+   scope:sd_collision_valerion ?= { any_character_war = { using_cb = segrellion_second_dance_war } }
+   scope:sd_collision_rhaenys ?= { is_alive = yes }
+   character:dragon_silverwing ?= { is_alive = yes var:current_rider ?= scope:sd_collision_rhaenys }
+   character:Targaryen_85 ?= { is_alive = yes has_variable = current_dragon }
+  }
+  character:Targaryen_85 = { var:current_dragon ?= { save_scope_as = sd_collision_elaena_dragon } }
+  if = {
+   limit = {
+    scope:sd_collision_elaena_dragon ?= {
+     is_alive = yes
+     this != character:dragon_silverwing
+     var:current_rider ?= character:Targaryen_85
+    }
+   }
+   set_global_variable = { name = iaf_second_dance_collision_done value = yes }
+   scope:sd_collision_rhaenys = { death = { death_reason = death_segrellion_dragon_collision_rider } }
+   character:Targaryen_85 = { death = { death_reason = death_segrellion_dragon_collision_rider } }
+   character:dragon_silverwing = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
+   scope:sd_collision_elaena_dragon = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
+   scope:sd_collision_valerion = { trigger_event = { id = segrellion_second_dance.0008 } }
+  }
+ }
+}
