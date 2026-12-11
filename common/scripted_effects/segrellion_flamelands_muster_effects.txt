@@ -1,0 +1,39 @@
+# One realm holder, one stage, no event armies or global levy changes.
+segrellion_fl_remove_muster_effect = {
+	if = { limit = { has_character_modifier = segrellion_fl_muster_foundation } remove_character_modifier = segrellion_fl_muster_foundation }
+	if = { limit = { has_character_modifier = segrellion_fl_muster_consolidation } remove_character_modifier = segrellion_fl_muster_consolidation }
+	if = { limit = { has_character_modifier = segrellion_fl_muster_ascendancy } remove_character_modifier = segrellion_fl_muster_ascendancy }
+	if = { limit = { has_character_modifier = segrellion_fl_muster_established } remove_character_modifier = segrellion_fl_muster_established }
+}
+segrellion_fl_muster_update_effect = {
+	clear_saved_scope = iaf_fl_muster_holder
+	if = { limit = { title:e_flamelands.holder ?= { is_alive = yes } } title:e_flamelands.holder = { save_scope_as = iaf_fl_muster_holder } }
+	else_if = { limit = { title:k_flamelands.holder ?= { is_alive = yes } } title:k_flamelands.holder = { save_scope_as = iaf_fl_muster_holder } }
+	if = {
+		limit = { exists = global_var:iaf_fl_muster_previous_holder NOT = { global_var:iaf_fl_muster_previous_holder ?= scope:iaf_fl_muster_holder } }
+		global_var:iaf_fl_muster_previous_holder ?= { segrellion_fl_remove_muster_effect = yes }
+		remove_global_variable = iaf_fl_muster_previous_holder
+	}
+	scope:iaf_fl_muster_holder ?= {
+		if = {
+			limit = { current_date >= 8144.1.28 }
+			set_global_variable = { name = iaf_fl_muster_previous_holder value = this }
+			if = {
+				limit = { current_date >= 8193.1.1 }
+				if = { limit = { NOT = { has_character_modifier = segrellion_fl_muster_established } } segrellion_fl_remove_muster_effect = yes add_character_modifier = { modifier = segrellion_fl_muster_established } }
+			}
+			else_if = {
+				limit = { current_date >= 8166.1.1 }
+				if = { limit = { NOT = { has_character_modifier = segrellion_fl_muster_ascendancy } } segrellion_fl_remove_muster_effect = yes add_character_modifier = { modifier = segrellion_fl_muster_ascendancy } }
+			}
+			else_if = {
+				limit = { current_date >= 8150.1.1 }
+				if = { limit = { NOT = { has_character_modifier = segrellion_fl_muster_consolidation } } segrellion_fl_remove_muster_effect = yes add_character_modifier = { modifier = segrellion_fl_muster_consolidation } }
+			}
+			else_if = {
+				limit = { current_date >= 8144.1.28 }
+				if = { limit = { NOT = { has_character_modifier = segrellion_fl_muster_foundation } } segrellion_fl_remove_muster_effect = yes add_character_modifier = { modifier = segrellion_fl_muster_foundation } }
+			}
+		}
+	}
+}

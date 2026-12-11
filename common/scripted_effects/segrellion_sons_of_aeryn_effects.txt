@@ -1,0 +1,24 @@
+# The canonical collision happens only if both historical riders and dragons
+# are alive and still paired, and Aeryn has died. Alternate histories survive.
+iaf_sons_dragon_collision_effect = {
+	clear_saved_scope = iaf_collision_elaena
+	clear_saved_scope = iaf_collision_rhaenys
+	agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_collision_elaena }
+	agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_17 ID = Segrellion_17 SCOPE = iaf_collision_rhaenys }
+	if = {
+		limit = {
+			character:Segrellion_12 ?= { is_alive = no }
+			scope:iaf_collision_elaena ?= { is_alive = yes var:current_dragon ?= character:dragon_stormcloud }
+			scope:iaf_collision_rhaenys ?= { is_alive = yes var:current_dragon ?= character:dragon_silverwing }
+			character:dragon_stormcloud ?= { is_alive = yes var:current_rider ?= scope:iaf_collision_elaena }
+			character:dragon_silverwing ?= { is_alive = yes var:current_rider ?= scope:iaf_collision_rhaenys }
+		}
+		set_global_variable = { name = iaf_sons_collision_resolved value = yes }
+		scope:iaf_collision_elaena = { death = { death_reason = death_segrellion_dragon_collision_rider } }
+		scope:iaf_collision_rhaenys = { death = { death_reason = death_segrellion_dragon_collision_rider } }
+		character:dragon_stormcloud ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_dragon } } }
+		character:dragon_silverwing ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_dragon } } }
+		character:Segrellion_18 ?= { if = { limit = { is_alive = yes is_ai = no } trigger_event = iaf_sons_of_aeryn.0003 } }
+		character:Segrellion_19 ?= { if = { limit = { is_alive = yes is_ai = no } trigger_event = iaf_sons_of_aeryn.0003 } }
+	}
+}
