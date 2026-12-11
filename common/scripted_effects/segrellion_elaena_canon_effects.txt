@@ -98,8 +98,8 @@ segrellion_elaena_initial_setup_effect = {
    limit = { scope:iaf_elaena_rhaegar ?= { is_alive = yes is_married = no NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } } }
    if = {
     limit = { is_betrothed = no scope:iaf_elaena_rhaegar = { is_betrothed = no } }
-    iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes
-    scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes }
+    iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes
+    scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
     create_betrothal = scope:iaf_elaena_rhaegar
    }
    if = { limit = { betrothed ?= scope:iaf_elaena_rhaegar } add_character_flag = segrellion_elaena_historical_engagement_v1 }
@@ -140,14 +140,14 @@ segrellion_elaena_marriage_pair_effect = {
     is_betrothed = no
     scope:iaf_elaena_rhaegar = { is_betrothed = no }
    }
-   iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes
-   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes }
+   iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes
+   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
    create_betrothal = scope:iaf_elaena_rhaegar
   }
   if = {
    limit = { betrothed ?= scope:iaf_elaena_rhaegar }
-   iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes
-   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes }
+   iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes
+   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
   }
   if = {
    limit = {
@@ -197,15 +197,52 @@ segrellion_elaena_canon_monthly_effect = {
       segrellion_elaena_marriage_pair_effect = yes
      }
      else = {
-      segrellion_targeted_union_lock_effect = yes
-      scope:iaf_elaena_rhaegar = { segrellion_targeted_union_lock_effect = yes }
+      iaf_elaena_own_union_lock_effect = yes
+      scope:iaf_elaena_rhaegar = { iaf_elaena_own_union_lock_effect = yes }
      }
     }
     else = {
-     segrellion_targeted_union_unlock_effect = yes
-     scope:iaf_elaena_rhaegar ?= { segrellion_targeted_union_unlock_effect = yes }
+     iaf_elaena_own_union_unlock_effect = yes
+     scope:iaf_elaena_rhaegar ?= { iaf_elaena_own_union_unlock_effect = yes }
     }
    }
+  }
+ }
+}
+
+# Own only the refusal installed here, not any unrelated historical trait.
+iaf_elaena_own_union_lock_effect = {
+ if = {
+  limit = { is_alive = yes is_ai = yes age >= 12 is_married = no is_betrothed = no NOT = { has_trait = refusing_marriage } }
+  add_trait = refusing_marriage
+  add_character_flag = iaf_elaena_owns_union_lock
+ }
+}
+iaf_elaena_own_union_unlock_effect = {
+ if = {
+  limit = { has_character_flag = iaf_elaena_owns_union_lock }
+  remove_trait = refusing_marriage
+  remove_character_flag = iaf_elaena_owns_union_lock
+ }
+}
+iaf_elaena_cleanup_union_locks_effect = {
+ if = {
+  limit = { current_date >= 8150.1.1 }
+  clear_saved_scope = iaf_elaena_lock_rhaegar
+  clear_saved_scope = iaf_elaena_lock_bride
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_lock_rhaegar }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena_lock_bride }
+  if = {
+   limit = {
+    OR = {
+     current_date >= 8160.1.1
+     NOT = { has_game_rule = segrellion_forced_canon_marriages_enabled }
+     NOT = { scope:iaf_elaena_lock_rhaegar ?= { is_alive = yes is_ai = yes is_married = no } }
+     NOT = { scope:iaf_elaena_lock_bride ?= { is_alive = yes is_ai = yes is_married = no } }
+    }
+   }
+   scope:iaf_elaena_lock_rhaegar ?= { iaf_elaena_own_union_unlock_effect = yes }
+   scope:iaf_elaena_lock_bride ?= { iaf_elaena_own_union_unlock_effect = yes }
   }
  }
 }
