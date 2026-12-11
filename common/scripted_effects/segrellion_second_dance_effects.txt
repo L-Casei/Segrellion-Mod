@@ -1,0 +1,307 @@
+# Real canon identities are resolved for live births as well as historical starts.
+segrellion_second_dance_resolve_family_effect = {
+ clear_saved_scope = sd_aeryn
+ clear_saved_scope = sd_rhaenys
+ clear_saved_scope = sd_rhaegar
+ clear_saved_scope = sd_valerion
+ clear_saved_scope = sd_aegon
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_12 ID = Segrellion_12 SCOPE = sd_aeryn }
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_17 ID = Segrellion_17 SCOPE = sd_rhaenys }
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = sd_rhaegar }
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_19 ID = Segrellion_19 SCOPE = sd_valerion }
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_21 ID = Segrellion_21 SCOPE = sd_aegon }
+}
+
+segrellion_second_dance_choose_heir_effect = {
+ # Scope: Aeryn. The disinheritance is needed where realm law does not
+ # permit a designated heir. The later CB explicitly restores Rhaegar's claim.
+ if = {
+  limit = { NOT = { has_global_variable = iaf_second_dance_heir_chosen } }
+  set_global_variable = { name = iaf_second_dance_heir_chosen value = yes }
+  scope:sd_rhaegar = {
+   if = { limit = { NOT = { has_trait = disinherited } } add_trait = disinherited }
+   add_opinion = { target = scope:sd_valerion modifier = segrellion_second_dance_displaced_opinion }
+   add_opinion = { target = scope:sd_aeryn modifier = segrellion_second_dance_displaced_opinion }
+  }
+  set_designated_heir = scope:sd_valerion
+  if = {
+   limit = { game_start_date <= 8160.6.9 }
+   trigger_event = { id = segrellion_second_dance.0001 }
+   scope:sd_rhaegar = { trigger_event = { id = segrellion_second_dance.0002 } }
+  }
+ }
+ segrellion_find_icebringer_effect = yes
+ if = {
+  limit = {
+   NOT = { has_global_variable = iaf_second_dance_icebringer_given }
+   global_var:segrellion_icebringer ?= { OR = { artifact_owner = scope:sd_aeryn artifact_owner = scope:sd_valerion } }
+  }
+  global_var:segrellion_icebringer = {
+   if = {
+    limit = { artifact_owner = scope:sd_aeryn }
+    set_owner = { target = scope:sd_valerion generate_history = yes }
+    equip_artifact_to_owner_replace = yes
+   }
+  }
+  set_global_variable = { name = iaf_second_dance_icebringer_given value = yes }
+  scope:sd_valerion = {
+   if = { limit = { NOT = { has_trait = segrellion_icebringer_bearer_trait } } add_trait = segrellion_icebringer_bearer_trait }
+   make_trait_active = segrellion_icebringer_bearer_trait
+  }
+  make_trait_inactive = segrellion_icebringer_bearer_trait
+  segrellion_refresh_icebringer_affinity_effect = yes
+ }
+}
+
+# Scope: current lawful holder. Only transfer the known county and castle.
+# This is also used to reward Aegon after the historical outcome.
+segrellion_second_dance_grant_white_point_effect = {
+ save_scope_as = sd_grantor
+ $RECIPIENT$ = { save_scope_as = sd_grantee }
+ if = {
+  limit = {
+   scope:sd_grantee ?= { is_alive = yes }
+   title:c_winded_glade.holder = scope:sd_grantor
+  }
+  create_title_and_vassal_change = { type = granted save_scope_as = sd_white_grant add_claim_on_loss = no }
+  title:c_winded_glade = {
+   change_title_holder = { holder = scope:sd_grantee change = scope:sd_white_grant government_base = scope:sd_grantor }
+  }
+  if = {
+   limit = { title:b_benthill_dale.holder = scope:sd_grantor }
+   title:b_benthill_dale = {
+    change_title_holder = { holder = scope:sd_grantee change = scope:sd_white_grant }
+   }
+  }
+  resolve_title_and_vassal_change = scope:sd_white_grant
+  if = {
+   limit = {
+    scope:sd_grantee = { is_landed = yes NOT = { liege ?= scope:sd_grantor } }
+    scope:sd_grantor = { has_title = title:k_flamelands }
+   }
+   create_title_and_vassal_change = { type = swear_fealty save_scope_as = sd_white_fealty add_claim_on_loss = no }
+   scope:sd_grantee = { change_liege = { liege = scope:sd_grantor change = scope:sd_white_fealty } }
+   resolve_title_and_vassal_change = scope:sd_white_fealty
+  }
+ }
+}
+
+segrellion_second_dance_consolation_effect = {
+ # Scope: Aeryn. Never seize a castle or sword held by a third party.
+ if = {
+  limit = {
+   NOT = { has_global_variable = iaf_second_dance_white_hall_given }
+   title:c_winded_glade.holder = scope:sd_aeryn
+   title:b_benthill_dale.holder = scope:sd_aeryn
+  }
+  province:4412 = {
+   if = {
+    limit = { NOT = { has_building_or_higher = segrellion_white_hall_01 } }
+    if = { limit = { has_special_building_slot = no } add_special_building_slot = segrellion_white_hall_01 }
+    add_special_building = segrellion_white_hall_01
+   }
+  }
+  set_global_variable = { name = segrellion_white_hall_built_v3 value = yes }
+  segrellion_second_dance_grant_white_point_effect = { RECIPIENT = scope:sd_rhaegar }
+  if = {
+   limit = { title:c_winded_glade.holder = scope:sd_rhaegar title:b_benthill_dale.holder = scope:sd_rhaegar }
+   set_global_variable = { name = iaf_second_dance_white_hall_given value = yes }
+   scope:sd_rhaegar = {
+    add_opinion = { target = scope:sd_aeryn modifier = segrellion_second_dance_consolation_opinion }
+    trigger_event = { id = segrellion_second_dance.0003 }
+   }
+  }
+ }
+ # Trueflame may not have been recovered in a campaign begun before 150.
+ # Do not recreate it or steal it from unrelated owners.
+ segrellion_find_trueflame_effect = yes
+ if = {
+  limit = {
+   NOT = { has_global_variable = iaf_second_dance_trueflame_given }
+   scope:sd_rhaenys ?= { is_alive = yes }
+   global_var:segrellion_trueflame ?= {
+    OR = { artifact_owner = scope:sd_rhaenys artifact_owner = scope:sd_aeryn artifact_owner = scope:sd_rhaegar }
+   }
+  }
+  global_var:segrellion_trueflame = {
+   if = {
+    limit = { artifact_owner = scope:sd_aeryn }
+    set_owner = { target = scope:sd_rhaenys generate_history = yes }
+   }
+   if = {
+    limit = { artifact_owner = scope:sd_rhaenys }
+    set_owner = { target = scope:sd_rhaegar generate_history = yes }
+    equip_artifact_to_owner_replace = yes
+   }
+  }
+  set_global_variable = { name = iaf_second_dance_trueflame_given value = yes }
+  scope:sd_rhaegar = { trigger_event = { id = segrellion_second_dance.0004 } }
+ }
+}
+
+segrellion_second_dance_runtime_effect = {
+ segrellion_second_dance_resolve_family_effect = yes
+ if = {
+  limit = {
+   scope:sd_aeryn ?= { is_alive = yes has_title = title:k_flamelands has_title = title:c_farring_cross }
+   scope:sd_rhaegar ?= { is_alive = yes father = scope:sd_aeryn }
+   scope:sd_valerion ?= { is_alive = yes age >= 14 father = scope:sd_aeryn }
+  }
+  scope:sd_aeryn = {
+   segrellion_second_dance_choose_heir_effect = yes
+   if = {
+    limit = { current_date >= 8161.6.9 scope:sd_valerion = { age >= 15 } }
+    segrellion_second_dance_consolation_effect = yes
+   }
+  }
+ }
+ # A fixed end to the existing curse, independent of random health rolls.
+ # Never resurrect a character who died earlier or kill a different ruler.
+ if = {
+  limit = {
+   current_date >= 8167.6.13
+   scope:sd_aeryn ?= { is_alive = yes has_title = title:k_flamelands has_title = title:c_farring_cross }
+  }
+  set_global_variable = { name = iaf_second_dance_father_dead value = yes }
+  scope:sd_aeryn = { death = { death_reason = death_segrellion_lingering_curse } }
+ }
+ # The actual succession must already have happened. A living abdicated
+ # Aeryn is not a valid trigger. Later historical starts use the history date.
+ if = {
+  limit = {
+   NOT = { has_global_variable = iaf_second_dance_started }
+   OR = {
+    has_global_variable = iaf_second_dance_father_dead
+    AND = { game_start_date >= 8167.6.13 character:Segrellion_12 ?= { is_alive = no } }
+   }
+   scope:sd_valerion ?= { is_alive = yes has_title = title:k_flamelands has_title = title:c_farring_cross }
+   scope:sd_rhaegar ?= {
+    is_alive = yes is_adult = yes is_landed = yes is_imprisoned = no
+    has_title = title:c_winded_glade
+    liege ?= scope:sd_valerion
+    NOR = { has_trait = nightswatch has_trait = nightswatch_historical is_at_war_with = scope:sd_valerion }
+   }
+  }
+  scope:sd_rhaegar = {
+   add_pressed_claim = title:k_flamelands
+   set_relation_rival = scope:sd_valerion
+   add_character_flag = iaf_second_dance_authorized
+   start_war = {
+    cb = segrellion_second_dance_war
+    target = scope:sd_valerion
+    claimant = this
+    target_title = title:k_flamelands
+   }
+  }
+  scope:sd_valerion = {
+   clear_saved_scope = sd_war
+   random_character_war = {
+    limit = { using_cb = segrellion_second_dance_war }
+    save_scope_as = sd_war
+   }
+   if = {
+    limit = { exists = scope:sd_war }
+    set_global_variable = { name = iaf_second_dance_started value = yes }
+    segrellion_second_dance_recruit_lords_effect = yes
+    trigger_event = { id = segrellion_second_dance.0005 }
+    scope:sd_rhaegar = { trigger_event = { id = segrellion_second_dance.0005 } }
+   }
+  }
+ }
+}
+
+# Provisional allegiance: use the known dissenting houses from Aeryn's
+# existing storyline, plus AI direct vassals who favor the elder brother.
+segrellion_second_dance_recruit_lords_effect = {
+ every_vassal = {
+  limit = {
+   is_alive = yes is_landed = yes is_ai = yes
+   this != scope:sd_rhaegar
+   OR = {
+    dynasty = dynasty:dynn_Pyle
+    dynasty = dynasty:dynn_Rambton
+    dynasty = dynasty:dynn_Lonmouth
+    AND = {
+     opinion = { target = scope:sd_rhaegar value >= 30 }
+     opinion = { target = scope:sd_valerion value < 0 }
+    }
+   }
+  }
+  save_scope_as = sd_rebel
+  scope:sd_war = {
+   if = { limit = { NOT = { is_participant = scope:sd_rebel } } add_attacker = scope:sd_rebel }
+  }
+ }
+}
+
+# Explicit victory/defeat outcomes, never the historical exile date.
+segrellion_second_dance_settle_effect = {
+ $WINNER$ = { save_scope_as = sd_winner }
+ $LOSER$ = { save_scope_as = sd_loser }
+ if = {
+  limit = { NOT = { has_global_variable = iaf_second_dance_settled } }
+  set_global_variable = { name = iaf_second_dance_settled value = yes }
+  if = {
+   limit = { scope:sd_loser ?= { is_alive = yes } scope:sd_winner ?= { is_alive = yes } }
+   create_title_and_vassal_change = { type = conquest save_scope_as = sd_settlement add_claim_on_loss = no }
+   if = {
+    limit = { title:k_flamelands.holder = scope:sd_loser }
+    title:k_flamelands = {
+     change_title_holder_include_vassals = { holder = scope:sd_winner change = scope:sd_settlement government_base = scope:sd_loser }
+    }
+   }
+   scope:sd_loser = {
+    every_held_title = {
+     limit = { this != title:k_flamelands }
+     change_title_holder = { holder = scope:sd_winner change = scope:sd_settlement }
+    }
+   }
+   resolve_title_and_vassal_change = scope:sd_settlement
+   scope:sd_winner = {
+    if = {
+     limit = { has_title = title:k_flamelands }
+     set_primary_title_to = title:k_flamelands
+     if = { limit = { has_title = title:c_farring_cross } set_realm_capital = title:c_farring_cross }
+    }
+    if = {
+     limit = { iaf_is_canon_identity_trigger = { ID = Segrellion_18 } has_trait = disinherited }
+     remove_trait = disinherited
+    }
+   }
+   # Historical victory: Valerion gives White Hall to Aegon, not to the exile.
+   if = {
+    limit = { scope:sd_winner = { iaf_is_canon_identity_trigger = { ID = Segrellion_19 } } title:c_winded_glade.holder = scope:sd_winner }
+    clear_saved_scope = sd_aegon
+    agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_21 ID = Segrellion_21 SCOPE = sd_aegon }
+    if = {
+     limit = { scope:sd_aegon ?= { is_alive = yes } }
+     scope:sd_winner = { segrellion_second_dance_grant_white_point_effect = { RECIPIENT = scope:sd_aegon } }
+    }
+   }
+   scope:sd_loser = {
+    if = {
+     limit = { is_landed = no title:k_the_wall.holder ?= { is_alive = yes } }
+     if = { limit = { is_imprisoned = yes } release_from_prison = yes }
+     every_spouse = { divorce = scope:sd_loser }
+     remove_claim = title:k_flamelands
+     remove_claim = title:d_wendwater_forest
+     remove_claim = title:c_farring_cross
+     if = {
+      limit = { iaf_is_canon_identity_trigger = { ID = Segrellion_18 } }
+      segrellion_rhaegar_wall_transition_effect = yes
+     }
+     else = {
+      if = {
+       limit = { NOT = { has_trait = nightswatch } }
+       add_trait = nightswatch_historical
+       agot_join_nightswatch_history_effect = yes
+      }
+     }
+     set_employer = title:k_the_wall.holder
+     trigger_event = { id = segrellion_second_dance.0007 }
+    }
+   }
+   scope:sd_winner = { trigger_event = { id = segrellion_second_dance.0006 } }
+  }
+ }
+}
