@@ -1,0 +1,51 @@
+# The unique sword passes from Aeryn to Valerion at age fifteen.
+# Historical starts use the artifact history setup; this handles live
+# campaigns and old saves where Aeryn still owns the original sword.
+# Never spawn a duplicate or take the sword from a third-party owner.
+segrellion_valerion_icebringer_nameday_effect = {
+	if = {
+		limit = {
+			current_date >= 8161.6.9
+			current_date < 8173.9.17
+			NOT = { has_global_variable = iaf_valerion_icebringer_nameday_completed }
+		}
+		clear_saved_scope = iaf_icebringer_valerion
+		clear_saved_scope = iaf_icebringer_aeryn
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_19 ID = Segrellion_19 SCOPE = iaf_icebringer_valerion }
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_12 ID = Segrellion_12 SCOPE = iaf_icebringer_aeryn }
+		if = {
+			limit = { scope:iaf_icebringer_valerion ?= { is_alive = yes age >= 15 } }
+			segrellion_find_icebringer_effect = yes
+			global_var:segrellion_icebringer ?= {
+				if = {
+					limit = { artifact_owner ?= scope:iaf_icebringer_aeryn scope:iaf_icebringer_aeryn ?= { is_alive = yes } }
+					set_owner = {
+						target = scope:iaf_icebringer_valerion
+						history = {
+							type = gifted
+							actor = scope:iaf_icebringer_aeryn
+							recipient = scope:iaf_icebringer_valerion
+						}
+					}
+					if = {
+						limit = { scope:iaf_icebringer_valerion = { is_adult = yes } }
+						equip_artifact_to_owner_replace = yes
+					}
+				}
+				if = {
+					limit = { artifact_owner ?= scope:iaf_icebringer_valerion }
+					set_global_variable = { name = iaf_valerion_icebringer_nameday_completed value = yes }
+					scope:iaf_icebringer_valerion = {
+						if = { limit = { NOT = { has_trait = segrellion_icebringer_bearer_trait } } add_trait = segrellion_icebringer_bearer_trait }
+						make_trait_active = segrellion_icebringer_bearer_trait
+						segrellion_icebringer_bond_maintenance_effect = yes
+					}
+					scope:iaf_icebringer_aeryn ?= {
+						if = { limit = { has_trait = segrellion_icebringer_bearer_trait } make_trait_inactive = segrellion_icebringer_bearer_trait }
+					}
+					segrellion_refresh_icebringer_affinity_effect = yes
+				}
+			}
+		}
+	}
+}
