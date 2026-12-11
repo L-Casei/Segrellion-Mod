@@ -13,8 +13,10 @@ segrellion_pact_invite_interaction = {
  is_valid_showing_failures_only = {
   scope:actor = { custom_description = { text = iaf_pact_interaction_can_act_tt iaf_pact_available_member_trigger = yes } custom_description = { text = segrellion_pact_council_available_tt segrellion_pact_council_idle_trigger = yes } save_temporary_scope_as = segrellion_pact_proposer }
   scope:recipient = {
-   custom_description = { text = segrellion_pact_invite_opinion_tt opinion = { target = scope:actor value >= 100 } }
-   custom_description = { text = iaf_pact_invite_eligible_tt segrellion_pact_can_invite_trigger = yes }
+   custom_description = { text = segrellion_pact_invite_opinion_tt iaf_pact_invitation_relationship_trigger = yes }
+   custom_description = { text = iaf_pact_invite_pending_tt NOT = { has_character_flag = segrellion_pact_invitation_pending } }
+   custom_description = { text = iaf_pact_invite_cooldown_tt NOT = { has_character_flag = segrellion_pact_invitation_cooldown } }
+   custom_description = { text = iaf_pact_invite_eligible_tt NOT = { is_at_war_with = scope:actor } }
   }
  }
  on_accept = {
@@ -33,6 +35,8 @@ segrellion_pact_invite_interaction = {
   base = 5
   modifier = { add = 10 scope:actor = { has_trait = gregarious } }
   modifier = { add = 10 scope:actor = { has_relation_friend = scope:recipient } }
+  modifier = { add = 20 scope:actor = { has_relation_best_friend = scope:recipient } }
+  modifier = { add = 15 scope:actor = { has_hook = scope:recipient } }
   modifier = { factor = 0.2 scope:actor = { is_at_war = yes } }
  }
  ai_accept = { base = 100 }

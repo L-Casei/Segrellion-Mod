@@ -56,7 +56,18 @@ segrellion_pact_historical_candidate_trigger = {
 segrellion_pact_can_invite_trigger = {
  segrellion_pact_historical_candidate_trigger = yes
  scope:segrellion_pact_proposer ?= { segrellion_pact_member_trigger = yes }
- opinion = { target = scope:segrellion_pact_proposer value >= 100 }
+ iaf_pact_invitation_relationship_trigger = yes
+}
+# Friendly ties or leverage may substitute for a minimum positive opinion.
+iaf_pact_invitation_relationship_trigger = {
+ OR = {
+  opinion = { target = scope:segrellion_pact_proposer value >= 40 }
+  has_relation_friend = scope:segrellion_pact_proposer
+  has_relation_best_friend = scope:segrellion_pact_proposer
+  has_relation_lover = scope:segrellion_pact_proposer
+  has_relation_soulmate = scope:segrellion_pact_proposer
+  AND = { save_temporary_scope_as = iaf_pact_invite_target scope:segrellion_pact_proposer ?= { has_hook = scope:iaf_pact_invite_target } }
+ }
 }
 # Defensive and offensive calls are both possible; the charter defines obligation.
 segrellion_pact_war_recipient_trigger = {
