@@ -1,0 +1,80 @@
+# List every eligible member, six per page. The viewer owns the seen list.
+iaf_pact_prepare_crown_candidates_effect = {
+ save_scope_as = iaf_pact_crown_viewer
+ clear_saved_scope = iaf_pact_crown_candidate_1
+ clear_saved_scope = iaf_pact_crown_candidate_2
+ clear_saved_scope = iaf_pact_crown_candidate_3
+ clear_saved_scope = iaf_pact_crown_candidate_4
+ clear_saved_scope = iaf_pact_crown_candidate_5
+ clear_saved_scope = iaf_pact_crown_candidate_6
+ every_ruler = {
+  limit = {
+   iaf_pact_crown_candidate_trigger = yes
+   NOT = { exists = scope:iaf_pact_crown_candidate_6 }
+   save_temporary_scope_as = iaf_pact_crown_candidate_temp
+   scope:iaf_pact_crown_viewer = {
+    NOT = { is_target_in_variable_list = { name = iaf_pact_crown_seen target = scope:iaf_pact_crown_candidate_temp } }
+   }
+  }
+  save_scope_as = iaf_pact_crown_candidate_temp
+  if = { limit = { NOT = { exists = scope:iaf_pact_crown_candidate_1 } } save_scope_as = iaf_pact_crown_candidate_1 }
+  else_if = { limit = { NOT = { exists = scope:iaf_pact_crown_candidate_2 } } save_scope_as = iaf_pact_crown_candidate_2 }
+  else_if = { limit = { NOT = { exists = scope:iaf_pact_crown_candidate_3 } } save_scope_as = iaf_pact_crown_candidate_3 }
+  else_if = { limit = { NOT = { exists = scope:iaf_pact_crown_candidate_4 } } save_scope_as = iaf_pact_crown_candidate_4 }
+  else_if = { limit = { NOT = { exists = scope:iaf_pact_crown_candidate_5 } } save_scope_as = iaf_pact_crown_candidate_5 }
+  else_if = { limit = { NOT = { exists = scope:iaf_pact_crown_candidate_6 } } save_scope_as = iaf_pact_crown_candidate_6 }
+  scope:iaf_pact_crown_viewer = { add_to_variable_list = { name = iaf_pact_crown_seen target = scope:iaf_pact_crown_candidate_temp } }
+ }
+}
+iaf_pact_open_crown_nomination_effect = {
+ clear_variable_list = iaf_pact_crown_seen
+ iaf_pact_prepare_crown_candidates_effect = yes
+ trigger_event = iaf_pact_crown.0001
+}
+# The elected candidate may remain a signatory of the covenant. No automatic
+# title creation/transfer is permitted if the ballot ceases to be valid.
+iaf_pact_execute_crown_transfer_effect = {
+ if = {
+  limit = { global_var:segrellion_pact_vote_proposer ?= { iaf_pact_crown_election_valid_trigger = yes } }
+  global_var:segrellion_pact_vote_proposer = { save_scope_as = iaf_pact_crown_winner add_character_flag = iaf_pact_elected_monarch }
+  clear_saved_scope = iaf_pact_previous_monarch
+  if = {
+   limit = { exists = title:h_the_iron_throne.holder }
+   title:h_the_iron_throne.holder = { save_scope_as = iaf_pact_previous_monarch }
+   create_title_and_vassal_change = {
+    type = conquest
+    save_scope_as = iaf_pact_crown_transfer
+    add_claim_on_loss = yes
+   }
+   title:h_the_iron_throne = {
+    change_title_holder_include_vassals = {
+     holder = scope:iaf_pact_crown_winner
+     change = scope:iaf_pact_crown_transfer
+     government_base = scope:iaf_pact_previous_monarch
+    }
+   }
+   scope:iaf_pact_previous_monarch = {
+    every_held_title = {
+     limit = { this != title:h_the_iron_throne }
+     change_title_holder = { holder = scope:iaf_pact_crown_winner change = scope:iaf_pact_crown_transfer }
+    }
+   }
+   resolve_title_and_vassal_change = scope:iaf_pact_crown_transfer
+  }
+  else = { title:h_the_iron_throne = { grant_title = scope:iaf_pact_crown_winner } }
+  if = {
+   limit = { title:h_the_iron_throne.holder ?= { this = scope:iaf_pact_crown_winner } }
+   set_global_variable = { name = iaf_pact_throne_seized value = yes }
+   remove_global_variable = iaf_pact_crown_mandate
+   scope:iaf_pact_crown_winner = {
+    set_primary_title_to = title:h_the_iron_throne
+    if = { limit = { has_title = title:c_kings_landing } set_realm_capital = title:c_kings_landing }
+   }
+   every_ruler = { limit = { segrellion_pact_member_trigger = yes } trigger_event = iaf_pact_crown.0002 }
+  }
+  else = {
+   scope:iaf_pact_crown_winner = { remove_character_flag = iaf_pact_elected_monarch }
+   every_ruler = { limit = { segrellion_pact_member_trigger = yes is_ai = no } trigger_event = iaf_pact_crown.0003 }
+  }
+ }
+}

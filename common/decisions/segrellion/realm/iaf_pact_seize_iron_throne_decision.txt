@@ -1,0 +1,42 @@
+iaf_pact_seize_iron_throne_decision = {
+ picture = { reference = "gfx/interface/illustrations/decisions/segrellion_take_the_iron_throne_decision.dds" }
+ decision_group_type = iaf_pact
+ desc = iaf_pact_seize_iron_throne_decision_desc
+ selection_tooltip = iaf_pact_seize_iron_throne_decision_tooltip
+ confirm_text = iaf_pact_seize_iron_throne_decision_confirm
+ is_shown = {
+  is_ai = no
+  segrellion_pact_member_trigger = yes
+  has_global_variable = iaf_pact_milestone_9_seen
+  NOT = { has_global_variable = iaf_pact_throne_seized }
+  OR = { segrellion_pact_leader_trigger = yes has_global_variable = iaf_pact_crown_mandate }
+ }
+ should_create_alert = { iaf_pact_crown_decision_ready_trigger = yes }
+ is_valid = {
+  custom_description = { text = iaf_pact_crown_nine_tt iaf_pact_crown_realms_valid_trigger = yes }
+  custom_description = { text = iaf_pact_crown_peace_tt iaf_pact_crown_peace_trigger = yes }
+  custom_description = { text = iaf_pact_crown_idle_tt segrellion_pact_council_idle_trigger = yes }
+  custom_description = { text = iaf_pact_crown_actor_tt iaf_pact_available_member_trigger = yes }
+  custom_description = { text = iaf_pact_crown_cooldown_tt iaf_pact_crown_cooldown_ready_trigger = yes }
+  custom_description = {
+   text = iaf_pact_crown_stage_tt
+   OR = {
+    AND = { NOT = { has_global_variable = iaf_pact_crown_mandate } segrellion_pact_leader_trigger = yes }
+    AND = { has_global_variable = iaf_pact_crown_mandate any_ruler = { iaf_pact_crown_candidate_trigger = yes } }
+   }
+  }
+ }
+ effect = {
+  if = {
+   limit = { has_global_variable = iaf_pact_crown_mandate }
+   custom_tooltip = iaf_pact_crown_elect_tt
+   hidden_effect = { if = { limit = { iaf_pact_crown_nomination_ready_trigger = yes } iaf_pact_open_crown_nomination_effect = yes } }
+  }
+  else = {
+   custom_tooltip = iaf_pact_crown_mandate_tt
+   hidden_effect = { if = { limit = { iaf_pact_crown_decision_ready_trigger = yes } segrellion_pact_start_vote_effect = { TYPE = 8 } } }
+  }
+ }
+ ai_check_interval = 0
+ ai_will_do = { base = 0 }
+}

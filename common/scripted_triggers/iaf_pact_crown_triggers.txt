@@ -1,0 +1,55 @@
+# Separate mandate and election; both are invalid if the alliance has fragmented.
+iaf_pact_crown_realms_valid_trigger = {
+ has_global_variable = segrellion_pact_established
+ iaf_pact_kingdom_count = 9
+ NOT = { has_global_variable = iaf_pact_throne_seized }
+}
+iaf_pact_crown_peace_trigger = {
+ OR = {
+  NOT = { exists = title:h_the_iron_throne.holder }
+  title:h_the_iron_throne.holder ?= { is_at_war = no }
+ }
+}
+iaf_pact_crown_candidate_trigger = {
+ iaf_pact_available_member_trigger = yes
+ is_at_war = no
+ NOT = { has_title = title:h_the_iron_throne }
+}
+iaf_pact_crown_mandate_valid_trigger = {
+ iaf_pact_crown_realms_valid_trigger = yes
+ iaf_pact_crown_peace_trigger = yes
+ iaf_pact_available_member_trigger = yes
+ segrellion_pact_leader_trigger = yes
+ NOT = { has_global_variable = iaf_pact_crown_mandate }
+}
+iaf_pact_crown_election_valid_trigger = {
+ iaf_pact_crown_realms_valid_trigger = yes
+ iaf_pact_crown_peace_trigger = yes
+ has_global_variable = iaf_pact_crown_mandate
+ iaf_pact_crown_candidate_trigger = yes
+}
+iaf_pact_crown_ballot_outcome_valid_trigger = {
+ OR = {
+  global_var:segrellion_pact_vote_type < 8
+  AND = { global_var:segrellion_pact_vote_type = 8 global_var:segrellion_pact_vote_proposer ?= { iaf_pact_crown_mandate_valid_trigger = yes } }
+  AND = { global_var:segrellion_pact_vote_type = 9 global_var:segrellion_pact_vote_proposer ?= { iaf_pact_crown_election_valid_trigger = yes } }
+ }
+}
+iaf_pact_crown_cooldown_ready_trigger = {
+ global_var:segrellion_pact_founder ?= { NOT = { has_character_flag = iaf_pact_crown_vote_cooldown } }
+}
+iaf_pact_crown_decision_ready_trigger = {
+ iaf_pact_available_member_trigger = yes
+ iaf_pact_crown_realms_valid_trigger = yes
+ iaf_pact_crown_peace_trigger = yes
+ segrellion_pact_council_idle_trigger = yes
+ iaf_pact_crown_cooldown_ready_trigger = yes
+ OR = {
+  AND = { NOT = { has_global_variable = iaf_pact_crown_mandate } segrellion_pact_leader_trigger = yes }
+  AND = { has_global_variable = iaf_pact_crown_mandate any_ruler = { iaf_pact_crown_candidate_trigger = yes } }
+ }
+}
+iaf_pact_crown_nomination_ready_trigger = {
+ iaf_pact_crown_decision_ready_trigger = yes
+ has_global_variable = iaf_pact_crown_mandate
+}
