@@ -230,8 +230,7 @@ segrellion_second_dance_register_war_effect = {
  }
 }
 
-# Provisional allegiance: use the known dissenting houses from Aeryn's
-# existing storyline, plus AI direct vassals who favor the elder brother.
+# Canon supporters: Correy, Pyle, Wendwater only.
 segrellion_second_dance_recruit_lords_effect = {
  every_vassal = {
   limit = {
@@ -239,12 +238,8 @@ segrellion_second_dance_recruit_lords_effect = {
    this != scope:sd_rhaegar
    OR = {
     dynasty = dynasty:dynn_Pyle
-    dynasty = dynasty:dynn_Rambton
-    dynasty = dynasty:dynn_Lonmouth
-    AND = {
-     opinion = { target = scope:sd_rhaegar value >= 30 }
-     opinion = { target = scope:sd_valerion value < 0 }
-    }
+    dynasty = dynasty:dynn_Correy
+    dynasty = dynasty:dynn_Wendwater
    }
   }
   save_scope_as = sd_rebel
@@ -296,6 +291,30 @@ segrellion_second_dance_settle_effect = {
     if = {
      limit = { scope:sd_aegon ?= { is_alive = yes } }
      scope:sd_winner = { segrellion_second_dance_grant_white_point_effect = { RECIPIENT = scope:sd_aegon } }
+    }
+   }
+   # On the historical outcome, Trueflame goes to Aegon before the Wall.
+   if = {
+    limit = { scope:sd_loser = { iaf_is_canon_identity_trigger = { ID = Segrellion_18 } } }
+    set_global_variable = { name = iaf_second_dance_valerion_won value = yes }
+    segrellion_find_trueflame_effect = yes
+    clear_saved_scope = sd_aegon
+    agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_21 ID = Segrellion_21 SCOPE = sd_aegon }
+    if = {
+     limit = {
+      scope:sd_aegon ?= { is_alive = yes }
+      global_var:segrellion_trueflame ?= { artifact_owner = scope:sd_loser }
+     }
+     global_var:segrellion_trueflame = { set_owner = { target = scope:sd_aegon generate_history = yes } }
+    }
+    # Maegor Correy shares the exile. Do not assign him an invented title.
+    character:IAF_Maegor_Correy ?= {
+     if = {
+      limit = { is_alive = yes is_landed = no title:k_the_wall.holder ?= { is_alive = yes } }
+      if = { limit = { is_imprisoned = yes } release_from_prison = yes }
+      if = { limit = { NOT = { has_trait = nightswatch } } add_trait = nightswatch_historical agot_join_nightswatch_history_effect = yes }
+      set_employer = title:k_the_wall.holder
+     }
     }
    }
    scope:sd_loser = {
