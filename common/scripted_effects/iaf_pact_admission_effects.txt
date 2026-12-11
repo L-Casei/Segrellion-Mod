@@ -22,10 +22,15 @@ iaf_pact_send_petition_effect = {
  save_scope_as = iaf_pact_petitioner
  global_var:segrellion_pact_leader ?= { save_scope_as = segrellion_pact_proposer }
  if = {
-  limit = { iaf_pact_petition_eligible_trigger = yes scope:segrellion_pact_proposer ?= { iaf_pact_petition_leader_available_trigger = yes } }
+  limit = { iaf_pact_petition_eligible_trigger = yes scope:segrellion_pact_proposer ?= { iaf_pact_petition_leader_available_trigger = yes in_diplomatic_range = scope:iaf_pact_petitioner } }
+  if = { limit = { NOT = { has_variable = iaf_pact_petition_serial } } set_variable = { name = iaf_pact_petition_serial value = 0 } }
+  change_variable = { name = iaf_pact_petition_serial add = 1 }
+  save_scope_value_as = { name = iaf_pact_petition_ticket value = var:iaf_pact_petition_serial }
   add_character_flag = { flag = iaf_pact_petition_pending days = 45 }
   add_character_flag = { flag = iaf_pact_petition_cooldown years = 3 }
   scope:segrellion_pact_proposer = {
+   set_variable = { name = iaf_pact_petition_inbox_applicant value = scope:iaf_pact_petitioner days = 45 }
+   set_variable = { name = iaf_pact_petition_inbox_ticket value = scope:iaf_pact_petition_ticket days = 45 }
    add_character_flag = { flag = iaf_pact_petition_inbox days = 45 }
    add_character_flag = { flag = iaf_pact_petition_inbox_cooldown days = 180 }
    trigger_event = { id = iaf_pact_admission.0010 days = 3 }
@@ -34,9 +39,14 @@ iaf_pact_send_petition_effect = {
 }
 # Current scope is the leader; every delayed decision rechecks the application.
 iaf_pact_answer_petition_effect = {
- remove_character_flag = iaf_pact_petition_inbox
  if = {
-  limit = { scope:iaf_pact_petitioner ?= { has_character_flag = iaf_pact_petition_pending } }
+  limit = { iaf_pact_petition_reply_pending_trigger = yes }
+  if = {
+   limit = { var:iaf_pact_petition_inbox_applicant ?= scope:iaf_pact_petitioner var:iaf_pact_petition_inbox_ticket = scope:iaf_pact_petition_ticket }
+   remove_character_flag = iaf_pact_petition_inbox
+   remove_variable = iaf_pact_petition_inbox_applicant
+   remove_variable = iaf_pact_petition_inbox_ticket
+  }
   save_scope_value_as = { name = iaf_pact_petition_result value = 0 }
   if = {
    limit = { always = $ACCEPT$ iaf_pact_petition_valid_trigger = yes }
