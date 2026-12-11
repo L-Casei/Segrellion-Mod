@@ -1,0 +1,56 @@
+# New games use the ratified historical baseline. Existing campaigns are never
+# forced to add seats merely because a calendar milestone passes.
+iaf_pact_initialize_charter_policy_effect = {
+ if = {
+  limit = { has_global_variable = segrellion_pact_established NOT = { has_global_variable = iaf_pact_capacity } }
+  set_global_variable = { name = iaf_pact_capacity value = { value = iaf_pact_capacity_value min = iaf_pact_seats_used_value } }
+ }
+ if = {
+  limit = { has_global_variable = segrellion_pact_historical_initialized has_global_variable = segrellion_pact_established NOT = { has_global_variable = iaf_pact_historical_charter_policy_initialized } }
+  set_global_variable = { name = iaf_pact_historical_charter_policy_initialized value = yes }
+  # Migrate only untouched historical starts; retain a player's actual votes.
+  if = {
+   limit = { NOT = { has_global_variable = segrellion_pact_vote_serial } }
+   set_global_variable = { name = segrellion_pact_support_mode value = 3 }
+   if = {
+    limit = { game_start_date >= 8150.1.1 iaf_pact_open_seat_trigger = yes title:c_hayford.holder ?= { OR = { this = character:IAF_Tower_4 this = character:IAF_Tower_Marwyn } segrellion_pact_candidate_trigger = yes } }
+    title:c_hayford.holder = {
+     save_scope_as = iaf_pact_tower_signatory
+     segrellion_pact_enroll_effect = yes
+     iaf_pact_record_effect = { TYPE = 18 ACTOR = scope:iaf_pact_tower_signatory TARGET = scope:iaf_pact_tower_signatory AMOUNT = 0 DETAIL = 0 RESULT = 1 EXTRA = 150 }
+    }
+   }
+  }
+ }
+}
+iaf_pact_expand_capacity_effect = {
+ iaf_pact_initialize_charter_policy_effect = yes
+ if = {
+  limit = { iaf_pact_capacity_motion_trigger = { INCREASE = $INCREASE$ } }
+  change_global_variable = { name = iaf_pact_capacity add = $INCREASE$ }
+ }
+}
+# Snapshot the active fund's shares separately from lifetime contribution statistics.
+iaf_pact_ensure_cycle_ledger_effect = {
+ if = {
+  limit = { NOT = { has_global_variable = iaf_pact_cycle_ledger_initialized } }
+  every_living_character = {
+   limit = { has_variable = iaf_pact_total_contributed }
+   set_variable = { name = iaf_pact_cycle_contributed value = var:iaf_pact_total_contributed }
+  }
+  set_global_variable = { name = iaf_pact_cycle_ledger_initialized value = yes }
+ }
+}
+iaf_pact_reset_cycle_ledger_effect = {
+ every_living_character = {
+  limit = { has_variable = iaf_pact_cycle_contributed }
+  remove_variable = iaf_pact_cycle_contributed
+ }
+ set_global_variable = { name = iaf_pact_cycle_ledger_initialized value = yes }
+}
+iaf_pact_close_financial_support_effect = {
+ # Close the bank first; then distribute the liquid assets, not the former gross balance.
+ iaf_pact_bank_close_effect = yes
+ iaf_pact_liquidate_treasury_effect = yes
+ iaf_pact_reset_cycle_ledger_effect = yes
+}
