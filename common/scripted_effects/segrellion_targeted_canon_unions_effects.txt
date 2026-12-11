@@ -94,7 +94,8 @@ segrellion_benjen_alysanne_union_effect = {
   clear_saved_scope = iaf_benjen_union_husband
   clear_saved_scope = iaf_benjen_union_wife
   agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_Benjen_Snow ID = Segrellion_Benjen_Snow SCOPE = iaf_benjen_union_husband }
-  character:IAF_Karstark_Alysanne_1 ?= { save_scope_as = iaf_benjen_union_wife }
+  segrellion_benjen_alysanne_birth_effect = yes
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Karstark_Alysanne_1 ID = IAF_Karstark_Alysanne_1 SCOPE = iaf_benjen_union_wife }
   # The wife does not exist in starts before 152 unless spawned by history.
   # Reserve Benjen before she is available, without affecting a player spouse.
   if = {
@@ -118,9 +119,11 @@ segrellion_benjen_alysanne_union_effect = {
      scope:iaf_benjen_union_husband = { is_adult = yes is_married = no OR = { is_betrothed = no betrothed = scope:iaf_benjen_union_wife } }
      scope:iaf_benjen_union_wife = { is_adult = yes is_married = no OR = { is_betrothed = no betrothed = scope:iaf_benjen_union_husband } }
      NOT = { has_global_variable = iaf_benjen_historical_union_checked }
+     scope:iaf_benjen_union_husband = { NOT = { has_character_flag = iaf_benjen_alysanne_married } }
+     scope:iaf_benjen_union_wife = { NOT = { has_character_flag = iaf_benjen_alysanne_married } }
     }
-    scope:iaf_benjen_union_husband = { segrellion_targeted_union_unlock_effect = yes marry = scope:iaf_benjen_union_wife }
     scope:iaf_benjen_union_wife = { segrellion_targeted_union_unlock_effect = yes }
+    scope:iaf_benjen_union_husband = { segrellion_targeted_union_unlock_effect = yes marry = scope:iaf_benjen_union_wife }
     if = { limit = { scope:iaf_benjen_union_husband = { is_spouse_of = scope:iaf_benjen_union_wife } } set_global_variable = { name = iaf_benjen_historical_union_checked value = yes } }
    }
    segrellion_targeted_union_effect = {
@@ -136,8 +139,51 @@ segrellion_benjen_alysanne_union_effect = {
  }
  else_if = {
   limit = { current_date >= 8170.1.1 current_date < 8170.3.1 }
-  character:IAF_Karstark_Alysanne_1 ?= { segrellion_targeted_union_unlock_effect = yes }
+  clear_saved_scope = iaf_benjen_union_wife
+  agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Karstark_Alysanne_1 ID = IAF_Karstark_Alysanne_1 SCOPE = iaf_benjen_union_wife }
+  scope:iaf_benjen_union_wife ?= { segrellion_targeted_union_unlock_effect = yes }
   agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_Benjen_Snow ID = Segrellion_Benjen_Snow SCOPE = iaf_benjen_union_husband }
   scope:iaf_benjen_union_husband ?= { segrellion_targeted_union_unlock_effect = yes }
+ }
+}
+
+# Supporting canonical birth, following the existing lineage framework.
+# Never spawn a second Alysanne or resurrect a deceased historical character.
+segrellion_benjen_alysanne_birth_effect = {
+ if = {
+  limit = {
+   has_game_rule = segrellion_canon_children_enabled
+   game_start_date < 8152.1.1
+   current_date >= 8152.1.1 current_date < 8153.1.1
+   NOT = { has_global_variable = iaf_lineage_created_IAF_Karstark_Alysanne_1 }
+   NOT = { iaf_later_canon_identity_exists_trigger = { ID = IAF_Karstark_Alysanne_1 } }
+  }
+  clear_saved_scope = iaf_alysanne_karstark_father
+  clear_saved_scope = iaf_alysanne_karstark_mother
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Karstark_45 ID = Karstark_45 SCOPE = iaf_alysanne_karstark_father }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Umber_45 ID = Umber_45 SCOPE = iaf_alysanne_karstark_mother }
+  if = {
+   limit = {
+    scope:iaf_alysanne_karstark_father ?= { is_alive = yes }
+    scope:iaf_alysanne_karstark_mother ?= { is_alive = yes }
+   }
+   create_character = {
+    name = Alysanne age = 0 random_traits = no gender_female_chance = 100
+    faith = faith:old_gods_wnw culture = culture:northman dynasty = none
+    save_scope_as = iaf_alysanne_karstark_child
+   }
+   scope:iaf_alysanne_karstark_child = {
+    set_father = scope:iaf_alysanne_karstark_father
+    set_real_father = scope:iaf_alysanne_karstark_father
+    set_mother = scope:iaf_alysanne_karstark_mother
+    set_real_mother = scope:iaf_alysanne_karstark_mother
+    set_house = dynasty:dynn_Karstark.dynasty_founder.house
+    iaf_canon_children_add_identity_effect = { ID = IAF_Karstark_Alysanne_1 }
+    add_character_flag = canon_status_canon
+    add_to_global_variable_list = { name = agot_born_canon_children_scopes target = this }
+    make_unprunable = yes
+   }
+   set_global_variable = { name = iaf_lineage_created_IAF_Karstark_Alysanne_1 value = yes }
+  }
  }
 }
