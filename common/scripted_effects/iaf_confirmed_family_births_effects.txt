@@ -1,0 +1,123 @@
+
+iaf_confirmed_family_prepare_mellara_effect = {
+ if = {
+  limit = { has_game_rule = segrellion_canon_children_enabled game_start_date < 8151.10.1 current_date >= 8151.10.1 current_date < 8152.10.1 NOT = { has_global_variable = iaf_confirmed_created_IAF_Tully_Mellara_Mallister } NOT = { iaf_later_canon_identity_exists_trigger = { ID = IAF_Tully_Mellara_Mallister } } }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Mallister_34 ID = Mallister_34 SCOPE = iaf_confirmed_f_IAF_Tully_Mellara_Mallister }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Lydden_41 ID = Lydden_41 SCOPE = iaf_confirmed_m_IAF_Tully_Mellara_Mallister }
+  if = {
+   limit = { scope:iaf_confirmed_f_IAF_Tully_Mellara_Mallister ?= { is_alive = yes } scope:iaf_confirmed_m_IAF_Tully_Mellara_Mallister ?= { is_alive = yes } }
+   create_character = { name = "Mellara" age = 0 random_traits = no gender_female_chance = 100 faith = faith:fots_seven culture = culture:riverman_main dynasty = none save_scope_as = iaf_confirmed_child_IAF_Tully_Mellara_Mallister }
+   scope:iaf_confirmed_child_IAF_Tully_Mellara_Mallister = {
+    set_father = scope:iaf_confirmed_f_IAF_Tully_Mellara_Mallister
+    set_real_father = scope:iaf_confirmed_f_IAF_Tully_Mellara_Mallister
+    set_mother = scope:iaf_confirmed_m_IAF_Tully_Mellara_Mallister
+    set_real_mother = scope:iaf_confirmed_m_IAF_Tully_Mellara_Mallister
+    set_house = dynasty:dynn_Mallister.dynasty_founder.house
+    iaf_canon_children_add_identity_effect = { ID = IAF_Tully_Mellara_Mallister }
+    add_character_flag = canon_status_canon
+    add_to_global_variable_list = { name = agot_born_canon_children_scopes target = this }
+    make_unprunable = yes
+   }
+   set_global_variable = { name = iaf_confirmed_created_IAF_Tully_Mellara_Mallister value = yes }
+  }
+ }
+}
+
+iaf_confirmed_family_prepare_bella_effect = {
+ if = {
+  limit = { has_game_rule = segrellion_canon_children_enabled game_start_date < 8188.1.1 current_date >= 8188.1.1 current_date < 8189.1.1 NOT = { has_global_variable = iaf_confirmed_created_IAF_Blackwood_Bella } NOT = { iaf_later_canon_identity_exists_trigger = { ID = IAF_Blackwood_Bella } } }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Blackwood_82 ID = Blackwood_82 SCOPE = iaf_confirmed_f_IAF_Blackwood_Bella }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Wallain_41 ID = Wallain_41 SCOPE = iaf_confirmed_m_IAF_Blackwood_Bella }
+  if = {
+   limit = { scope:iaf_confirmed_f_IAF_Blackwood_Bella ?= { is_alive = yes } scope:iaf_confirmed_m_IAF_Blackwood_Bella ?= { is_alive = yes } }
+   create_character = { name = "Bella" age = 0 random_traits = no gender_female_chance = 100 faith = faith:fots_seven culture = culture:riverman_main dynasty = none save_scope_as = iaf_confirmed_child_IAF_Blackwood_Bella }
+   scope:iaf_confirmed_child_IAF_Blackwood_Bella = {
+    set_father = scope:iaf_confirmed_f_IAF_Blackwood_Bella
+    set_real_father = scope:iaf_confirmed_f_IAF_Blackwood_Bella
+    set_mother = scope:iaf_confirmed_m_IAF_Blackwood_Bella
+    set_real_mother = scope:iaf_confirmed_m_IAF_Blackwood_Bella
+    set_house = dynasty:dynn_Blackwood.dynasty_founder.house
+    iaf_canon_children_add_identity_effect = { ID = IAF_Blackwood_Bella }
+    add_character_flag = canon_status_canon
+    add_to_global_variable_list = { name = agot_born_canon_children_scopes target = this }
+    make_unprunable = yes
+   }
+   set_global_variable = { name = iaf_confirmed_created_IAF_Blackwood_Bella value = yes }
+  }
+ }
+}
+
+iaf_confirmed_starborn_family_monthly_effect = {
+ iaf_confirmed_family_prepare_bella_effect = yes
+ if = {
+  limit = { current_date >= 8202.1.1 current_date < 8211.1.1 }
+  if = { limit = { character:IAF_Starborn_Maekar ?= { is_alive = yes } } character:IAF_Starborn_Maekar = { save_scope_as = iaf_maekar_husband } }
+  else = { agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Starborn_Maekar ID = IAF_Starborn_Maekar SCOPE = iaf_maekar_husband } }
+  if = { limit = { character:IAF_Blackwood_Bella ?= { is_alive = yes } } character:IAF_Blackwood_Bella = { save_scope_as = iaf_bella_wife } }
+  else = { agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Blackwood_Bella ID = IAF_Blackwood_Bella SCOPE = iaf_bella_wife } }
+  segrellion_targeted_union_effect = { HUSBAND = scope:iaf_maekar_husband WIFE = scope:iaf_bella_wife BETROTHAL = 8202.1.1 WEDDING = 8204.1.1 DONE = iaf_starborn_maekar_bella_union MATRILINEAL = no }
+  if = {
+   limit = { has_game_rule = segrellion_canon_children_enabled scope:iaf_maekar_husband ?= { is_alive = yes is_spouse_of = scope:iaf_bella_wife NOT = { any_owned_story = { story_type = story_iaf_starborn_maekar_bella } } } scope:iaf_bella_wife ?= { is_alive = yes NOT = { agot_canon_children_had_child_trigger = { ID = IAF_Starborn_Tommard MOTHER = scope:iaf_bella_wife } } } }
+   character:Dummy_IAF_Starborn_Danelle ?= { make_unprunable = yes }
+   character:Dummy_IAF_Starborn_Willam ?= { make_unprunable = yes }
+   character:Dummy_IAF_Starborn_Tommard ?= { make_unprunable = yes }
+   scope:iaf_maekar_husband = { create_story = { type = story_iaf_starborn_maekar_bella } }
+  }
+ }
+}
+
+iaf_confirmed_starborn_maekar_bella_pregnancy_effect = {
+ story_owner = {
+  save_scope_as = canon_father
+  every_in_list = {
+   variable = canon_mothers
+   save_scope_as = canon_mother
+   if = {
+    limit = { has_game_rule = segrellion_canon_children_enabled iaf_is_canon_identity_trigger = { ID = IAF_Blackwood_Bella } is_spouse_of = scope:canon_father agot_canon_children_start_pregnancy_basic_trigger = { FATHER = scope:canon_father MOTHER = scope:canon_mother } }
+    if = { limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Starborn_Danelle BIRTH_YEAR = 8205 BIRTH_YEAR_MIN = 8204 } } agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Starborn_Danelle BIRTH_FLAG = birth_will_go_smoothly } }
+    else_if = { limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Starborn_Willam BIRTH_YEAR = 8207 BIRTH_YEAR_MIN = 8206 } } agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Starborn_Willam BIRTH_FLAG = birth_will_go_smoothly } }
+    else_if = { limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Starborn_Tommard BIRTH_YEAR = 8210 BIRTH_YEAR_MIN = 8209 } } agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Starborn_Tommard BIRTH_FLAG = birth_will_go_smoothly } }
+    agot_canon_children_life_cycle_effect = { MOTHER = scope:canon_mother FINAL_CHILD_ID = IAF_Starborn_Tommard }
+   }
+  }
+ }
+}
+
+iaf_confirmed_IAF_Starborn_Danelle_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_confirmed_starborn_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Starborn_Danelle } } agot_canon_children_generic_birth_effect = { ID = IAF_Starborn_Danelle } }
+  add_character_flag = iaf_confirmed_starborn_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Starborn_Danelle }
+  add_character_flag = canon_status_canon
+  set_house = house:house_Starborn
+  make_unprunable = yes
+ }
+}
+agot_canon_children_IAF_Starborn_Danelle_birth_effect = { iaf_confirmed_IAF_Starborn_Danelle_birth_effect = yes }
+
+iaf_confirmed_IAF_Starborn_Willam_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_confirmed_starborn_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Starborn_Willam } } agot_canon_children_generic_birth_effect = { ID = IAF_Starborn_Willam } }
+  add_character_flag = iaf_confirmed_starborn_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Starborn_Willam }
+  add_character_flag = canon_status_canon
+  set_house = house:house_Starborn
+  make_unprunable = yes
+ }
+}
+agot_canon_children_IAF_Starborn_Willam_birth_effect = { iaf_confirmed_IAF_Starborn_Willam_birth_effect = yes }
+
+iaf_confirmed_IAF_Starborn_Tommard_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_confirmed_starborn_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Starborn_Tommard } } agot_canon_children_generic_birth_effect = { ID = IAF_Starborn_Tommard } }
+  add_character_flag = iaf_confirmed_starborn_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Starborn_Tommard }
+  add_character_flag = canon_status_canon
+  set_house = house:house_Starborn
+  make_unprunable = yes
+ }
+}
+agot_canon_children_IAF_Starborn_Tommard_birth_effect = { iaf_confirmed_IAF_Starborn_Tommard_birth_effect = yes }

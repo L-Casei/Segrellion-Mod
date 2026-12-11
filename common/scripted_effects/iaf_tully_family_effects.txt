@@ -1,15 +1,17 @@
 # Canon Edmure/Alice: independent marriage rule and native pregnancy story.
 iaf_tully_family_monthly_effect = {
+ iaf_confirmed_family_prepare_mellara_effect = yes
  iaf_tully_medgar_mellara_union_effect = yes
  iaf_tully_annis_benjicot_affair_effect = yes
  if = {
-  limit = { NOT = { has_global_variable = iaf_tully_templates_v1 } }
+  limit = { NOT = { has_global_variable = iaf_tully_templates_v2 } }
+  character:Dummy_IAF_Tully_Orin_1 ?= { make_unprunable = yes }
   character:Dummy_IAF_Tully_Medgar_1 ?= { make_unprunable = yes }
   character:Dummy_IAF_Tower_Edwyn_Tully ?= { make_unprunable = yes }
   character:Dummy_IAF_Tully_Elia_1 ?= { make_unprunable = yes }
   character:Dummy_IAF_Tully_Marwin_1 ?= { make_unprunable = yes }
   character:Dummy_IAF_Tully_Martha_1 ?= { make_unprunable = yes }
-  set_global_variable = { name = iaf_tully_templates_v1 value = yes }
+  set_global_variable = { name = iaf_tully_templates_v2 value = yes }
  }
  if = {
   limit = { current_date >= 8132.1.1 current_date < 8175.8.6 }
@@ -149,8 +151,10 @@ iaf_tully_medgar_mellara_union_effect = {
   limit = { current_date >= 8166.1.1 current_date < 8194.1.1 }
   if = { limit = { character:IAF_Tully_Medgar_1 ?= { is_alive = yes } } character:IAF_Tully_Medgar_1 = { save_scope_as = iaf_medgar_husband } }
   else = { agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tully_Medgar_1 ID = IAF_Tully_Medgar_1 SCOPE = iaf_medgar_husband } }
-  character:IAF_Tully_Mellara_Mallister ?= { if = { limit = { is_alive = yes } save_scope_as = iaf_mellara_wife } }
+  if = { limit = { character:IAF_Tully_Mellara_Mallister ?= { is_alive = yes } } character:IAF_Tully_Mellara_Mallister = { save_scope_as = iaf_mellara_wife } }
+  else = { agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Tully_Mellara_Mallister ID = IAF_Tully_Mellara_Mallister SCOPE = iaf_mellara_wife } }
   segrellion_targeted_union_effect = { HUSBAND = scope:iaf_medgar_husband WIFE = scope:iaf_mellara_wife BETROTHAL = 8166.1.1 WEDDING = 8168.1.1 DONE = iaf_tully_union_medgar_mellara MATRILINEAL = no }
+  if = { limit = { has_game_rule = segrellion_canon_children_enabled current_date >= 8168.1.1 current_date < 8171.1.1 scope:iaf_medgar_husband ?= { is_alive = yes is_spouse_of = scope:iaf_mellara_wife NOT = { any_owned_story = { story_type = story_iaf_tully_medgar_mellara } } } scope:iaf_mellara_wife ?= { is_alive = yes NOT = { agot_canon_children_had_child_trigger = { ID = IAF_Tully_Orin_1 MOTHER = scope:iaf_mellara_wife } } } } scope:iaf_medgar_husband = { create_story = { type = story_iaf_tully_medgar_mellara } } }
  }
 }
 
@@ -162,7 +166,8 @@ iaf_tully_annis_benjicot_affair_effect = {
   agot_canon_children_get_character_scope_effect = { TARGET = character:Vladwyn_11 ID = Vladwyn_11 SCOPE = iaf_benjicot_mother }
   if = {
    limit = { scope:iaf_benjicot_father ?= { is_alive = yes is_adult = yes is_male = yes is_ai = yes } scope:iaf_benjicot_mother ?= { is_alive = yes is_adult = yes is_female = yes is_ai = yes is_pregnant = no } }
-   scope:iaf_benjicot_father = { save_scope_as = canon_father }
+   scope:iaf_benjicot_father = { save_scope_as = canon_father make_unprunable = yes }
+   set_global_variable = { name = iaf_benjicot_biological_father value = scope:canon_father }
    scope:iaf_benjicot_mother = {
     save_scope_as = canon_mother
     if = { limit = { NOT = { has_relation_lover = scope:canon_father } } set_relation_lover = scope:canon_father }
@@ -172,3 +177,33 @@ iaf_tully_annis_benjicot_affair_effect = {
   }
  }
 }
+
+# Medgar's canonical heir; native pregnancy cycle rather than a random child.
+iaf_tully_medgar_mellara_pregnancy_effect = {
+ story_owner = {
+  save_scope_as = canon_father
+  every_in_list = {
+   variable = canon_mothers
+   save_scope_as = canon_mother
+   if = {
+    limit = { has_game_rule = segrellion_canon_children_enabled iaf_is_canon_identity_trigger = { ID = IAF_Tully_Mellara_Mallister } is_spouse_of = scope:canon_father agot_canon_children_start_pregnancy_basic_trigger = { FATHER = scope:canon_father MOTHER = scope:canon_mother } }
+    if = { limit = { agot_canon_children_child_pregnancy_trigger = { ID = IAF_Tully_Orin_1 BIRTH_YEAR = 8170 BIRTH_YEAR_MIN = 8169 } } agot_canon_children_start_pregnancy_effect = { CHILD_ID = IAF_Tully_Orin_1 BIRTH_FLAG = birth_will_go_smoothly } }
+    agot_canon_children_life_cycle_effect = { MOTHER = scope:canon_mother FINAL_CHILD_ID = IAF_Tully_Orin_1 }
+   }
+  }
+ }
+}
+
+iaf_tully_IAF_Tully_Orin_1_birth_effect = {
+ if = {
+  limit = { NOT = { has_character_flag = iaf_tully_birth_applied } }
+  if = { limit = { NOT = { has_character_flag = is_IAF_Tully_Orin_1 } } agot_canon_children_generic_birth_effect = { ID = IAF_Tully_Orin_1 } }
+  add_character_flag = iaf_tully_birth_applied
+  iaf_canon_children_add_identity_effect = { ID = IAF_Tully_Orin_1 }
+  add_character_flag = canon_status_canon
+  set_house = dynasty:dynn_Tully.dynasty_founder.house
+  make_unprunable = yes
+ }
+}
+
+agot_canon_children_IAF_Tully_Orin_1_birth_effect = { iaf_tully_IAF_Tully_Orin_1_birth_effect = yes }
