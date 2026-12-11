@@ -121,7 +121,7 @@ def patch(text):
         " layoutpolicy_horizontal = expanding\n spacing = 6\n margin_bottom = 10\n"
         " hbox = {\n"
         "  layoutpolicy_horizontal = expanding\n"
-        "  icon = { size = { 30 30 } texture = \"gfx/interface/icons/traits/segrellion_the_guardian_trait.dds\" }\n"
+        "  icon = { size = { 30 30 } texture = \"gfx/interface/icons/traits/segrellion_whiteknight_trait.dds\" }\n"
         "  text_single = { text = \"segrellion_white_guard_category_title\" using = Font_Size_Medium }\n"
         "  expand = {}\n }\n"
         + grid("segrellion_white_guard_items", is_guard()) + "\n"
