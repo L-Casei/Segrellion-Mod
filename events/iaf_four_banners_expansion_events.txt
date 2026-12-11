@@ -84,32 +84,50 @@ iaf_four_banners_expansion.0020 = {
  type = character_event
  
  title = iaf_pact_exp.0020.t
- desc = iaf_pact_exp.0020.desc
+ desc = {
+  desc = iaf_pact_exp.0020.desc
+  desc = iaf_pact_exp.treasury_own
+  desc = iaf_pact_exp.treasury_rank_heading
+  triggered_desc = { trigger = { exists = scope:iaf_pact_top_contributor_1 } desc = iaf_pact_exp.treasury_rank_1 }
+  triggered_desc = { trigger = { exists = scope:iaf_pact_top_contributor_2 } desc = iaf_pact_exp.treasury_rank_2 }
+  triggered_desc = { trigger = { exists = scope:iaf_pact_top_contributor_3 } desc = iaf_pact_exp.treasury_rank_3 }
+  triggered_desc = { trigger = { NOT = { exists = scope:iaf_pact_top_contributor_1 } } desc = iaf_pact_exp.treasury_no_contributors }
+  triggered_desc = { trigger = { has_global_variable = iaf_pact_contribution_history_partial } desc = iaf_pact_exp.treasury_partial_history }
+ }
  theme = diplomacy
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  left_portrait = root
  trigger = { iaf_pact_available_member_trigger = yes }
- immediate = { iaf_pact_init_treasury_effect = yes save_scope_value_as = { name = iaf_pact_fund_display value = iaf_pact_treasury_value } }
- option = { name = iaf_pact_exp.amount_50 trigger = { iaf_pact_available_member_trigger = yes gold >= 50 } custom_tooltip = iaf_pact_exp.deposit_tt_50 hidden_effect = { iaf_pact_deposit_effect = { AMOUNT = 50 } } ai_chance = { base = 100 } }
- option = { name = iaf_pact_exp.amount_100 trigger = { iaf_pact_available_member_trigger = yes gold >= 100 } custom_tooltip = iaf_pact_exp.deposit_tt_100 hidden_effect = { iaf_pact_deposit_effect = { AMOUNT = 100 } } ai_chance = { base = 25 } }
- option = { name = iaf_pact_exp.amount_250 trigger = { iaf_pact_available_member_trigger = yes gold >= 250 } custom_tooltip = iaf_pact_exp.deposit_tt_250 hidden_effect = { iaf_pact_deposit_effect = { AMOUNT = 250 } } ai_chance = { base = 5 } }
- option = { name = iaf_pact_exp.cancel ai_chance = { base = 0 } }
+ immediate = { iaf_pact_prepare_treasury_display_effect = yes }
+ option = { name = iaf_pact_exp.contribute_50 trigger = { iaf_pact_available_member_trigger = yes gold >= 50 } custom_tooltip = iaf_pact_exp.deposit_tt_50 hidden_effect = { iaf_pact_deposit_effect = { AMOUNT = 50 } } ai_chance = { base = 100 } }
+ option = { name = iaf_pact_exp.contribute_100 trigger = { iaf_pact_available_member_trigger = yes gold >= 100 } custom_tooltip = iaf_pact_exp.deposit_tt_100 hidden_effect = { iaf_pact_deposit_effect = { AMOUNT = 100 } } ai_chance = { base = 25 } }
+ option = { name = iaf_pact_exp.contribute_250 trigger = { iaf_pact_available_member_trigger = yes gold >= 250 } custom_tooltip = iaf_pact_exp.deposit_tt_250 hidden_effect = { iaf_pact_deposit_effect = { AMOUNT = 250 } } ai_chance = { base = 5 } }
+ option = { name = iaf_pact_exp.treasury_close ai_chance = { base = 0 } }
 }
 iaf_four_banners_expansion.0021 = {
  type = character_event
  
  title = iaf_pact_exp.0021.t
- desc = iaf_pact_exp.0021.desc
+ desc = {
+  desc = iaf_pact_exp.0021.desc
+  triggered_desc = { trigger = { exists = scope:iaf_pact_fund_approver } desc = iaf_pact_exp.petition_approver }
+  desc = iaf_pact_exp.petition_rules
+ }
  theme = diplomacy
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  left_portrait = root
+ right_portrait = { character = scope:iaf_pact_fund_approver }
  trigger = { iaf_pact_can_request_fund_trigger = yes }
- immediate = { save_scope_value_as = { name = iaf_pact_fund_display value = iaf_pact_treasury_value } }
- option = { name = iaf_pact_exp.amount_50 trigger = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= 50 } custom_tooltip = iaf_pact_exp.request_fund_50_tt hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 50 } } ai_chance = { base = 100 } }
- option = { name = iaf_pact_exp.amount_100 trigger = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= 100 } custom_tooltip = iaf_pact_exp.request_fund_100_tt hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 100 } } ai_chance = { base = 25 } }
- option = { name = iaf_pact_exp.amount_250 trigger = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= 250 } custom_tooltip = iaf_pact_exp.request_fund_250_tt hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 250 } } ai_chance = { base = 5 } }
+ immediate = {
+  iaf_pact_init_treasury_effect = yes
+  save_scope_value_as = { name = iaf_pact_fund_display value = iaf_pact_treasury_value }
+  iaf_pact_select_fund_approver_effect = yes
+ }
+ option = { name = iaf_pact_exp.petition_50 show_as_unavailable = { always = yes } trigger = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= 50 } custom_tooltip = iaf_pact_exp.request_fund_50_tt hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 50 } } ai_chance = { base = 100 } }
+ option = { name = iaf_pact_exp.petition_100 show_as_unavailable = { always = yes } trigger = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= 100 } custom_tooltip = iaf_pact_exp.request_fund_100_tt hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 100 } } ai_chance = { base = 25 } }
+ option = { name = iaf_pact_exp.petition_250 show_as_unavailable = { always = yes } trigger = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= 250 } custom_tooltip = iaf_pact_exp.request_fund_250_tt hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 250 } } ai_chance = { base = 5 } }
  option = { name = iaf_pact_exp.cancel ai_chance = { base = 0 } }
 }
 iaf_four_banners_expansion.0022 = {
@@ -162,9 +180,9 @@ iaf_four_banners_expansion.0024 = {
  right_portrait = { character = scope:iaf_pact_fund_applicant }
  trigger = { segrellion_pact_leader_trigger = yes scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } }
  immediate = { save_scope_value_as = { name = iaf_pact_fund_display value = iaf_pact_treasury_value } }
- option = { name = iaf_pact_exp.amount_50 trigger = { segrellion_pact_leader_trigger = yes global_var:iaf_pact_treasury_gold >= 50 scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } } custom_tooltip = iaf_pact_exp.grant_tt_50 hidden_effect = { iaf_pact_fund_pay_effect = { AMOUNT = 50 } } ai_chance = { base = 100 } }
- option = { name = iaf_pact_exp.amount_100 trigger = { segrellion_pact_leader_trigger = yes global_var:iaf_pact_treasury_gold >= 100 scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } } custom_tooltip = iaf_pact_exp.grant_tt_100 hidden_effect = { iaf_pact_fund_pay_effect = { AMOUNT = 100 } } ai_chance = { base = 25 } }
- option = { name = iaf_pact_exp.amount_250 trigger = { segrellion_pact_leader_trigger = yes global_var:iaf_pact_treasury_gold >= 250 scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } } custom_tooltip = iaf_pact_exp.grant_tt_250 hidden_effect = { iaf_pact_fund_pay_effect = { AMOUNT = 250 } } ai_chance = { base = 5 } }
+ option = { name = iaf_pact_exp.grant_50 show_as_unavailable = { always = yes } trigger = { segrellion_pact_leader_trigger = yes global_var:iaf_pact_treasury_gold >= 50 scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } } custom_tooltip = iaf_pact_exp.grant_tt_50 hidden_effect = { iaf_pact_fund_pay_effect = { AMOUNT = 50 } } ai_chance = { base = 100 } }
+ option = { name = iaf_pact_exp.grant_100 show_as_unavailable = { always = yes } trigger = { segrellion_pact_leader_trigger = yes global_var:iaf_pact_treasury_gold >= 100 scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } } custom_tooltip = iaf_pact_exp.grant_tt_100 hidden_effect = { iaf_pact_fund_pay_effect = { AMOUNT = 100 } } ai_chance = { base = 25 } }
+ option = { name = iaf_pact_exp.grant_250 show_as_unavailable = { always = yes } trigger = { segrellion_pact_leader_trigger = yes global_var:iaf_pact_treasury_gold >= 250 scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } } } custom_tooltip = iaf_pact_exp.grant_tt_250 hidden_effect = { iaf_pact_fund_pay_effect = { AMOUNT = 250 } } ai_chance = { base = 5 } }
  option = { name = iaf_pact_exp.cancel ai_chance = { base = 0 } }
 }
 iaf_four_banners_expansion.0025 = {
@@ -267,38 +285,42 @@ iaf_four_banners_expansion.0040 = {
  title = iaf_pact_exp.0040.t
  desc = {
  desc = iaf_pact_exp.0040.desc
- triggered_desc = { trigger = { OR = { NOT = { exists = scope:iaf_pact_log_actor } NOT = { exists = scope:iaf_pact_log_target } } } desc = iaf_pact_exp.log_missing }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 } desc = iaf_pact_exp.log_votes_detail }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_result = 1 } desc = iaf_pact_exp.log_defensive }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_result = 2 } desc = iaf_pact_exp.log_offensive }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_extra = 1 } desc = iaf_pact_exp.log_betrayal }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_amount = 1 } desc = iaf_pact_exp.log_mode_1 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_amount = 2 } desc = iaf_pact_exp.log_mode_2 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_amount = 3 } desc = iaf_pact_exp.log_mode_3 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_1 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_2 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_3 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 4 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_4 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 5 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_5 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 6 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_6 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 7 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_7 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 8 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_8 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 9 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_9 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 1 } desc = iaf_pact_exp.log_election_proposal }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 2 } desc = segrellion_four_banners.result_proposal_2 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 3 } desc = segrellion_four_banners.result_proposal_3 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 4 } desc = segrellion_four_banners.result_proposal_4 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 5 } desc = segrellion_four_banners.result_proposal_5 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 6 } desc = segrellion_four_banners.result_proposal_6 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 7 } desc = segrellion_four_banners.result_proposal_7 }
- triggered_desc = { trigger = { OR = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_type = 8 } scope:iaf_pact_log_result = 1 } desc = iaf_pact_exp.log_success }
- triggered_desc = { trigger = { OR = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_type = 8 } scope:iaf_pact_log_result = 0 } desc = iaf_pact_exp.log_failed }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_detail = 1 } desc = iaf_pact_exp.log_armies }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = 2 } desc = iaf_pact_exp.log_full }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = 1 } desc = iaf_pact_exp.log_partial }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = 0 } desc = iaf_pact_exp.log_unavailable }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = -1 } desc = iaf_pact_exp.log_refused }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = -2 } desc = iaf_pact_exp.log_timeout }
+  desc = {
+   first_valid = {
+   triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_1 }
+   triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_2 }
+   triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_3 }
+   triggered_desc = { trigger = { scope:iaf_pact_log_type = 4 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_4 }
+   triggered_desc = { trigger = { scope:iaf_pact_log_type = 5 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_5 }
+   triggered_desc = { trigger = { scope:iaf_pact_log_type = 6 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_6 }
+   triggered_desc = { trigger = { scope:iaf_pact_log_type = 7 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_7 }
+   triggered_desc = { trigger = { scope:iaf_pact_log_type = 8 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_8 }
+   triggered_desc = { trigger = { scope:iaf_pact_log_type = 9 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_9 }
+    desc = iaf_pact_exp.log_missing
+   }
+  }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 } desc = iaf_pact_exp.log_votes_detail }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_result = 1 } desc = iaf_pact_exp.log_defensive }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_result = 2 } desc = iaf_pact_exp.log_offensive }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_extra = 1 } desc = iaf_pact_exp.log_betrayal }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_amount = 1 } desc = iaf_pact_exp.log_mode_1 }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_amount = 2 } desc = iaf_pact_exp.log_mode_2 }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 2 scope:iaf_pact_log_amount = 3 } desc = iaf_pact_exp.log_mode_3 }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 1 } desc = iaf_pact_exp.log_election_proposal }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 2 } desc = segrellion_four_banners.result_proposal_2 }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 3 } desc = segrellion_four_banners.result_proposal_3 }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 4 } desc = segrellion_four_banners.result_proposal_4 }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 5 } desc = segrellion_four_banners.result_proposal_5 }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 6 } desc = segrellion_four_banners.result_proposal_6 }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 7 } desc = segrellion_four_banners.result_proposal_7 }
+  triggered_desc = { trigger = { OR = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_type = 8 } scope:iaf_pact_log_result = 1 } desc = iaf_pact_exp.log_success }
+  triggered_desc = { trigger = { OR = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_type = 8 } scope:iaf_pact_log_result = 0 } desc = iaf_pact_exp.log_failed }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_detail = 1 } desc = iaf_pact_exp.log_armies }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = 2 } desc = iaf_pact_exp.log_full }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = 1 } desc = iaf_pact_exp.log_partial }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = 0 } desc = iaf_pact_exp.log_unavailable }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = -1 } desc = iaf_pact_exp.log_refused }
+  triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = -2 } desc = iaf_pact_exp.log_timeout }
 }
  theme = diplomacy
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }

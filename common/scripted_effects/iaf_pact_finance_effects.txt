@@ -1,5 +1,6 @@
 iaf_pact_init_treasury_effect = {
  if = { limit = { NOT = { has_global_variable = iaf_pact_treasury_gold } } set_global_variable = { name = iaf_pact_treasury_gold value = 0 } }
+ iaf_pact_migrate_contributions_effect = yes
 }
 iaf_pact_deposit_effect = {
  if = {
@@ -12,6 +13,7 @@ iaf_pact_deposit_effect = {
   if = {
    limit = { scope:iaf_pact_finance_paid > 0 }
    change_global_variable = { name = iaf_pact_treasury_gold add = scope:iaf_pact_finance_paid }
+   iaf_pact_add_contribution_effect = { AMOUNT = scope:iaf_pact_finance_paid }
    iaf_pact_record_effect = { TYPE = 5 ACTOR = scope:iaf_pact_finance_actor TARGET = scope:iaf_pact_finance_actor AMOUNT = scope:iaf_pact_finance_paid DETAIL = 0 RESULT = 1 EXTRA = 0 }
   }
  }
@@ -69,12 +71,7 @@ iaf_pact_send_fund_request_effect = {
  if = {
   limit = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= $AMOUNT$ }
   save_scope_as = iaf_pact_fund_applicant
-  clear_saved_scope = iaf_pact_fund_approver
-  if = {
-   limit = { segrellion_pact_leader_trigger = yes }
-   ordered_ruler = { limit = { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_fund_applicant } order_by = diplomacy position = 0 check_range_bounds = no save_scope_as = iaf_pact_fund_approver }
-  }
-  else = { global_var:segrellion_pact_leader ?= { if = { limit = { iaf_pact_available_member_trigger = yes } save_scope_as = iaf_pact_fund_approver } } }
+  iaf_pact_select_fund_approver_effect = yes
   if = {
    limit = { exists = scope:iaf_pact_fund_approver }
    add_character_flag = { flag = iaf_pact_fund_request_cooldown days = 180 }
@@ -113,5 +110,127 @@ iaf_pact_liquidate_treasury_effect = {
     iaf_pact_record_effect = { TYPE = 7 ACTOR = scope:iaf_pact_refund_receiver TARGET = scope:iaf_pact_refund_receiver AMOUNT = scope:iaf_pact_refund_remainder DETAIL = 0 RESULT = 1 EXTRA = 0 }
    }
   }
+ }
+}
+
+# Pick the same approver for the preview and the actual request. Root/current scope is applicant.
+iaf_pact_select_fund_approver_effect = {
+ save_scope_as = iaf_pact_fund_applicant
+ clear_saved_scope = iaf_pact_fund_approver
+ if = {
+  limit = { segrellion_pact_leader_trigger = yes }
+  ordered_ruler = { limit = { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_fund_applicant } order_by = diplomacy position = 0 check_range_bounds = no save_scope_as = iaf_pact_fund_approver }
+ }
+ else = { global_var:segrellion_pact_leader ?= { if = { limit = { iaf_pact_available_member_trigger = yes } save_scope_as = iaf_pact_fund_approver } } }
+}
+
+# Count actual deposits only, independently of grants and archive rollover.
+iaf_pact_add_contribution_effect = {
+ if = { limit = { NOT = { has_variable = iaf_pact_total_contributed } } set_variable = { name = iaf_pact_total_contributed value = 0 } }
+ change_variable = { name = iaf_pact_total_contributed add = $AMOUNT$ }
+}
+
+# One-time migration: recover the deposits that still exist in the old 48-entry archive.
+iaf_pact_migrate_contributions_effect = {
+ if = {
+  limit = { NOT = { has_global_variable = iaf_pact_contributions_initialized } }
+  set_global_variable = { name = iaf_pact_contributions_initialized value = yes }
+  if = {
+   limit = { has_global_variable = iaf_pact_log_sequence has_global_variable = iaf_pact_log_count global_var:iaf_pact_log_sequence > global_var:iaf_pact_log_count }
+   set_global_variable = { name = iaf_pact_contribution_history_partial value = yes }
+  }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 1 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 2 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 3 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 4 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 5 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 6 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 7 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 8 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 9 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 10 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 11 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 12 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 13 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 14 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 15 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 16 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 17 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 18 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 19 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 20 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 21 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 22 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 23 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 24 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 25 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 26 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 27 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 28 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 29 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 30 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 31 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 32 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 33 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 34 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 35 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 36 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 37 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 38 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 39 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 40 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 41 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 42 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 43 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 44 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 45 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 46 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 47 }
+  iaf_pact_restore_contribution_slot_effect = { SLOT = 48 }
+ }
+}
+iaf_pact_restore_contribution_slot_effect = {
+ if = {
+  limit = {
+   has_global_variable = iaf_pact_log_$SLOT$_type
+   global_var:iaf_pact_log_$SLOT$_type = 5
+   has_global_variable = iaf_pact_log_$SLOT$_amount
+   global_var:iaf_pact_log_$SLOT$_amount > 0
+   exists = global_var:iaf_pact_log_$SLOT$_actor
+  }
+  global_var:iaf_pact_log_$SLOT$_actor ?= { iaf_pact_add_contribution_effect = { AMOUNT = global_var:iaf_pact_log_$SLOT$_amount } }
+ }
+}
+
+iaf_pact_prepare_treasury_display_effect = {
+ iaf_pact_init_treasury_effect = yes
+ save_scope_value_as = { name = iaf_pact_fund_display value = iaf_pact_treasury_value }
+ save_scope_value_as = { name = iaf_pact_own_contribution value = iaf_pact_contribution_value }
+ clear_saved_scope = iaf_pact_top_contributor_1
+ clear_saved_scope = iaf_pact_top_contributor_2
+ clear_saved_scope = iaf_pact_top_contributor_3
+ ordered_ruler = {
+  limit = { segrellion_pact_member_trigger = yes iaf_pact_contribution_value > 0 }
+  order_by = iaf_pact_contribution_value
+  position = 0
+  check_range_bounds = no
+  save_scope_as = iaf_pact_top_contributor_1
+  save_scope_value_as = { name = iaf_pact_top_amount_1 value = iaf_pact_contribution_value }
+ }
+ ordered_ruler = {
+  limit = { segrellion_pact_member_trigger = yes iaf_pact_contribution_value > 0 }
+  order_by = iaf_pact_contribution_value
+  position = 1
+  check_range_bounds = no
+  save_scope_as = iaf_pact_top_contributor_2
+  save_scope_value_as = { name = iaf_pact_top_amount_2 value = iaf_pact_contribution_value }
+ }
+ ordered_ruler = {
+  limit = { segrellion_pact_member_trigger = yes iaf_pact_contribution_value > 0 }
+  order_by = iaf_pact_contribution_value
+  position = 2
+  check_range_bounds = no
+  save_scope_as = iaf_pact_top_contributor_3
+  save_scope_value_as = { name = iaf_pact_top_amount_3 value = iaf_pact_contribution_value }
  }
 }
