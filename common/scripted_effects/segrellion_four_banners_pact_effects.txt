@@ -5,6 +5,7 @@ segrellion_pact_enroll_effect = {
   set_variable = { name = segrellion_pact_seat value = primary_title }
   primary_title = { set_variable = { name = segrellion_pact_charter value = yes } }
   add_character_flag = segrellion_pact_member
+  add_character_flag = iaf_pact_archive_access
   remove_character_flag = segrellion_pact_invitation_pending
   if = { limit = { has_global_variable = segrellion_pact_established NOT = { has_character_modifier = segrellion_sworn_to_pact } } add_character_modifier = { modifier = segrellion_sworn_to_pact } }
  }
@@ -36,6 +37,7 @@ segrellion_pact_clear_charter_effect = {
 # Remove all signatories and their modifiers. Failed founding can be attempted again;
 # an established pact that dissolves, or the death of Aeryn, closes it permanently.
 segrellion_pact_dissolve_effect = {
+ iaf_pact_liquidate_treasury_effect = yes
  if = {
   limit = { has_global_variable = segrellion_pact_established }
   set_global_variable = { name = segrellion_pact_permanently_closed value = yes }
@@ -351,6 +353,12 @@ segrellion_pact_finish_vote_effect = {
  if = {
   limit = { has_global_variable = segrellion_pact_vote_open }
   # Snapshot every ballot and the proposal before opening the result window.
+  if = {
+   limit = { exists = global_var:segrellion_pact_vote_proposer }
+   save_scope_value_as = { name = iaf_pact_ballot_outcome value = 0 }
+   if = { limit = { global_var:segrellion_pact_vote_total > 0 global_var:segrellion_pact_vote_yes >= segrellion_pact_vote_threshold OR = { NOT = { global_var:segrellion_pact_vote_type = 1 } global_var:segrellion_pact_vote_proposer ?= { segrellion_pact_member_trigger = yes } } } save_scope_value_as = { name = iaf_pact_ballot_outcome value = 1 } }
+   iaf_pact_record_effect = { TYPE = 1 ACTOR = global_var:segrellion_pact_vote_proposer TARGET = global_var:segrellion_pact_vote_proposer AMOUNT = global_var:segrellion_pact_vote_yes DETAIL = global_var:segrellion_pact_vote_total RESULT = scope:iaf_pact_ballot_outcome EXTRA = global_var:segrellion_pact_vote_type }
+  }
   every_ruler = {
    limit = { segrellion_pact_member_trigger = yes is_ai = no }
    segrellion_pact_snapshot_vote_result_effect = yes
@@ -435,6 +443,12 @@ segrellion_pact_start_call_effect = {
   }
   if = {
    limit = { any_ruler = { segrellion_pact_member_trigger = yes has_character_flag = segrellion_pact_call_pending } }
+   clear_saved_scope = iaf_pact_war_enemy
+   scope:segrellion_pact_war = {
+    if = { limit = { primary_defender = scope:segrellion_oath_caller } primary_attacker = { save_scope_as = iaf_pact_war_enemy } save_scope_value_as = { name = iaf_pact_war_direction value = 1 } }
+    else = { primary_defender = { save_scope_as = iaf_pact_war_enemy } save_scope_value_as = { name = iaf_pact_war_direction value = 2 } }
+   }
+   if = { limit = { exists = scope:iaf_pact_war_enemy } iaf_pact_record_effect = { TYPE = 2 ACTOR = scope:segrellion_oath_caller TARGET = scope:iaf_pact_war_enemy AMOUNT = global_var:segrellion_pact_support_mode DETAIL = global_var:segrellion_pact_call_serial RESULT = scope:iaf_pact_war_direction EXTRA = 0 } }
    # A failed/empty attempt never consumes the per-conflict cooldown.
    scope:segrellion_pact_war = { set_variable = { name = segrellion_pact_war_call_cooldown value = yes days = 180 } }
    set_variable = { name = segrellion_pact_last_called_war value = scope:segrellion_pact_war days = 180 }
@@ -490,6 +504,7 @@ segrellion_pact_accept_call_effect = {
    save_scope_value_as = { name = segrellion_pact_aid_result value = 1 }
   }
   else = { save_scope_value_as = { name = segrellion_pact_aid_result value = 0 } }
+  iaf_pact_record_effect = { TYPE = 3 ACTOR = scope:segrellion_oath_answerer TARGET = scope:segrellion_oath_caller AMOUNT = scope:segrellion_pact_gold_sent DETAIL = scope:segrellion_pact_military_sent RESULT = scope:segrellion_pact_aid_result EXTRA = global_var:segrellion_pact_call_serial }
   scope:segrellion_oath_caller = { trigger_event = segrellion_white_unicorn_oaths.0002 }
   segrellion_pact_maybe_finish_call_effect = yes
  }
@@ -544,6 +559,7 @@ segrellion_pact_decline_call_effect = {
    limit = { has_global_variable = segrellion_pact_call_binding }
    add_character_flag = segrellion_pact_call_refused
   }
+  iaf_pact_record_effect = { TYPE = 3 ACTOR = scope:segrellion_oath_answerer TARGET = scope:segrellion_oath_caller AMOUNT = 0 DETAIL = 0 RESULT = -1 EXTRA = global_var:segrellion_pact_call_serial }
   scope:segrellion_oath_caller = { trigger_event = segrellion_white_unicorn_oaths.0003 }
   segrellion_pact_maybe_finish_call_effect = yes
  }
@@ -568,6 +584,7 @@ segrellion_pact_finish_call_effect = {
      }
      add_character_flag = segrellion_pact_call_refused
      save_scope_as = segrellion_oath_answerer
+     iaf_pact_record_effect = { TYPE = 3 ACTOR = scope:segrellion_oath_answerer TARGET = scope:segrellion_oath_caller AMOUNT = 0 DETAIL = 0 RESULT = -2 EXTRA = global_var:segrellion_pact_call_serial }
      scope:segrellion_oath_caller = { trigger_event = segrellion_white_unicorn_oaths.0004 }
     }
    }
@@ -609,6 +626,7 @@ segrellion_pact_renew_effect = {
   remove_character_flag = segrellion_pact_renewal_pending
   remove_character_flag = segrellion_pact_renewal_queued
   add_character_flag = segrellion_pact_member
+  add_character_flag = iaf_pact_archive_access
   if = { limit = { NOT = { has_character_modifier = segrellion_sworn_to_pact } } add_character_modifier = { modifier = segrellion_sworn_to_pact } }
   add_prestige = 75
   segrellion_pact_check_lifecycle_effect = yes

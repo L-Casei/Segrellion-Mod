@@ -59,6 +59,7 @@ segrellion_pact_monthly_repair = {
  effect = {
   if = { limit = { iaf_is_canon_identity_trigger = { ID = Segrellion_12 } } segrellion_pact_migrate_effect = yes segrellion_pact_mark_original_signatories_effect = yes segrellion_pact_check_lifecycle_effect = yes segrellion_pact_recover_transactions_effect = yes segrellion_pact_check_renewal_clock_effect = yes }
   if = { limit = { has_character_flag = segrellion_pact_member OR = { NOT = { segrellion_pact_signed_trigger = yes } has_global_variable = segrellion_pact_permanently_closed } } segrellion_pact_clear_charter_effect = yes }
+  if = { limit = { segrellion_pact_member_trigger = yes } add_character_flag = iaf_pact_archive_access iaf_pact_init_treasury_effect = yes }
   if = { limit = { segrellion_pact_member_trigger = yes NOT = { has_character_modifier = segrellion_sworn_to_pact } } add_character_modifier = { modifier = segrellion_sworn_to_pact } }
   if = { limit = { segrellion_pact_renewable_trigger = yes NOT = { has_character_flag = segrellion_pact_renewal_queued } } add_character_flag = { flag = segrellion_pact_renewal_queued days = 30 } trigger_event = { id = segrellion_four_banners.0005 days = 1 } }
   if = { limit = { has_character_flag = segrellion_pact_renewal_pending NOT = { segrellion_pact_renewable_trigger = yes } } segrellion_pact_clear_charter_effect = yes }
@@ -89,6 +90,7 @@ segrellion_pact_defensive_war_notice = {
    scope:defender = { save_scope_as = segrellion_pact_betrayed_member }
    scope:war = { save_scope_as = segrellion_pact_betrayal_war save_scope_as = segrellion_pact_war }
    scope:defender = { save_scope_as = segrellion_oath_caller }
+   iaf_pact_record_effect = { TYPE = 2 ACTOR = scope:segrellion_pact_betrayed_member TARGET = scope:segrellion_pact_betraying_member AMOUNT = global_var:segrellion_pact_support_mode DETAIL = 0 RESULT = 1 EXTRA = 1 }
    every_ruler = {
     limit = { segrellion_pact_member_trigger = yes this != scope:segrellion_pact_betraying_member }
     add_opinion = { target = scope:segrellion_pact_betraying_member modifier = segrellion_pact_refused_opinion }
@@ -108,6 +110,7 @@ segrellion_pact_defensive_war_notice = {
      }
      else_if = { limit = { OR = { scope:segrellion_pact_military_sent = 1 scope:segrellion_pact_gold_sent > 0 } } save_scope_value_as = { name = segrellion_pact_aid_result value = 1 } }
      else = { save_scope_value_as = { name = segrellion_pact_aid_result value = 0 } }
+     iaf_pact_record_effect = { TYPE = 3 ACTOR = scope:segrellion_oath_answerer TARGET = scope:segrellion_oath_caller AMOUNT = scope:segrellion_pact_gold_sent DETAIL = scope:segrellion_pact_military_sent RESULT = scope:segrellion_pact_aid_result EXTRA = 0 }
      scope:segrellion_oath_caller = { trigger_event = segrellion_white_unicorn_oaths.0002 }
     }
    }
