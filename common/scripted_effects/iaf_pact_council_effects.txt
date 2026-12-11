@@ -4,7 +4,8 @@ iaf_pact_invite_council_members_effect = {
  if = { limit = { exists = scope:activity scope:activity = { has_activity_type = activity_iaf_four_banners_council } } scope:activity = { save_scope_as = iaf_pact_council_activity } }
  else_if = { limit = { exists = involved_activity in_activity_type = activity_iaf_four_banners_council } involved_activity = { save_scope_as = iaf_pact_council_activity } }
  if = {
-  limit = { exists = scope:iaf_pact_council_activity }
+  limit = { scope:iaf_pact_council_activity ?= { NOT = { has_variable = iaf_pact_invites_dispatched } } }
+  scope:iaf_pact_council_activity = { set_variable = { name = iaf_pact_invites_dispatched value = yes } }
   every_ruler = {
    limit = { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_activity_host in_diplomatic_range = scope:iaf_pact_activity_host NOT = { is_participant_in_activity = scope:iaf_pact_council_activity } can_join_activity = scope:iaf_pact_council_activity }
    invite_to_activity = scope:iaf_pact_council_activity
@@ -30,10 +31,10 @@ iaf_pact_convene_council_effect = {
   limit = { iaf_pact_can_convene_trigger = yes }
   save_scope_as = iaf_pact_council_host
   remove_short_term_gold = 75
-  global_var:segrellion_pact_founder ?= { add_character_flag = { flag = iaf_pact_council_cooldown years = 2 } }
   capital_province = {
    spawn_activity = { owner = scope:iaf_pact_council_host type = activity_iaf_four_banners_council days = 365 }
   }
+  global_var:segrellion_pact_founder ?= { add_character_flag = { flag = iaf_pact_council_cooldown years = 2 } }
   iaf_pact_invite_council_members_effect = yes
  }
 }
