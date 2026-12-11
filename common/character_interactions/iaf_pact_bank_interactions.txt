@@ -1,0 +1,28 @@
+iaf_pact_offer_external_loan_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ interface_priority = 79
+ icon = alliance
+ desc = iaf_pact_offer_external_loan_interaction_desc
+ auto_accept = yes
+ is_shown = {
+  scope:actor = { iaf_pact_treasurer_trigger = yes iaf_pact_bank_active_trigger = yes }
+  scope:recipient = { is_landed = yes NOT = { segrellion_pact_member_trigger = yes } this != scope:actor }
+ }
+ is_valid_showing_failures_only = {
+  scope:actor = {
+   custom_description = { text = iaf_pact_bank_proposal_requirement iaf_pact_bank_proposal_available_trigger = yes }
+   custom_description = { text = iaf_pact_bank_reserve_requirement iaf_pact_bank_can_allocate_trigger = { AMOUNT = 100 } }
+  }
+  scope:recipient = { custom_description = { text = iaf_pact_bank_borrower_requirement iaf_pact_bank_external_borrower_trigger = yes } }
+ }
+ on_accept = {
+  scope:recipient = { save_scope_as = iaf_pact_bank_candidate }
+  scope:actor = { save_scope_as = iaf_pact_bank_lender trigger_event = iaf_pact_bank.0004 }
+ }
+ ai_potential = { iaf_pact_treasurer_trigger = yes iaf_pact_bank_active_trigger = yes }
+ ai_targets = { ai_recipients = scripted_relations max = 8 }
+ ai_frequency = 24
+ ai_will_do = { base = 5 modifier = { add = 20 scope:recipient = { gold < 100 is_at_war = yes } } }
+ ai_accept = { base = 100 }
+}

@@ -40,6 +40,7 @@ segrellion_pact_clear_charter_effect = {
 # an established pact that dissolves, or the death of Aeryn, closes it permanently.
 segrellion_pact_dissolve_effect = {
  if = { limit = { has_global_variable = segrellion_pact_established } every_ruler = { limit = { has_character_flag = segrellion_pact_member } add_character_flag = iaf_pact_archive_access } }
+ iaf_pact_bank_close_effect = yes
  iaf_pact_liquidate_treasury_effect = yes
  if = {
   limit = { has_global_variable = segrellion_pact_established }
@@ -284,13 +285,14 @@ segrellion_pact_decline_invitation_effect = {
 # Vote type: 1 leadership, 2 defensive only, 3 defensive and offensive,
 # 4 troops only, 5 money only, 6 both, 7 five-year renewal. One ballot at a time.
 segrellion_pact_start_vote_effect = {
+ save_scope_value_as = { name = iaf_pact_requested_ballot_type value = $TYPE$ }
  if = {
-  limit = { segrellion_pact_member_trigger = yes NOR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_founding_open } }
+  limit = { segrellion_pact_member_trigger = yes NOR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_founding_open } OR = { NOT = { has_global_variable = iaf_pact_election_stage } AND = { global_var:iaf_pact_election_stage = 2 scope:iaf_pact_requested_ballot_type = 1 } AND = { global_var:iaf_pact_election_stage = 3 scope:iaf_pact_requested_ballot_type = 10 } AND = { global_var:iaf_pact_election_stage = 5 scope:iaf_pact_requested_ballot_type = 1 } AND = { global_var:iaf_pact_election_stage = 7 scope:iaf_pact_requested_ballot_type = 10 } } }
   save_scope_as = segrellion_pact_vote_proposer
   set_global_variable = { name = segrellion_pact_vote_open value = yes }
   set_global_variable = { name = segrellion_pact_vote_type value = $TYPE$ }
   if = { limit = { global_var:segrellion_pact_vote_type = 7 } segrellion_pact_reset_renewal_clock_effect = yes }
-  else_if = { limit = { global_var:segrellion_pact_vote_type < 8 } global_var:segrellion_pact_founder ?= { add_character_flag = { flag = segrellion_pact_amendment_cooldown years = 2 } } }
+  else_if = { limit = { global_var:segrellion_pact_vote_type < 8 NOT = { has_global_variable = iaf_pact_election_stage } } global_var:segrellion_pact_founder ?= { add_character_flag = { flag = segrellion_pact_amendment_cooldown years = 2 } } }
   set_global_variable = { name = segrellion_pact_vote_proposer value = this }
   if = { limit = { NOT = { has_global_variable = segrellion_pact_vote_serial } } set_global_variable = { name = segrellion_pact_vote_serial value = 0 } }
   change_global_variable = { name = segrellion_pact_vote_serial add = 1 }
@@ -366,8 +368,9 @@ segrellion_pact_finish_vote_effect = {
   if = {
    limit = { exists = global_var:segrellion_pact_vote_proposer }
    save_scope_value_as = { name = iaf_pact_ballot_outcome value = 0 }
-   if = { limit = { global_var:segrellion_pact_vote_total > 0 global_var:segrellion_pact_vote_yes >= segrellion_pact_vote_threshold iaf_pact_crown_ballot_outcome_valid_trigger = yes OR = { NOT = { global_var:segrellion_pact_vote_type = 1 } global_var:segrellion_pact_vote_proposer ?= { segrellion_pact_member_trigger = yes } } } save_scope_value_as = { name = iaf_pact_ballot_outcome value = 1 } }
-   iaf_pact_record_effect = { TYPE = 1 ACTOR = global_var:segrellion_pact_vote_proposer TARGET = global_var:segrellion_pact_vote_proposer AMOUNT = global_var:segrellion_pact_vote_yes DETAIL = global_var:segrellion_pact_vote_total RESULT = scope:iaf_pact_ballot_outcome EXTRA = global_var:segrellion_pact_vote_type }
+   if = { limit = { global_var:segrellion_pact_vote_total > 0 global_var:segrellion_pact_vote_yes >= segrellion_pact_vote_threshold iaf_pact_crown_ballot_outcome_valid_trigger = yes iaf_pact_bank_ballot_valid_trigger = yes OR = { NOT = { global_var:segrellion_pact_vote_type = 1 } global_var:segrellion_pact_vote_proposer ?= { segrellion_pact_member_trigger = yes } } } save_scope_value_as = { name = iaf_pact_ballot_outcome value = 1 } }
+   if = { limit = { global_var:segrellion_pact_vote_type >= 19 global_var:segrellion_pact_vote_type <= 21 exists = global_var:iaf_pact_bank_loan_target } iaf_pact_record_effect = { TYPE = 1 ACTOR = global_var:segrellion_pact_vote_proposer TARGET = global_var:iaf_pact_bank_loan_target AMOUNT = global_var:segrellion_pact_vote_yes DETAIL = global_var:segrellion_pact_vote_total RESULT = scope:iaf_pact_ballot_outcome EXTRA = global_var:segrellion_pact_vote_type } }
+   else = { iaf_pact_record_effect = { TYPE = 1 ACTOR = global_var:segrellion_pact_vote_proposer TARGET = global_var:segrellion_pact_vote_proposer AMOUNT = global_var:segrellion_pact_vote_yes DETAIL = global_var:segrellion_pact_vote_total RESULT = scope:iaf_pact_ballot_outcome EXTRA = global_var:segrellion_pact_vote_type } }
   }
   every_ruler = {
    limit = { segrellion_pact_member_trigger = yes is_ai = no }
@@ -377,7 +380,7 @@ segrellion_pact_finish_vote_effect = {
    limit = {
     global_var:segrellion_pact_vote_total > 0
     global_var:segrellion_pact_vote_yes >= segrellion_pact_vote_threshold
-    iaf_pact_crown_ballot_outcome_valid_trigger = yes
+    iaf_pact_crown_ballot_outcome_valid_trigger = yes iaf_pact_bank_ballot_valid_trigger = yes
     OR = {
      NOT = { global_var:segrellion_pact_vote_type = 1 }
      global_var:segrellion_pact_vote_proposer ?= { segrellion_pact_member_trigger = yes }
@@ -389,17 +392,21 @@ segrellion_pact_finish_vote_effect = {
    else_if = { limit = { global_var:segrellion_pact_vote_type = 4 } set_global_variable = { name = segrellion_pact_support_mode value = 1 } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 5 } set_global_variable = { name = segrellion_pact_support_mode value = 2 } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 6 } set_global_variable = { name = segrellion_pact_support_mode value = 3 } }
+   else_if = { limit = { global_var:segrellion_pact_vote_type = 7 } set_global_variable = { name = iaf_pact_election_stage value = 1 } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 8 } set_global_variable = { name = iaf_pact_crown_mandate value = yes } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 9 } iaf_pact_execute_crown_transfer_effect = yes }
+   iaf_pact_bank_ballot_passed_effect = yes
    every_ruler = { limit = { segrellion_pact_member_trigger = yes is_ai = no } trigger_event = segrellion_four_banners.0022 }
   }
   else = {
    every_ruler = { limit = { segrellion_pact_member_trigger = yes is_ai = no } trigger_event = segrellion_four_banners.0023 }
+   iaf_pact_bank_ballot_failed_effect = yes
    if = { limit = { global_var:segrellion_pact_vote_type = 7 } segrellion_pact_dissolve_effect = yes }
-   if = { limit = { global_var:segrellion_pact_vote_type >= 8 } global_var:segrellion_pact_founder ?= { add_character_flag = { flag = iaf_pact_crown_vote_cooldown years = 1 } } }
+   if = { limit = { global_var:segrellion_pact_vote_type >= 8 global_var:segrellion_pact_vote_type <= 9 } global_var:segrellion_pact_founder ?= { add_character_flag = { flag = iaf_pact_crown_vote_cooldown years = 1 } } }
   }
   remove_global_variable = segrellion_pact_vote_open
   remove_global_variable = segrellion_pact_vote_received
+  remove_global_variable = iaf_pact_bank_loan_target
   global_var:segrellion_pact_founder ?= { clear_variable_list = segrellion_pact_electorate }
   global_var:segrellion_pact_founder ?= { remove_character_flag = segrellion_pact_vote_timer }
  }
