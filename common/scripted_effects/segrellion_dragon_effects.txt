@@ -1154,6 +1154,7 @@ segrellion_canon_dragon_riders_progression_effect = {
 
 	# Silverwing is handled once by the dedicated history effect.
 	segrellion_silverwing_canon_pairing_effect = yes
+	segrellion_stormcloud_canon_pairing_effect = yes
 }
 
 
@@ -1761,8 +1762,43 @@ segrellion_silverwing_canon_pairing_effect = {
 			}
 		}
 	}
-	if = {
-		limit = { current_date >= 8168.11.14 character:dragon_silverwing ?= { is_alive = yes } }
-		character:dragon_silverwing = { death = { death_reason = death_battle_dragon } }
-	}
+	# Historical death is loaded from history. Live death is handled only by the Second Dance collision.
+}
+
+# Stormcloud is the original AGOT dragon, never a new hatch or resurrection.
+segrellion_stormcloud_canon_pairing_effect = {
+ if = {
+  limit = {
+   current_date >= 8129.12.29 current_date < 8157.1.13
+   character:Targaryen_78 ?= { is_alive = yes }
+   character:dragon_stormcloud ?= { is_alive = yes }
+  }
+  segrellion_force_canon_dragon_rider_effect = { RIDER = character:Targaryen_78 DRAGON = character:dragon_stormcloud }
+ }
+ if = {
+  limit = {
+   current_date >= 8166.11.1 current_date < 8168.11.14
+   character:Targaryen_85 ?= { is_alive = yes is_adult = yes }
+   character:dragon_stormcloud ?= {
+    is_alive = yes
+    NOT = { var:current_rider ?= { is_alive = yes } }
+   }
+   OR = {
+    has_global_variable = iaf_canon_dragon_initializing
+    AND = {
+     agot_canon_dragons_enabled = yes
+     character:Targaryen_85 = { is_ai = yes NOT = { has_variable = current_dragon } }
+    }
+   }
+  }
+  if = {
+   limit = { character:dragon_stormcloud = { var:pitted_dragon_location ?= title:c_dragonstone } }
+   agot_remove_from_dragonpit_no_event = { DRAGON = character:dragon_stormcloud DRAGONPIT_COUNTY = title:c_dragonstone }
+  }
+  else_if = {
+   limit = { character:dragon_stormcloud = { var:pitted_dragon_location ?= title:c_kings_landing } }
+   agot_remove_from_dragonpit_no_event = { DRAGON = character:dragon_stormcloud DRAGONPIT_COUNTY = title:c_kings_landing }
+  }
+  segrellion_force_canon_dragon_rider_effect = { RIDER = character:Targaryen_85 DRAGON = character:dragon_stormcloud }
+ }
 }
