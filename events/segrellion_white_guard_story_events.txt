@@ -104,7 +104,7 @@ segrellion_white_guard_story.0101 = {
    any_courtier = { has_trait = segrellion_whiteknight is_alive = yes is_imprisoned = no is_incapable = no can_start_scheme = { type = murder target = scope:wg_mission_target } }
   }
   custom_tooltip = segrellion_white_guard_story.order_murder_tt
-  hidden_effect = { segrellion_white_guard_launch_scheme_effect = { TYPE = murder COST = 50 } }
+  hidden_effect = { segrellion_white_guard_launch_scheme_effect = { TYPE = murder COST = 50 KIND = 1 } }
   ai_chance = { base = 0 }
  }
  option = {
@@ -116,7 +116,7 @@ segrellion_white_guard_story.0101 = {
    any_courtier = { has_trait = segrellion_whiteknight is_alive = yes is_imprisoned = no is_incapable = no can_start_scheme = { type = abduct target = scope:wg_mission_target } }
   }
   custom_tooltip = segrellion_white_guard_story.order_abduct_tt
-  hidden_effect = { segrellion_white_guard_launch_scheme_effect = { TYPE = abduct COST = 75 } }
+  hidden_effect = { segrellion_white_guard_launch_scheme_effect = { TYPE = abduct COST = 75 KIND = 2 } }
   ai_chance = { base = 0 }
  }
  option = {
@@ -128,7 +128,7 @@ segrellion_white_guard_story.0101 = {
    any_courtier = { has_trait = segrellion_whiteknight is_alive = yes is_imprisoned = no is_incapable = no can_start_scheme = { type = seduce target = scope:wg_mission_target } }
   }
   custom_tooltip = segrellion_white_guard_story.order_seduce_tt
-  hidden_effect = { segrellion_white_guard_launch_scheme_effect = { TYPE = seduce COST = 25 } }
+  hidden_effect = { segrellion_white_guard_launch_scheme_effect = { TYPE = seduce COST = 25 KIND = 3 } }
   ai_chance = { base = 0 }
  }
  option = {
@@ -251,4 +251,31 @@ segrellion_white_guard_story.0204 = {
  right_portrait = { character = global_var:segrellion_white_guard_horn }
  option = { name = segrellion_white_guard_story.0204.a trigger = { always = yes } add_prestige = 75 dynasty = { add_dynasty_prestige = 15 } global_var:segrellion_white_guard_horn ?= { add_character_modifier = { modifier = segrellion_white_guard_duty years = 3 } } ai_chance = { base = 50 } }
  option = { name = segrellion_white_guard_story.0204.b add_piety = 40 add_stress = -5 ai_chance = { base = 50 } }
+}
+
+segrellion_white_guard_story.0105 = {
+ type = character_event
+ theme = intrigue
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ title = segrellion_white_guard_story.0105.t
+ desc = {
+  first_valid = {
+   triggered_desc = { trigger = { scope:wg_report_result = 1 exists = scope:wg_report_target exists = scope:wg_report_agent } desc = segrellion_white_guard_story.report_murder }
+   triggered_desc = { trigger = { scope:wg_report_result = 2 exists = scope:wg_report_target } desc = segrellion_white_guard_story.report_dead }
+   triggered_desc = { trigger = { scope:wg_report_result = 3 exists = scope:wg_report_target exists = scope:wg_report_agent } desc = segrellion_white_guard_story.report_abduct }
+   triggered_desc = { trigger = { scope:wg_report_result = 4 exists = scope:wg_report_target exists = scope:wg_report_agent } desc = segrellion_white_guard_story.report_seduce }
+   desc = segrellion_white_guard_story.report_unconfirmed
+  }
+ }
+ left_portrait = { character = scope:wg_report_agent }
+ right_portrait = { character = scope:wg_report_target }
+ option = {
+  name = segrellion_white_guard_story.report_transfer
+  trigger = { scope:wg_report_result = 3 segrellion_white_guard_institution_trigger = yes exists = scope:wg_report_agent scope:wg_report_target ?= { is_alive = yes is_imprisoned_by = scope:wg_report_agent } }
+  scope:wg_report_target = { release_from_prison = yes }
+  imprison = { target = scope:wg_report_target }
+ }
+ option = { name = segrellion_white_guard_story.order_ack ai_chance = { base = 100 } }
 }

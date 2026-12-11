@@ -45,11 +45,13 @@ segrellion_white_guard_prepare_book_effect = {
  save_scope_value_as = { name = wg_book_member_years value = 0 }
  save_scope_value_as = { name = wg_book_member_victories value = 0 }
  save_scope_value_as = { name = wg_book_member_commissions value = 0 }
+ save_scope_value_as = { name = wg_book_member_confirmed value = 0 }
  scope:wg_book_member ?= {
   if = { limit = { exists = var:segrellion_white_guard_first_lord } var:segrellion_white_guard_first_lord = { save_scope_as = wg_book_first_lord } }
   if = { limit = { has_variable = segrellion_white_guard_member_years } save_scope_value_as = { name = wg_book_member_years value = var:segrellion_white_guard_member_years } }
   if = { limit = { has_variable = segrellion_white_guard_personal_victories } save_scope_value_as = { name = wg_book_member_victories value = var:segrellion_white_guard_personal_victories } }
   if = { limit = { has_variable = segrellion_white_guard_commissions } save_scope_value_as = { name = wg_book_member_commissions value = var:segrellion_white_guard_commissions } }
+  if = { limit = { has_variable = segrellion_white_guard_confirmed_commissions } save_scope_value_as = { name = wg_book_member_confirmed value = var:segrellion_white_guard_confirmed_commissions } }
  }
  remove_variable = wg_book_scan
  remove_variable = wg_book_total
@@ -70,7 +72,7 @@ segrellion_white_guard_pick_agent_effect = {
  }
 }
 segrellion_white_guard_record_commission_effect = {
- add_character_flag = { flag = segrellion_white_guard_commission_cooldown months = 6 }
+ add_character_flag = { flag = segrellion_white_guard_commission_cooldown days = 180 }
  scope:wg_order_agent ?= {
   if = { limit = { NOT = { has_variable = segrellion_white_guard_commissions } } set_variable = { name = segrellion_white_guard_commissions value = 0 } }
   change_variable = { name = segrellion_white_guard_commissions add = 1 }
@@ -86,8 +88,72 @@ segrellion_white_guard_launch_scheme_effect = {
  if = {
   limit = { exists = scope:wg_order_scheme }
   add_gold = -$COST$
+  set_variable = { name = wg_pending_agent value = scope:wg_order_agent }
+  set_variable = { name = wg_pending_target value = scope:wg_mission_target }
+  set_variable = { name = wg_pending_kind value = $KIND$ }
+  add_character_flag = { flag = wg_pending_deadline years = 5 }
   segrellion_white_guard_record_commission_effect = yes
   trigger_event = segrellion_white_guard_story.0102
  }
  else = { trigger_event = segrellion_white_guard_story.0103 }
+}
+
+# Monthly report. Native scheme ownership remains with the knight; report only observable outcomes.
+segrellion_white_guard_monitor_commission_effect = {
+ if = {
+  limit = { has_variable = wg_pending_kind }
+  clear_saved_scope = wg_report_agent
+  clear_saved_scope = wg_report_target
+  var:wg_pending_agent ?= { save_scope_as = wg_report_agent }
+  var:wg_pending_target ?= { save_scope_as = wg_report_target }
+  save_scope_value_as = { name = wg_report_kind value = var:wg_pending_kind }
+  save_scope_value_as = { name = wg_report_result value = 0 }
+  if = {
+   limit = { scope:wg_report_kind = 1 scope:wg_report_target ?= { is_alive = no } }
+   if = {
+    limit = { scope:wg_report_target = { killer ?= { this = scope:wg_report_agent } } }
+    save_scope_value_as = { name = wg_report_result value = 1 }
+   }
+   else = { save_scope_value_as = { name = wg_report_result value = 2 } }
+  }
+  else_if = {
+   limit = { scope:wg_report_kind = 2 exists = scope:wg_report_agent scope:wg_report_target ?= { is_alive = yes is_imprisoned_by = scope:wg_report_agent } }
+   save_scope_value_as = { name = wg_report_result value = 3 }
+  }
+  else_if = {
+   limit = { scope:wg_report_kind = 3 exists = scope:wg_report_agent scope:wg_report_target ?= { is_alive = yes has_relation_lover = scope:wg_report_agent } }
+   save_scope_value_as = { name = wg_report_result value = 4 }
+  }
+  if = {
+   limit = {
+    OR = {
+     scope:wg_report_result > 0
+     NOT = { has_character_flag = wg_pending_deadline }
+     NOT = {
+      scope:wg_report_agent ?= {
+       is_alive = yes
+       has_trait = segrellion_whiteknight
+       OR = {
+        AND = { scope:wg_report_kind = 1 is_scheming_against = { type = murder target = scope:wg_report_target } }
+        AND = { scope:wg_report_kind = 2 is_scheming_against = { type = abduct target = scope:wg_report_target } }
+        AND = { scope:wg_report_kind = 3 is_scheming_against = { type = seduce target = scope:wg_report_target } }
+       }
+      }
+     }
+    }
+   }
+   if = {
+    limit = { OR = { scope:wg_report_result = 1 scope:wg_report_result = 3 scope:wg_report_result = 4 } }
+    scope:wg_report_agent ?= {
+     if = { limit = { NOT = { has_variable = segrellion_white_guard_confirmed_commissions } } set_variable = { name = segrellion_white_guard_confirmed_commissions value = 0 } }
+     change_variable = { name = segrellion_white_guard_confirmed_commissions add = 1 }
+    }
+   }
+   remove_variable = wg_pending_agent
+   remove_variable = wg_pending_target
+   remove_variable = wg_pending_kind
+   remove_character_flag = wg_pending_deadline
+   trigger_event = segrellion_white_guard_story.0105
+  }
+ }
 }
