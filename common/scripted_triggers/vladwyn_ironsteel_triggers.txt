@@ -1,0 +1,35 @@
+vladwyn_ironsteel_project_patron_trigger = {
+ dynasty = dynasty:dynn_Vladwyn
+ is_landed = yes
+ has_title = title:k_vladwyn_iron_marches
+ has_title = title:c_antlers
+ NOT = { has_global_variable = vladwyn_ironsteel_created }
+ NOT = { exists = global_var:vladwyn_ironsteel_artifact }
+}
+# Candidate scope. Native Great Projects first filter by their engine categories.
+vladwyn_ironsteel_native_contributor_trigger = {
+ OR = {
+  scope:owner ?= { this = root }
+  dynasty = dynasty:dynn_Vladwyn
+  scope:owner ?= { has_relation_friend = root }
+  AND = {
+   segrellion_pact_member_trigger = yes
+   scope:owner ?= { segrellion_pact_member_trigger = yes }
+  }
+ }
+}
+# Candidate and patron are explicit because diplomatic interactions have a different root.
+vladwyn_ironsteel_donor_trigger = {
+ OR = {
+  dynasty = dynasty:dynn_Vladwyn
+  has_relation_friend = $PATRON$
+  AND = {
+   segrellion_pact_member_trigger = yes
+   $PATRON$ = { segrellion_pact_member_trigger = yes }
+  }
+ }
+}
+vladwyn_ironsteel_active_patron_trigger = {
+ vladwyn_ironsteel_project_patron_trigger = yes
+ has_global_variable = vladwyn_ironsteel_project_active
+}

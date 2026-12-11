@@ -1,0 +1,54 @@
+# Native project funding works for the engine's eligible rulers.
+# These gold transfers also reach house members and friends outside that list.
+vladwyn_request_ironsteel_funding_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ icon = alliance
+ desc = vladwyn_request_ironsteel_funding_interaction_desc
+ is_shown = {
+  scope:actor = { vladwyn_ironsteel_active_patron_trigger = yes }
+  scope:recipient = { this != scope:actor vladwyn_ironsteel_donor_trigger = { PATRON = scope:actor } }
+ }
+ is_valid_showing_failures_only = {
+  scope:actor = { is_available_adult = yes }
+  scope:recipient = { is_available_adult = yes gold >= 100 NOT = { has_character_flag = vladwyn_ironsteel_donation_cooldown } }
+ }
+ on_accept = {
+  scope:recipient = { remove_short_term_gold = 100 add_character_flag = { flag = vladwyn_ironsteel_donation_cooldown years = 1 } }
+  scope:actor = { add_gold = 100 }
+ }
+ ai_accept = {
+  base = -35
+  modifier = { add = 30 scope:recipient = { dynasty = dynasty:dynn_Vladwyn } }
+  modifier = { add = 25 scope:recipient = { has_relation_friend = scope:actor } }
+  modifier = { add = 25 scope:recipient = { opinion = { target = scope:actor value >= 75 } } }
+  modifier = { add = 20 scope:recipient = { gold >= 500 } }
+  modifier = { add = 15 scope:recipient = { segrellion_pact_member_trigger = yes } scope:actor = { segrellion_pact_member_trigger = yes } }
+  modifier = { add = -40 scope:recipient = { gold < 250 } }
+  modifier = { add = -30 scope:recipient = { has_trait = greedy } }
+  modifier = { add = -30 scope:recipient = { is_at_war = yes } }
+  modifier = { add = -50 scope:recipient = { has_relation_rival = scope:actor } }
+ }
+ ai_potential = { always = no }
+}
+vladwyn_offer_ironsteel_funding_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ icon = alliance
+ desc = vladwyn_offer_ironsteel_funding_interaction_desc
+ auto_accept = yes
+ is_shown = {
+  scope:recipient = { vladwyn_ironsteel_active_patron_trigger = yes }
+  scope:actor = { this != scope:recipient vladwyn_ironsteel_donor_trigger = { PATRON = scope:recipient } }
+ }
+ is_valid_showing_failures_only = {
+  scope:actor = { is_available_adult = yes gold >= 100 NOT = { has_character_flag = vladwyn_ironsteel_donation_cooldown } }
+  scope:recipient = { is_available_adult = yes }
+ }
+ on_accept = {
+  scope:actor = { remove_short_term_gold = 100 add_character_flag = { flag = vladwyn_ironsteel_donation_cooldown years = 1 } }
+  scope:recipient = { add_gold = 100 }
+ }
+ ai_potential = { always = no }
+ ai_accept = { base = 100 }
+}

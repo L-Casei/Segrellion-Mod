@@ -4,22 +4,24 @@
 - Tournament tally records distinct winners once from actual martial tournament winner modifiers, survives deaths and succession; expired pre-patch victories are not reconstructed.
 - Greatest Knights: 5 distinguished serving Vladwyn knights, 3 recorded distinct winners, Master-at-Arms 24 Martial/18 Prowess, fame 4, 500 gold, 750 prestige. Raise: accreditation, 8 serving knights including 3 distinguished Vladwyns, Martial 16, fame 3, 500 gold, 500 prestige. Existing True Sentinels legacy and older global recruitment unlock preserved.
 - Iron Marches: Deerfield and Antlers, 2 landed duchies, prestige and piety level 4, 500 gold, peace, direct landed vassals' opinion >75, direct liege opinion >75 if not independent. A liege must be empire rank or higher because a king cannot be a vassal of a king. Only personally held landed duchies move de jure. Retain the old eligible liege.
-- Ironsteel: separate artifact using Deathwish visuals, not its historical template or global reference. 300+350+600+750 gold; 180/240/360 day waits and monthly pulse; postponement 180 days; state lives on kingdom title. No creation if already created.
+- Ironsteel is now a native Great Project at Antlers, unlocked by holding the Iron Marches. See below.
 - Minor decisions are introductory; no canonical parentage is exposed. White Unicorn knight only transfers with lord's consent.
 - Directional dynastic oath: permanent dynasty modifier plus non-stacking +25 opinion of living Segrellions by Vladwyns, renewed annually and at startup. No overwrite of AGOT generic interaction scripts, and no separate AI acceptance reason.
 - QA: start Eldric 144 AC; check decision requirements, Antlers duchy slot, education and tournament pulses, graduation, academy unlock and MAA recruitment/raise, kingdom de jure and liege, forge succession and insufficient funds, artifacts, bilingual localization and error.log. Static checks only; in-game testing required.
 
 ## December rework
 - Black Sentinels recruitment now requires the dynasty flag set by Raise the Sentinels only. Legacy global unlock no longer controls recruitment. The academy accredits the institution but does not unlock the regiment.
-- Chronicle becomes visible from 198.7.2 AC, historical loss of Antlers. Landed and playable landless Vladwyns may commission it. Plain CK3 book visual; narrative expansion pending. Existing Ironsteel uses the exact Deathwish visual (including 3D asset), but its own artifact/template and description.
+- Chronicle becomes visible from 198.7.2 AC, historical loss of Antlers. Landed and playable landless Vladwyns may commission it. Plain CK3 book visual; narrative expansion pending. Ironsteel has a separate visual and template.
 - AI decisions use differentiated weights, personality and treasury reserves. Static verification only; balance and engine behaviour require gameplay testing.
 
 - The Sword That Chose Tristan now has native round trips to the Red Keep and Beacon. Visible to playable Vladwyns while Tristan lives and is Kingsguard. Persistent quest stages and planner cancellation/watchdog allow resuming after interrupted journeys. Host is the current holder of c_farring_cross; actual artifact ownership is required for the trial. Eldric is guaranteed the explanation and has 90/10 AI permission weights for the trial; others have opinion/trait-based weights. The test reuses segrellion_icebringer_accepted_trigger; no artifact transfer or awakening. Rewards: 500 prestige, +25 opinion for ten years, five-year personal modifier; rejection: wound and light burn. QA still required: actual route callbacks, save/reload and multiplayer, interruptions, real artifact ownership and AI outcomes.
 - Decision art: the original Vladwyn military host and Antlers courtyard DDS files are now included in the repository and assigned to all twelve landed-flavor decisions according to their themes.
 
-## Ironsteel commission rework
-- Found Iron Marches to receive an optional commission offer three days later, or use Seek the Steel of the Iron Lord (300 gold). The new permanent Forging of Ironsteel decision opens the active stage; no extra entry fee and no dependency on timed pulses to continue.
-- Materials 350/600; real generated court smith 600/900; forging 750/1000; final delivery free. Total 2,000-2,800 gold. Optional automatic event callbacks after 60-120 days; manual advancement may skip reminders.
-- Existing saves preserve the 300/650/1250 gold paid in the old stages. Old stage 3 becomes stage 2 with prepaid smith contract. The title carries progress through succession.
-- Artifact explicitly registered only after ownership verification; distinct template and global variable, same Deathwish visuals. Final retry never charges a second forging fee. A failed smith creation does not charge the smith fee.
-- QA: new foundation, all basic/premium payments, old stages 1/2/3, succession, poor/war/unavailable patron, smith death, interrupted final delivery, uniqueness and Deathwish untouched; inspect error.log. Static only, no CK3 runtime test.
+## Ironsteel Great Project
+- Founding the Iron Marches has no commission event; the native project is available directly.
+- Five required contributions: 600, 400, 300, 250, 450 gold (2,000 total), then 730 days.
+- Native contributor filters permit eligible rulers from the dynasty, friends and fellow pact members. Additional two-way diplomatic transfers of 100 gold reach other eligible characters; these add gold to the patron's treasury, not a particular native contribution. No automatic acceptance of requests.
+- Historical creation date 165.1.1 AC (chosen before Eldric's death), inherited by Vladwyn_6 in 174 and Annis in 182, transferred to Archmaester Othmar on 198.7.2, then Edwyn (225), Ronnel (252), Halbert (280). Historical bookmark initialization does not force creation in older campaigns. Actual loss requires Annis's death and loss of Antlers. Historical kingdom title is unchanged.
+- Old commission decisions and 0300–0306 events removed. Existing completed Ironsteel remains unique. Unfinished old investments are not migrated to native contributions in this version.
+- Dedicated DDS paths use temporary copied assets until original art is supplied.
+- Runtime QA required: native project visibility, invitation filters, donor interactions, completion/succession, Citadel initialization and artifact inheritance, localization and error.log.

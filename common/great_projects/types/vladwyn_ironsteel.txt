@@ -1,0 +1,128 @@
+# Native Great Project. No decision or event chain is needed.
+vladwyn_forge_ironsteel = {
+ icon = { reference = "gfx/interface/icons/great_projects/vladwyn_ironsteel.dds" }
+ illustration = { reference = "gfx/interface/illustrations/great_projects/vladwyn_ironsteel.dds" }
+ name = { desc = great_project_type_vladwyn_forge_ironsteel }
+ is_important = yes
+ show_in_list = yes
+ is_shown = {
+  vladwyn_ironsteel_project_patron_trigger = yes
+  NOT = { is_planning_great_project = vladwyn_forge_ironsteel }
+  NOT = { has_global_variable = vladwyn_ironsteel_project_active }
+ }
+ can_start_planning = {
+  custom_description = { text = vladwyn_ironsteel_kingdom_tt vladwyn_ironsteel_project_patron_trigger = yes }
+  is_capable_adult = yes
+  is_imprisoned = no
+  NOT = { is_planning_great_project = vladwyn_forge_ironsteel }
+  NOT = { has_global_variable = vladwyn_ironsteel_project_active }
+ }
+ can_cancel = { always = yes }
+ owner = founder_primary_title_owner
+ province_filter = realm
+ is_location_valid = { scope:province = { this = province:4318 } }
+ is_valid = {
+  scope:owner ?= { vladwyn_ironsteel_project_patron_trigger = yes }
+  scope:province ?= { this = province:4318 }
+ }
+ cost = { gold = 0 }
+ construction_time = 730
+ contribution_threshold = 100
+ contributor_cooldown = 0
+ invite_interaction = request_great_project_contribution_interaction
+ allowed_contributor_filter = {
+  owner = yes founder = yes vassals = yes tributaries = yes
+  liege = yes top_liege = yes allies = yes duchy = yes councillor = yes
+ }
+ on_plan_build = { set_global_variable = { name = vladwyn_ironsteel_project_active value = yes } }
+ on_start_build = {}
+ on_cancel = { remove_global_variable = vladwyn_ironsteel_project_active }
+ on_complete = {
+  custom_tooltip = vladwyn_ironsteel_project_complete_tt
+  hidden_effect = {
+   scope:owner ?= { vladwyn_ironsteel_finish_project_effect = yes }
+   remove_global_variable = vladwyn_ironsteel_project_active
+  }
+  great_project_notify_completion = { CHARACTER = scope:owner }
+ }
+ project_contributions = {
+  recover_valyrian_steel = {
+   is_required = yes
+   contributor_is_valid = { vladwyn_ironsteel_native_contributor_trigger = yes }
+   cost = { gold = 600 }
+   contributor_cooldown = 0
+   on_contribution_funded = { great_project_notify_contribution = yes }
+   ai_check_interval = 3
+   ai_will_do = {
+    value = 0
+    if = { limit = { gold >= 900 } add = 30 }
+    if = { limit = { gold >= 900 dynasty = dynasty:dynn_Vladwyn } add = 70 }
+    if = { limit = { gold >= 900 scope:owner ?= { this = root } } add = 120 }
+   }
+  }
+  hire_master_smith = {
+   is_required = yes
+   contributor_is_valid = { vladwyn_ironsteel_native_contributor_trigger = yes }
+   cost = { gold = 400 }
+   contributor_cooldown = 0
+   on_contribution_funded = { great_project_notify_contribution = yes }
+   ai_check_interval = 3
+   ai_will_do = {
+    value = 0
+    if = { limit = { gold >= 700 } add = 30 }
+    if = { limit = { gold >= 700 dynasty = dynasty:dynn_Vladwyn } add = 70 }
+    if = { limit = { gold >= 700 scope:owner ?= { this = root } } add = 120 }
+   }
+  }
+  prepare_forge = {
+   is_required = yes
+   contributor_is_valid = { vladwyn_ironsteel_native_contributor_trigger = yes }
+   cost = { gold = 300 }
+   contributor_cooldown = 0
+   on_contribution_funded = { great_project_notify_contribution = yes }
+   ai_check_interval = 3
+   ai_will_do = {
+    value = 0
+    if = { limit = { gold >= 500 } add = 30 }
+    if = { limit = { gold >= 500 dynasty = dynasty:dynn_Vladwyn } add = 70 }
+    if = { limit = { gold >= 500 scope:owner ?= { this = root } } add = 120 }
+   }
+  }
+  fashion_raven_hilt = {
+   is_required = yes
+   contributor_is_valid = { vladwyn_ironsteel_native_contributor_trigger = yes }
+   cost = { gold = 250 }
+   contributor_cooldown = 0
+   on_contribution_funded = { great_project_notify_contribution = yes }
+   ai_check_interval = 3
+   ai_will_do = {
+    value = 0
+    if = { limit = { gold >= 450 } add = 30 }
+    if = { limit = { gold >= 450 dynasty = dynasty:dynn_Vladwyn } add = 70 }
+    if = { limit = { gold >= 450 scope:owner ?= { this = root } } add = 120 }
+   }
+  }
+  finish_and_temper = {
+   is_required = yes
+   contributor_is_valid = { vladwyn_ironsteel_native_contributor_trigger = yes }
+   cost = { gold = 450 }
+   contributor_cooldown = 0
+   on_contribution_funded = { great_project_notify_contribution = yes }
+   ai_check_interval = 3
+   ai_will_do = {
+    value = 0
+    if = { limit = { gold >= 700 } add = 30 }
+    if = { limit = { gold >= 700 dynasty = dynasty:dynn_Vladwyn } add = 70 }
+    if = { limit = { gold >= 700 scope:owner ?= { this = root } } add = 120 }
+   }
+  }
+ }
+ ai_target_quick_trigger = { adult = yes rank = kingdom }
+ ai_check_interval_by_tier = { barony = 0 county = 0 duchy = 0 kingdom = 1 empire = 1 hegemony = 1 }
+ ai_will_do = {
+  value = 0
+  if = { limit = { vladwyn_ironsteel_project_patron_trigger = yes gold >= 600 is_at_war = no } add = 100 }
+ }
+ ai_province_filter = realm
+ completion_sound_effect = @msg_completion_effect_generic
+}
