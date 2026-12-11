@@ -21,6 +21,7 @@ iaf_pact_petition_leader_available_trigger = {
  NOR = { has_character_flag = iaf_pact_petition_inbox has_character_flag = iaf_pact_petition_inbox_cooldown }
 }
 iaf_pact_petition_valid_trigger = {
+ iaf_pact_petition_reply_pending_trigger = yes
  segrellion_pact_leader_trigger = yes
  iaf_pact_available_member_trigger = yes
  exists = scope:segrellion_pact_proposer
@@ -33,5 +34,15 @@ iaf_pact_petition_valid_trigger = {
   has_character_flag = iaf_pact_petition_pending
   NOR = { has_character_flag = segrellion_pact_invitation_pending has_character_flag = segrellion_pact_invitation_cooldown }
   NOT = { any_ruler = { segrellion_pact_member_trigger = yes is_at_war_with = scope:iaf_pact_petitioner } }
+ }
+}
+
+# Ticket guards prevent an old unanswered popup from resolving a later petition.
+iaf_pact_petition_reply_pending_trigger = {
+ exists = scope:iaf_pact_petition_ticket
+ scope:iaf_pact_petitioner ?= {
+  has_character_flag = iaf_pact_petition_pending
+  has_variable = iaf_pact_petition_serial
+  var:iaf_pact_petition_serial = scope:iaf_pact_petition_ticket
  }
 }
