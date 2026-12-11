@@ -15,7 +15,7 @@ segrellion_pact_invite_interaction = {
   scope:recipient = {
    custom_description = { text = iaf_pact_capacity_full_tt iaf_pact_open_seat_trigger = yes }
    custom_description = { text = segrellion_pact_invite_opinion_tt iaf_pact_invitation_relationship_trigger = yes }
-   custom_description = { text = iaf_pact_invite_pending_tt NOT = { has_character_flag = segrellion_pact_invitation_pending } }
+   custom_description = { text = iaf_pact_invite_pending_tt NOR = { has_character_flag = segrellion_pact_invitation_pending has_character_flag = iaf_pact_petition_pending } }
    custom_description = { text = iaf_pact_invite_cooldown_tt NOT = { has_character_flag = segrellion_pact_invitation_cooldown } }
    custom_description = { text = iaf_pact_invite_eligible_tt NOT = { is_at_war_with = scope:actor } }
   }
@@ -24,7 +24,12 @@ segrellion_pact_invite_interaction = {
   scope:actor = { custom_tooltip = iaf_pact_invite_interaction_tt }
   hidden_effect = {
    scope:actor = { save_scope_as = segrellion_pact_proposer }
-   scope:recipient = { segrellion_pact_send_invitation_effect = yes }
+   scope:recipient = { save_scope_as = iaf_pact_invite_target }
+   if = {
+    limit = { scope:actor = { is_ai = no } }
+    scope:actor = { trigger_event = iaf_pact_admission.0001 }
+   }
+   else = { scope:recipient = { segrellion_pact_send_invitation_effect = yes } }
    scope:actor = { if = { limit = { is_ai = yes } add_character_flag = { flag = segrellion_pact_ai_invite_cooldown years = 1 } } }
   }
  }
@@ -33,8 +38,8 @@ segrellion_pact_invite_interaction = {
  ai_targets = { ai_recipients = neighboring_rulers max = 5 }
  ai_frequency = 24
  ai_will_do = {
-  base = 5
-  modifier = { add = 10 scope:actor = { has_trait = gregarious } }
+  base = 2
+  modifier = { add = 4 scope:actor = { has_trait = gregarious } }
   modifier = { add = 10 scope:actor = { has_relation_friend = scope:recipient } }
   modifier = { add = 20 scope:actor = { has_relation_best_friend = scope:recipient } }
   modifier = { add = 15 scope:actor = { has_hook = scope:recipient } }
@@ -87,6 +92,37 @@ segrellion_pact_expel_interaction = {
   }
  }
  # Keep expulsions player-directed rather than let the AI dismantle the historical pact.
+ ai_potential = { always = no }
+ ai_accept = { base = 100 }
+}
+
+# Players petition the elected leader directly. AI uses the matching hidden decision.
+iaf_pact_petition_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ interface_priority = 79
+ icon = alliance
+ desc = iaf_pact_petition_interaction_desc
+ auto_accept = yes
+ is_shown = {
+  scope:actor = { segrellion_pact_candidate_trigger = yes }
+  scope:recipient = { segrellion_pact_leader_trigger = yes }
+ }
+ is_valid_showing_failures_only = {
+  scope:actor = {
+   custom_description = { text = iaf_pact_petition_eligible_tt iaf_pact_petition_eligible_trigger = yes }
+   in_diplomatic_range = scope:recipient
+  }
+  scope:recipient = {
+   custom_description = { text = iaf_pact_petition_available_tt iaf_pact_petition_leader_available_trigger = yes }
+  }
+ }
+ on_accept = {
+  scope:actor = {
+   custom_tooltip = iaf_pact_petition_send_tt
+   hidden_effect = { iaf_pact_send_petition_effect = yes }
+  }
+ }
  ai_potential = { always = no }
  ai_accept = { base = 100 }
 }
