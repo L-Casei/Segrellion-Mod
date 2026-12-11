@@ -3,40 +3,91 @@
 
 segrellion_elaena_age_profile_effect = {
  if = {
-  limit = { is_adult = no }
-  remove_trait = education_stewardship_5
+  limit = { is_alive = yes NOT = { has_character_flag = iaf_elaena_personality_finalized_v3 } }
   if = {
-   limit = { age < 11 }
-   remove_trait = brave
-   remove_trait = arrogant
-  }
-  else_if = {
-   limit = { age < 13 }
-   remove_trait = arrogant
-   if = { limit = { number_of_personality_traits < 3 NOT = { has_trait = brave } } add_trait = brave }
+   limit = { is_adult = no }
+   remove_trait = education_stewardship_5
+   if = {
+    limit = { age < 11 }
+    remove_trait = brave
+    remove_trait = arrogant
+    iaf_elaena_trim_personality_effect = { MAX = 1 }
+   }
+   else_if = {
+    limit = { age < 13 }
+    remove_trait = arrogant
+    remove_trait = craven
+    if = { limit = { NOT = { has_trait = brave } } add_trait = brave }
+    iaf_elaena_trim_personality_effect = { MAX = 2 }
+   }
+   else = {
+    remove_trait = craven
+    remove_trait = humble
+    if = { limit = { NOT = { has_trait = brave } } add_trait = brave }
+    if = { limit = { NOT = { has_trait = arrogant } } add_trait = arrogant }
+    iaf_elaena_trim_personality_effect = { MAX = 3 }
+   }
+   if = { limit = { NOT = { has_trait = curious } } add_trait = curious }
   }
   else = {
-   if = { limit = { number_of_personality_traits < 3 NOT = { has_trait = arrogant } } add_trait = arrogant }
+   remove_trait = curious
+   remove_trait = craven
+   remove_trait = humble
+   if = { limit = { NOT = { has_trait = brave } } add_trait = brave }
+   if = { limit = { NOT = { has_trait = arrogant } } add_trait = arrogant }
+   iaf_elaena_trim_personality_effect = { MAX = 3 }
+   add_character_flag = iaf_elaena_personality_finalized_v3
   }
-  if = { limit = { NOT = { has_trait = curious } } add_trait = curious }
  }
- else = {
-  remove_trait = curious
+}
+
+# Correct only the exact AGOT Penrose union. Never divorce unrelated spouses.
+# Historical starts repair this conflicting history; a live campaign needs
+# canon marriages enabled and AI participants.
+segrellion_elaena_remove_penrose_union_effect = {
+ clear_saved_scope = iaf_elaena_wrong_penrose
+ if = {
+  limit = { current_date >= 8150.1.1 current_date < 8168.12.1 }
+  if = {
+   limit = {
+    any_spouse = {
+     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 }
+     OR = { always = $HISTORICAL$ AND = { is_ai = yes scope:iaf_elaena = { is_ai = yes } } }
+    }
+   }
+   random_spouse = {
+    limit = {
+     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 }
+     OR = { always = $HISTORICAL$ AND = { is_ai = yes scope:iaf_elaena = { is_ai = yes } } }
+    }
+    save_scope_as = iaf_elaena_wrong_penrose
+   }
+   if = { limit = { exists = scope:iaf_elaena_wrong_penrose } divorce = scope:iaf_elaena_wrong_penrose }
+  }
+  if = {
+   limit = {
+    betrothed ?= {
+     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 }
+     OR = { always = $HISTORICAL$ AND = { is_ai = yes scope:iaf_elaena = { is_ai = yes } } }
+    }
+   }
+   break_betrothal = betrothed
+  }
  }
 }
 
 # Correct the initial historical engagement, not a marriage chosen by a player later.
 segrellion_elaena_initial_setup_effect = {
+ save_scope_as = iaf_elaena
+ segrellion_elaena_age_profile_effect = yes
  if = {
-  limit = { NOT = { has_character_flag = segrellion_elaena_age_setup_v1 } }
-  add_character_flag = segrellion_elaena_age_setup_v1
-  segrellion_elaena_age_profile_effect = yes
+  limit = { game_start_date < 8168.12.1 current_date < 8168.12.1 }
+  segrellion_elaena_remove_penrose_union_effect = { HISTORICAL = yes }
  }
  if = {
   limit = {
    game_start_date >= 8160.1.1
    game_start_date < 8168.12.1
-   NOT = { has_character_flag = segrellion_elaena_historical_engagement_v1 }
    is_alive = yes
    is_married = no
   }
@@ -57,8 +108,8 @@ segrellion_elaena_initial_setup_effect = {
    }
    if = {
     limit = { is_betrothed = no scope:iaf_elaena_rhaegar = { is_betrothed = no } }
-    iaf_lineage_release_partner_effect = yes
-    scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes }
+    iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes
+    scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes }
     create_betrothal = scope:iaf_elaena_rhaegar
    }
    if = { limit = { betrothed ?= scope:iaf_elaena_rhaegar } add_character_flag = segrellion_elaena_historical_engagement_v1 }
@@ -99,14 +150,14 @@ segrellion_elaena_marriage_pair_effect = {
     is_betrothed = no
     scope:iaf_elaena_rhaegar = { is_betrothed = no }
    }
-   iaf_lineage_release_partner_effect = yes
-   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes }
+   iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes
+   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes }
    create_betrothal = scope:iaf_elaena_rhaegar
   }
   if = {
    limit = { betrothed ?= scope:iaf_elaena_rhaegar }
-   iaf_lineage_release_partner_effect = yes
-   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes }
+   iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes
+   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes segrellion_targeted_union_unlock_effect = yes }
   }
   if = {
    limit = {
@@ -135,15 +186,31 @@ segrellion_elaena_marriage_pair_effect = {
 
 segrellion_elaena_canon_monthly_effect = {
  if = {
-  limit = { current_date >= 8160.1.1 current_date < 8168.12.1 }
+  limit = { current_date >= 8150.1.1 current_date < 8168.12.1 }
   clear_saved_scope = iaf_elaena
   clear_saved_scope = iaf_elaena_rhaegar
   agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena }
   agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
   scope:iaf_elaena ?= {
    if = {
-    limit = { scope:iaf_elaena_rhaegar ?= { is_alive = yes } }
-    segrellion_elaena_marriage_pair_effect = yes
+    limit = { is_alive = yes }
+    segrellion_elaena_age_profile_effect = yes
+    if = {
+     limit = {
+      has_game_rule = segrellion_forced_canon_marriages_enabled
+      is_ai = yes
+      scope:iaf_elaena_rhaegar ?= { is_alive = yes is_ai = yes OR = { is_married = no is_spouse_of = scope:iaf_elaena } NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } }
+     }
+     segrellion_elaena_remove_penrose_union_effect = { HISTORICAL = no }
+     if = {
+      limit = { current_date >= 8160.1.1 }
+      segrellion_elaena_marriage_pair_effect = yes
+     }
+     else = {
+      segrellion_targeted_union_lock_effect = yes
+      scope:iaf_elaena_rhaegar = { segrellion_targeted_union_lock_effect = yes }
+     }
+    }
    }
   }
  }
