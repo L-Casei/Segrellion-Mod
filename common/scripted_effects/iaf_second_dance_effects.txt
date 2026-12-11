@@ -1,0 +1,84 @@
+iaf_dance_transfer_flamelands_effect = {
+if = {
+ limit = { character:Segrellion_18 ?= { is_alive = yes } character:Segrellion_19 ?= { is_alive = yes has_title = title:k_flamelands } }
+ create_title_and_vassal_change = { type = conquest save_scope_as = iaf_dance_transfer add_claim_on_loss = yes }
+ title:k_flamelands = { change_title_holder_include_vassals = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer government_base = character:Segrellion_19 } }
+ title:d_wendwater_forest ?= { if = { limit = { holder = character:Segrellion_19 } change_title_holder = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer } } }
+ title:c_farring_cross ?= { if = { limit = { holder = character:Segrellion_19 } change_title_holder = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer } } }
+ title:b_wine_shield ?= { if = { limit = { holder = character:Segrellion_19 } change_title_holder = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer } } }
+ resolve_title_and_vassal_change = scope:iaf_dance_transfer
+ character:Segrellion_18 = { set_primary_title_to = title:k_flamelands if = { limit = { has_title = title:c_farring_cross } set_realm_capital = title:c_farring_cross } if = { limit = { has_trait = disinherited } remove_trait = disinherited } }
+}
+}
+
+iaf_dance_revoke_white_hall_effect = {
+if = {
+ limit = { title:c_winded_glade.holder ?= { this = character:Segrellion_18 } $RECIPIENT$ ?= { is_alive = yes } }
+ create_title_and_vassal_change = { type = conquest save_scope_as = iaf_dance_white_hall_change add_claim_on_loss = no }
+ title:c_winded_glade = { change_title_holder = { holder = $RECIPIENT$ change = scope:iaf_dance_white_hall_change } }
+ title:b_benthill_dale ?= { if = { limit = { holder = character:Segrellion_18 } change_title_holder = { holder = $RECIPIENT$ change = scope:iaf_dance_white_hall_change } } }
+ resolve_title_and_vassal_change = scope:iaf_dance_white_hall_change
+}
+}
+
+iaf_dance_complete_exile_effect = {
+if = {
+ limit = { character:Segrellion_18 ?= { is_alive = yes } NOT = { has_global_variable = iaf_dance_exile_completed } }
+ set_global_variable = { name = iaf_dance_exile_completed value = yes }
+ if = { limit = { character:Segrellion_21 ?= { is_alive = yes } } iaf_dance_revoke_white_hall_effect = { RECIPIENT = character:Segrellion_21 } }
+ else = { iaf_dance_revoke_white_hall_effect = { RECIPIENT = character:Segrellion_19 } }
+ character:Segrellion_18 = { if = { limit = { has_claim_on = title:k_flamelands } remove_claim = title:k_flamelands } if = { limit = { is_imprisoned = yes } release_from_prison = yes } segrellion_rhaegar_wall_transition_effect = yes }
+ character:Segrellion_21 ?= { if = { limit = { is_alive = yes has_title = title:c_winded_glade } trigger_event = { id = iaf_second_dance.0332 days = 1 } } }
+}
+}
+
+iaf_dance_exile_rhaegar_effect = {
+if = { limit = { character:Segrellion_18 ?= { is_alive = yes } } set_global_variable = { name = iaf_dance_exile_ordered value = yes } character:Segrellion_18 = { trigger_event = iaf_second_dance.0331 } }
+}
+
+iaf_dance_cleanup_effect = {
+remove_global_variable = iaf_dance_active
+remove_global_variable = iaf_dance_authorized
+remove_global_variable = iaf_dance_challenge
+character:Segrellion_18 ?= { if = { limit = { is_alive = yes } if = { limit = { has_character_modifier = iaf_dance_firstborn } remove_character_modifier = iaf_dance_firstborn } if = { limit = { has_character_modifier = iaf_dance_attacker } remove_character_modifier = iaf_dance_attacker } if = { limit = { has_character_modifier = iaf_dance_rally } remove_character_modifier = iaf_dance_rally } } }
+character:Segrellion_19 ?= { if = { limit = { is_alive = yes } if = { limit = { has_character_modifier = iaf_dance_defender } remove_character_modifier = iaf_dance_defender } if = { limit = { has_character_modifier = iaf_dance_fortify } remove_character_modifier = iaf_dance_fortify } } }
+every_ruler = { limit = { OR = { has_character_flag = iaf_dance_attacker_pledge has_character_flag = iaf_dance_defender_pledge has_character_flag = iaf_dance_neutral_pledge has_character_flag = iaf_dance_internal_lord } } remove_character_flag = iaf_dance_attacker_pledge remove_character_flag = iaf_dance_defender_pledge remove_character_flag = iaf_dance_neutral_pledge remove_character_flag = iaf_dance_internal_lord remove_character_flag = iaf_dance_allegiance_closed }
+character:Segrellion_Benjen_Snow ?= { remove_character_flag = iaf_dance_defender_pledge remove_character_flag = iaf_dance_neutral_pledge }
+}
+
+iaf_dance_peaceful_resolution_effect = {
+if = { limit = { NOT = { has_global_variable = iaf_dance_resolved } NOT = { has_global_variable = iaf_dance_active } } set_global_variable = { name = iaf_dance_resolved value = yes } set_global_variable = { name = iaf_dance_result value = 4 } character:Segrellion_18 ?= { if = { limit = { has_claim_on = title:k_flamelands } remove_claim = title:k_flamelands } add_character_modifier = { modifier = iaf_dance_settled years = 5 } } iaf_dance_cleanup_effect = yes }
+}
+
+iaf_dance_peaceful_transfer_effect = {
+if = { limit = { iaf_dance_ready_trigger = yes NOT = { has_global_variable = iaf_dance_active } } iaf_dance_transfer_flamelands_effect = yes set_global_variable = { name = iaf_dance_resolved value = yes } set_global_variable = { name = iaf_dance_result value = 5 } iaf_dance_cleanup_effect = yes }
+}
+
+iaf_dance_start_war_effect = {
+if = { limit = { iaf_dance_ready_trigger = yes NOT = { has_global_variable = iaf_dance_active } } set_global_variable = { name = iaf_dance_authorized value = yes } character:Segrellion_18 = { if = { limit = { NOT = { has_claim_on = title:k_flamelands } } add_pressed_claim = title:k_flamelands } start_war = { cb = iaf_second_dance_cb target = character:Segrellion_19 claimant = character:Segrellion_18 target_title = title:k_flamelands } } }
+}
+
+iaf_dance_join_pledges_effect = {
+clear_saved_scope = iaf_dance_war
+character:Segrellion_18 ?= { random_character_war = { limit = { using_cb = iaf_second_dance_cb } save_scope_as = iaf_dance_war } }
+if = {
+ limit = { exists = scope:iaf_dance_war }
+ every_ruler = {
+  limit = { OR = { has_character_flag = iaf_dance_attacker_pledge has_character_flag = iaf_dance_defender_pledge } this != character:Segrellion_18 this != character:Segrellion_19 }
+  save_scope_as = iaf_dance_pledged_lord
+  scope:iaf_dance_war = {
+   if = { limit = { NOT = { is_participant = scope:iaf_dance_pledged_lord } scope:iaf_dance_pledged_lord = { has_character_flag = iaf_dance_attacker_pledge } } add_attacker = scope:iaf_dance_pledged_lord }
+   else_if = { limit = { NOT = { is_participant = scope:iaf_dance_pledged_lord } scope:iaf_dance_pledged_lord = { has_character_flag = iaf_dance_defender_pledge } } add_defender = scope:iaf_dance_pledged_lord }
+  }
+ }
+}
+}
+
+iaf_dance_royal_notice_effect = {
+character:Segrellion_19 ?= { if = { limit = { is_alive = yes } trigger_event = { id = iaf_second_dance.0115 days = 1 } } } character:Segrellion_18 ?= { if = { limit = { is_alive = yes } trigger_event = { id = iaf_second_dance.0215 days = 1 } } } character:IAF_Tully_Edmure_1 ?= { if = { limit = { is_alive = yes } trigger_event = { id = iaf_second_dance.0116 days = 2 } } }
+}
+
+iaf_dance_external_withdraw_effect = {
+save_scope_as = iaf_dance_withdrawing_lord
+character:Segrellion_18 ?= { random_character_war = { limit = { using_cb = iaf_second_dance_cb is_participant = scope:iaf_dance_withdrawing_lord } remove_participant = scope:iaf_dance_withdrawing_lord } }
+}
