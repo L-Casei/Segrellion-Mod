@@ -1,7 +1,5 @@
-# A diplomatic invitation, not a military comparison. All adjustments are
-# percentage points; the final AI probability is clamped once, then rounded.
-# The explicit proposer is authoritative in both the tooltip and delayed letter.
-# Actor remains a fallback for interaction-only callers.
+# The recipient is current scope. The sender is explicitly passed to the preview
+# and to the delayed letter. All values are percentage points.
 segrellion_pact_invitation_chance = {
  value = 12
  add = iaf_pact_invite_diplomacy_value
@@ -14,6 +12,8 @@ segrellion_pact_invitation_chance = {
  add = iaf_pact_invite_dragons_value
  add = iaf_pact_invite_traits_value
  add = iaf_pact_invite_war_value
+ add = iaf_pact_invite_sovereignty_value
+ add = iaf_pact_invite_hostility_value
  min = 5
  max = 95
  round = yes
@@ -22,151 +22,170 @@ iaf_pact_invite_diplomacy_value = {
  value = 0
  if = {
   limit = { exists = scope:segrellion_pact_proposer }
-  add = { value = scope:segrellion_pact_proposer.diplomacy multiply = 0.6 max = 15 }
+  add = { value = scope:segrellion_pact_proposer.diplomacy multiply = 0.6 subtract = 5 min = -5 max = 15 }
  }
  else_if = {
   limit = { exists = scope:actor }
-  add = { value = scope:actor.diplomacy multiply = 0.6 max = 15 }
+  add = { value = scope:actor.diplomacy multiply = 0.6 subtract = 5 min = -5 max = 15 }
  }
  round = yes
 }
-
 iaf_pact_invite_opinion_value = {
  value = 0
  if = {
   limit = { exists = scope:segrellion_pact_proposer }
   if = { limit = { opinion = { target = scope:segrellion_pact_proposer value >= 100 } } add = 25 }
- else_if = { limit = { opinion = { target = scope:segrellion_pact_proposer value >= 80 } } add = 20 }
- else_if = { limit = { opinion = { target = scope:segrellion_pact_proposer value >= 60 } } add = 15 }
- else_if = { limit = { opinion = { target = scope:segrellion_pact_proposer value >= 40 } } add = 10 }
- else_if = { limit = { opinion = { target = scope:segrellion_pact_proposer value < 0 } } subtract = 15 }
+  else_if = { limit = { opinion = { target = scope:segrellion_pact_proposer value >= 80 } } add = 20 }
+  else_if = { limit = { opinion = { target = scope:segrellion_pact_proposer value >= 60 } } add = 15 }
+  else_if = { limit = { opinion = { target = scope:segrellion_pact_proposer value >= 40 } } add = 10 }
+  else_if = { limit = { opinion = { target = scope:segrellion_pact_proposer value < -50 } } subtract = 30 }
+  else_if = { limit = { opinion = { target = scope:segrellion_pact_proposer value < 0 } } subtract = 20 }
+  else = { subtract = 5 }
  }
  else_if = {
   limit = { exists = scope:actor }
   if = { limit = { opinion = { target = scope:actor value >= 100 } } add = 25 }
- else_if = { limit = { opinion = { target = scope:actor value >= 80 } } add = 20 }
- else_if = { limit = { opinion = { target = scope:actor value >= 60 } } add = 15 }
- else_if = { limit = { opinion = { target = scope:actor value >= 40 } } add = 10 }
- else_if = { limit = { opinion = { target = scope:actor value < 0 } } subtract = 15 }
+  else_if = { limit = { opinion = { target = scope:actor value >= 80 } } add = 20 }
+  else_if = { limit = { opinion = { target = scope:actor value >= 60 } } add = 15 }
+  else_if = { limit = { opinion = { target = scope:actor value >= 40 } } add = 10 }
+  else_if = { limit = { opinion = { target = scope:actor value < -50 } } subtract = 30 }
+  else_if = { limit = { opinion = { target = scope:actor value < 0 } } subtract = 20 }
+  else = { subtract = 5 }
  }
 }
-
 iaf_pact_invite_military_value = {
  value = 0
  if = {
   limit = { exists = scope:segrellion_pact_proposer }
   if = { limit = { max_military_strength <= scope:segrellion_pact_proposer.max_military_strength } add = 5 }
- else = { subtract = 5 }
+  else = { subtract = 5 }
  }
  else_if = {
   limit = { exists = scope:actor }
   if = { limit = { max_military_strength <= scope:actor.max_military_strength } add = 5 }
- else = { subtract = 5 }
+  else = { subtract = 5 }
  }
 }
-
 iaf_pact_invite_faith_value = {
  value = 0
  if = {
   limit = { exists = scope:segrellion_pact_proposer }
   if = { limit = { faith = scope:segrellion_pact_proposer.faith } add = 5 }
+  else = { subtract = 10 }
  }
  else_if = {
   limit = { exists = scope:actor }
   if = { limit = { faith = scope:actor.faith } add = 5 }
+  else = { subtract = 10 }
  }
 }
-
 iaf_pact_invite_friendship_value = {
  value = 0
  if = {
   limit = { exists = scope:segrellion_pact_proposer }
   if = { limit = { has_relation_best_friend = scope:segrellion_pact_proposer } add = 30 }
- else_if = { limit = { has_relation_friend = scope:segrellion_pact_proposer } add = 20 }
+  else_if = { limit = { has_relation_friend = scope:segrellion_pact_proposer } add = 20 }
  }
  else_if = {
   limit = { exists = scope:actor }
   if = { limit = { has_relation_best_friend = scope:actor } add = 30 }
- else_if = { limit = { has_relation_friend = scope:actor } add = 20 }
+  else_if = { limit = { has_relation_friend = scope:actor } add = 20 }
  }
 }
-
 iaf_pact_invite_romance_value = {
  value = 0
  if = {
   limit = { exists = scope:segrellion_pact_proposer }
   if = { limit = { has_relation_soulmate = scope:segrellion_pact_proposer } add = 30 }
- else_if = { limit = { has_relation_lover = scope:segrellion_pact_proposer } add = 20 }
+  else_if = { limit = { has_relation_lover = scope:segrellion_pact_proposer } add = 20 }
  }
  else_if = {
   limit = { exists = scope:actor }
   if = { limit = { has_relation_soulmate = scope:actor } add = 30 }
- else_if = { limit = { has_relation_lover = scope:actor } add = 20 }
+  else_if = { limit = { has_relation_lover = scope:actor } add = 20 }
  }
 }
-
 iaf_pact_invite_hook_value = {
  value = 0
  if = {
   limit = { exists = scope:segrellion_pact_proposer }
-  if = { limit = { save_temporary_scope_as = iaf_pact_invite_target scope:segrellion_pact_proposer ?= { has_hook = scope:iaf_pact_invite_target } } add = 20 }
+  if = { limit = { exists = scope:iaf_pact_invite_target scope:segrellion_pact_proposer ?= { has_hook = scope:iaf_pact_invite_target } } add = 20 }
  }
  else_if = {
   limit = { exists = scope:actor }
-  if = { limit = { save_temporary_scope_as = iaf_pact_invite_target scope:actor ?= { has_hook = scope:iaf_pact_invite_target } } add = 20 }
+  if = { limit = { exists = scope:iaf_pact_invite_target scope:actor ?= { has_hook = scope:iaf_pact_invite_target } } add = 20 }
  }
 }
-
 iaf_pact_invite_dragons_value = {
  value = 0
  if = {
   limit = { exists = scope:segrellion_pact_proposer }
   every_in_global_list = {
-  variable = living_dragons
-  limit = {
-   is_alive = yes
-   has_trait = dragon
-   OR = {
-    var:current_rider ?= { OR = { this = scope:segrellion_pact_proposer liege = scope:segrellion_pact_proposer } }
-    AND = {
-     NOT = { var:current_rider ?= { is_alive = yes } }
-     var:pitted_dragon_location ?= { holder = scope:segrellion_pact_proposer }
+   variable = living_dragons
+   limit = {
+    is_alive = yes
+    has_trait = dragon
+    OR = {
+     var:current_rider ?= { is_alive = yes OR = { this = scope:segrellion_pact_proposer liege = scope:segrellion_pact_proposer court_owner ?= scope:segrellion_pact_proposer } }
+     AND = {
+      NOT = { var:current_rider ?= { is_alive = yes } }
+      var:pitted_dragon_location ?= { holder = scope:segrellion_pact_proposer }
+     }
     }
    }
+   add = 12
   }
-  add = 12
  }
  else_if = {
   limit = { exists = scope:actor }
   every_in_global_list = {
-  variable = living_dragons
-  limit = {
-   is_alive = yes
-   has_trait = dragon
-   OR = {
-    var:current_rider ?= { OR = { this = scope:actor liege = scope:actor } }
-    AND = {
-     NOT = { var:current_rider ?= { is_alive = yes } }
-     var:pitted_dragon_location ?= { holder = scope:actor }
+   variable = living_dragons
+   limit = {
+    is_alive = yes
+    has_trait = dragon
+    OR = {
+     var:current_rider ?= { is_alive = yes OR = { this = scope:actor liege = scope:actor court_owner ?= scope:actor } }
+     AND = {
+      NOT = { var:current_rider ?= { is_alive = yes } }
+      var:pitted_dragon_location ?= { holder = scope:actor }
+     }
     }
    }
+   add = 12
   }
-  add = 12
- }
- }
  }
 }
-
 iaf_pact_invite_traits_value = {
  value = 0
  if = { limit = { has_trait = loyal } add = 8 }
  if = { limit = { has_trait = ambitious } subtract = 8 }
- if = { limit = { has_trait = disloyal } subtract = 8 }
+ if = { limit = { has_trait = disloyal } subtract = 12 }
+ if = { limit = { has_trait = arrogant } subtract = 8 }
+ if = { limit = { has_trait = paranoid } subtract = 10 }
+ if = { limit = { has_trait = stubborn } subtract = 5 }
 }
 iaf_pact_invite_war_value = {
  value = 0
  if = { limit = { is_at_war = yes } subtract = 10 }
 }
+iaf_pact_invite_sovereignty_value = {
+ value = 0
+ if = { limit = { highest_held_title_tier >= tier_kingdom } subtract = 15 }
+}
+iaf_pact_invite_hostility_value = {
+ value = 0
+ if = {
+  limit = { exists = scope:segrellion_pact_proposer }
+  if = { limit = { has_relation_rival = scope:segrellion_pact_proposer } subtract = 30 }
+  else_if = { limit = { has_relation_nemesis = scope:segrellion_pact_proposer } subtract = 40 }
+ }
+ else_if = {
+  limit = { exists = scope:actor }
+  if = { limit = { has_relation_rival = scope:actor } subtract = 30 }
+  else_if = { limit = { has_relation_nemesis = scope:actor } subtract = 40 }
+ }
+}
+
 segrellion_pact_founding_chance = { value = 100 }
 segrellion_pact_invitation_reject_chance = { value = 100 subtract = segrellion_pact_invitation_chance }
 segrellion_pact_founding_reject_chance = { value = 0 }

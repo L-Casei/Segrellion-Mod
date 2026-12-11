@@ -127,8 +127,7 @@ segrellion_pact_send_invitation_effect = {
  if = {
   limit = { segrellion_pact_can_invite_trigger = yes NOR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open } }
   add_character_flag = { flag = segrellion_pact_invitation_pending days = 45 }
-  save_scope_value_as = { name = segrellion_pact_invite_probability value = segrellion_pact_invitation_chance }
-  save_scope_value_as = { name = segrellion_pact_invite_rejection value = { value = 100 subtract = scope:segrellion_pact_invite_probability } }
+  if = { limit = { NOT = { AND = { exists = scope:iaf_pact_invite_preview_confirmed scope:iaf_pact_invite_preview_confirmed = 1 exists = scope:segrellion_pact_invite_probability } } } iaf_pact_snapshot_invitation_effect = yes }
   trigger_event = { id = segrellion_four_banners.0001 days = 3 }
  }
 }
@@ -274,12 +273,13 @@ segrellion_pact_accept_invitation_effect = {
   save_scope_as = segrellion_pact_new_signatory
   segrellion_pact_enroll_effect = yes
   iaf_pact_handle_accession_effect = yes
+  if = { limit = { NOT = { has_character_flag = iaf_pact_petition_pending } } iaf_pact_record_effect = { TYPE = 20 ACTOR = scope:segrellion_pact_proposer TARGET = scope:segrellion_pact_new_signatory AMOUNT = 0 DETAIL = 0 RESULT = 1 EXTRA = 0 } }
   add_prestige = 100
   add_opinion = { target = scope:segrellion_pact_proposer modifier = segrellion_pact_signed_opinion }
   scope:segrellion_pact_proposer = {
    add_prestige = 50
    add_opinion = { target = scope:segrellion_pact_new_signatory modifier = segrellion_pact_signed_opinion }
-   trigger_event = { id = segrellion_four_banners.0002 days = 1 }
+   if = { limit = { scope:segrellion_pact_new_signatory ?= { NOT = { has_character_flag = iaf_pact_petition_pending } } } trigger_event = { id = segrellion_four_banners.0002 days = 1 } }
   }
   segrellion_pact_check_lifecycle_effect = yes
  }

@@ -1,0 +1,75 @@
+namespace = iaf_pact_admission
+# Sender-side confirmation. The values come from the recipient scope in actual script.
+iaf_pact_admission.0001 = {
+ type = character_event
+ title = iaf_pact_admission.0001.t
+ desc = iaf_pact_admission.0001.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ right_portrait = { character = scope:iaf_pact_invite_target }
+ trigger = { iaf_pact_available_member_trigger = yes exists = scope:iaf_pact_invite_target }
+ immediate = {
+  save_scope_as = segrellion_pact_proposer
+  scope:iaf_pact_invite_target = { iaf_pact_snapshot_invitation_effect = yes }
+ }
+ option = {
+  name = iaf_pact_admission.send
+  trigger = { iaf_pact_available_member_trigger = yes segrellion_pact_council_idle_trigger = yes scope:iaf_pact_invite_target ?= { segrellion_pact_can_invite_trigger = yes } }
+  custom_tooltip = iaf_pact_admission.send_tt
+  hidden_effect = { save_scope_value_as = { name = iaf_pact_invite_preview_confirmed value = 1 } scope:iaf_pact_invite_target = { segrellion_pact_send_invitation_effect = yes } }
+ }
+ option = { name = iaf_pact_admission.cancel }
+}
+# A petition goes to the current elected leader, who may reject it outright.
+iaf_pact_admission.0010 = {
+ type = character_event
+ title = iaf_pact_admission.0010.t
+ desc = iaf_pact_admission.0010.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ right_portrait = { character = scope:iaf_pact_petitioner }
+ trigger = { iaf_pact_petition_reply_pending_trigger = yes }
+ immediate = {
+  save_scope_value_as = { name = iaf_pact_petition_probability value = iaf_pact_petition_acceptance_value }
+  save_scope_value_as = { name = iaf_pact_petition_rejection value = { value = 100 subtract = scope:iaf_pact_petition_probability } }
+ }
+ option = {
+  name = iaf_pact_admission.accept
+  trigger = { iaf_pact_petition_valid_trigger = yes }
+  custom_tooltip = iaf_pact_admission.accept_tt
+  hidden_effect = { iaf_pact_answer_petition_effect = { ACCEPT = yes } }
+  ai_chance = { base = scope:iaf_pact_petition_probability }
+ }
+ option = {
+  name = iaf_pact_admission.refuse
+  custom_tooltip = iaf_pact_admission.refuse_tt
+  hidden_effect = { iaf_pact_answer_petition_effect = { ACCEPT = no } }
+  ai_chance = { base = scope:iaf_pact_petition_rejection }
+ }
+}
+iaf_pact_admission.0011 = {
+ type = letter_event
+ sender = { character = scope:segrellion_pact_proposer }
+ title = iaf_pact_admission.0011.t
+ desc = iaf_pact_admission.0011.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ option = { name = iaf_pact_admission.0011.a }
+}
+iaf_pact_admission.0012 = {
+ type = letter_event
+ sender = { character = scope:segrellion_pact_proposer }
+ title = iaf_pact_admission.0012.t
+ desc = iaf_pact_admission.0012.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ option = { name = iaf_pact_admission.0012.a }
+}
