@@ -523,15 +523,12 @@ segrellion_pact_send_gold_effect = {
   save_scope_value_as = { name = segrellion_pact_gold_due value = segrellion_pact_gold_contribution_value }
   if = {
    limit = { scope:segrellion_pact_gold_due > 0 }
-   remove_short_term_gold = scope:segrellion_pact_gold_due
+   pay_short_term_gold = { target = scope:segrellion_oath_caller gold = scope:segrellion_pact_gold_due }
    save_scope_value_as = {
     name = segrellion_pact_gold_sent
     value = { value = scope:segrellion_pact_gold_before subtract = gold min = 0 max = scope:segrellion_pact_gold_due }
    }
-   if = {
-    limit = { scope:segrellion_pact_gold_sent > 0 }
-    scope:segrellion_oath_caller = { add_gold = scope:segrellion_pact_gold_sent }
-   }
+   # pay_short_term_gold credits the recipient itself; do not mint a second payment.
   }
  }
 }
@@ -1086,7 +1083,7 @@ segrellion_pact_prepare_war_page_effect = {
   limit = {
    segrellion_pact_selectable_war_trigger = yes
    save_temporary_scope_as = segrellion_pact_page_candidate
-   root = { NOT = { is_target_in_variable_list = { name = segrellion_pact_wars_seen target = scope:segrellion_pact_page_candidate } } }
+   root = { OR = { NOT = { has_variable_list = segrellion_pact_wars_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_wars_seen target = scope:segrellion_pact_page_candidate } } } }
    NOT = { exists = scope:segrellion_pact_war_slot_6 }
   }
   save_scope_as = segrellion_pact_page_candidate
