@@ -11,16 +11,19 @@ segrellion_pact_invite_interaction = {
   scope:recipient = { segrellion_pact_candidate_trigger = yes this != scope:actor }
  }
  is_valid_showing_failures_only = {
-  scope:actor = { segrellion_pact_member_trigger = yes is_adult = yes is_imprisoned = no is_incapable = no segrellion_pact_council_idle_trigger = yes save_temporary_scope_as = segrellion_pact_proposer }
+  scope:actor = { custom_description = { text = iaf_pact_interaction_can_act_tt iaf_pact_available_member_trigger = yes } custom_description = { text = segrellion_pact_council_available_tt segrellion_pact_council_idle_trigger = yes } save_temporary_scope_as = segrellion_pact_proposer }
   scope:recipient = {
    custom_description = { text = segrellion_pact_invite_opinion_tt opinion = { target = scope:actor value >= 100 } }
-   segrellion_pact_can_invite_trigger = yes
+   custom_description = { text = iaf_pact_invite_eligible_tt segrellion_pact_can_invite_trigger = yes }
   }
  }
  on_accept = {
-  scope:actor = { save_scope_as = segrellion_pact_proposer }
-  scope:recipient = { segrellion_pact_send_invitation_effect = yes }
-  scope:actor = { if = { limit = { is_ai = yes } add_character_flag = { flag = segrellion_pact_ai_invite_cooldown years = 1 } } }
+  scope:actor = { custom_tooltip = iaf_pact_invite_interaction_tt }
+  hidden_effect = {
+   scope:actor = { save_scope_as = segrellion_pact_proposer }
+   scope:recipient = { segrellion_pact_send_invitation_effect = yes }
+   scope:actor = { if = { limit = { is_ai = yes } add_character_flag = { flag = segrellion_pact_ai_invite_cooldown years = 1 } } }
+  }
  }
  ai_potential = { is_ai = yes segrellion_pact_member_trigger = yes segrellion_pact_council_idle_trigger = yes NOT = { has_character_flag = segrellion_pact_ai_invite_cooldown } }
  ai_targets = { ai_recipients = scripted_relations max = 8 }
