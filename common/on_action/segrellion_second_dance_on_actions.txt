@@ -1,0 +1,77 @@
+on_game_start_after_lobby = { on_actions = { segrellion_second_dance_check } }
+monthly_global_pulse = { on_actions = { segrellion_second_dance_check } }
+daily_global_pulse = { on_actions = { segrellion_second_dance_calendar_check } }
+on_death = { on_actions = { segrellion_second_dance_father_death } }
+segrellion_second_dance_check = {
+ trigger = {
+  has_game_rule = segrellion_second_dance_canon_enabled
+  game_start_date < 8168.12.1
+  current_date >= 8159.1.1
+  current_date < 8168.12.1
+  NOT = { has_global_variable = iaf_second_dance_started }
+ }
+ effect = { segrellion_second_dance_runtime_effect = yes }
+}
+segrellion_second_dance_calendar_check = {
+ trigger = {
+  has_game_rule = segrellion_second_dance_canon_enabled
+  game_start_date < 8168.12.1
+  NOT = { has_global_variable = iaf_second_dance_started }
+  OR = {
+   current_date = 8160.6.9
+   current_date = 8161.6.9
+   AND = { current_date >= 8167.6.13 current_date < 8167.6.21 }
+  }
+ }
+ effect = { segrellion_second_dance_runtime_effect = yes }
+}
+segrellion_second_dance_father_death = {
+ trigger = {
+  has_game_rule = segrellion_second_dance_canon_enabled
+  iaf_is_canon_identity_trigger = { ID = Segrellion_12 }
+  has_title = title:k_flamelands
+  current_date < 8168.12.1
+ }
+ effect = { set_global_variable = { name = iaf_second_dance_father_dead value = yes } }
+}
+
+# Native war callback avoids depending on immediate start_war registration.
+on_war_started = { on_actions = { segrellion_second_dance_war_started } }
+segrellion_second_dance_war_started = {
+ trigger = { scope:war ?= { using_cb = segrellion_second_dance_war } }
+ effect = { scope:war = { segrellion_second_dance_register_war_effect = yes } }
+}
+
+# Canon children can be born on a different day than their historical entry.
+on_birthday = { on_actions = { segrellion_second_dance_valerion_birthday } }
+segrellion_second_dance_valerion_birthday = {
+ trigger = {
+  has_game_rule = segrellion_second_dance_canon_enabled
+  iaf_is_canon_identity_trigger = { ID = Segrellion_19 }
+  OR = { age = 14 age = 15 }
+  current_date >= 8159.1.1
+  current_date < 8168.12.1
+  NOT = { has_global_variable = iaf_second_dance_started }
+ }
+ effect = { segrellion_second_dance_runtime_effect = yes }
+}
+
+monthly_global_pulse = { on_actions = { segrellion_second_dance_family_aftermath } }
+on_game_start_after_lobby = { on_actions = { segrellion_second_dance_family_aftermath } }
+segrellion_second_dance_family_aftermath = {
+ trigger = { current_date >= 8166.11.1 current_date < 8196.4.12 }
+ effect = { segrellion_second_dance_family_aftermath_effect = yes }
+}
+daily_global_pulse = { on_actions = { segrellion_second_dance_collision_check } }
+segrellion_second_dance_collision_check = {
+ trigger = {
+  has_game_rule = segrellion_second_dance_canon_enabled
+  game_start_date < 8168.11.14
+  current_date >= 8168.11.14
+  current_date < 8168.12.1
+  has_global_variable = iaf_second_dance_started
+  NOT = { has_global_variable = iaf_second_dance_settled }
+  NOT = { has_global_variable = iaf_second_dance_collision_done }
+ }
+ effect = { segrellion_second_dance_collision_effect = yes }
+}
