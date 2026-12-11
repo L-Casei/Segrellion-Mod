@@ -9,19 +9,38 @@ vladwyn_ironsteel_create_effect = {
   save_scope_value_as = { name = wealth value = 90 }
   set_artifact_rarity_illustrious = yes
   clear_saved_scope = vladwyn_ironsteel_new_artifact
-  create_artifact = {
-   name = vladwyn_ironsteel_name
-   description = vladwyn_ironsteel_desc
-   type = sword
-   visuals = vladwyn_ironsteel_visuals
-   template = vladwyn_ironsteel_template
-   quality = scope:quality
-   wealth = scope:wealth
-   modifier = vladwyn_ironsteel_modifier
-   creator = $CREATOR$
-   history = { type = created actor = $CREATOR$ recipient = $CREATOR$ }
-   save_scope_as = vladwyn_ironsteel_new_artifact
-   decaying = no
+  if = {
+   limit = { always = $HISTORICAL$ }
+   create_artifact = {
+    name = vladwyn_ironsteel_name
+    description = vladwyn_ironsteel_desc
+    type = sword
+    visuals = vladwyn_ironsteel_visuals
+    template = vladwyn_ironsteel_template
+    quality = scope:quality
+    wealth = scope:wealth
+    modifier = vladwyn_ironsteel_modifier
+    creator = $CREATOR$
+    history = { type = created date = 8165.1.1 actor = $CREATOR$ recipient = $CREATOR$ }
+    save_scope_as = vladwyn_ironsteel_new_artifact
+    decaying = no
+   }
+  }
+  else = {
+   create_artifact = {
+    name = vladwyn_ironsteel_name
+    description = vladwyn_ironsteel_desc
+    type = sword
+    visuals = vladwyn_ironsteel_visuals
+    template = vladwyn_ironsteel_template
+    quality = scope:quality
+    wealth = scope:wealth
+    modifier = vladwyn_ironsteel_modifier
+    creator = $CREATOR$
+    history = { type = created actor = $CREATOR$ recipient = $CREATOR$ }
+    save_scope_as = vladwyn_ironsteel_new_artifact
+    decaying = no
+   }
   }
   scope:vladwyn_ironsteel_new_artifact ?= {
    set_variable = { name = vladwyn_ironsteel_artifact value = yes }
@@ -40,7 +59,7 @@ vladwyn_ironsteel_finish_project_effect = {
  if = {
   limit = { vladwyn_ironsteel_project_patron_trigger = yes }
   save_scope_as = vladwyn_ironsteel_project_creator
-  vladwyn_ironsteel_create_effect = { CREATOR = scope:vladwyn_ironsteel_project_creator }
+  vladwyn_ironsteel_create_effect = { CREATOR = scope:vladwyn_ironsteel_project_creator HISTORICAL = no }
   if = {
    limit = { global_var:vladwyn_ironsteel_artifact ?= { artifact_owner = root } }
    global_var:vladwyn_ironsteel_artifact = { equip_artifact_to_owner_replace = yes }
@@ -90,9 +109,8 @@ vladwyn_ironsteel_historical_setup_effect = {
   else = { character:Vladwyn_2 ?= { save_scope_as = vladwyn_ironsteel_historical_owner } }
   if = {
    limit = { scope:vladwyn_ironsteel_historical_owner ?= { is_alive = yes } }
-   scope:vladwyn_ironsteel_historical_owner = { vladwyn_ironsteel_create_effect = { CREATOR = character:Vladwyn_2 } }
+   scope:vladwyn_ironsteel_historical_owner = { vladwyn_ironsteel_create_effect = { CREATOR = character:Vladwyn_2 HISTORICAL = yes } }
    global_var:vladwyn_ironsteel_artifact ?= {
-    add_artifact_history = { type = created date = 8165.1.1 actor = character:Vladwyn_2 recipient = character:Vladwyn_2 }
     if = { limit = { game_start_date >= 8174.1.2 } add_artifact_history = { type = inherited date = 8174.1.2 actor = character:Vladwyn_2 recipient = character:Vladwyn_6 } }
     if = { limit = { game_start_date >= 8182.3.3 } add_artifact_history = { type = inherited date = 8182.3.3 actor = character:Vladwyn_6 recipient = character:Vladwyn_11 } }
     if = { limit = { game_start_date >= 8198.7.2 } add_artifact_history = { type = given date = 8198.7.2 actor = character:Vladwyn_11 recipient = character:IAF_Ironsteel_Othmar } }
@@ -113,7 +131,7 @@ vladwyn_ironsteel_historical_setup_effect = {
 vladwyn_ironsteel_citadel_progress_effect = {
  if = {
   limit = {
-   current_date >= 8198.7.1
+   current_date >= 8198.7.2
    exists = global_var:vladwyn_ironsteel_artifact
    NOT = { has_global_variable = vladwyn_ironsteel_lost_to_citadel }
    character:Vladwyn_11 ?= { is_alive = no }
@@ -146,6 +164,37 @@ vladwyn_ironsteel_citadel_progress_effect = {
     limit = { exists = scope:vladwyn_ironsteel_custodian }
     global_var:vladwyn_ironsteel_artifact = { set_owner = { target = scope:vladwyn_ironsteel_custodian history = { type = given actor = global_var:vladwyn_ironsteel_current_custodian recipient = scope:vladwyn_ironsteel_custodian } } }
     set_global_variable = { name = vladwyn_ironsteel_current_custodian value = scope:vladwyn_ironsteel_custodian }
+   }
+  }
+ }
+}
+
+# Preserve old paid stages without recreating the removed event chain.
+# The king receives back exactly the recorded investment (or the known v1
+# payment for old saves); title variables are then cleared, so this is one-off.
+vladwyn_ironsteel_refund_obsolete_commission_effect = {
+ title:k_vladwyn_iron_marches.holder ?= {
+  if = {
+   limit = {
+    dynasty = dynasty:dynn_Vladwyn
+    title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_stage }
+   }
+   if = {
+    limit = { NOT = { has_global_variable = vladwyn_ironsteel_created } NOT = { exists = global_var:vladwyn_ironsteel_artifact } }
+    if = { limit = { title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_spent } } add_gold = title:k_vladwyn_iron_marches.var:vladwyn_ironsteel_spent }
+    else_if = { limit = { title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage >= 3 } } add_gold = 1250 }
+    else_if = { limit = { title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage >= 2 } } add_gold = 650 }
+    else = { add_gold = 300 }
+   }
+   title:k_vladwyn_iron_marches = {
+    if = { limit = { has_variable = vladwyn_ironsteel_stage } remove_variable = vladwyn_ironsteel_stage }
+    if = { limit = { has_variable = vladwyn_ironsteel_wait } remove_variable = vladwyn_ironsteel_wait }
+    if = { limit = { has_variable = vladwyn_ironsteel_v2 } remove_variable = vladwyn_ironsteel_v2 }
+    if = { limit = { has_variable = vladwyn_ironsteel_spent } remove_variable = vladwyn_ironsteel_spent }
+    if = { limit = { has_variable = vladwyn_ironsteel_quality } remove_variable = vladwyn_ironsteel_quality }
+    if = { limit = { has_variable = vladwyn_ironsteel_smith } remove_variable = vladwyn_ironsteel_smith }
+    if = { limit = { has_variable = vladwyn_ironsteel_smith_prepaid } remove_variable = vladwyn_ironsteel_smith_prepaid }
+    if = { limit = { has_variable = vladwyn_ironsteel_smith_bonus_applied } remove_variable = vladwyn_ironsteel_smith_bonus_applied }
    }
   }
  }

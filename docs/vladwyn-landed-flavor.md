@@ -22,6 +22,8 @@
 - Five required contributions: 600, 400, 300, 250, 450 gold (2,000 total), then 730 days.
 - Native contributor filters permit eligible rulers from the dynasty, friends and fellow pact members. Additional two-way diplomatic transfers of 100 gold reach other eligible characters; these add gold to the patron's treasury, not a particular native contribution. No automatic acceptance of requests.
 - Historical creation date 165.1.1 AC (chosen before Eldric's death), inherited by Vladwyn_6 in 174 and Annis in 182, transferred to Archmaester Othmar on 198.7.2, then Edwyn (225), Ronnel (252), Halbert (280). Historical bookmark initialization does not force creation in older campaigns. Actual loss requires Annis's death and loss of Antlers. Historical kingdom title is unchanged.
-- Old commission decisions and 0300–0306 events removed. Existing completed Ironsteel remains unique. Unfinished old investments are not migrated to native contributions in this version.
+- Old commission decisions and 0300–0306 events removed. Existing completed Ironsteel remains unique. Unfinished old investments are refunded once to the Vladwyn holder of the kingdom on startup/yearly maintenance; native contributions can then be funded normally.
 - Dedicated DDS paths use temporary copied assets until original art is supplied.
 - Runtime QA required: native project visibility, invitation filters, donor interactions, completion/succession, Citadel initialization and artifact inheritance, localization and error.log.
+
+- Final artwork: gfx/interface/icons/great_projects/vladwyn_ironsteel.dds (256x256, DXT5/BC3, 9 mip levels); gfx/interface/illustrations/great_projects/vladwyn_ironsteel.dds (1100x440, DXT1/BC1, no mipmaps); gfx/interface/icons/artifact/artifact_vladwyn_ironsteel.dds (240x240, DXT5/BC3, no mipmaps, alpha). These match the existing Dragonpit and Deathwish DDS headers.
