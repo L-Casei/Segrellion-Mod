@@ -17,6 +17,7 @@ iaf_golden_falcon_family_effect = {
   if = { limit = { character:IAF_Stark_Alys_Falcon ?= { is_alive = yes } } character:IAF_Stark_Alys_Falcon = { save_scope_as = iaf_golden_alys } }
   else = { agot_canon_children_get_character_scope_effect = { TARGET = character:IAF_Stark_Alys_Falcon ID = IAF_Stark_Alys_Falcon SCOPE = iaf_golden_alys } }
   scope:iaf_golden_alys ?= { if = { limit = { is_alive = yes } iaf_canon_children_add_identity_effect = { ID = IAF_Stark_Alys_Falcon } } }
+  iaf_golden_repair_redfort_union_effect = { HISTORICAL = no }
   segrellion_targeted_union_effect = { HUSBAND = scope:iaf_golden_joffrey WIFE = scope:iaf_golden_alys BETROTHAL = 8158.1.1 WEDDING = 8158.1.1 DONE = iaf_golden_alys_union MATRILINEAL = no }
   if = {
    limit = { has_game_rule = segrellion_canon_children_enabled current_date >= 8158.1.1 current_date < 8186.1.1 scope:iaf_golden_joffrey ?= { is_alive = yes is_spouse_of = scope:iaf_golden_alys NOT = { any_owned_story = { story_type = story_agot_canon_children_Arryn_90 } } } scope:iaf_golden_alys ?= { is_alive = yes NOT = { agot_canon_children_had_child_trigger = { ID = Arryn_106 MOTHER = scope:iaf_golden_alys } } } }
@@ -96,3 +97,51 @@ iaf_golden_IAF_Arryn_Denys_Falcon_birth_effect = {
 
 agot_canon_children_IAF_Arryn_Denys_Falcon_birth_effect = { iaf_golden_IAF_Arryn_Denys_Falcon_birth_effect = yes }
 
+
+# Undo only the incompatible native Redfort marriage/engagement for Joffrey.
+# Historical setup may repair a bookmark, live games require the canon rule and AI participants.
+iaf_golden_repair_redfort_union_effect = {
+ if = {
+  limit = {
+   current_date >= 8154.1.1 current_date < 8197.1.1
+   scope:iaf_golden_joffrey ?= { is_alive = yes }
+   scope:iaf_golden_alys ?= { is_alive = yes }
+   OR = { always = $HISTORICAL$ AND = { has_game_rule = segrellion_forced_canon_marriages_enabled scope:iaf_golden_joffrey = { is_ai = yes } scope:iaf_golden_alys = { is_ai = yes } } }
+  }
+  scope:iaf_golden_joffrey = {
+   clear_saved_scope = iaf_golden_wrong_redfort
+   random_spouse = {
+    limit = { dynasty = dynasty:dynn_Redfort OR = { always = $HISTORICAL$ is_ai = yes } }
+    save_scope_as = iaf_golden_wrong_redfort
+   }
+   if = {
+    limit = { exists = scope:iaf_golden_wrong_redfort }
+    divorce = scope:iaf_golden_wrong_redfort
+    remove_character_flag = iaf_golden_alys_union
+    scope:iaf_golden_alys = { remove_character_flag = iaf_golden_alys_union }
+   }
+   if = {
+    limit = { betrothed ?= { dynasty = dynasty:dynn_Redfort OR = { always = $HISTORICAL$ is_ai = yes } } }
+    break_betrothal = betrothed
+    remove_character_flag = iaf_golden_alys_union
+    scope:iaf_golden_alys = { remove_character_flag = iaf_golden_alys_union }
+   }
+  }
+ }
+}
+iaf_golden_repair_historical_union_effect = {
+ clear_saved_scope = iaf_golden_joffrey
+ clear_saved_scope = iaf_golden_alys
+ character:Arryn_90 ?= { save_scope_as = iaf_golden_joffrey }
+ character:IAF_Stark_Alys_Falcon ?= { save_scope_as = iaf_golden_alys }
+ iaf_golden_repair_redfort_union_effect = { HISTORICAL = yes }
+ if = {
+  limit = {
+   current_date >= 8158.1.1 current_date < 8197.1.1
+   scope:iaf_golden_joffrey ?= { is_alive = yes is_adult = yes is_married = no OR = { is_betrothed = no betrothed = scope:iaf_golden_alys } }
+   scope:iaf_golden_alys ?= { is_alive = yes is_adult = yes is_married = no OR = { is_betrothed = no betrothed = scope:iaf_golden_joffrey } }
+  }
+  scope:iaf_golden_alys = { segrellion_targeted_union_unlock_effect = yes }
+  scope:iaf_golden_joffrey = { segrellion_targeted_union_unlock_effect = yes marry = scope:iaf_golden_alys }
+ }
+}
