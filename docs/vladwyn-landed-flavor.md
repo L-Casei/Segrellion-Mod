@@ -16,3 +16,10 @@
 
 - The Sword That Chose Tristan now has native round trips to the Red Keep and Beacon. Visible to playable Vladwyns while Tristan lives and is Kingsguard. Persistent quest stages and planner cancellation/watchdog allow resuming after interrupted journeys. Host is the current holder of c_farring_cross; actual artifact ownership is required for the trial. Eldric is guaranteed the explanation and has 90/10 AI permission weights for the trial; others have opinion/trait-based weights. The test reuses segrellion_icebringer_accepted_trigger; no artifact transfer or awakening. Rewards: 500 prestige, +25 opinion for ten years, five-year personal modifier; rejection: wound and light burn. QA still required: actual route callbacks, save/reload and multiplayer, interruptions, real artifact ownership and AI outcomes.
 - Decision art: the original Vladwyn military host and Antlers courtyard DDS files are now included in the repository and assigned to all twelve landed-flavor decisions according to their themes.
+
+## Ironsteel commission rework
+- Found Iron Marches, then Seek the Steel of the Iron Lord (300 gold). The new permanent Forging of Ironsteel decision opens the active stage; no extra entry fee and no dependency on timed pulses to continue.
+- Materials 350/600; real generated court smith 600/900; forging 750/1000; final delivery free. Total 2,000-2,800 gold. Optional automatic event callbacks after 60-120 days; manual advancement may skip reminders.
+- Existing saves preserve the 300/650/1250 gold paid in the old stages. Old stage 3 becomes stage 2 with prepaid smith contract. The title carries progress through succession.
+- Artifact explicitly registered only after ownership verification; distinct template and global variable, same Deathwish visuals. Final retry never charges a second forging fee. A failed smith creation does not charge the smith fee.
+- QA: new foundation, all basic/premium payments, old stages 1/2/3, succession, poor/war/unavailable patron, smith death, interrupted final delivery, uniqueness and Deathwish untouched; inspect error.log. Static only, no CK3 runtime test.

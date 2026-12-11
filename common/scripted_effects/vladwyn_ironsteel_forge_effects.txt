@@ -1,0 +1,162 @@
+# Legacy save migration. The old three paid stages were 300, 650, 1250.
+# A former stage 3 has already paid 600 for a smith: honor that contract.
+vladwyn_ironsteel_migrate_effect = {
+ if = {
+  limit = { vladwyn_ironsteel_patron_trigger = yes title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_stage NOT = { has_variable = vladwyn_ironsteel_v2 } } }
+  title:k_vladwyn_iron_marches = {
+   set_variable = { name = vladwyn_ironsteel_v2 value = yes }
+   set_variable = { name = vladwyn_ironsteel_quality value = 90 }
+   set_variable = { name = vladwyn_ironsteel_spent value = 300 }
+   if = { limit = { var:vladwyn_ironsteel_stage >= 2 } set_variable = { name = vladwyn_ironsteel_spent value = 650 } }
+   if = {
+    limit = { var:vladwyn_ironsteel_stage >= 3 }
+    set_variable = { name = vladwyn_ironsteel_spent value = 1250 }
+    set_variable = { name = vladwyn_ironsteel_smith_prepaid value = yes }
+    set_variable = { name = vladwyn_ironsteel_stage value = 2 }
+   }
+   remove_variable = vladwyn_ironsteel_wait
+  }
+ }
+}
+# Timed flags are reminders only. The manual decision can always resume.
+vladwyn_ironsteel_open_stage_effect = {
+ if = {
+  limit = { vladwyn_ironsteel_patron_trigger = yes vladwyn_ironsteel_work_available_trigger = yes title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_stage } }
+  title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 90 } }
+  if = { limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 1 } } trigger_event = vladwyn_flavor.0301 }
+  else_if = { limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 2 } } trigger_event = vladwyn_flavor.0302 }
+  else_if = { limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 3 } } trigger_event = vladwyn_flavor.0303 }
+  else_if = { limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 4 } } trigger_event = vladwyn_flavor.0304 }
+ }
+}
+vladwyn_ironsteel_advance_effect = {
+ title:k_vladwyn_iron_marches = {
+  set_variable = { name = vladwyn_ironsteel_stage value = $STAGE$ }
+  set_variable = { name = vladwyn_ironsteel_wait value = yes days = $DAYS$ }
+ }
+ # Delayed callbacks can fail harmlessly on succession; the decision and
+ # monthly pulse can reopen the exact same stage with no extra charge.
+ trigger_event = { id = $EVENT$ days = $DAYS$ }
+}
+vladwyn_ironsteel_pay_stage_effect = {
+ remove_short_term_gold = $COST$
+ title:k_vladwyn_iron_marches = {
+  change_variable = { name = vladwyn_ironsteel_spent add = $COST$ }
+  change_variable = { name = vladwyn_ironsteel_quality add = $BONUS$ }
+ }
+}
+# Actual generated courtier, not an imaginary localization-only blacksmith.
+vladwyn_ironsteel_hire_smith_effect = {
+ if = {
+  limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 2 } vladwyn_ironsteel_work_available_trigger = yes gold >= $COST$ }
+  save_scope_as = vladwyn_ironsteel_patron
+  clear_saved_scope = vladwyn_ironsteel_new_smith
+  create_character = {
+   age = 45
+   gender = male
+   employer = scope:vladwyn_ironsteel_patron
+   dynasty = none
+   stewardship = $SKILL$
+   learning = $SKILL$
+   martial = 6
+   prowess = 8
+   random_traits = no
+   trait = diligent
+   trait = education_stewardship_3
+   save_scope_as = vladwyn_ironsteel_new_smith
+  }
+  if = {
+   limit = { scope:vladwyn_ironsteel_new_smith ?= { is_alive = yes } }
+   scope:vladwyn_ironsteel_new_smith = { add_character_flag = vladwyn_ironsteel_master_smith }
+   vladwyn_ironsteel_pay_stage_effect = { COST = $COST$ BONUS = $BONUS$ }
+   title:k_vladwyn_iron_marches = {
+    set_variable = { name = vladwyn_ironsteel_smith value = scope:vladwyn_ironsteel_new_smith }
+    remove_variable = vladwyn_ironsteel_smith_prepaid
+   }
+   vladwyn_ironsteel_advance_effect = { STAGE = 3 DAYS = 90 EVENT = vladwyn_flavor.0303 }
+  }
+  else = { trigger_event = vladwyn_flavor.0306 }
+ }
+}
+# Preserve paid smith contract if the smith dies before commissioning.
+vladwyn_ironsteel_replace_smith_effect = {
+ if = {
+  limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 3 } }
+  title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_smith_prepaid value = yes } }
+  vladwyn_ironsteel_advance_effect = { STAGE = 2 DAYS = 1 EVENT = vladwyn_flavor.0302 }
+ }
+}
+vladwyn_ironsteel_cleanup_effect = {
+ title:k_vladwyn_iron_marches = {
+  remove_variable = vladwyn_ironsteel_stage
+  remove_variable = vladwyn_ironsteel_wait
+  remove_variable = vladwyn_ironsteel_v2
+  remove_variable = vladwyn_ironsteel_spent
+  remove_variable = vladwyn_ironsteel_quality
+  remove_variable = vladwyn_ironsteel_smith
+  remove_variable = vladwyn_ironsteel_smith_prepaid
+ }
+}
+# A dedicated creation scope, explicit owner, original Deathwish visuals only.
+# An already created artifact can be recovered after an interrupted finalization.
+vladwyn_create_ironsteel_effect = {
+ if = {
+  limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 4 } }
+  save_scope_as = vladwyn_ironsteel_owner
+  save_scope_as = owner
+  clear_saved_scope = vladwyn_ironsteel_new_artifact
+  clear_saved_scope = vladwyn_ironsteel_creator
+  title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_smith ?= { save_scope_as = vladwyn_ironsteel_creator } }
+  if = { limit = { NOT = { exists = scope:vladwyn_ironsteel_creator } } save_scope_as = vladwyn_ironsteel_creator }
+  if = {
+   limit = { exists = global_var:vladwyn_ironsteel_artifact }
+   global_var:vladwyn_ironsteel_artifact = { save_scope_as = vladwyn_ironsteel_new_artifact }
+  }
+  else = {
+   save_scope_value_as = { name = quality value = { value = title:k_vladwyn_iron_marches.var:vladwyn_ironsteel_quality min = 90 max = 100 } }
+   save_scope_value_as = { name = wealth value = 90 }
+   set_artifact_rarity_illustrious = yes
+   create_artifact = {
+    name = vladwyn_ironsteel_name
+    description = vladwyn_ironsteel_desc
+    type = sword
+    visuals = segrellion_deathwish_visuals
+    template = vladwyn_ironsteel_template
+    creator = scope:vladwyn_ironsteel_creator
+    quality = scope:quality
+    wealth = scope:wealth
+    modifier = vladwyn_ironsteel_modifier
+    save_scope_as = vladwyn_ironsteel_new_artifact
+    decaying = no
+   }
+   scope:vladwyn_ironsteel_new_artifact ?= {
+    set_global_variable = { name = vladwyn_ironsteel_artifact value = this }
+    set_variable = { name = vladwyn_ironsteel_artifact value = yes }
+    set_variable = { name = valyrian_steel value = yes }
+    set_variable = { name = historical_unique_artifact value = yes }
+    set_variable = { name = quality value = scope:quality }
+    set_variable = { name = wealth value = scope:wealth }
+    if = { limit = { scope:vladwyn_ironsteel_owner ?= { exists = house } } set_variable = { name = traditional_house_owner value = scope:vladwyn_ironsteel_owner.house } }
+   }
+  }
+  scope:vladwyn_ironsteel_new_artifact ?= {
+   if = {
+    limit = { NOT = { artifact_owner = scope:vladwyn_ironsteel_owner } }
+    set_owner = { target = scope:vladwyn_ironsteel_owner history = { type = given actor = scope:vladwyn_ironsteel_creator recipient = scope:vladwyn_ironsteel_owner } }
+   }
+  }
+  if = {
+   limit = { scope:vladwyn_ironsteel_new_artifact ?= { artifact_owner = scope:vladwyn_ironsteel_owner } }
+   set_global_variable = { name = vladwyn_ironsteel_created value = yes }
+   scope:vladwyn_ironsteel_new_artifact = { equip_artifact_to_owner_replace = yes }
+   vladwyn_ironsteel_cleanup_effect = yes
+   add_prestige = 500
+   dynasty = { add_dynasty_prestige = 150 }
+   trigger_event = vladwyn_flavor.0305
+  }
+  else = {
+   # Do not charge again, do not mark completed and do not duplicate an existing sword.
+   trigger_event = vladwyn_flavor.0306
+  }
+ }
+}
