@@ -330,10 +330,29 @@ iaf_four_banners_expansion.0040 = {
   triggered_desc = { trigger = { scope:iaf_pact_log_type = 3 scope:iaf_pact_log_result = -2 } desc = iaf_pact_exp.log_timeout }
 }
  theme = diplomacy
+ override_background = { reference = segrellion_valyrian_library }
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  trigger = { has_variable = iaf_pact_log_cursor has_variable = iaf_pact_log_remaining global_var:iaf_pact_log_count > 0 }
- immediate = { iaf_pact_read_log_effect = yes }
+ right_portrait = { character = scope:iaf_pact_chronicle_primary }
+ lower_right_portrait = { character = scope:iaf_pact_chronicle_secondary }
+ immediate = {
+  iaf_pact_read_log_effect = yes
+  clear_saved_scope = iaf_pact_chronicle_primary
+  clear_saved_scope = iaf_pact_chronicle_secondary
+  if = {
+   limit = { exists = scope:iaf_pact_log_actor }
+   scope:iaf_pact_log_actor = { save_scope_as = iaf_pact_chronicle_primary }
+   if = {
+    limit = { scope:iaf_pact_log_target ?= { this != scope:iaf_pact_log_actor } }
+    scope:iaf_pact_log_target = { save_scope_as = iaf_pact_chronicle_secondary }
+   }
+  }
+  else_if = {
+   limit = { exists = scope:iaf_pact_log_target }
+   scope:iaf_pact_log_target = { save_scope_as = iaf_pact_chronicle_primary }
+  }
+ }
 
  option = {
   name = iaf_pact_exp.older
@@ -355,6 +374,7 @@ iaf_four_banners_expansion.0041 = {
  title = iaf_pact_exp.0041.t
  desc = iaf_pact_exp.0041.desc
  theme = diplomacy
+ override_background = { reference = segrellion_valyrian_library }
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
 
