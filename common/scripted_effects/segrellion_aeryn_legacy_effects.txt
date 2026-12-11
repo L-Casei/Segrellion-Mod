@@ -48,14 +48,88 @@ segrellion_aeryn_apply_historical_dissent_effect = {
 	}
 }
 
-# Migrate old saves and progress the native illness track without stacking
-# the previous modifiers or rewriting inherited physique/DNA.
+# The rule is evaluated in live games, not just in character history.
+# Preserve the old effect name for any existing callers.
 segrellion_aeryn_update_illness_effect = {
 	if = {
-		limit = { this = character:Segrellion_12 is_alive = yes current_date >= 8157.1.1 }
-		if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_early_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_early_modifier }
-		if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier }
-		if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier }
+		limit = { this = character:Segrellion_12 is_alive = yes }
+		segrellion_aeryn_remove_legacy_illness_effect = yes
+		if = {
+			limit = { has_game_rule = segrellion_aeryn_illness_full_canon }
+			segrellion_aeryn_canon_guard_effect = yes
+		}
+		else = {
+			segrellion_aeryn_remove_canon_guard_effect = yes
+			if = {
+				limit = { has_game_rule = segrellion_aeryn_illness_random }
+				segrellion_aeryn_random_illness_effect = yes
+			}
+			else = {
+				if = { limit = { has_trait = segrellion_aeryn_illness } remove_trait = segrellion_aeryn_illness }
+			}
+		}
+	}
+}
+
+segrellion_aeryn_remove_legacy_illness_effect = {
+	if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_early_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_early_modifier }
+	if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_progressing_modifier }
+	if = { limit = { has_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier } remove_character_modifier = segrellion_aeryn_lingering_illness_advanced_modifier }
+}
+
+segrellion_aeryn_remove_canon_guard_effect = {
+	if = { limit = { has_trait = segrellion_aeryn_illness_canon_guard } remove_trait = segrellion_aeryn_illness_canon_guard }
+}
+
+# Immortality is an engine-level natural death guard, not a health bonus.
+# Maintain actual visual aging so the guard cannot freeze his portrait.
+segrellion_aeryn_sync_visual_age_effect = {
+	if = { limit = { has_trait = segrellion_aeryn_illness_canon_guard } 
+		if = { limit = { age >= 39 } set_immortal_age = 39 }
+		else_if = { limit = { age >= 38 } set_immortal_age = 38 }
+		else_if = { limit = { age >= 37 } set_immortal_age = 37 }
+		else_if = { limit = { age >= 36 } set_immortal_age = 36 }
+		else_if = { limit = { age >= 35 } set_immortal_age = 35 }
+		else_if = { limit = { age >= 34 } set_immortal_age = 34 }
+		else_if = { limit = { age >= 33 } set_immortal_age = 33 }
+		else_if = { limit = { age >= 32 } set_immortal_age = 32 }
+		else_if = { limit = { age >= 31 } set_immortal_age = 31 }
+		else_if = { limit = { age >= 30 } set_immortal_age = 30 }
+		else_if = { limit = { age >= 29 } set_immortal_age = 29 }
+		else_if = { limit = { age >= 28 } set_immortal_age = 28 }
+		else_if = { limit = { age >= 27 } set_immortal_age = 27 }
+		else_if = { limit = { age >= 26 } set_immortal_age = 26 }
+		else_if = { limit = { age >= 25 } set_immortal_age = 25 }
+		else_if = { limit = { age >= 24 } set_immortal_age = 24 }
+		else_if = { limit = { age >= 23 } set_immortal_age = 23 }
+		else_if = { limit = { age >= 22 } set_immortal_age = 22 }
+		else_if = { limit = { age >= 21 } set_immortal_age = 21 }
+		else_if = { limit = { age >= 20 } set_immortal_age = 20 }
+		else_if = { limit = { age >= 19 } set_immortal_age = 19 }
+		else_if = { limit = { age >= 18 } set_immortal_age = 18 }
+		else_if = { limit = { age >= 17 } set_immortal_age = 17 }
+		else_if = { limit = { age >= 16 } set_immortal_age = 16 }
+		else_if = { limit = { age >= 15 } set_immortal_age = 15 }
+		else_if = { limit = { age >= 14 } set_immortal_age = 14 }
+		else_if = { limit = { age >= 13 } set_immortal_age = 13 }
+		else_if = { limit = { age >= 12 } set_immortal_age = 12 }
+		else_if = { limit = { age >= 11 } set_immortal_age = 11 }
+		else_if = { limit = { age >= 10 } set_immortal_age = 10 }
+		else_if = { limit = { age >= 9 } set_immortal_age = 9 }
+		else_if = { limit = { age >= 8 } set_immortal_age = 8 }
+		else_if = { limit = { age >= 7 } set_immortal_age = 7 }
+		else_if = { limit = { age >= 6 } set_immortal_age = 6 }
+		else_if = { limit = { age >= 5 } set_immortal_age = 5 }
+		else_if = { limit = { age >= 4 } set_immortal_age = 4 }
+		else_if = { limit = { age >= 3 } set_immortal_age = 3 }
+		else_if = { limit = { age >= 2 } set_immortal_age = 2 }
+		else_if = { limit = { age >= 1 } set_immortal_age = 1 }
+	}
+}
+
+segrellion_aeryn_canon_illness_stage_effect = {
+	if = {
+		limit = { current_date >= 8157.1.1 }
 		if = { limit = { NOT = { has_trait = segrellion_aeryn_illness } } add_trait = segrellion_aeryn_illness }
 		if = {
 			limit = { current_date >= 8160.1.1 NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 25 } } }
@@ -72,6 +146,63 @@ segrellion_aeryn_update_illness_effect = {
 		if = {
 			limit = { current_date >= 8167.1.1 NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 100 } } }
 			add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 25 }
+		}
+	}
+}
+
+# Daily on-action: no cure, no title or AI restriction, no terminal RNG.
+segrellion_aeryn_canon_guard_effect = {
+	if = {
+		limit = { this = character:Segrellion_12 is_alive = yes has_game_rule = segrellion_aeryn_illness_full_canon }
+		if = {
+			limit = { current_date >= 8168.1.1 }
+			segrellion_aeryn_canon_illness_stage_effect = yes
+			segrellion_aeryn_remove_canon_guard_effect = yes
+			death = { death_reason = death_segrellion_lingering_curse }
+		}
+		else = {
+			if = {
+				limit = { NOT = { has_trait = segrellion_aeryn_illness_canon_guard } }
+				add_trait = segrellion_aeryn_illness_canon_guard
+				segrellion_aeryn_sync_visual_age_effect = yes
+			}
+			segrellion_aeryn_canon_illness_stage_effect = yes
+		}
+	}
+}
+
+# Random mode rolls once, on or after the canonical onset. The outcome
+# persists in saves. No canon guard or forced date is used.
+segrellion_aeryn_random_illness_effect = {
+	if = {
+		limit = { current_date >= 8157.1.1 }
+		if = {
+			limit = { NOT = { has_character_flag = segrellion_aeryn_random_illness_resolved } }
+			add_character_flag = segrellion_aeryn_random_illness_resolved
+			random_list = {
+				60 = {
+					add_character_flag = segrellion_aeryn_random_illness_selected
+					# Historical bookmarks that already show symptoms keep their initial stage.
+					if = { limit = { NOT = { has_trait = segrellion_aeryn_illness } } add_trait = segrellion_aeryn_illness }
+				}
+				40 = {
+					if = { limit = { has_trait = segrellion_aeryn_illness } remove_trait = segrellion_aeryn_illness }
+				}
+			}
+		}
+		else_if = {
+			limit = { has_character_flag = segrellion_aeryn_random_illness_selected }
+			if = { limit = { NOT = { has_trait = segrellion_aeryn_illness } } add_trait = segrellion_aeryn_illness }
+			if = {
+				limit = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 100 } }
+				random = { chance = 10 death = { death_reason = death_segrellion_lingering_curse } }
+			}
+			else = {
+				random = { chance = 18 add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 5 } }
+			}
+		}
+		else = {
+			if = { limit = { has_trait = segrellion_aeryn_illness } remove_trait = segrellion_aeryn_illness }
 		}
 	}
 }

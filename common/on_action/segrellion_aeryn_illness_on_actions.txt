@@ -1,8 +1,19 @@
-# Global scope keeps this working for AI, unlanded Aeryn and old saves.
+# Daily exact-date canon enforcement, monthly random progression and visual age.
 on_game_start_after_lobby = { on_actions = { segrellion_aeryn_illness_sync } }
 monthly_global_pulse = { on_actions = { segrellion_aeryn_illness_sync } }
+daily_global_pulse = { on_actions = { segrellion_aeryn_illness_daily_canon } }
 segrellion_aeryn_illness_sync = {
 	effect = {
-		character:Segrellion_12 ?= { segrellion_aeryn_update_illness_effect = yes }
+		character:Segrellion_12 ?= {
+			if = {
+				limit = { is_alive = yes }
+				segrellion_aeryn_update_illness_effect = yes
+				if = { limit = { is_alive = yes } segrellion_aeryn_sync_visual_age_effect = yes }
+			}
+		}
 	}
+}
+segrellion_aeryn_illness_daily_canon = {
+	trigger = { has_game_rule = segrellion_aeryn_illness_full_canon }
+	effect = { character:Segrellion_12 ?= { segrellion_aeryn_canon_guard_effect = yes } }
 }
