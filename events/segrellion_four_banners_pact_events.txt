@@ -70,22 +70,27 @@ segrellion_four_banners.0010 = {
  title = segrellion_four_banners.0010.t
  desc = {
   desc = segrellion_four_banners.0010.desc
-  desc = iaf_pact_exp.charter_fund
+  desc = iaf_pact_charter.capacity
+  first_valid = {
+   triggered_desc = { trigger = { iaf_pact_financial_support_trigger = yes } desc = iaf_pact_exp.charter_fund }
+   desc = iaf_pact_charter.no_treasury
+  }
   first_valid = {
    triggered_desc = { trigger = { exists = scope:segrellion_pact_roster_leader } desc = segrellion_four_banners.roster_leader }
    desc = segrellion_four_banners.roster_no_leader
   }
   first_valid = {
    triggered_desc = { trigger = { exists = scope:iaf_pact_bank_charter_treasurer } desc = iaf_pact_bank.charter_treasurer }
-   desc = iaf_pact_bank.charter_vacant
+   triggered_desc = { trigger = { iaf_pact_financial_support_trigger = yes } desc = iaf_pact_bank.charter_vacant }
   }
   first_valid = {
    triggered_desc = { trigger = { iaf_pact_bank_active_trigger = yes } desc = iaf_pact_bank.charter_enabled }
-   desc = iaf_pact_bank.charter_disabled
+   triggered_desc = { trigger = { iaf_pact_financial_support_trigger = yes } desc = iaf_pact_bank.charter_disabled }
   }
   first_valid = {
-   triggered_desc = { trigger = { has_global_variable = segrellion_pact_offensive } desc = segrellion_four_banners.roster_offensive }
-   desc = segrellion_four_banners.roster_defensive
+   triggered_desc = { trigger = { iaf_pact_military_support_trigger = yes has_global_variable = segrellion_pact_offensive } desc = segrellion_four_banners.roster_offensive }
+   triggered_desc = { trigger = { iaf_pact_military_support_trigger = yes } desc = segrellion_four_banners.roster_defensive }
+   desc = iaf_pact_charter.no_war_calls
   }
   first_valid = {
    triggered_desc = { trigger = { global_var:segrellion_pact_support_mode = 2 } desc = segrellion_four_banners.roster_money }
@@ -107,6 +112,8 @@ segrellion_four_banners.0010 = {
  trigger = { segrellion_pact_member_trigger = yes }
  immediate = {
   save_scope_value_as = { name = iaf_pact_fund_display value = iaf_pact_treasury_value }
+  save_scope_value_as = { name = iaf_pact_capacity_display value = iaf_pact_capacity_value }
+  save_scope_value_as = { name = iaf_pact_seats_display value = iaf_pact_seats_used_value }
   clear_saved_scope = iaf_pact_bank_charter_treasurer
   global_var:iaf_pact_treasurer ?= { if = { limit = { iaf_pact_treasurer_trigger = yes } save_scope_as = iaf_pact_bank_charter_treasurer } }
  }
@@ -164,11 +171,17 @@ segrellion_four_banners.0020 = {
  left_portrait = root
  trigger = { segrellion_pact_amendment_available_trigger = yes }
  option = { name = segrellion_four_banners.vote_1 trigger = { segrellion_pact_amendment_available_trigger = yes NOT = { segrellion_pact_leader_trigger = yes } } segrellion_pact_start_vote_effect = { TYPE = 1 } ai_chance = { base = 75 modifier = { add = 50 has_trait = ambitious } } }
- option = { name = segrellion_four_banners.vote_2 trigger = { segrellion_pact_amendment_available_trigger = yes has_global_variable = segrellion_pact_offensive } segrellion_pact_start_vote_effect = { TYPE = 2 } ai_chance = { base = 40 } }
- option = { name = segrellion_four_banners.vote_3 trigger = { segrellion_pact_amendment_available_trigger = yes NOT = { has_global_variable = segrellion_pact_offensive } } segrellion_pact_start_vote_effect = { TYPE = 3 } ai_chance = { base = 15 modifier = { add = 35 has_trait = brave } modifier = { factor = 0.2 has_trait = craven } } }
- option = { name = segrellion_four_banners.vote_4 trigger = { segrellion_pact_amendment_available_trigger = yes NOT = { global_var:segrellion_pact_support_mode = 1 } } segrellion_pact_start_vote_effect = { TYPE = 4 } ai_chance = { base = 45 } }
- option = { name = segrellion_four_banners.vote_5 trigger = { segrellion_pact_amendment_available_trigger = yes NOT = { global_var:segrellion_pact_support_mode = 2 } } segrellion_pact_start_vote_effect = { TYPE = 5 } ai_chance = { base = 5 modifier = { factor = 0.1 has_trait = greedy } } }
- option = { name = segrellion_four_banners.vote_6 trigger = { segrellion_pact_amendment_available_trigger = yes NOT = { global_var:segrellion_pact_support_mode = 3 } } segrellion_pact_start_vote_effect = { TYPE = 6 } ai_chance = { base = 20 } }
+ option = { name = segrellion_four_banners.vote_2 trigger = { segrellion_pact_amendment_available_trigger = yes iaf_pact_military_support_trigger = yes has_global_variable = segrellion_pact_offensive } segrellion_pact_start_vote_effect = { TYPE = 2 } ai_chance = { base = 40 } }
+ option = { name = segrellion_four_banners.vote_3 trigger = { segrellion_pact_amendment_available_trigger = yes iaf_pact_military_support_trigger = yes NOT = { has_global_variable = segrellion_pact_offensive } } segrellion_pact_start_vote_effect = { TYPE = 3 } ai_chance = { base = 15 modifier = { add = 35 has_trait = brave } modifier = { factor = 0.2 has_trait = craven } } }
+ option = { name = segrellion_four_banners.vote_4 trigger = { segrellion_pact_amendment_available_trigger = yes NOT = { global_var:segrellion_pact_support_mode = 1 } } custom_tooltip = iaf_pact_charter.military_only_tt segrellion_pact_start_vote_effect = { TYPE = 4 } ai_chance = { base = 3 modifier = { factor = 0.1 global_var:iaf_pact_treasury_gold >= 100 } } }
+ option = { name = segrellion_four_banners.vote_5 trigger = { segrellion_pact_amendment_available_trigger = yes NOT = { global_var:segrellion_pact_support_mode = 2 } } custom_tooltip = iaf_pact_charter.financial_only_tt segrellion_pact_start_vote_effect = { TYPE = 5 } ai_chance = { base = 0 } }
+ option = { name = segrellion_four_banners.vote_6 trigger = { segrellion_pact_amendment_available_trigger = yes NOT = { global_var:segrellion_pact_support_mode = 3 } } segrellion_pact_start_vote_effect = { TYPE = 6 } ai_chance = { base = 40 } }
+ option = { name = iaf_pact_bank.vote_10 trigger = { iaf_pact_bank_proposal_available_trigger = yes iaf_pact_treasurer_candidate_trigger = yes NOT = { iaf_pact_treasurer_trigger = yes } } segrellion_pact_start_vote_effect = { TYPE = 10 } ai_chance = { base = 4 modifier = { add = 30 NOT = { exists = global_var:iaf_pact_treasurer } } } }
+ option = { name = iaf_pact_bank.vote_11 trigger = { iaf_pact_bank_proposal_available_trigger = yes iaf_pact_financial_support_trigger = yes NOT = { has_global_variable = iaf_pact_bank_enabled } } segrellion_pact_start_vote_effect = { TYPE = 11 } ai_chance = { base = 5 modifier = { add = 10 stewardship >= 15 } } }
+ option = { name = iaf_pact_bank.vote_12 trigger = { iaf_pact_bank_proposal_available_trigger = yes iaf_pact_bank_active_trigger = yes } segrellion_pact_start_vote_effect = { TYPE = 12 } ai_chance = { base = 1 } }
+ option = { name = iaf_pact_charter.vote_22 trigger = { segrellion_pact_amendment_available_trigger = yes iaf_pact_capacity_motion_trigger = { INCREASE = 1 }  } custom_tooltip = iaf_pact_charter.capacity_vote_tt_1 segrellion_pact_start_vote_effect = { TYPE = 22 } ai_chance = { base = 10 modifier = { add = 45 NOT = { iaf_pact_open_seat_trigger = yes } } } }
+ option = { name = iaf_pact_charter.vote_23 trigger = { segrellion_pact_amendment_available_trigger = yes iaf_pact_capacity_motion_trigger = { INCREASE = 2 } current_date >= 8155.1.1 } custom_tooltip = iaf_pact_charter.capacity_vote_tt_2 segrellion_pact_start_vote_effect = { TYPE = 23 } ai_chance = { base = 3 modifier = { add = 12 NOT = { iaf_pact_open_seat_trigger = yes } } } }
+ option = { name = iaf_pact_charter.vote_24 trigger = { segrellion_pact_amendment_available_trigger = yes iaf_pact_capacity_motion_trigger = { INCREASE = 3 } current_date >= 8160.1.1 } custom_tooltip = iaf_pact_charter.capacity_vote_tt_3 segrellion_pact_start_vote_effect = { TYPE = 24 } ai_chance = { base = 1 modifier = { add = 3 NOT = { iaf_pact_open_seat_trigger = yes } } } }
  option = { name = segrellion_four_banners.cancel ai_chance = { base = 5 } }
 }
 segrellion_four_banners.0021 = {
@@ -199,6 +212,9 @@ segrellion_four_banners.0021 = {
   triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 19 exists = scope:iaf_pact_bank_ballot_borrower } desc = segrellion_four_banners.ballot_19 }
   triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 20 exists = scope:iaf_pact_bank_ballot_borrower } desc = segrellion_four_banners.ballot_20 }
   triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 21 exists = scope:iaf_pact_bank_ballot_borrower } desc = segrellion_four_banners.ballot_21 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 22 } desc = segrellion_four_banners.ballot_22 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 23 } desc = segrellion_four_banners.ballot_23 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 24 } desc = segrellion_four_banners.ballot_24 }
  }
  theme = diplomacy
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
@@ -215,10 +231,15 @@ segrellion_four_banners.0021 = {
  }
  option = {
   name = segrellion_four_banners.vote_yes
-  trigger = { segrellion_pact_vote_eligible_trigger = yes scope:segrellion_pact_ballot_serial = global_var:segrellion_pact_vote_serial }
+  trigger = { OR = { is_ai = no NOT = { global_var:segrellion_pact_vote_type = 5 } } segrellion_pact_vote_eligible_trigger = yes scope:segrellion_pact_ballot_serial = global_var:segrellion_pact_vote_serial }
   segrellion_pact_cast_vote_yes_effect = yes
   ai_chance = {
    base = 65
+   modifier = { factor = 0 global_var:segrellion_pact_vote_type = 5 }
+   modifier = { add = 45 global_var:segrellion_pact_vote_type = 22 NOT = { iaf_pact_open_seat_trigger = yes } }
+   modifier = { factor = 0.65 global_var:segrellion_pact_vote_type = 23 }
+   modifier = { factor = 0.35 global_var:segrellion_pact_vote_type = 24 }
+   modifier = { factor = 0.2 global_var:segrellion_pact_vote_type = 4 global_var:iaf_pact_treasury_gold >= 100 }
    modifier = { add = 100 this = scope:segrellion_pact_vote_proposer NOT = { global_var:segrellion_pact_vote_type = 7 } }
    modifier = { add = 75 global_var:segrellion_pact_vote_type = 7 segrellion_pact_good_relations_trigger = yes }
    modifier = { add = 25 global_var:segrellion_pact_vote_type = 7 has_trait = loyal }
@@ -245,7 +266,7 @@ segrellion_four_banners.0021 = {
   name = segrellion_four_banners.vote_no
   trigger = { NOT = { this = global_var:segrellion_pact_vote_proposer } segrellion_pact_vote_eligible_trigger = yes scope:segrellion_pact_ballot_serial = global_var:segrellion_pact_vote_serial }
   segrellion_pact_cast_vote_no_effect = yes
-  ai_chance = { base = 25 modifier = { add = 70 global_var:segrellion_pact_vote_type = 7 segrellion_pact_dislikes_members_trigger = yes } modifier = { factor = 0.2 global_var:segrellion_pact_vote_type = 7 segrellion_pact_good_relations_trigger = yes } modifier = { add = 20 has_trait = disloyal } modifier = { factor = 0.01 global_var:segrellion_pact_vote_type = 7 segrellion_pact_founder_member_trigger = yes } }
+  ai_chance = { base = 25 modifier = { add = 1000 global_var:segrellion_pact_vote_type = 5 } modifier = { add = 70 global_var:segrellion_pact_vote_type = 7 segrellion_pact_dislikes_members_trigger = yes } modifier = { factor = 0.2 global_var:segrellion_pact_vote_type = 7 segrellion_pact_good_relations_trigger = yes } modifier = { add = 20 has_trait = disloyal } modifier = { factor = 0.01 global_var:segrellion_pact_vote_type = 7 segrellion_pact_founder_member_trigger = yes } }
  }
  option = {
   name = segrellion_four_banners.vote_abstain
@@ -309,6 +330,9 @@ segrellion_four_banners.0022 = {
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 19 } desc = segrellion_four_banners.result_proposal_19 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 20 } desc = segrellion_four_banners.result_proposal_20 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 21 } desc = segrellion_four_banners.result_proposal_21 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 22 } desc = segrellion_four_banners.result_proposal_22 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 23 } desc = segrellion_four_banners.result_proposal_23 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 24 } desc = segrellion_four_banners.result_proposal_24 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 1 NOT = { exists = scope:segrellion_pact_result_proposer } } desc = segrellion_four_banners.result_proposal_1_fallback }
   desc = segrellion_four_banners.result_passed
 
@@ -386,6 +410,9 @@ segrellion_four_banners.0023 = {
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 19 } desc = segrellion_four_banners.result_proposal_19 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 20 } desc = segrellion_four_banners.result_proposal_20 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 21 } desc = segrellion_four_banners.result_proposal_21 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 22 } desc = segrellion_four_banners.result_proposal_22 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 23 } desc = segrellion_four_banners.result_proposal_23 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 24 } desc = segrellion_four_banners.result_proposal_24 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 1 NOT = { exists = scope:segrellion_pact_result_proposer } } desc = segrellion_four_banners.result_proposal_1_fallback }
   desc = segrellion_four_banners.result_failed
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 7 } desc = segrellion_four_banners.result_renewal_failed }
