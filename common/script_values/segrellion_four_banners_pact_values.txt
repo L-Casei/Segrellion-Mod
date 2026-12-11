@@ -30,8 +30,18 @@ segrellion_pact_call_chance = {
  if = { limit = { has_trait = loyal } add = 10 }
  if = { limit = { has_trait = disloyal } subtract = 15 }
  if = { limit = { has_trait = brave } add = 5 }
- if = { limit = { is_at_war = yes } subtract = 10 }
- if = { limit = { max_military_strength < scope:segrellion_oath_caller.max_military_strength } add = 5 }
+ if = { limit = { NOT = { global_var:segrellion_pact_support_mode = 2 } is_at_war = yes } subtract = 10 }
+ if = { limit = { NOT = { global_var:segrellion_pact_support_mode = 2 } max_military_strength < scope:segrellion_oath_caller.max_military_strength } add = 5 }
+ if = { limit = { segrellion_pact_founder_member_trigger = yes has_global_variable = segrellion_pact_call_binding } add = 20 }
+ if = {
+  limit = { NOT = { global_var:segrellion_pact_support_mode = 1 } }
+  if = { limit = { gold >= 500 } add = 10 }
+  if = { limit = { gold < 100 gold >= 10 } subtract = 10 }
+  if = { limit = { has_trait = greedy gold >= 10 } subtract = 15 }
+  if = { limit = { has_trait = generous } add = 15 }
+  # Let a lord with no means report inability rather than deliberately refuse.
+  if = { limit = { global_var:segrellion_pact_support_mode = 2 gold < 10 } add = 100 }
+ }
  min = 5
  max = 98
  round = yes
@@ -67,3 +77,5 @@ segrellion_pact_defence_strength_value = {
   }
  }
 }
+
+segrellion_pact_gold_contribution_value = { value = gold multiply = 0.1 min = 0 max = 150 floor = yes }
