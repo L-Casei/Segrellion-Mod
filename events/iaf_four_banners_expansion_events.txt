@@ -104,11 +104,11 @@ iaf_four_banners_expansion.0021 = {
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  left_portrait = root
- trigger = { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_request_cooldown } NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } }
+ trigger = { iaf_pact_can_request_fund_trigger = yes }
  immediate = { save_scope_value_as = { name = iaf_pact_fund_display value = iaf_pact_treasury_value } }
- option = { name = iaf_pact_exp.amount_50 trigger = { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_request_cooldown } global_var:iaf_pact_treasury_gold >= 50 } hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 50 } } ai_chance = { base = 100 } }
- option = { name = iaf_pact_exp.amount_100 trigger = { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_request_cooldown } global_var:iaf_pact_treasury_gold >= 100 } hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 100 } } ai_chance = { base = 25 } }
- option = { name = iaf_pact_exp.amount_250 trigger = { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_request_cooldown } global_var:iaf_pact_treasury_gold >= 250 } hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 250 } } ai_chance = { base = 5 } }
+ option = { name = iaf_pact_exp.amount_50 trigger = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= 50 } custom_tooltip = iaf_pact_exp.request_fund_50_tt hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 50 } } ai_chance = { base = 100 } }
+ option = { name = iaf_pact_exp.amount_100 trigger = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= 100 } custom_tooltip = iaf_pact_exp.request_fund_100_tt hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 100 } } ai_chance = { base = 25 } }
+ option = { name = iaf_pact_exp.amount_250 trigger = { iaf_pact_can_request_fund_trigger = yes global_var:iaf_pact_treasury_gold >= 250 } custom_tooltip = iaf_pact_exp.request_fund_250_tt hidden_effect = { iaf_pact_send_fund_request_effect = { AMOUNT = 250 } } ai_chance = { base = 5 } }
  option = { name = iaf_pact_exp.cancel ai_chance = { base = 0 } }
 }
 iaf_four_banners_expansion.0022 = {
@@ -282,7 +282,7 @@ iaf_four_banners_expansion.0040 = {
  triggered_desc = { trigger = { scope:iaf_pact_log_type = 7 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_7 }
  triggered_desc = { trigger = { scope:iaf_pact_log_type = 8 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_8 }
  triggered_desc = { trigger = { scope:iaf_pact_log_type = 9 exists = scope:iaf_pact_log_actor exists = scope:iaf_pact_log_target } desc = iaf_pact_exp.log_type_9 }
- triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 1 } desc = segrellion_four_banners.result_proposal_1 }
+ triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 1 } desc = iaf_pact_exp.log_election_proposal }
  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 2 } desc = segrellion_four_banners.result_proposal_2 }
  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 3 } desc = segrellion_four_banners.result_proposal_3 }
  triggered_desc = { trigger = { scope:iaf_pact_log_type = 1 scope:iaf_pact_log_extra = 4 } desc = segrellion_four_banners.result_proposal_4 }
@@ -328,4 +328,24 @@ iaf_four_banners_expansion.0041 = {
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
 
  option = { name = iaf_pact_exp.ok }
+}
+
+# Explicit confirmation for a politically destructive action.
+iaf_four_banners_expansion.0050 = {
+ type = character_event
+ title = iaf_pact_exp.0050.t
+ desc = iaf_pact_exp.0050.desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ left_portrait = root
+ option = {
+  name = iaf_pact_exp.0050.a
+  trigger = { iaf_pact_available_member_trigger = yes segrellion_pact_council_idle_trigger = yes }
+  custom_tooltip = segrellion_pact_withdraw_tt
+  if = { limit = { NOT = { any_ruler = { count >= 4 segrellion_pact_member_trigger = yes } } } custom_tooltip = segrellion_pact_departure_dissolution_tt }
+  hidden_effect = { segrellion_pact_leave_effect = yes }
+  ai_chance = { base = 0 }
+ }
+ option = { name = iaf_pact_exp.cancel ai_chance = { base = 100 } }
 }

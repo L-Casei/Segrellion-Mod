@@ -19,3 +19,6 @@
 7. Mediate an actual rivalry; accept on both sides or refuse on either side; check outcomes, stale letters and cooldown.
 8. Dissolve on Aeryn's death; check fund distribution and archived entries.
 9. Save/load an active pact, including a pending grant, then verify balances and scope references.
+
+## Unified decision UI
+Players use Pact of the Four Banners with nine native selectable options. Selection is a preview; confirmation executes the chosen action. Foundation remains a separate historical decision; personal diplomacy stays in character interactions. AI-only decisions retain the old autonomous schedules. The council is launched exclusively through the shared effect, not the activity planner; 75 personal gold is charged once in that effect. Activity phases advance only from on_phase_active. Test selector availability, switching between options without effects, insufficient balance, stale letters, invitations, cost and phase timing in CK3. No save variables renamed.
