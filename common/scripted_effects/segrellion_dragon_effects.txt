@@ -264,7 +264,7 @@ segrellion_spawn_maenor_from_egg_effect = {
 		change_first_name = Maenor
 
 		# Copy the exact DNA from the real historical character.
-		copy_inheritable_appearance_from = character:dragon_maenor
+		if = { limit = { character:dragon_maenor ?= { has_trait = dragon } } copy_inheritable_appearance_from = character:dragon_maenor }
 
 		add_character_flag = has_scripted_appearance
 		add_character_flag = segrellion_maenor_dragon
@@ -308,11 +308,13 @@ segrellion_spawn_maenor_from_egg_effect = {
 	}
 
 
-	create_character_memory = {
-		type = agot_hatched_egg
-
-		participants = {
-			dragon = scope:dragon
+	scope:owner = {
+		create_character_memory = {
+			type = agot_hatched_egg
+	
+			participants = {
+				dragon = scope:dragon
+			}
 		}
 	}
 
@@ -378,7 +380,7 @@ segrellion_spawn_nightdancer_from_egg_effect = {
 		change_first_name = Nightdancer
 
 		# Copy the exact DNA from the real historical character.
-		copy_inheritable_appearance_from = character:dragon_nightdancer
+		if = { limit = { character:dragon_nightdancer ?= { has_trait = dragon } } copy_inheritable_appearance_from = character:dragon_nightdancer }
 
 		add_character_flag = has_scripted_appearance
 		add_character_flag = segrellion_nightdancer_dragon
@@ -417,11 +419,13 @@ segrellion_spawn_nightdancer_from_egg_effect = {
 	}
 
 
-	create_character_memory = {
-		type = agot_hatched_egg
-
-		participants = {
-			dragon = scope:dragon
+	scope:owner = {
+		create_character_memory = {
+			type = agot_hatched_egg
+	
+			participants = {
+				dragon = scope:dragon
+			}
 		}
 	}
 
@@ -789,9 +793,10 @@ segrellion_historical_dragons_zero_tick_setup_effect = {
 	}
 
 
-	# Once storage exists, perform the normal canon bindings
-	# for the current bookmark date.
+	# Explicit startup flag permits repair of historical day-one pairings only.
+	set_global_variable = { name = iaf_canon_dragon_initializing value = yes }
 	segrellion_historical_dragons_progression_effect = yes
+	remove_global_variable = iaf_canon_dragon_initializing
 }
 
 
@@ -828,11 +833,11 @@ segrellion_force_canon_dragon_rider_effect = {
 			}
 
 			OR = {
-				current_date = game_start_date
+				has_global_variable = iaf_canon_dragon_initializing
 				AND = {
 					agot_canon_dragons_enabled = yes
 					scope:segrellion_canon_rider = { is_ai = yes NOT = { has_variable = current_dragon } }
-					scope:segrellion_canon_rider_dragon = { NOT = { has_variable = current_rider } }
+					scope:segrellion_canon_rider_dragon = { NOT = { var:current_rider ?= { is_alive = yes } } }
 				}
 			}
 
@@ -931,7 +936,15 @@ segrellion_force_canon_dragon_rider_effect = {
 			}
 		}
 
-		# No probability roll. The canonical pairing simply happens.
+		if = {
+			limit = {
+				scope:segrellion_canon_rider_dragon = {
+					OR = { this = character:dragon_azuron has_character_flag = segrellion_azuron_dragon }
+					var:pitted_dragon_location ?= title:c_kings_landing
+				}
+			}
+			agot_remove_from_dragonpit_no_event = { DRAGON = scope:segrellion_canon_rider_dragon DRAGONPIT_COUNTY = title:c_kings_landing }
+		}
 		agot_tame_dragon = {
 			TAMER = scope:segrellion_canon_rider
 			DRAGON = scope:segrellion_canon_rider_dragon
@@ -1001,44 +1014,31 @@ segrellion_canon_dragon_riders_progression_effect = {
 
 	# Resolve canon-born runtime characters rather than only static history IDs.
 	if = {
-		limit = { current_date >= 8167.1.1 current_date < 8205.1.24 character:dragon_azuron ?= { is_alive = yes } }
+		limit = { current_date >= 8167.1.1 current_date < 8205.1.24 global_var:segrellion_historical_azuron ?= { is_alive = yes } }
 		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_21 ID = Segrellion_21 SCOPE = iaf_azuron_aegon }
 		scope:iaf_azuron_aegon ?= {
 			if = {
 				limit = { is_alive = yes }
-				segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = character:dragon_azuron }
+				segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = global_var:segrellion_historical_azuron }
 			}
 		}
 	}
 
 	# Aemma inherits Maenor's opportunity, never forcibly removes a living rider.
 	if = {
-		limit = { current_date >= 8148.4.22 current_date < 8178.11.1 character:Segrellion_12 ?= { is_alive = no } global_var:segrellion_historical_maenor ?= { is_alive = yes NOT = { has_variable = current_rider } } }
+		limit = { current_date >= 8148.4.22 current_date < 8178.11.1 character:Segrellion_12 ?= { is_alive = no } global_var:segrellion_historical_maenor ?= { is_alive = yes OR = { has_global_variable = iaf_canon_dragon_initializing NOT = { var:current_rider ?= { is_alive = yes } } } } }
 		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_20 ID = Segrellion_20 SCOPE = iaf_maenor_aemma }
 		scope:iaf_maenor_aemma ?= {
-			if = { limit = { is_alive = yes age >= 10 NOT = { has_variable = current_dragon } } segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = global_var:segrellion_historical_maenor } }
+			if = { limit = { is_alive = yes age >= 10 OR = { has_global_variable = iaf_canon_dragon_initializing NOT = { has_variable = current_dragon } } } segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = global_var:segrellion_historical_maenor } }
 		}
 	}
 
 	# Daena Targaryen -> Rhaenyx
 	if = {
-
-		limit = {
-			current_date >= 8159.1.1
-			current_date < 8178.11.1
-
-			character:Targaryen_83 ?= {
-				is_alive = yes
-			}
-
-			character:dragon_rhaenyx ?= {
-				is_alive = yes
-			}
-		}
-
-		segrellion_force_canon_dragon_rider_effect = {
-			RIDER = character:Targaryen_83
-			DRAGON = character:dragon_rhaenyx
+		limit = { current_date >= 8159.1.1 current_date < 8178.11.1 global_var:segrellion_historical_rhaenyx ?= { is_alive = yes } }
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_83 ID = Targaryen_83 SCOPE = iaf_rhaenyx_rider }
+		scope:iaf_rhaenyx_rider ?= {
+			if = { limit = { is_alive = yes } segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = global_var:segrellion_historical_rhaenyx } }
 		}
 	}
 
@@ -1054,23 +1054,10 @@ segrellion_canon_dragon_riders_progression_effect = {
 
 	# Targaryen_81 -> Aerox
 	if = {
-
-		limit = {
-			current_date >= 8157.1.13
-			current_date < 8161.6.9
-
-			character:Targaryen_81 ?= {
-				is_alive = yes
-			}
-
-			character:dragon_aerox ?= {
-				is_alive = yes
-			}
-		}
-
-		segrellion_force_canon_dragon_rider_effect = {
-			RIDER = character:Targaryen_81
-			DRAGON = character:dragon_aerox
+		limit = { current_date >= 8157.1.13 current_date < 8161.6.9 global_var:segrellion_historical_aerox ?= { is_alive = yes } }
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_81 ID = Targaryen_81 SCOPE = iaf_aerox_rider }
+		scope:iaf_aerox_rider ?= {
+			if = { limit = { is_alive = yes } segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = global_var:segrellion_historical_aerox } }
 		}
 	}
 
@@ -1184,6 +1171,7 @@ segrellion_historical_dragons_progression_effect = {
 		set_global_variable = { name = segrellion_historical_valor value = character:dragon_valor }
 	}
 	iaf_canon_egg_progression_effect = yes
+	iaf_canon_named_dragon_births_effect = yes
 	segrellion_canon_dragon_riders_progression_effect = yes
 
 	# ========================================================
@@ -1502,7 +1490,7 @@ segrellion_historical_dragons_progression_effect = {
 				is_alive = yes
 			}
 
-			character:dragon_rhaenyx ?= {
+			global_var:segrellion_historical_rhaenyx ?= {
 				is_alive = yes
 			}
 		}
@@ -1515,7 +1503,7 @@ segrellion_historical_dragons_progression_effect = {
 		}
 
 
-		character:dragon_rhaenyx = {
+		global_var:segrellion_historical_rhaenyx = {
 			death = {
 				death_reason = death_segrellion_dragon_collision_dragon
 			}
@@ -1756,7 +1744,7 @@ segrellion_silverwing_canon_pairing_effect = {
 	if = {
 		limit = { current_date >= 8100.7.1 current_date < 8168.11.14 character:dragon_silverwing ?= { is_alive = yes } }
 		character:White_1 ?= {
-			if = { limit = { var:current_dragon ?= character:dragon_silverwing } agot_untame_dragon = { OWNER = this DRAGON = character:dragon_silverwing } }
+			if = { limit = { has_global_variable = iaf_canon_dragon_initializing var:current_dragon ?= character:dragon_silverwing } agot_untame_dragon = { OWNER = this DRAGON = character:dragon_silverwing } }
 		}
 	}
 	if = {
@@ -1766,7 +1754,7 @@ segrellion_silverwing_canon_pairing_effect = {
 			if = {
 				limit = { is_alive = yes is_adult = yes }
 				if = {
-					limit = { NOT = { var:current_dragon ?= character:dragon_silverwing } }
+					limit = { NOT = { var:current_dragon ?= character:dragon_silverwing } OR = { has_global_variable = iaf_canon_dragon_initializing AND = { agot_canon_dragons_enabled = yes is_ai = yes NOT = { has_variable = current_dragon } character:dragon_silverwing = { NOT = { var:current_rider ?= { is_alive = yes } } } } } character:dragon_silverwing = { var:pitted_dragon_location ?= title:c_dragonstone } }
 					agot_remove_from_dragonpit_no_event = { DRAGON = character:dragon_silverwing DRAGONPIT_COUNTY = title:c_dragonstone }
 				}
 				segrellion_force_canon_dragon_rider_effect = { RIDER = this DRAGON = character:dragon_silverwing }
