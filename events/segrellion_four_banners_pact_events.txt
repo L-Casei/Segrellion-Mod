@@ -76,6 +76,14 @@ segrellion_four_banners.0010 = {
    desc = segrellion_four_banners.roster_no_leader
   }
   first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_pact_bank_charter_treasurer } desc = iaf_pact_bank.charter_treasurer }
+   desc = iaf_pact_bank.charter_vacant
+  }
+  first_valid = {
+   triggered_desc = { trigger = { iaf_pact_bank_active_trigger = yes } desc = iaf_pact_bank.charter_enabled }
+   desc = iaf_pact_bank.charter_disabled
+  }
+  first_valid = {
    triggered_desc = { trigger = { has_global_variable = segrellion_pact_offensive } desc = segrellion_four_banners.roster_offensive }
    desc = segrellion_four_banners.roster_defensive
   }
@@ -97,7 +105,11 @@ segrellion_four_banners.0010 = {
  override_background = { reference = segrellion_the_beacon_throne_room }
  left_portrait = { character = root animation = personality_honorable }
  trigger = { segrellion_pact_member_trigger = yes }
- immediate = { save_scope_value_as = { name = iaf_pact_fund_display value = iaf_pact_treasury_value } }
+ immediate = {
+  save_scope_value_as = { name = iaf_pact_fund_display value = iaf_pact_treasury_value }
+  clear_saved_scope = iaf_pact_bank_charter_treasurer
+  global_var:iaf_pact_treasurer ?= { if = { limit = { iaf_pact_treasurer_trigger = yes } save_scope_as = iaf_pact_bank_charter_treasurer } }
+ }
  option = {
   name = segrellion_four_banners.0010.next
   trigger = { any_ruler = { segrellion_pact_member_trigger = yes save_temporary_scope_as = segrellion_pact_roster_next root = { NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_next } } } } }
@@ -175,6 +187,18 @@ segrellion_four_banners.0021 = {
   triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 7 } desc = segrellion_four_banners.ballot_7 }
   triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 8 } desc = segrellion_four_banners.ballot_8 }
   triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 9 } desc = segrellion_four_banners.ballot_9 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 10 } desc = segrellion_four_banners.ballot_10 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 11 } desc = segrellion_four_banners.ballot_11 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 12 } desc = segrellion_four_banners.ballot_12 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 13 } desc = segrellion_four_banners.ballot_13 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 14 } desc = segrellion_four_banners.ballot_14 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 15 } desc = segrellion_four_banners.ballot_15 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 16 } desc = segrellion_four_banners.ballot_16 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 17 } desc = segrellion_four_banners.ballot_17 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 18 } desc = segrellion_four_banners.ballot_18 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 19 exists = scope:iaf_pact_bank_ballot_borrower } desc = segrellion_four_banners.ballot_19 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 20 exists = scope:iaf_pact_bank_ballot_borrower } desc = segrellion_four_banners.ballot_20 }
+  triggered_desc = { trigger = { global_var:segrellion_pact_vote_type = 21 exists = scope:iaf_pact_bank_ballot_borrower } desc = segrellion_four_banners.ballot_21 }
  }
  theme = diplomacy
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
@@ -186,6 +210,8 @@ segrellion_four_banners.0021 = {
  }
  immediate = {
   global_var:segrellion_pact_vote_proposer ?= { save_scope_as = segrellion_pact_vote_proposer }
+  clear_saved_scope = iaf_pact_bank_ballot_borrower
+  global_var:iaf_pact_bank_loan_target ?= { save_scope_as = iaf_pact_bank_ballot_borrower }
  }
  option = {
   name = segrellion_four_banners.vote_yes
@@ -202,6 +228,11 @@ segrellion_four_banners.0021 = {
    modifier = { add = -20 global_var:segrellion_pact_vote_type = 3 has_trait = craven }
    modifier = { add = -20 OR = { global_var:segrellion_pact_vote_type = 5 global_var:segrellion_pact_vote_type = 6 } has_trait = greedy }
    modifier = { add = 25 global_var:segrellion_pact_vote_type = 1 scope:segrellion_pact_vote_proposer ?= { diplomacy >= 15 } }
+   modifier = { add = 150 global_var:segrellion_pact_vote_type = 1 scope:segrellion_pact_vote_proposer ?= { segrellion_pact_leader_trigger = yes } opinion = { target = scope:segrellion_pact_vote_proposer value >= 30 } }
+   modifier = { add = 50 global_var:segrellion_pact_vote_type = 10 scope:segrellion_pact_vote_proposer ?= { stewardship >= 15 } }
+   modifier = { add = 100 global_var:segrellion_pact_vote_type = 10 scope:segrellion_pact_vote_proposer ?= { iaf_pact_treasurer_trigger = yes } opinion = { target = scope:segrellion_pact_vote_proposer value >= 30 } }
+   modifier = { add = 30 global_var:segrellion_pact_vote_type >= 11 global_var:segrellion_pact_vote_type <= 21 has_trait = diligent }
+   modifier = { add = -25 global_var:segrellion_pact_vote_type >= 16 has_trait = craven }
    modifier = { add = 20 global_var:segrellion_pact_vote_type = 1 has_relation_friend = scope:segrellion_pact_vote_proposer }
    modifier = { add = -40 global_var:segrellion_pact_vote_type = 1 has_relation_rival = scope:segrellion_pact_vote_proposer }
    modifier = { add = 15 global_var:segrellion_pact_vote_type = 1 scope:segrellion_pact_vote_proposer ?= { has_trait = loyal } }
@@ -266,6 +297,18 @@ segrellion_four_banners.0022 = {
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 7 } desc = segrellion_four_banners.result_proposal_7 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 8 } desc = segrellion_four_banners.result_proposal_8 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 9 } desc = segrellion_four_banners.result_proposal_9 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 10 } desc = segrellion_four_banners.result_proposal_10 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 11 } desc = segrellion_four_banners.result_proposal_11 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 12 } desc = segrellion_four_banners.result_proposal_12 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 13 } desc = segrellion_four_banners.result_proposal_13 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 14 } desc = segrellion_four_banners.result_proposal_14 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 15 } desc = segrellion_four_banners.result_proposal_15 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 16 } desc = segrellion_four_banners.result_proposal_16 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 17 } desc = segrellion_four_banners.result_proposal_17 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 18 } desc = segrellion_four_banners.result_proposal_18 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 19 } desc = segrellion_four_banners.result_proposal_19 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 20 } desc = segrellion_four_banners.result_proposal_20 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 21 } desc = segrellion_four_banners.result_proposal_21 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 1 NOT = { exists = scope:segrellion_pact_result_proposer } } desc = segrellion_four_banners.result_proposal_1_fallback }
   desc = segrellion_four_banners.result_passed
 
@@ -331,6 +374,18 @@ segrellion_four_banners.0023 = {
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 7 } desc = segrellion_four_banners.result_proposal_7 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 8 } desc = segrellion_four_banners.result_proposal_8 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 9 } desc = segrellion_four_banners.result_proposal_9 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 10 } desc = segrellion_four_banners.result_proposal_10 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 11 } desc = segrellion_four_banners.result_proposal_11 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 12 } desc = segrellion_four_banners.result_proposal_12 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 13 } desc = segrellion_four_banners.result_proposal_13 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 14 } desc = segrellion_four_banners.result_proposal_14 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 15 } desc = segrellion_four_banners.result_proposal_15 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 16 } desc = segrellion_four_banners.result_proposal_16 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 17 } desc = segrellion_four_banners.result_proposal_17 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 18 } desc = segrellion_four_banners.result_proposal_18 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 19 } desc = segrellion_four_banners.result_proposal_19 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 20 } desc = segrellion_four_banners.result_proposal_20 }
+  triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 21 } desc = segrellion_four_banners.result_proposal_21 }
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 1 NOT = { exists = scope:segrellion_pact_result_proposer } } desc = segrellion_four_banners.result_proposal_1_fallback }
   desc = segrellion_four_banners.result_failed
   triggered_desc = { trigger = { has_variable = segrellion_pact_result_type var:segrellion_pact_result_type = 7 } desc = segrellion_four_banners.result_renewal_failed }
