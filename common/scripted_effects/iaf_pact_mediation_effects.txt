@@ -1,0 +1,60 @@
+iaf_pact_prepare_mediation_effect = {
+ clear_saved_scope = iaf_pact_mediation_candidate_1
+ clear_saved_scope = iaf_pact_mediation_candidate_2
+ clear_saved_scope = iaf_pact_mediation_candidate_3
+ every_ruler = {
+  limit = {
+   iaf_pact_available_member_trigger = yes this != scope:iaf_pact_disputant_a this != scope:iaf_pact_mediator
+   NOT = { is_at_war_with = scope:iaf_pact_disputant_a }
+   NOT = { exists = scope:iaf_pact_mediation_candidate_3 }
+   save_temporary_scope_as = iaf_pact_med_candidate
+   OR = {
+    opinion = { target = scope:iaf_pact_disputant_a value <= -20 }
+    has_relation_rival = scope:iaf_pact_disputant_a
+    scope:iaf_pact_disputant_a ?= { OR = { opinion = { target = scope:iaf_pact_med_candidate value <= -20 } has_relation_rival = scope:iaf_pact_med_candidate } }
+   }
+  }
+  if = { limit = { NOT = { exists = scope:iaf_pact_mediation_candidate_1 } } save_scope_as = iaf_pact_mediation_candidate_1 }
+  else_if = { limit = { NOT = { exists = scope:iaf_pact_mediation_candidate_2 } } save_scope_as = iaf_pact_mediation_candidate_2 }
+  else_if = { limit = { NOT = { exists = scope:iaf_pact_mediation_candidate_3 } } save_scope_as = iaf_pact_mediation_candidate_3 }
+ }
+}
+iaf_pact_begin_mediation_effect = {
+ if = {
+  limit = { iaf_pact_mediation_pair_trigger = yes global_var:segrellion_pact_founder ?= { NOT = { has_character_flag = iaf_pact_mediation_cooldown } } }
+  global_var:segrellion_pact_founder = { add_character_flag = { flag = iaf_pact_mediation_cooldown years = 1 } }
+  add_character_flag = { flag = iaf_pact_mediation_pending days = 60 }
+  set_variable = { name = iaf_pact_mediation_stage value = 1 }
+  if = { limit = { NOT = { has_variable = iaf_pact_mediation_serial } } set_variable = { name = iaf_pact_mediation_serial value = 0 } }
+  change_variable = { name = iaf_pact_mediation_serial add = 1 }
+  save_scope_value_as = { name = iaf_pact_mediation_id value = var:iaf_pact_mediation_serial }
+  scope:iaf_pact_disputant_a = { trigger_event = { id = iaf_four_banners_expansion.0031 days = 3 } }
+ }
+}
+iaf_pact_finish_mediation_effect = {
+ if = {
+  limit = { iaf_pact_mediation_valid_trigger = yes }
+  scope:iaf_pact_mediator = { remove_character_flag = iaf_pact_mediation_pending remove_variable = iaf_pact_mediation_stage }
+  if = {
+   limit = { always = $SUCCESS$ }
+   scope:iaf_pact_disputant_a = {
+    if = { limit = { has_relation_rival = scope:iaf_pact_disputant_b } remove_relation_rival = scope:iaf_pact_disputant_b }
+    remove_opinion = { target = scope:iaf_pact_disputant_b modifier = iaf_pact_mediated_opinion }
+    add_opinion = { target = scope:iaf_pact_disputant_b modifier = iaf_pact_mediated_opinion }
+    add_opinion = { target = scope:iaf_pact_mediator modifier = iaf_pact_mediator_gratitude_opinion }
+   }
+   scope:iaf_pact_disputant_b = {
+    if = { limit = { has_relation_rival = scope:iaf_pact_disputant_a } remove_relation_rival = scope:iaf_pact_disputant_a }
+    remove_opinion = { target = scope:iaf_pact_disputant_a modifier = iaf_pact_mediated_opinion }
+    add_opinion = { target = scope:iaf_pact_disputant_a modifier = iaf_pact_mediated_opinion }
+    add_opinion = { target = scope:iaf_pact_mediator modifier = iaf_pact_mediator_gratitude_opinion }
+   }
+   scope:iaf_pact_mediator = { add_prestige = 75 trigger_event = iaf_four_banners_expansion.0033 }
+   iaf_pact_record_effect = { TYPE = 8 ACTOR = scope:iaf_pact_disputant_a TARGET = scope:iaf_pact_disputant_b AMOUNT = 0 DETAIL = 0 RESULT = 1 EXTRA = 0 }
+  }
+  else = {
+   scope:iaf_pact_mediator = { trigger_event = iaf_four_banners_expansion.0034 }
+   iaf_pact_record_effect = { TYPE = 8 ACTOR = scope:iaf_pact_disputant_a TARGET = scope:iaf_pact_disputant_b AMOUNT = 0 DETAIL = 0 RESULT = 0 EXTRA = 0 }
+  }
+ }
+}

@@ -1,0 +1,117 @@
+iaf_pact_init_treasury_effect = {
+ if = { limit = { NOT = { has_global_variable = iaf_pact_treasury_gold } } set_global_variable = { name = iaf_pact_treasury_gold value = 0 } }
+}
+iaf_pact_deposit_effect = {
+ if = {
+  limit = { iaf_pact_available_member_trigger = yes gold >= $AMOUNT$ }
+  iaf_pact_init_treasury_effect = yes
+  save_scope_as = iaf_pact_finance_actor
+  save_scope_value_as = { name = iaf_pact_deposit_before value = gold }
+  remove_short_term_gold = $AMOUNT$
+  save_scope_value_as = { name = iaf_pact_finance_paid value = { value = scope:iaf_pact_deposit_before subtract = gold min = 0 max = $AMOUNT$ } }
+  if = {
+   limit = { scope:iaf_pact_finance_paid > 0 }
+   change_global_variable = { name = iaf_pact_treasury_gold add = scope:iaf_pact_finance_paid }
+   iaf_pact_record_effect = { TYPE = 5 ACTOR = scope:iaf_pact_finance_actor TARGET = scope:iaf_pact_finance_actor AMOUNT = scope:iaf_pact_finance_paid DETAIL = 0 RESULT = 1 EXTRA = 0 }
+  }
+ }
+}
+iaf_pact_direct_payment_effect = {
+ save_scope_value_as = { name = iaf_pact_finance_paid value = 0 }
+ if = {
+  limit = { iaf_pact_direct_pair_trigger = yes gold >= $AMOUNT$ this = scope:iaf_pact_donor }
+  save_scope_value_as = { name = iaf_pact_direct_before value = gold }
+  pay_short_term_gold = { target = scope:iaf_pact_beneficiary gold = $AMOUNT$ }
+  save_scope_value_as = { name = iaf_pact_finance_paid value = { value = scope:iaf_pact_direct_before subtract = gold min = 0 max = $AMOUNT$ } }
+  if = {
+   limit = { scope:iaf_pact_finance_paid > 0 }
+   iaf_pact_record_effect = { TYPE = 4 ACTOR = scope:iaf_pact_donor TARGET = scope:iaf_pact_beneficiary AMOUNT = scope:iaf_pact_finance_paid DETAIL = 0 RESULT = 1 EXTRA = 0 }
+   scope:iaf_pact_beneficiary = {
+    remove_opinion = { target = scope:iaf_pact_donor modifier = iaf_pact_financial_gratitude_opinion }
+    add_opinion = { target = scope:iaf_pact_donor modifier = iaf_pact_financial_gratitude_opinion }
+    trigger_event = iaf_four_banners_expansion.0013
+   }
+  }
+ }
+}
+iaf_pact_send_direct_request_effect = {
+ if = {
+  limit = { iaf_pact_direct_pair_trigger = yes this = scope:iaf_pact_beneficiary NOT = { has_character_flag = iaf_pact_direct_request_cooldown } }
+  add_character_flag = { flag = iaf_pact_direct_request_cooldown days = 180 }
+  add_character_flag = { flag = iaf_pact_direct_request_pending days = 45 }
+  if = { limit = { NOT = { has_variable = iaf_pact_direct_request_serial } } set_variable = { name = iaf_pact_direct_request_serial value = 0 } }
+  change_variable = { name = iaf_pact_direct_request_serial add = 1 }
+  save_scope_value_as = { name = iaf_pact_direct_request_id value = var:iaf_pact_direct_request_serial }
+  save_scope_value_as = { name = iaf_pact_request_amount value = $AMOUNT$ }
+  scope:iaf_pact_donor = { trigger_event = { id = iaf_four_banners_expansion.0012 days = 3 } }
+ }
+}
+iaf_pact_fund_pay_effect = {
+ save_scope_value_as = { name = iaf_pact_finance_paid value = 0 }
+ if = {
+  limit = {
+   scope:iaf_pact_fund_approver ?= { iaf_pact_available_member_trigger = yes }
+   scope:iaf_pact_fund_applicant ?= { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_fund_approver NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } }
+   OR = { scope:iaf_pact_fund_approver ?= { segrellion_pact_leader_trigger = yes } scope:iaf_pact_fund_applicant ?= { segrellion_pact_leader_trigger = yes } }
+   has_global_variable = iaf_pact_treasury_gold global_var:iaf_pact_treasury_gold >= $AMOUNT$
+  }
+  change_global_variable = { name = iaf_pact_treasury_gold subtract = $AMOUNT$ }
+  save_scope_value_as = { name = iaf_pact_finance_paid value = $AMOUNT$ }
+  scope:iaf_pact_fund_applicant = {
+   add_gold = $AMOUNT$
+   add_character_flag = { flag = iaf_pact_fund_grant_cooldown days = 180 }
+   trigger_event = iaf_four_banners_expansion.0023
+  }
+  iaf_pact_record_effect = { TYPE = 6 ACTOR = scope:iaf_pact_fund_approver TARGET = scope:iaf_pact_fund_applicant AMOUNT = $AMOUNT$ DETAIL = 0 RESULT = 1 EXTRA = 0 }
+ }
+}
+iaf_pact_send_fund_request_effect = {
+ if = {
+  limit = { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_request_cooldown } NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } has_global_variable = iaf_pact_treasury_gold global_var:iaf_pact_treasury_gold >= $AMOUNT$ }
+  save_scope_as = iaf_pact_fund_applicant
+  clear_saved_scope = iaf_pact_fund_approver
+  if = {
+   limit = { segrellion_pact_leader_trigger = yes }
+   ordered_ruler = { limit = { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_fund_applicant } order_by = diplomacy position = 0 check_range_bounds = no save_scope_as = iaf_pact_fund_approver }
+  }
+  else = { global_var:segrellion_pact_leader ?= { if = { limit = { iaf_pact_available_member_trigger = yes } save_scope_as = iaf_pact_fund_approver } } }
+  if = {
+   limit = { exists = scope:iaf_pact_fund_approver }
+   add_character_flag = { flag = iaf_pact_fund_request_cooldown days = 180 }
+   add_character_flag = { flag = iaf_pact_fund_request_pending days = 45 }
+   if = { limit = { NOT = { has_variable = iaf_pact_fund_request_serial } } set_variable = { name = iaf_pact_fund_request_serial value = 0 } }
+   change_variable = { name = iaf_pact_fund_request_serial add = 1 }
+   save_scope_value_as = { name = iaf_pact_fund_request_id value = var:iaf_pact_fund_request_serial }
+   save_scope_value_as = { name = iaf_pact_request_amount value = $AMOUNT$ }
+   scope:iaf_pact_fund_approver = { trigger_event = { id = iaf_four_banners_expansion.0022 days = 3 } }
+  }
+ }
+}
+# Liquidate only among surviving signed rulers, even after the closed flag is set.
+iaf_pact_liquidate_treasury_effect = {
+ if = {
+  limit = { has_global_variable = iaf_pact_treasury_gold global_var:iaf_pact_treasury_gold > 0 iaf_pact_refund_count > 0 }
+  save_scope_value_as = { name = iaf_pact_refund_share value = { value = global_var:iaf_pact_treasury_gold divide = iaf_pact_refund_count floor = yes } }
+  every_ruler = {
+   limit = { segrellion_pact_signed_trigger = yes }
+   if = {
+    limit = { scope:iaf_pact_refund_share > 0 }
+    add_gold = scope:iaf_pact_refund_share
+    change_global_variable = { name = iaf_pact_treasury_gold subtract = scope:iaf_pact_refund_share }
+    save_scope_as = iaf_pact_refund_receiver
+    iaf_pact_record_effect = { TYPE = 7 ACTOR = scope:iaf_pact_refund_receiver TARGET = scope:iaf_pact_refund_receiver AMOUNT = scope:iaf_pact_refund_share DETAIL = 0 RESULT = 1 EXTRA = 0 }
+   }
+  }
+  if = {
+   limit = { global_var:iaf_pact_treasury_gold > 0 }
+   random_ruler = {
+    limit = { segrellion_pact_signed_trigger = yes }
+    save_scope_as = iaf_pact_refund_receiver
+    save_scope_value_as = { name = iaf_pact_refund_remainder value = global_var:iaf_pact_treasury_gold }
+    add_gold = scope:iaf_pact_refund_remainder
+    set_global_variable = { name = iaf_pact_treasury_gold value = 0 }
+    iaf_pact_record_effect = { TYPE = 7 ACTOR = scope:iaf_pact_refund_receiver TARGET = scope:iaf_pact_refund_receiver AMOUNT = scope:iaf_pact_refund_remainder DETAIL = 0 RESULT = 1 EXTRA = 0 }
+   }
+  }
+ }
+}

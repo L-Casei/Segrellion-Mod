@@ -1,0 +1,24 @@
+iaf_pact_invite_council_members_effect = {
+ save_scope_as = iaf_pact_activity_host
+ clear_saved_scope = iaf_pact_council_activity
+ if = { limit = { exists = scope:activity scope:activity = { has_activity_type = activity_iaf_four_banners_council } } scope:activity = { save_scope_as = iaf_pact_council_activity } }
+ else_if = { limit = { exists = involved_activity in_activity_type = activity_iaf_four_banners_council } involved_activity = { save_scope_as = iaf_pact_council_activity } }
+ if = {
+  limit = { exists = scope:iaf_pact_council_activity }
+  every_ruler = {
+   limit = { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_activity_host in_diplomatic_range = scope:iaf_pact_activity_host NOT = { is_participant_in_activity = scope:iaf_pact_council_activity } can_join_activity = scope:iaf_pact_council_activity }
+   invite_to_activity = scope:iaf_pact_council_activity
+   if = { limit = { is_ai = yes } accept_activity_invite = scope:iaf_pact_council_activity }
+  }
+ }
+}
+iaf_pact_council_bond_effect = {
+ save_scope_as = iaf_pact_council_speaker
+ scope:activity = {
+  every_attending_character = {
+   limit = { segrellion_pact_member_trigger = yes this != scope:iaf_pact_council_speaker }
+   remove_opinion = { target = scope:iaf_pact_council_speaker modifier = iaf_pact_council_bond_opinion }
+   add_opinion = { target = scope:iaf_pact_council_speaker modifier = iaf_pact_council_bond_opinion }
+  }
+ }
+}

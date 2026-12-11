@@ -1,0 +1,73 @@
+activity_iaf_four_banners_council = {
+ sort_order = 100
+ is_shown = { segrellion_pact_leader_trigger = yes }
+ can_start_showing_failures_only = { iaf_pact_council_available_trigger = yes }
+ can_always_plan = yes
+ can_start = { iaf_pact_council_available_trigger = yes }
+ is_valid = { scope:host = { segrellion_pact_leader_trigger = yes is_alive = yes } }
+ background = { texture = "gfx/interface/illustrations/decisions/segrellion_four_banners_pact_decision_background.dds" }
+ cost = { gold = { value = 75 } }
+ is_single_location = yes
+ province_filter = realm
+ ai_province_filter = realm
+ max_route_deviation_mult = 1.0
+ is_location_valid = { always = yes }
+ province_description = { desc = activity_iaf_four_banners_council_province_desc }
+ max_province_icons = 1
+ province_score = { value = 1 }
+ ai_will_select_province = { value = 1 }
+ wait_time_before_start = { days = 60 }
+ max_guest_arrival_delay_time = { days = 60 }
+ host_intents = { intents = { iaf_pact_council_intent } default = iaf_pact_council_intent player_defaults = { iaf_pact_council_intent } }
+ guest_intents = { intents = { iaf_pact_council_intent } default = iaf_pact_council_intent player_defaults = { iaf_pact_council_intent } }
+ max_guests = 40
+ reserved_guest_slots = 20
+ allow_zero_guest_invites = yes
+ guest_invite_rules = { defaults = { 1 = activity_invite_rule_iaf_pact_signatories } }
+ can_be_activity_guest = { iaf_pact_available_member_trigger = yes in_diplomatic_range = scope:host is_pool_guest = no }
+ guest_join_chance = { base = 85 }
+ on_start = {
+  global_var:segrellion_pact_founder ?= { add_character_flag = { flag = iaf_pact_council_cooldown years = 2 } }
+  scope:host = { iaf_pact_invite_council_members_effect = yes }
+ }
+ phases = {
+  iaf_pact_council_arrival_phase = {
+   is_predefined = yes order = 1 location_source = pickable
+   can_pick = { always = yes } is_valid = { always = yes }
+   
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 7 } } }
+    trigger_event = iaf_pact_council.1001
+   }
+  }
+  iaf_pact_council_debate_phase = {
+   is_predefined = yes order = 2 location_source = pickable
+   can_pick = { always = yes } is_valid = { always = yes }
+   on_enter_phase = { if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } } }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 14 } } }
+    trigger_event = iaf_pact_council.1002
+   }
+  }
+  iaf_pact_council_close_phase = {
+   is_predefined = yes order = 3 location_source = pickable
+   can_pick = { always = yes } is_valid = { always = yes }
+   on_enter_phase = { if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } } }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 5 } } }
+    trigger_event = iaf_pact_council.1003
+   }
+  }
+ }
+ on_complete = {
+  scope:host = {
+   if = {
+    limit = { segrellion_pact_leader_trigger = yes }
+    save_scope_as = iaf_pact_council_record_host
+    iaf_pact_record_effect = { TYPE = 9 ACTOR = scope:iaf_pact_council_record_host TARGET = scope:iaf_pact_council_record_host AMOUNT = 0 DETAIL = 0 RESULT = 1 EXTRA = 0 }
+   }
+  }
+ }
+ ai_check_interval_by_tier = { barony = 0 county = 0 duchy = 0 kingdom = 0 empire = 0 hegemony = 0 }
+ ai_will_do = { value = 0 }
+}

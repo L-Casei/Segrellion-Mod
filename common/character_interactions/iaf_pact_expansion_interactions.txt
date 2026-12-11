@@ -1,0 +1,83 @@
+iaf_pact_give_aid_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ interface_priority = 79
+ icon = alliance
+ desc = iaf_pact_give_aid_interaction_desc
+ auto_accept = yes
+ is_shown = { scope:actor = { segrellion_pact_member_trigger = yes } scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor } }
+ is_valid_showing_failures_only = {
+  scope:actor = { iaf_pact_available_member_trigger = yes  gold >= 50 }
+  scope:recipient = { iaf_pact_available_member_trigger = yes  }
+ }
+ on_accept = {
+  scope:actor = { save_scope_as = iaf_pact_donor }
+  scope:recipient = { save_scope_as = iaf_pact_beneficiary }
+  scope:actor = { trigger_event = iaf_four_banners_expansion.0010 }
+ }
+ ai_potential = { always = no }
+ ai_accept = { base = 100 }
+}
+iaf_pact_request_aid_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ interface_priority = 79
+ icon = alliance
+ desc = iaf_pact_request_aid_interaction_desc
+ auto_accept = yes
+ is_shown = { scope:actor = { segrellion_pact_member_trigger = yes } scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor } }
+ is_valid_showing_failures_only = {
+  scope:actor = { iaf_pact_available_member_trigger = yes  NOT = { has_character_flag = iaf_pact_direct_request_cooldown } }
+  scope:recipient = { iaf_pact_available_member_trigger = yes gold >= 50 }
+ }
+ on_accept = {
+  scope:actor = { save_scope_as = iaf_pact_beneficiary }
+  scope:recipient = { save_scope_as = iaf_pact_donor }
+  scope:actor = { trigger_event = iaf_four_banners_expansion.0011 }
+ }
+ ai_potential = { iaf_pact_available_member_trigger = yes gold < 50 NOT = { has_character_flag = iaf_pact_direct_request_cooldown } }
+ ai_targets = { ai_recipients = scripted_relations max = 8 }
+ ai_frequency = 24
+ ai_will_do = { base = 5 modifier = { add = 20 scope:actor = { is_at_war = yes } } }
+ ai_accept = { base = 100 }
+}
+iaf_pact_grant_fund_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ interface_priority = 79
+ icon = alliance
+ desc = iaf_pact_grant_fund_interaction_desc
+ auto_accept = yes
+ is_shown = { scope:actor = { segrellion_pact_leader_trigger = yes } scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor } }
+ is_valid_showing_failures_only = {
+  scope:actor = { iaf_pact_available_member_trigger = yes segrellion_pact_leader_trigger = yes has_global_variable = iaf_pact_treasury_gold global_var:iaf_pact_treasury_gold >= 50 }
+  scope:recipient = { iaf_pact_available_member_trigger = yes NOT = { has_character_flag = iaf_pact_fund_grant_cooldown } }
+ }
+ on_accept = {
+  scope:actor = { save_scope_as = iaf_pact_fund_approver }
+  scope:recipient = { save_scope_as = iaf_pact_fund_applicant }
+  scope:actor = { trigger_event = iaf_four_banners_expansion.0024 }
+ }
+ ai_potential = { always = no }
+ ai_accept = { base = 100 }
+}
+iaf_pact_mediate_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ interface_priority = 79
+ icon = alliance
+ desc = iaf_pact_mediate_interaction_desc
+ auto_accept = yes
+ is_shown = { scope:actor = { segrellion_pact_leader_trigger = yes } scope:recipient = { segrellion_pact_member_trigger = yes this != scope:actor } }
+ is_valid_showing_failures_only = {
+  scope:actor = { iaf_pact_available_member_trigger = yes segrellion_pact_leader_trigger = yes global_var:segrellion_pact_founder ?= { NOT = { has_character_flag = iaf_pact_mediation_cooldown } } }
+  scope:recipient = { iaf_pact_available_member_trigger = yes  }
+ }
+ on_accept = {
+  scope:actor = { save_scope_as = iaf_pact_mediator }
+  scope:recipient = { save_scope_as = iaf_pact_disputant_a }
+  scope:actor = { trigger_event = iaf_four_banners_expansion.0030 }
+ }
+ ai_potential = { always = no }
+ ai_accept = { base = 100 }
+}
