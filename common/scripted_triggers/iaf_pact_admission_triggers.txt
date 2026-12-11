@@ -1,0 +1,37 @@
+# Applicant conditions are independent of the leader's willingness.
+iaf_pact_petition_eligible_trigger = {
+ segrellion_pact_candidate_trigger = yes
+ has_global_variable = segrellion_pact_established
+ NOT = { has_global_variable = iaf_pact_after_aeryn_pending }
+ segrellion_pact_council_idle_trigger = yes
+ iaf_pact_open_seat_trigger = yes
+ exists = global_var:segrellion_pact_leader
+ save_temporary_scope_as = iaf_pact_petition_candidate
+ NOT = { any_ruler = { segrellion_pact_member_trigger = yes is_at_war_with = scope:iaf_pact_petition_candidate } }
+ NOR = {
+  has_character_flag = iaf_pact_petition_pending
+  has_character_flag = iaf_pact_petition_cooldown
+  has_character_flag = segrellion_pact_invitation_pending
+  has_character_flag = segrellion_pact_invitation_cooldown
+ }
+}
+iaf_pact_petition_leader_available_trigger = {
+ segrellion_pact_leader_trigger = yes
+ iaf_pact_available_member_trigger = yes
+ NOR = { has_character_flag = iaf_pact_petition_inbox has_character_flag = iaf_pact_petition_inbox_cooldown }
+}
+iaf_pact_petition_valid_trigger = {
+ segrellion_pact_leader_trigger = yes
+ iaf_pact_available_member_trigger = yes
+ exists = scope:segrellion_pact_proposer
+ this = scope:segrellion_pact_proposer
+ NOT = { has_global_variable = iaf_pact_after_aeryn_pending }
+ segrellion_pact_council_idle_trigger = yes
+ iaf_pact_open_seat_trigger = yes
+ scope:iaf_pact_petitioner ?= {
+  segrellion_pact_candidate_trigger = yes
+  has_character_flag = iaf_pact_petition_pending
+  NOR = { has_character_flag = segrellion_pact_invitation_pending has_character_flag = segrellion_pact_invitation_cooldown }
+  NOT = { any_ruler = { segrellion_pact_member_trigger = yes is_at_war_with = scope:iaf_pact_petitioner } }
+ }
+}
