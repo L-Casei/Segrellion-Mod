@@ -141,6 +141,13 @@ segrellion_second_dance_consolation_effect = {
 
 segrellion_second_dance_runtime_effect = {
  segrellion_second_dance_resolve_family_effect = yes
+ # Recovery if war registration was delayed until the next engine tick.
+ scope:sd_valerion ?= {
+  random_character_war = {
+   limit = { using_cb = segrellion_second_dance_war }
+   segrellion_second_dance_register_war_effect = yes
+  }
+ }
  if = {
   limit = {
    scope:sd_aeryn ?= { is_alive = yes has_title = title:k_flamelands has_title = title:c_farring_cross }
@@ -194,19 +201,31 @@ segrellion_second_dance_runtime_effect = {
    }
   }
   scope:sd_valerion = {
-   clear_saved_scope = sd_war
    random_character_war = {
     limit = { using_cb = segrellion_second_dance_war }
-    save_scope_as = sd_war
-   }
-   if = {
-    limit = { exists = scope:sd_war }
-    set_global_variable = { name = iaf_second_dance_started value = yes }
-    segrellion_second_dance_recruit_lords_effect = yes
-    trigger_event = { id = segrellion_second_dance.0005 }
-    scope:sd_rhaegar = { trigger_event = { id = segrellion_second_dance.0005 } }
+    segrellion_second_dance_register_war_effect = yes
    }
   }
+ }
+}
+
+# Scope: the actual war. Safe for the native callback and recovery pulse.
+segrellion_second_dance_register_war_effect = {
+ if = {
+  limit = {
+   NOT = { has_global_variable = iaf_second_dance_started }
+   primary_attacker ?= { iaf_is_canon_identity_trigger = { ID = Segrellion_18 } }
+   primary_defender ?= { iaf_is_canon_identity_trigger = { ID = Segrellion_19 } }
+  }
+  save_scope_as = sd_war
+  primary_attacker = { save_scope_as = sd_rhaegar }
+  primary_defender = { save_scope_as = sd_valerion }
+  set_global_variable = { name = iaf_second_dance_started value = yes }
+  scope:sd_valerion = {
+   segrellion_second_dance_recruit_lords_effect = yes
+   trigger_event = { id = segrellion_second_dance.0005 }
+  }
+  scope:sd_rhaegar = { trigger_event = { id = segrellion_second_dance.0005 } }
  }
 }
 
