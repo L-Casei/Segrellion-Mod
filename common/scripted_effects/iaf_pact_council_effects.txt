@@ -24,17 +24,16 @@ iaf_pact_council_bond_effect = {
  }
 }
 
-# Single launch route. Native activity has zero base cost because this
-# scripted entrypoint pays the full 75 gold once.
+# The charter decision opens a reliable event assembly; the optional native
+# travel activity is planned independently from the Activities panel.
 iaf_pact_convene_council_effect = {
- if = {
-  limit = { iaf_pact_can_convene_trigger = yes }
-  save_scope_as = iaf_pact_council_host
-  remove_short_term_gold = 75
-  capital_province = {
-   spawn_activity = { owner = scope:iaf_pact_council_host type = activity_iaf_four_banners_council days = 365 }
-  }
-  global_var:segrellion_pact_founder ?= { add_character_flag = { flag = iaf_pact_council_cooldown years = 2 } }
-  iaf_pact_invite_council_members_effect = yes
- }
+ if = { limit = { iaf_pact_can_convene_trigger = yes } trigger_event = iaf_pact_assembly.0001 }
+}
+iaf_pact_prepare_assembly_effect = {
+ save_scope_as = iaf_pact_assembly_host
+ clear_saved_scope = iaf_pact_council_guest_1
+ clear_saved_scope = iaf_pact_council_guest_2
+ ordered_ruler = { limit = { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_assembly_host } order_by = diplomacy position = 0 check_range_bounds = no save_scope_as = iaf_pact_council_guest_1 }
+ ordered_ruler = { limit = { iaf_pact_available_member_trigger = yes this != scope:iaf_pact_assembly_host } order_by = diplomacy position = 1 check_range_bounds = no save_scope_as = iaf_pact_council_guest_2 }
+ save_scope_value_as = { name = iaf_pact_assembly_count value = { value = 0 every_ruler = { limit = { iaf_pact_available_member_trigger = yes } add = 1 } } }
 }
