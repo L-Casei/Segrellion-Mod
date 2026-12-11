@@ -1,0 +1,58 @@
+# Current scope is the proposed recipient. Save numbers once for the letter
+# and for the sender's confirmation; never rely on transient GUI scopes.
+iaf_pact_snapshot_invitation_effect = {
+ save_scope_as = iaf_pact_invite_target
+ save_scope_value_as = { name = iaf_pact_preview_diplomacy value = iaf_pact_invite_diplomacy_value }
+ save_scope_value_as = { name = iaf_pact_preview_opinion value = iaf_pact_invite_opinion_value }
+ save_scope_value_as = { name = iaf_pact_preview_military value = iaf_pact_invite_military_value }
+ save_scope_value_as = { name = iaf_pact_preview_faith value = iaf_pact_invite_faith_value }
+ save_scope_value_as = { name = iaf_pact_preview_friendship value = iaf_pact_invite_friendship_value }
+ save_scope_value_as = { name = iaf_pact_preview_romance value = iaf_pact_invite_romance_value }
+ save_scope_value_as = { name = iaf_pact_preview_hook value = iaf_pact_invite_hook_value }
+ save_scope_value_as = { name = iaf_pact_preview_dragons value = iaf_pact_invite_dragons_value }
+ save_scope_value_as = { name = iaf_pact_preview_traits value = iaf_pact_invite_traits_value }
+ save_scope_value_as = { name = iaf_pact_preview_war value = iaf_pact_invite_war_value }
+ save_scope_value_as = { name = iaf_pact_preview_sovereignty value = iaf_pact_invite_sovereignty_value }
+ save_scope_value_as = { name = iaf_pact_preview_hostility value = iaf_pact_invite_hostility_value }
+ save_scope_value_as = { name = segrellion_pact_invite_probability value = segrellion_pact_invitation_chance }
+ save_scope_value_as = { name = segrellion_pact_invite_rejection value = { value = 100 subtract = scope:segrellion_pact_invite_probability } }
+}
+# Current scope is the outsider.
+iaf_pact_send_petition_effect = {
+ save_scope_as = iaf_pact_petitioner
+ global_var:segrellion_pact_leader ?= { save_scope_as = segrellion_pact_proposer }
+ if = {
+  limit = { iaf_pact_petition_eligible_trigger = yes scope:segrellion_pact_proposer ?= { iaf_pact_petition_leader_available_trigger = yes } }
+  add_character_flag = { flag = iaf_pact_petition_pending days = 45 }
+  add_character_flag = { flag = iaf_pact_petition_cooldown years = 3 }
+  scope:segrellion_pact_proposer = {
+   add_character_flag = { flag = iaf_pact_petition_inbox days = 45 }
+   add_character_flag = { flag = iaf_pact_petition_inbox_cooldown days = 180 }
+   trigger_event = { id = iaf_pact_admission.0010 days = 3 }
+  }
+ }
+}
+# Current scope is the leader; every delayed decision rechecks the application.
+iaf_pact_answer_petition_effect = {
+ remove_character_flag = iaf_pact_petition_inbox
+ if = {
+  limit = { scope:iaf_pact_petitioner ?= { has_character_flag = iaf_pact_petition_pending } }
+  save_scope_value_as = { name = iaf_pact_petition_result value = 0 }
+  if = {
+   limit = { always = $ACCEPT$ iaf_pact_petition_valid_trigger = yes }
+   scope:iaf_pact_petitioner = {
+    segrellion_pact_accept_invitation_effect = yes
+    if = { limit = { segrellion_pact_member_trigger = yes } save_scope_value_as = { name = iaf_pact_petition_result value = 1 } }
+   }
+  }
+  iaf_pact_record_effect = { TYPE = 19 ACTOR = scope:iaf_pact_petitioner TARGET = scope:segrellion_pact_proposer AMOUNT = 0 DETAIL = 0 RESULT = scope:iaf_pact_petition_result EXTRA = 0 }
+  scope:iaf_pact_petitioner = {
+   remove_character_flag = iaf_pact_petition_pending
+   if = {
+    limit = { scope:iaf_pact_petition_result = 1 }
+    trigger_event = { id = iaf_pact_admission.0011 days = 3 }
+   }
+   else = { trigger_event = { id = iaf_pact_admission.0012 days = 3 } }
+  }
+ }
+}
