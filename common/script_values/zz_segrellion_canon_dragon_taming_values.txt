@@ -19,6 +19,7 @@ dragon_taming_attempt_chance = {
 
 		limit = {
 
+			iaf_dragon_taming_preferences_enabled_trigger = yes
 			segrellion_hidden_canon_dragon_pair_trigger = {
 				RIDER = scope:dragon_taming_modifier_tamer
 				DRAGON = scope:dragon_taming_modifier_dragon
@@ -30,17 +31,21 @@ dragon_taming_attempt_chance = {
 
 	else_if = {
 		limit = {
-			agot_canon_dragons_enabled = yes
+			iaf_dragon_taming_preferences_enabled_trigger = yes
 			iaf_canon_preferred_dragon_pair_trigger = { RIDER = scope:dragon_taming_modifier_tamer DRAGON = scope:dragon_taming_modifier_dragon }
 		}
 		value = 98
 	}
 	else_if = {
 		limit = {
-			agot_canon_dragons_enabled = yes
+			iaf_dragon_taming_preferences_enabled_trigger = yes
 			scope:dragon_taming_modifier_dragon = { iaf_canon_reserved_dragon_trigger = yes }
 		}
 		value = 2
+		if = {
+			limit = { has_game_rule = iaf_dragon_taming_exclusive }
+			value = 0
+		}
 	}
 
 	else = {
@@ -189,6 +194,10 @@ dragon_taming_attempt_chance = {
 		# Canonical dragonrider
 		if = {
 			limit = {
+				OR = {
+					iaf_dragon_taming_preferences_enabled_trigger = yes
+					scope:dragon_taming_modifier_dragon = { NOT = { iaf_canon_reserved_dragon_trigger = yes } }
+				}
 				agot_is_canon_rider_dragon_pair = { RIDER = scope:dragon_taming_modifier_tamer DRAGON = scope:dragon_taming_modifier_dragon }
 			}
 			add = 100
@@ -207,7 +216,11 @@ dragon_taming_attempt_chance = {
 			if = {
 				limit = {
 					agot_canon_dragons_enabled = yes
-					agot_is_canon_rider_dragon_pair = { RIDER = scope:dragon_taming_modifier_tamer DRAGON = scope:dragon_taming_modifier_dragon }
+					OR = {
+					iaf_dragon_taming_preferences_enabled_trigger = yes
+					scope:dragon_taming_modifier_dragon = { NOT = { iaf_canon_reserved_dragon_trigger = yes } }
+				}
+				agot_is_canon_rider_dragon_pair = { RIDER = scope:dragon_taming_modifier_tamer DRAGON = scope:dragon_taming_modifier_dragon }
 				}
 				add = 100
 			}
