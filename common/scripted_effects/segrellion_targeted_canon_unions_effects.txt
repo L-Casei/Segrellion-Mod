@@ -85,3 +85,59 @@ segrellion_repair_three_canon_unions_effect = {
   }
  }
 }
+
+# Benjen Snow and Alysanne Karstark. Historical bookmarks have the marriage
+# in character history; this also resolves a Benjen born by Canon Children.
+segrellion_benjen_alysanne_union_effect = {
+ if = {
+  limit = { current_date >= 8143.1.1 current_date < 8170.1.1 }
+  clear_saved_scope = iaf_benjen_union_husband
+  clear_saved_scope = iaf_benjen_union_wife
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_Benjen_Snow ID = Segrellion_Benjen_Snow SCOPE = iaf_benjen_union_husband }
+  character:IAF_Karstark_Alysanne_1 ?= { save_scope_as = iaf_benjen_union_wife }
+  # The wife does not exist in starts before 152 unless spawned by history.
+  # Reserve Benjen before she is available, without affecting a player spouse.
+  if = {
+   limit = {
+    current_date < 8152.1.1
+    has_game_rule = segrellion_forced_canon_marriages_enabled
+    scope:iaf_benjen_union_husband ?= { is_alive = yes }
+   }
+   scope:iaf_benjen_union_husband = { segrellion_targeted_union_lock_effect = yes }
+  }
+  else_if = {
+   limit = {
+    scope:iaf_benjen_union_husband ?= { is_alive = yes }
+    scope:iaf_benjen_union_wife ?= { is_alive = yes }
+   }
+   # Historical starts after the wedding are independent of future-marriage rules.
+   # Do not dissolve an existing marriage or a different betrothal.
+   if = {
+    limit = {
+     game_start_date >= 8168.1.1 game_start_date < 8170.1.1
+     scope:iaf_benjen_union_husband = { is_adult = yes is_married = no OR = { is_betrothed = no betrothed = scope:iaf_benjen_union_wife } }
+     scope:iaf_benjen_union_wife = { is_adult = yes is_married = no OR = { is_betrothed = no betrothed = scope:iaf_benjen_union_husband } }
+     NOT = { has_global_variable = iaf_benjen_historical_union_checked }
+    }
+    scope:iaf_benjen_union_husband = { segrellion_targeted_union_unlock_effect = yes marry = scope:iaf_benjen_union_wife }
+    scope:iaf_benjen_union_wife = { segrellion_targeted_union_unlock_effect = yes }
+    if = { limit = { scope:iaf_benjen_union_husband = { is_spouse_of = scope:iaf_benjen_union_wife } } set_global_variable = { name = iaf_benjen_historical_union_checked value = yes } }
+   }
+   segrellion_targeted_union_effect = {
+    HUSBAND = scope:iaf_benjen_union_husband WIFE = scope:iaf_benjen_union_wife
+    BETROTHAL = 8164.1.1 WEDDING = 8168.1.1
+    DONE = iaf_benjen_alysanne_married MATRILINEAL = no
+   }
+  }
+  else = {
+   scope:iaf_benjen_union_husband ?= { segrellion_targeted_union_unlock_effect = yes }
+   scope:iaf_benjen_union_wife ?= { segrellion_targeted_union_unlock_effect = yes }
+  }
+ }
+ else_if = {
+  limit = { current_date >= 8170.1.1 current_date < 8170.3.1 }
+  character:IAF_Karstark_Alysanne_1 ?= { segrellion_targeted_union_unlock_effect = yes }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_Benjen_Snow ID = Segrellion_Benjen_Snow SCOPE = iaf_benjen_union_husband }
+  scope:iaf_benjen_union_husband ?= { segrellion_targeted_union_unlock_effect = yes }
+ }
+}
