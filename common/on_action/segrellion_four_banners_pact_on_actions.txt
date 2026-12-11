@@ -25,7 +25,11 @@ segrellion_pact_death = {
    set_global_variable = { name = segrellion_pact_permanently_closed value = yes }
    segrellion_pact_dissolve_effect = yes
   }
-  else = { segrellion_pact_check_lifecycle_effect = yes }
+  else = {
+   # Native death can fire before the successor takes the charter seat.
+   global_var:segrellion_pact_founder ?= { add_character_flag = { flag = segrellion_pact_succession_grace days = 35 } }
+   segrellion_pact_check_lifecycle_effect = yes
+  }
  }
 }
 on_title_gain = { on_actions = { segrellion_pact_title_transfer } }
@@ -42,7 +46,10 @@ segrellion_pact_title_transfer = {
    add_character_flag = { flag = segrellion_pact_renewal_queued days = 30 }
    trigger_event = { id = segrellion_four_banners.0005 days = 5 }
   }
-  else = { scope:title = { remove_variable = segrellion_pact_charter } }
+  else_if = {
+   limit = { NOT = { var:segrellion_pact_seat ?= { this = scope:title } } }
+   scope:title = { remove_variable = segrellion_pact_charter }
+  }
   segrellion_pact_check_lifecycle_effect = yes
  }
 }
@@ -80,22 +87,32 @@ segrellion_pact_defensive_war_notice = {
    # Internal aggression breaks the charter immediately, regardless of aid mode.
    scope:attacker = { save_scope_as = segrellion_pact_betraying_member }
    scope:defender = { save_scope_as = segrellion_pact_betrayed_member }
-   scope:war = { save_scope_as = segrellion_pact_betrayal_war }
+   scope:war = { save_scope_as = segrellion_pact_betrayal_war save_scope_as = segrellion_pact_war }
+   scope:defender = { save_scope_as = segrellion_oath_caller }
    every_ruler = {
     limit = { segrellion_pact_member_trigger = yes this != scope:segrellion_pact_betraying_member }
     add_opinion = { target = scope:segrellion_pact_betraying_member modifier = segrellion_pact_refused_opinion }
     if = {
-     limit = { this != scope:segrellion_pact_betrayed_member }
+     limit = { this != scope:segrellion_pact_betrayed_member segrellion_pact_war_recipient_trigger = yes }
      save_scope_as = segrellion_pact_betrayal_ally
-     scope:segrellion_pact_betrayal_war = {
-      if = {
-       limit = { NOT = { is_participant = scope:segrellion_pact_betrayal_ally } }
-       if = { limit = { NOT = { was_called = scope:segrellion_pact_betrayal_ally } } set_called_to = scope:segrellion_pact_betrayal_ally }
-       add_defender = scope:segrellion_pact_betrayal_ally
-      }
+     scope:segrellion_pact_betrayed_member = { save_scope_as = segrellion_oath_caller }
+     scope:segrellion_pact_betrayal_war = { save_scope_as = segrellion_pact_war }
+     save_scope_as = segrellion_oath_answerer
+     save_scope_value_as = { name = segrellion_pact_gold_sent value = 0 }
+     save_scope_value_as = { name = segrellion_pact_military_sent value = 0 }
+     if = { limit = { NOT = { global_var:segrellion_pact_support_mode = 2 } } segrellion_pact_join_selected_war_effect = yes }
+     if = { limit = { NOT = { global_var:segrellion_pact_support_mode = 1 } } segrellion_pact_send_gold_effect = yes }
+     if = {
+      limit = { OR = { AND = { global_var:segrellion_pact_support_mode = 1 scope:segrellion_pact_military_sent = 1 } AND = { global_var:segrellion_pact_support_mode = 2 scope:segrellion_pact_gold_sent > 0 } AND = { global_var:segrellion_pact_support_mode = 3 scope:segrellion_pact_military_sent = 1 scope:segrellion_pact_gold_sent > 0 } } }
+      save_scope_value_as = { name = segrellion_pact_aid_result value = 2 }
      }
+     else_if = { limit = { OR = { scope:segrellion_pact_military_sent = 1 scope:segrellion_pact_gold_sent > 0 } } save_scope_value_as = { name = segrellion_pact_aid_result value = 1 } }
+     else = { save_scope_value_as = { name = segrellion_pact_aid_result value = 0 } }
+     scope:segrellion_oath_caller = { trigger_event = segrellion_white_unicorn_oaths.0002 }
     }
    }
+   # Prevent a duplicate levy immediately after automatic intervention.
+   scope:segrellion_pact_betrayal_war = { set_variable = { name = segrellion_pact_war_call_cooldown value = yes days = 180 } }
    scope:segrellion_pact_betraying_member = {
     add_character_modifier = { modifier = segrellion_pact_traitor years = 10 }
     segrellion_pact_clear_charter_effect = yes

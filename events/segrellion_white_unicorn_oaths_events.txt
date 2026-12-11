@@ -23,13 +23,16 @@ segrellion_white_unicorn_oaths.0001 = {
   # Rebind persistent references in the receiving event for its displayed letter.
   global_var:segrellion_pact_current_caller ?= { save_scope_as = segrellion_oath_caller }
   global_var:segrellion_pact_current_war ?= { save_scope_as = segrellion_pact_war }
+  save_scope_value_as = { name = segrellion_pact_gold_preview value = segrellion_pact_gold_contribution_value }
   save_scope_value_as = { name = segrellion_pact_accept_percent value = segrellion_pact_call_chance }
   save_scope_value_as = { name = segrellion_pact_reject_percent value = segrellion_pact_call_reject_chance }
  }
  option = {
   name = segrellion_white_unicorn_oaths.0001.a
   trigger = { segrellion_pact_call_valid_trigger = yes }
-  segrellion_pact_accept_call_effect = yes
+  if = { limit = { NOT = { global_var:segrellion_pact_support_mode = 1 } } custom_tooltip = segrellion_four_banners.gold_preview_tt }
+  if = { limit = { NOT = { global_var:segrellion_pact_support_mode = 2 } } custom_tooltip = segrellion_four_banners.aid_join_tt }
+  hidden_effect = { segrellion_pact_accept_call_effect = yes }
   ai_chance = { base = scope:segrellion_pact_accept_percent }
  }
  option = {
@@ -37,7 +40,7 @@ segrellion_white_unicorn_oaths.0001 = {
   trigger = { segrellion_pact_call_valid_trigger = yes }
   if = { limit = { has_global_variable = segrellion_pact_call_binding } custom_tooltip = segrellion_pact_refusal_opinion_tt }
   segrellion_pact_decline_call_effect = yes
-  ai_chance = { base = scope:segrellion_pact_reject_percent }
+  ai_chance = { base = scope:segrellion_pact_reject_percent modifier = { factor = 0 global_var:segrellion_pact_support_mode = 2 gold < 10 } }
  }
  option = {
   name = segrellion_four_banners.call_expired
@@ -48,11 +51,33 @@ segrellion_white_unicorn_oaths.0002 = {
 	type = letter_event
 	sender = { character = scope:segrellion_oath_answerer }
 	opening = segrellion_white_unicorn_oaths.0002.opening
-	title = segrellion_white_unicorn_oaths.0002.t
-	desc = segrellion_white_unicorn_oaths.0002.desc
+ title = {
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:segrellion_pact_aid_result scope:segrellion_pact_aid_result = 1 } desc = segrellion_four_banners.aid_partial_title }
+   triggered_desc = { trigger = { exists = scope:segrellion_pact_aid_result scope:segrellion_pact_aid_result = 0 } desc = segrellion_four_banners.aid_unavailable_title }
+   desc = segrellion_white_unicorn_oaths.0002.t
+  }
+ }
+ desc = {
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:segrellion_pact_aid_result scope:segrellion_pact_aid_result = 2 } desc = segrellion_white_unicorn_oaths.0002.desc }
+   triggered_desc = { trigger = { exists = scope:segrellion_pact_aid_result scope:segrellion_pact_aid_result = 1 } desc = segrellion_four_banners.aid_partial }
+   triggered_desc = { trigger = { exists = scope:segrellion_pact_aid_result scope:segrellion_pact_aid_result = 0 } desc = segrellion_four_banners.aid_unavailable }
+   desc = segrellion_white_unicorn_oaths.0002.desc
+  }
+  triggered_desc = { trigger = { exists = scope:segrellion_pact_military_sent scope:segrellion_pact_military_sent = 1 } desc = segrellion_four_banners.aid_military_received }
+  triggered_desc = { trigger = { exists = scope:segrellion_pact_gold_sent scope:segrellion_pact_gold_sent > 0 } desc = segrellion_four_banners.aid_gold_received }
+ }
 	theme = diplomacy
 	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
-	option = { name = segrellion_white_unicorn_oaths.0002.a }
+ option = {
+  name = segrellion_white_unicorn_oaths.0002.a
+  trigger = { OR = { NOT = { exists = scope:segrellion_pact_aid_result } scope:segrellion_pact_aid_result = 2 } }
+ }
+ option = {
+  name = segrellion_four_banners.aid_acknowledge
+  trigger = { exists = scope:segrellion_pact_aid_result scope:segrellion_pact_aid_result < 2 }
+ }
 }
 segrellion_white_unicorn_oaths.0003 = {
 	type = letter_event
@@ -63,4 +88,14 @@ segrellion_white_unicorn_oaths.0003 = {
 	theme = diplomacy
 	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
 	option = { name = segrellion_white_unicorn_oaths.0003.a }
+}
+
+segrellion_white_unicorn_oaths.0004 = {
+ type = letter_event
+ sender = { character = scope:segrellion_oath_answerer }
+ title = segrellion_four_banners.aid_timeout_title
+ desc = segrellion_four_banners.aid_timeout_desc
+ theme = diplomacy
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ option = { name = segrellion_white_unicorn_oaths.0003.a }
 }
