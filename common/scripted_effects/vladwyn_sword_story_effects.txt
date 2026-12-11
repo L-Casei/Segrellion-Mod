@@ -1,12 +1,15 @@
-# Quest states: none = available, 1 = KL outbound, 2 = return/reflection,
+# Quest states: none = available, 1 = KL outbound, 2 = home/reflection,
 # 3 = Beacon available, 4 = Beacon outbound, 5 = awaiting the host,
-# 7 = Tristan audience in progress, finished flag = complete.
+# 6 = failed Beacon audience, 7 = Tristan audience, 8 = failed first trip.
+# A native arrival and a province movement may fire on the same day. Advance
+# the state BEFORE opening a visible event so a second dispatch cannot repeat it.
 vladwyn_sword_start_tristan_effect = {
  set_variable = { name = vladwyn_sword_stage value = 1 }
- add_character_flag = { flag = vladwyn_sword_planner_grace days = 30 }
+ remove_character_flag = vladwyn_sword_reflection_queued
+ add_character_flag = { flag = vladwyn_sword_planner_grace days = 90 }
  if = {
-  limit = { location = title:b_the_red_keep.title_province }
-  trigger_event = vladwyn_sword.0000
+  limit = { vladwyn_sword_at_kings_landing_trigger = yes }
+  vladwyn_sword_tristan_arrival_effect = yes
  }
  else = {
   start_travel_plan = {
@@ -16,16 +19,17 @@ vladwyn_sword_start_tristan_effect = {
    on_arrival_destinations = first
    on_travel_planner_cancel_event = vladwyn_sword.0090
   }
-   trigger_event = { id = vladwyn_sword.0091 days = 1 }
+  trigger_event = { id = vladwyn_sword.0091 days = 1 }
  }
 }
 vladwyn_sword_start_beacon_effect = {
  if = {
   limit = { vladwyn_sword_beacon_host_trigger = yes is_available_adult = yes NOT = { exists = current_travel_plan } is_at_war = no }
   set_variable = { name = vladwyn_sword_stage value = 4 }
-  add_character_flag = { flag = vladwyn_sword_planner_grace days = 30 }
+  add_character_flag = { flag = vladwyn_sword_planner_grace days = 90 }
+  remove_character_flag = vladwyn_sword_beacon_arrived
   if = {
-   limit = { location = title:b_castle_farring.title_province }
+   limit = { vladwyn_sword_at_beacon_trigger = yes }
    trigger_event = vladwyn_sword.0004
   }
   else = {
@@ -40,23 +44,80 @@ vladwyn_sword_start_beacon_effect = {
   }
  }
 }
+vladwyn_sword_clear_trip_effect = {
+ remove_character_flag = vladwyn_sword_reply_timeout
+ remove_character_flag = vladwyn_sword_planner_grace
+ remove_character_flag = vladwyn_sword_beacon_arrived
+ current_travel_plan ?= { resume_travel_plan = yes }
+}
+vladwyn_sword_reset_tristan_effect = {
+ remove_variable = vladwyn_sword_stage
+ remove_character_flag = vladwyn_sword_reflection_queued
+ vladwyn_sword_clear_trip_effect = yes
+}
 vladwyn_sword_finish_effect = {
  add_character_flag = vladwyn_sword_story_finished_v2
  remove_variable = vladwyn_sword_stage
- remove_character_flag = vladwyn_sword_reply_timeout
- remove_character_flag = vladwyn_sword_planner_grace
- current_travel_plan ?= { resume_travel_plan = yes }
+ remove_character_flag = vladwyn_sword_reflection_queued
+ vladwyn_sword_clear_trip_effect = yes
 }
 vladwyn_sword_retry_beacon_effect = {
  set_variable = { name = vladwyn_sword_stage value = 3 }
- remove_character_flag = vladwyn_sword_reply_timeout
- remove_character_flag = vladwyn_sword_planner_grace
- current_travel_plan ?= { resume_travel_plan = yes }
+ vladwyn_sword_clear_trip_effect = yes
+}
+vladwyn_sword_failed_tristan_effect = {
+ set_variable = { name = vladwyn_sword_stage value = 8 }
+ vladwyn_sword_clear_trip_effect = yes
+ trigger_event = vladwyn_sword.0002
+}
+vladwyn_sword_failed_beacon_effect = {
+ set_variable = { name = vladwyn_sword_stage value = 6 }
+ vladwyn_sword_clear_trip_effect = yes
+ trigger_event = vladwyn_sword.0011
+}
+vladwyn_sword_tristan_arrival_effect = {
+ if = {
+  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 1 }
+  clear_saved_scope = vladwyn_sword_tristan
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Vladwyn_1 ID = Vladwyn_1 SCOPE = vladwyn_sword_tristan }
+  if = {
+   limit = {
+    exists = scope:vladwyn_sword_tristan
+    scope:vladwyn_sword_tristan = { vladwyn_sword_tristan_available_trigger = yes }
+   }
+   set_variable = { name = vladwyn_sword_stage value = 7 }
+   remove_character_flag = vladwyn_sword_planner_grace
+   add_character_flag = { flag = vladwyn_sword_reply_timeout days = 90 }
+   current_travel_plan ?= { pause_travel_plan = yes }
+   trigger_event = vladwyn_sword.0001
+  }
+  else = { vladwyn_sword_failed_tristan_effect = yes }
+ }
+}
+# Native movement runs independently of the destination callback. Only the
+# owner of the actual travel plan is dispatched (see on_action).
+vladwyn_sword_movement_effect = {
+ if = {
+  limit = { var:vladwyn_sword_stage = 1 vladwyn_sword_at_kings_landing_trigger = yes }
+  vladwyn_sword_tristan_arrival_effect = yes
+ }
+ else_if = {
+  limit = { var:vladwyn_sword_stage = 4 vladwyn_sword_at_beacon_trigger = yes }
+  trigger_event = vladwyn_sword.0004
+ }
 }
 vladwyn_sword_watchdog_effect = {
  if = {
-  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 1 NOT = { exists = current_travel_plan } NOT = { has_character_flag = vladwyn_sword_planner_grace } }
-  remove_variable = vladwyn_sword_stage
+  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 1 }
+  if = {
+   limit = { vladwyn_sword_at_kings_landing_trigger = yes }
+   vladwyn_sword_tristan_arrival_effect = yes
+  }
+  else_if = {
+   limit = { NOT = { exists = current_travel_plan } NOT = { has_character_flag = vladwyn_sword_planner_grace } }
+   # Never erase a trip silently when neither callback nor movement delivered.
+   vladwyn_sword_failed_tristan_effect = yes
+  }
  }
  else_if = {
   limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 2 NOT = { exists = current_travel_plan } is_available_adult = yes NOT = { has_character_flag = vladwyn_sword_reflection_queued } }
@@ -64,16 +125,22 @@ vladwyn_sword_watchdog_effect = {
   trigger_event = { id = vladwyn_sword.0003 days = 20 }
  }
  else_if = {
-  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 4 NOT = { exists = current_travel_plan } NOT = { has_character_flag = vladwyn_sword_planner_grace } }
-  vladwyn_sword_retry_beacon_effect = yes
+  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 4 }
+  if = {
+   limit = { vladwyn_sword_at_beacon_trigger = yes }
+   trigger_event = vladwyn_sword.0004
+  }
+  else_if = {
+   limit = { NOT = { exists = current_travel_plan } NOT = { has_character_flag = vladwyn_sword_planner_grace } }
+   vladwyn_sword_failed_beacon_effect = yes
+  }
  }
  else_if = {
-  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 OR = { NOT = { has_character_flag = vladwyn_sword_reply_timeout } NOT = { vladwyn_sword_at_beacon_trigger = yes } } }
-  vladwyn_sword_retry_beacon_effect = yes
+  limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 5 NOT = { has_character_flag = vladwyn_sword_reply_timeout } }
+  vladwyn_sword_failed_beacon_effect = yes
  }
  else_if = {
   limit = { has_variable = vladwyn_sword_stage var:vladwyn_sword_stage = 7 NOT = { has_character_flag = vladwyn_sword_reply_timeout } }
-  remove_variable = vladwyn_sword_stage
-  current_travel_plan ?= { resume_travel_plan = yes }
+  vladwyn_sword_failed_tristan_effect = yes
  }
 }

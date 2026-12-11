@@ -21,10 +21,34 @@ vladwyn_sword_host_has_blade_trigger = {
 }
 vladwyn_sword_eldric_trigger = { iaf_is_canon_identity_trigger = { ID = Vladwyn_2 } }
 
-# A travelling character's live route position is authoritative over their court location.
+# Prefer the live route position. location is also used by the native
+# province-entry events; on foot it can be the actual province of the traveler.
+vladwyn_sword_at_kings_landing_trigger = {
+ OR = {
+  AND = { NOT = { exists = current_travel_plan } location.county = title:c_kings_landing }
+  AND = { exists = current_travel_plan current_travel_plan.current_location.county = title:c_kings_landing }
+ }
+}
 vladwyn_sword_at_beacon_trigger = {
  OR = {
   AND = { NOT = { exists = current_travel_plan } location.county = title:c_farring_cross }
   AND = { exists = current_travel_plan current_travel_plan.current_location.county = title:c_farring_cross }
  }
+}
+vladwyn_sword_tristan_exists_trigger = {
+ OR = {
+  character:Vladwyn_1 ?= { is_alive = yes has_trait = kingsguard }
+  any_in_global_list = {
+   variable = agot_born_canon_children_scopes
+   has_character_flag = is_Vladwyn_1
+   is_alive = yes
+   has_trait = kingsguard
+  }
+ }
+}
+vladwyn_sword_tristan_available_trigger = {
+ is_alive = yes
+ has_trait = kingsguard
+ is_imprisoned = no
+ vladwyn_sword_at_kings_landing_trigger = yes
 }
