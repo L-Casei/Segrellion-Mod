@@ -318,3 +318,34 @@ iaf_elaena_cleanup_union_locks_effect = {
   }
  }
 }
+
+# Repair the actual historical union after AGOT has finished its startup setup.
+# Only the incompatible Penrose spouse is removed; other player choices survive.
+iaf_elaena_verified_union_effect = {
+ if = {
+  limit = { game_start_date >= 8161.1.1 game_start_date < 8168.3.15 current_date < 8168.3.15 }
+  clear_saved_scope = iaf_elaena
+  clear_saved_scope = iaf_elaena_rhaegar
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
+  scope:iaf_elaena ?= {
+   if = {
+    limit = {
+     is_alive = yes is_adult = yes
+     scope:iaf_elaena_rhaegar ?= { is_alive = yes is_adult = yes NOT = { has_trait = nightswatch } OR = { is_married = no is_spouse_of = scope:iaf_elaena } }
+     OR = { NOT = { has_character_flag = iaf_elaena_verified_union_v5 } any_spouse = { OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 dynasty = dynasty:dynn_Penrose } } }
+    }
+    segrellion_elaena_remove_penrose_union_effect = { HISTORICAL = yes }
+    segrellion_elaena_release_maidenvault_effect = yes
+    iaf_lineage_release_partner_effect = yes
+    scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
+    if = {
+     limit = { NOT = { is_spouse_of = scope:iaf_elaena_rhaegar } is_married = no scope:iaf_elaena_rhaegar = { is_married = no } }
+     scope:iaf_elaena_rhaegar = { add_spouse = scope:iaf_elaena }
+     if = { limit = { NOT = { is_spouse_of = scope:iaf_elaena_rhaegar } is_married = no } scope:iaf_elaena_rhaegar = { marry = scope:iaf_elaena } }
+    }
+    if = { limit = { is_spouse_of = scope:iaf_elaena_rhaegar } add_character_flag = iaf_elaena_verified_union_v5 }
+   }
+  }
+ }
+}
