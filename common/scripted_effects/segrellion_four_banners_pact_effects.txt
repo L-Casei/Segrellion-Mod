@@ -40,8 +40,8 @@ segrellion_pact_clear_charter_effect = {
 # an established pact that dissolves, or the death of Aeryn, closes it permanently.
 segrellion_pact_dissolve_effect = {
  if = { limit = { has_global_variable = segrellion_pact_established } every_ruler = { limit = { has_character_flag = segrellion_pact_member } add_character_flag = iaf_pact_archive_access } }
- iaf_pact_bank_close_effect = yes
- iaf_pact_liquidate_treasury_effect = yes
+ iaf_pact_close_financial_support_effect = yes
+ remove_global_variable = iaf_pact_capacity
  if = {
   limit = { has_global_variable = segrellion_pact_established }
   set_global_variable = { name = segrellion_pact_permanently_closed value = yes }
@@ -259,6 +259,7 @@ segrellion_pact_accept_invitation_effect = {
  if = {
   limit = {
    segrellion_pact_candidate_trigger = yes
+   iaf_pact_open_seat_trigger = yes
    scope:segrellion_pact_proposer ?= { is_alive = yes segrellion_pact_member_trigger = yes }
    NOT = { is_at_war_with = scope:segrellion_pact_proposer }
   }
@@ -368,7 +369,7 @@ segrellion_pact_finish_vote_effect = {
   if = {
    limit = { exists = global_var:segrellion_pact_vote_proposer }
    save_scope_value_as = { name = iaf_pact_ballot_outcome value = 0 }
-   if = { limit = { global_var:segrellion_pact_vote_total > 0 global_var:segrellion_pact_vote_yes >= segrellion_pact_vote_threshold iaf_pact_crown_ballot_outcome_valid_trigger = yes iaf_pact_bank_ballot_valid_trigger = yes OR = { NOT = { global_var:segrellion_pact_vote_type = 1 } global_var:segrellion_pact_vote_proposer ?= { segrellion_pact_member_trigger = yes } } } save_scope_value_as = { name = iaf_pact_ballot_outcome value = 1 } }
+   if = { limit = { global_var:segrellion_pact_vote_total > 0 global_var:segrellion_pact_vote_yes >= segrellion_pact_vote_threshold iaf_pact_crown_ballot_outcome_valid_trigger = yes iaf_pact_bank_ballot_valid_trigger = yes iaf_pact_charter_motion_valid_trigger = yes OR = { NOT = { global_var:segrellion_pact_vote_type = 1 } global_var:segrellion_pact_vote_proposer ?= { segrellion_pact_member_trigger = yes } } } save_scope_value_as = { name = iaf_pact_ballot_outcome value = 1 } }
    if = { limit = { global_var:segrellion_pact_vote_type >= 19 global_var:segrellion_pact_vote_type <= 21 exists = global_var:iaf_pact_bank_loan_target } iaf_pact_record_effect = { TYPE = 1 ACTOR = global_var:segrellion_pact_vote_proposer TARGET = global_var:iaf_pact_bank_loan_target AMOUNT = global_var:segrellion_pact_vote_yes DETAIL = global_var:segrellion_pact_vote_total RESULT = scope:iaf_pact_ballot_outcome EXTRA = global_var:segrellion_pact_vote_type } }
    else = { iaf_pact_record_effect = { TYPE = 1 ACTOR = global_var:segrellion_pact_vote_proposer TARGET = global_var:segrellion_pact_vote_proposer AMOUNT = global_var:segrellion_pact_vote_yes DETAIL = global_var:segrellion_pact_vote_total RESULT = scope:iaf_pact_ballot_outcome EXTRA = global_var:segrellion_pact_vote_type } }
   }
@@ -380,7 +381,7 @@ segrellion_pact_finish_vote_effect = {
    limit = {
     global_var:segrellion_pact_vote_total > 0
     global_var:segrellion_pact_vote_yes >= segrellion_pact_vote_threshold
-    iaf_pact_crown_ballot_outcome_valid_trigger = yes iaf_pact_bank_ballot_valid_trigger = yes
+    iaf_pact_crown_ballot_outcome_valid_trigger = yes iaf_pact_bank_ballot_valid_trigger = yes iaf_pact_charter_motion_valid_trigger = yes
     OR = {
      NOT = { global_var:segrellion_pact_vote_type = 1 }
      global_var:segrellion_pact_vote_proposer ?= { segrellion_pact_member_trigger = yes }
@@ -389,12 +390,15 @@ segrellion_pact_finish_vote_effect = {
    if = { limit = { global_var:segrellion_pact_vote_type = 1 global_var:segrellion_pact_vote_proposer ?= { segrellion_pact_member_trigger = yes } } set_global_variable = { name = segrellion_pact_leader value = global_var:segrellion_pact_vote_proposer } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 2 } remove_global_variable = segrellion_pact_offensive }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 3 } set_global_variable = { name = segrellion_pact_offensive value = yes } }
-   else_if = { limit = { global_var:segrellion_pact_vote_type = 4 } set_global_variable = { name = segrellion_pact_support_mode value = 1 } }
+   else_if = { limit = { global_var:segrellion_pact_vote_type = 4 } iaf_pact_close_financial_support_effect = yes set_global_variable = { name = segrellion_pact_support_mode value = 1 } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 5 } set_global_variable = { name = segrellion_pact_support_mode value = 2 } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 6 } set_global_variable = { name = segrellion_pact_support_mode value = 3 } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 7 } set_global_variable = { name = iaf_pact_election_stage value = 1 } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 8 } set_global_variable = { name = iaf_pact_crown_mandate value = yes } }
    else_if = { limit = { global_var:segrellion_pact_vote_type = 9 } iaf_pact_execute_crown_transfer_effect = yes }
+   else_if = { limit = { global_var:segrellion_pact_vote_type = 22 } iaf_pact_expand_capacity_effect = { INCREASE = 1 } }
+   else_if = { limit = { global_var:segrellion_pact_vote_type = 23 } iaf_pact_expand_capacity_effect = { INCREASE = 2 } }
+   else_if = { limit = { global_var:segrellion_pact_vote_type = 24 } iaf_pact_expand_capacity_effect = { INCREASE = 3 } }
    iaf_pact_bank_ballot_passed_effect = yes
    every_ruler = { limit = { segrellion_pact_member_trigger = yes is_ai = no } trigger_event = segrellion_four_banners.0022 }
   }
@@ -1039,10 +1043,11 @@ segrellion_pact_initialize_historical_effect = {
    set_global_variable = { name = segrellion_pact_established value = yes }
    set_global_variable = { name = segrellion_pact_historical_initialized value = yes }
    segrellion_pact_mark_original_signatories_effect = yes
+   set_global_variable = { name = segrellion_pact_support_mode value = 3 }
+   iaf_pact_initialize_charter_policy_effect = yes
    iaf_pact_seed_historical_treasury_effect = yes
    iaf_pact_apply_founder_bonds_effect = yes
    iaf_pact_mark_existing_kingdoms_effect = yes
-   set_global_variable = { name = segrellion_pact_support_mode value = 1 }
    remove_global_variable = segrellion_pact_offensive
    segrellion_pact_reset_renewal_clock_effect = yes
    every_ruler = {
