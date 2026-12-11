@@ -1,5 +1,5 @@
 # Elaena Targaryen (Targaryen_85) remains an AGOT canon character.
-# Only her childhood profile and Ice and Fire's pre-exile marriage are adapted.
+# Ice and Fire adapts her birth chronology, age profile and pre-exile marriage.
 
 segrellion_elaena_age_profile_effect = {
  if = {
@@ -76,35 +76,105 @@ segrellion_elaena_remove_penrose_union_effect = {
  }
 }
 
-# Childhood betrothal from 152 AC, wedding remains November 166 AC.
+# Historical engagement from 152 AC and adult marriage from January 161 AC.
 # Correct the initial historical engagement, not a marriage chosen by a player later.
+# Release only the named historical Maidenvault confinement.
+segrellion_elaena_release_maidenvault_effect = {
+ if = {
+  limit = { has_character_modifier = locked_in_maidenvault }
+  if = { limit = { is_imprisoned = yes } release_from_prison = yes }
+  remove_character_modifier = locked_in_maidenvault
+ }
+ if = {
+  limit = { has_trait = refusing_marriage }
+  remove_trait = refusing_marriage
+ }
+ remove_character_flag = iaf_elaena_owns_union_lock
+}
+
+# One-time fallback for old 166 AC saves or engines without the history override.
+segrellion_elaena_166_age_fallback_effect = {
+ if = {
+  limit = {
+   game_start_date = 8166.1.1
+   current_date >= 8166.1.1
+   current_date < 8167.1.1
+   age < 21
+   NOT = { has_character_flag = iaf_elaena_age_166_repaired_v4 }
+  }
+  set_age = 21
+  remove_character_flag = iaf_elaena_personality_finalized_v3
+  add_character_flag = iaf_elaena_age_166_repaired_v4
+ }
+}
+
 segrellion_elaena_initial_setup_effect = {
  save_scope_as = iaf_elaena
+ segrellion_elaena_166_age_fallback_effect = yes
  segrellion_elaena_age_profile_effect = yes
- if = {
-  limit = { game_start_date < 8168.12.1 current_date < 8168.12.1 }
-  segrellion_elaena_remove_penrose_union_effect = { HISTORICAL = yes }
- }
  if = {
   limit = {
    game_start_date >= 8152.1.1
    game_start_date < 8168.12.1
+   current_date < 8168.12.1
    is_alive = yes
-   is_married = no
+   NOT = { has_character_flag = iaf_elaena_historical_union_repaired_v4 }
   }
-  save_scope_as = iaf_elaena
   clear_saved_scope = iaf_elaena_rhaegar
   agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
   if = {
-   limit = { scope:iaf_elaena_rhaegar ?= { is_alive = yes is_married = no NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } } }
-   if = {
-    limit = { is_betrothed = no scope:iaf_elaena_rhaegar = { is_betrothed = no } }
-    iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes
-    scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
-    create_betrothal = scope:iaf_elaena_rhaegar
+   limit = {
+    scope:iaf_elaena_rhaegar ?= {
+     is_alive = yes
+     NOT = { has_trait = nightswatch }
+     NOT = { has_trait = nightswatch_historical }
+     OR = { is_married = no is_spouse_of = scope:iaf_elaena }
+    }
    }
-   if = { limit = { betrothed ?= scope:iaf_elaena_rhaegar } add_character_flag = segrellion_elaena_historical_engagement_v1 }
-   segrellion_elaena_marriage_pair_effect = yes
+   segrellion_elaena_remove_penrose_union_effect = { HISTORICAL = yes }
+   if = {
+    limit = {
+     game_start_date >= 8161.1.1
+     is_adult = yes
+     scope:iaf_elaena_rhaegar = { is_adult = yes }
+     OR = { is_married = no is_spouse_of = scope:iaf_elaena_rhaegar }
+    }
+    segrellion_elaena_release_maidenvault_effect = yes
+    iaf_lineage_release_partner_effect = yes
+    scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
+    if = {
+     limit = {
+      is_married = no
+      is_imprisoned = no
+      scope:iaf_elaena_rhaegar = {
+       is_married = no
+       is_imprisoned = no
+       OR = { is_betrothed = no betrothed = scope:iaf_elaena }
+      }
+      OR = { is_betrothed = no betrothed = scope:iaf_elaena_rhaegar }
+     }
+     scope:iaf_elaena_rhaegar = { marry = scope:iaf_elaena }
+    }
+    if = {
+     limit = { is_spouse_of = scope:iaf_elaena_rhaegar }
+     add_character_flag = iaf_elaena_historical_union_repaired_v4
+    }
+   }
+   else_if = {
+    limit = { game_start_date < 8161.1.1 is_married = no scope:iaf_elaena_rhaegar = { is_married = no } }
+    if = {
+     limit = { is_betrothed = no scope:iaf_elaena_rhaegar = { is_betrothed = no } }
+     iaf_lineage_release_partner_effect = yes
+     iaf_elaena_own_union_unlock_effect = yes
+     scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
+     create_betrothal = scope:iaf_elaena_rhaegar
+    }
+    if = {
+     limit = { betrothed ?= scope:iaf_elaena_rhaegar }
+     add_character_flag = segrellion_elaena_historical_engagement_v1
+     add_character_flag = iaf_elaena_historical_union_repaired_v4
+    }
+   }
   }
  }
 }
@@ -152,7 +222,7 @@ segrellion_elaena_marriage_pair_effect = {
   }
   if = {
    limit = {
-    current_date >= 8166.11.1
+    current_date >= 8161.1.1
     is_adult = yes
     scope:iaf_elaena_rhaegar = { is_adult = yes is_imprisoned = no }
     OR = {
@@ -162,11 +232,7 @@ segrellion_elaena_marriage_pair_effect = {
    }
    # The base Maidenvault history must not keep the intended bride imprisoned
    # past the marriage date. Do not release her from an unrelated prison.
-   if = {
-    limit = { has_character_modifier = locked_in_maidenvault }
-    if = { limit = { is_imprisoned = yes } release_from_prison = yes }
-    remove_character_modifier = locked_in_maidenvault
-   }
+   segrellion_elaena_release_maidenvault_effect = yes
    if = {
     limit = { is_imprisoned = no }
     scope:iaf_elaena_rhaegar = { marry = scope:iaf_elaena }
@@ -185,7 +251,12 @@ segrellion_elaena_canon_monthly_effect = {
   scope:iaf_elaena ?= {
    if = {
     limit = { is_alive = yes }
+    segrellion_elaena_166_age_fallback_effect = yes
     segrellion_elaena_age_profile_effect = yes
+    if = {
+     limit = { current_date >= 8161.1.1 is_spouse_of = scope:iaf_elaena_rhaegar has_character_modifier = locked_in_maidenvault }
+     segrellion_elaena_release_maidenvault_effect = yes
+    }
     if = {
      limit = {
       has_game_rule = segrellion_forced_canon_marriages_enabled
