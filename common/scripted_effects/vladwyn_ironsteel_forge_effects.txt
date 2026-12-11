@@ -1,3 +1,16 @@
+# Start only after the decision or foundation offer has charged the 300 fee.
+vladwyn_ironsteel_begin_effect = {
+ if = {
+  limit = { vladwyn_ironsteel_patron_trigger = yes title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_stage } } }
+  title:k_vladwyn_iron_marches = {
+   set_variable = { name = vladwyn_ironsteel_stage value = 1 }
+   set_variable = { name = vladwyn_ironsteel_v2 value = yes }
+   set_variable = { name = vladwyn_ironsteel_spent value = 300 }
+   set_variable = { name = vladwyn_ironsteel_quality value = 90 }
+  }
+  vladwyn_ironsteel_open_stage_effect = yes
+ }
+}
 # Legacy save migration. The old three paid stages were 300, 650, 1250.
 # A former stage 3 has already paid 600 for a smith: honor that contract.
 vladwyn_ironsteel_migrate_effect = {
@@ -39,7 +52,7 @@ vladwyn_ironsteel_advance_effect = {
  trigger_event = { id = $EVENT$ days = $DAYS$ }
 }
 vladwyn_ironsteel_pay_stage_effect = {
- remove_short_term_gold = $COST$
+ if = { limit = { $COST$ > 0 } remove_short_term_gold = $COST$ }
  title:k_vladwyn_iron_marches = {
   change_variable = { name = vladwyn_ironsteel_spent add = $COST$ }
   change_variable = { name = vladwyn_ironsteel_quality add = $BONUS$ }
@@ -68,7 +81,13 @@ vladwyn_ironsteel_hire_smith_effect = {
   if = {
    limit = { scope:vladwyn_ironsteel_new_smith ?= { is_alive = yes } }
    scope:vladwyn_ironsteel_new_smith = { add_character_flag = vladwyn_ironsteel_master_smith }
-   vladwyn_ironsteel_pay_stage_effect = { COST = $COST$ BONUS = $BONUS$ }
+   # A replacement under an existing contract cannot stack quality bonuses.
+   if = {
+    limit = { title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_smith_bonus_applied } } }
+    vladwyn_ironsteel_pay_stage_effect = { COST = $COST$ BONUS = $BONUS$ }
+    title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_smith_bonus_applied value = yes } }
+   }
+   else = { vladwyn_ironsteel_pay_stage_effect = { COST = $COST$ BONUS = 0 } }
    title:k_vladwyn_iron_marches = {
     set_variable = { name = vladwyn_ironsteel_smith value = scope:vladwyn_ironsteel_new_smith }
     remove_variable = vladwyn_ironsteel_smith_prepaid
@@ -95,6 +114,7 @@ vladwyn_ironsteel_cleanup_effect = {
   remove_variable = vladwyn_ironsteel_quality
   remove_variable = vladwyn_ironsteel_smith
   remove_variable = vladwyn_ironsteel_smith_prepaid
+  remove_variable = vladwyn_ironsteel_smith_bonus_applied
  }
 }
 # A dedicated creation scope, explicit owner, original Deathwish visuals only.
@@ -126,6 +146,7 @@ vladwyn_create_ironsteel_effect = {
     quality = scope:quality
     wealth = scope:wealth
     modifier = vladwyn_ironsteel_modifier
+    history = { type = created actor = scope:vladwyn_ironsteel_creator recipient = scope:vladwyn_ironsteel_owner }
     save_scope_as = vladwyn_ironsteel_new_artifact
     decaying = no
    }
