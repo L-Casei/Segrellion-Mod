@@ -107,35 +107,10 @@ vladwyn_found_iron_marches_effect = {
 	add_character_modifier = { modifier = vladwyn_iron_lord_modifier }
 	add_prestige = 1500
 	dynasty = { add_dynasty_prestige = 350 }
-}
-# Separate artifact; Deathwish is never modified or renamed.
-vladwyn_create_ironsteel_effect = {
-	if = {
-		limit = { NOT = { has_global_variable = vladwyn_ironsteel_created } }
-		save_scope_as = owner
-		save_scope_value_as = { name = quality value = 95 }
-		save_scope_value_as = { name = wealth value = 90 }
-		set_artifact_rarity_illustrious = yes
-		create_artifact = {
-			name = vladwyn_ironsteel_name
-			description = vladwyn_ironsteel_desc
-			type = sword
-			visuals = segrellion_deathwish_visuals
-			template = vladwyn_ironsteel_template
-			quality = scope:quality
-			wealth = scope:wealth
-			modifier = vladwyn_ironsteel_modifier
-			save_scope_as = newly_created_artifact
-			decaying = no
-		}
-		scope:newly_created_artifact ?= {
-			set_variable = { name = valyrian_steel value = yes }
-			set_variable = { name = historical_unique_artifact value = yes }
-			set_global_variable = { name = vladwyn_ironsteel_artifact value = this }
-			set_global_variable = { name = vladwyn_ironsteel_created value = yes }
-			equip_artifact_to_owner_replace = yes
-		}
-	}
+ if = {
+  limit = { vladwyn_ironsteel_patron_trigger = yes title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_stage } } }
+  trigger_event = { id = vladwyn_flavor.0300 days = 3 }
+ }
 }
 vladwyn_create_chronicle_effect = {
 	if = {
@@ -158,19 +133,11 @@ vladwyn_create_chronicle_effect = {
 		scope:newly_created_artifact ?= { set_global_variable = { name = vladwyn_chronicle_created value = yes } }
 	}
 }
-# Title-bound quest state survives succession. A short lock prevents duplicate queued events.
+# Compatibility entry point for the original monthly pulse.
 vladwyn_ironsteel_pulse_effect = {
-	title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 90 } }
-	if = {
-		limit = { title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 1 } }
-		trigger_event = { id = vladwyn_flavor.0301 days = 1 }
-	}
-	else_if = {
-		limit = { title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 2 } }
-		trigger_event = { id = vladwyn_flavor.0302 days = 1 }
-	}
-	else_if = {
-		limit = { title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 3 } }
-		trigger_event = { id = vladwyn_flavor.0303 days = 1 }
-	}
+ vladwyn_ironsteel_migrate_effect = yes
+ if = {
+  limit = { vladwyn_ironsteel_patron_trigger = yes title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_wait } } }
+  vladwyn_ironsteel_open_stage_effect = yes
+ }
 }

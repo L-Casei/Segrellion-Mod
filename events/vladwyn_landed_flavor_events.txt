@@ -49,69 +49,189 @@ vladwyn_flavor.0201 = {
 	}
 }
 
+# New kings are offered the commission automatically, without mandatory expenditure.
+vladwyn_flavor.0300 = {
+ type = character_event
+ title = vladwyn_flavor.0300.t
+ desc = vladwyn_flavor.0300.desc
+ theme = martial
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = study }
+ left_portrait = root
+ trigger = { vladwyn_ironsteel_patron_trigger = yes title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_stage } } }
+ option = {
+  name = vladwyn_flavor.0300.a
+  trigger = { vladwyn_ironsteel_patron_trigger = yes vladwyn_ironsteel_work_available_trigger = yes gold >= 300 title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_stage } } }
+  remove_short_term_gold = 300
+  custom_tooltip = vladwyn_flavor_ironsteel_search_effect_tt
+  hidden_effect = { vladwyn_ironsteel_begin_effect = yes }
+  ai_chance = { base = 0 modifier = { add = 30 gold >= 2300 } modifier = { add = 20 gold >= 2300 has_trait = ambitious } }
+ }
+ option = { name = vladwyn_flavor.0300.b ai_chance = { base = 70 } }
+}
 vladwyn_flavor.0301 = {
-	type = character_event
-	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
-	title = vladwyn_flavor.0301.t
-	desc = vladwyn_flavor.0301.desc
-	theme = martial
-	override_background = { reference = study }
-	left_portrait = { character = root animation = personality_honorable }
-	trigger = { dynasty = dynasty:dynn_Vladwyn has_title = title:k_vladwyn_iron_marches NOT = { has_global_variable = vladwyn_ironsteel_created } title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_stage var:vladwyn_ironsteel_stage = 1 } }
-	option = { name = vladwyn_flavor.0301.a
-		trigger = { gold >= 350 has_title = title:k_vladwyn_iron_marches NOT = { has_global_variable = vladwyn_ironsteel_created } title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 1 } }
-		remove_short_term_gold = 350
-		title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_stage value = 2 } set_variable = { name = vladwyn_ironsteel_wait value = yes days = 240 } }
-		ai_chance = { base = 100 }
-	}
-	option = { name = vladwyn_flavor.0301.b
-		if = { limit = { has_title = title:k_vladwyn_iron_marches title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 1 } } title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 } } } ai_chance = { base = 0 }
-	}
+ type = character_event
+ title = vladwyn_flavor.0301.t
+ desc = { desc = vladwyn_flavor.0301.desc desc = vladwyn_ironsteel_investment_desc }
+ theme = martial
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 1 } vladwyn_ironsteel_work_available_trigger = yes title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_v2 } }
+ 
+ immediate = { save_scope_value_as = { name = vladwyn_ironsteel_display_spent value = title:k_vladwyn_iron_marches.var:vladwyn_ironsteel_spent } }
+ option = {
+  name = vladwyn_flavor.0301.a
+  trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 1 } vladwyn_ironsteel_work_available_trigger = yes gold >= 350  }
+  custom_tooltip = vladwyn_ironsteel_cost_350_tt
+  hidden_effect = { vladwyn_ironsteel_pay_stage_effect = { COST = 350 BONUS = 0 } vladwyn_ironsteel_advance_effect = { STAGE = 2 DAYS = 90 EVENT = vladwyn_flavor.0302 } }
+  ai_chance = { base = 100 }
+ }
+ option = {
+  name = vladwyn_flavor.0301.c
+  trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 1 } vladwyn_ironsteel_work_available_trigger = yes gold >= 600  }
+  custom_tooltip = vladwyn_ironsteel_cost_600_tt
+  hidden_effect = { vladwyn_ironsteel_pay_stage_effect = { COST = 600 BONUS = 4 } vladwyn_ironsteel_advance_effect = { STAGE = 2 DAYS = 60 EVENT = vladwyn_flavor.0302 } }
+  ai_chance = { base = 30 }
+ }
+ option = {
+  name = vladwyn_ironsteel_defer
+  hidden_effect = { if = { limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 1 } } title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 } } } }
+  ai_chance = { base = 5 }
+ }
 }
-
 vladwyn_flavor.0302 = {
-	type = character_event
-	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
-	title = vladwyn_flavor.0302.t
-	desc = vladwyn_flavor.0302.desc
-	theme = martial
-	override_background = { reference = study }
-	left_portrait = { character = root animation = personality_honorable }
-	trigger = { dynasty = dynasty:dynn_Vladwyn has_title = title:k_vladwyn_iron_marches NOT = { has_global_variable = vladwyn_ironsteel_created } title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_stage var:vladwyn_ironsteel_stage = 2 } }
-	option = { name = vladwyn_flavor.0302.a
-		trigger = { gold >= 600 has_title = title:k_vladwyn_iron_marches NOT = { has_global_variable = vladwyn_ironsteel_created } title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 2 } }
-		remove_short_term_gold = 600
-		title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_stage value = 3 } set_variable = { name = vladwyn_ironsteel_wait value = yes days = 360 } }
-		ai_chance = { base = 100 }
-	}
-	option = { name = vladwyn_flavor.0302.b
-		if = { limit = { has_title = title:k_vladwyn_iron_marches title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 2 } } title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 } } } ai_chance = { base = 0 }
-	}
+ type = character_event
+ title = vladwyn_flavor.0302.t
+ desc = { desc = vladwyn_flavor.0302.desc desc = vladwyn_ironsteel_investment_desc }
+ theme = martial
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 2 } vladwyn_ironsteel_work_available_trigger = yes title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_v2 } }
+ 
+ immediate = { save_scope_value_as = { name = vladwyn_ironsteel_display_spent value = title:k_vladwyn_iron_marches.var:vladwyn_ironsteel_spent } }
+ option = {
+  name = vladwyn_flavor.0302.a
+  trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 2 } vladwyn_ironsteel_work_available_trigger = yes gold >= 600 title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_smith_prepaid } } }
+  custom_tooltip = vladwyn_ironsteel_cost_600_tt
+  hidden_effect = { vladwyn_ironsteel_hire_smith_effect = { COST = 600 SKILL = 18 BONUS = 2 } }
+  ai_chance = { base = 100 }
+ }
+ option = {
+  name = vladwyn_flavor.0302.c
+  trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 2 } vladwyn_ironsteel_work_available_trigger = yes gold >= 900 title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_smith_prepaid } } }
+  custom_tooltip = vladwyn_ironsteel_cost_900_tt
+  hidden_effect = { vladwyn_ironsteel_hire_smith_effect = { COST = 900 SKILL = 24 BONUS = 5 } }
+  ai_chance = { base = 30 }
+ }
+ option = {
+  name = vladwyn_flavor.0302.d
+  trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 2 } vladwyn_ironsteel_work_available_trigger = yes  title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_smith_prepaid } }
+  
+  hidden_effect = { vladwyn_ironsteel_hire_smith_effect = { COST = 0 SKILL = 18 BONUS = 2 } }
+  ai_chance = { base = 100 }
+ }
+ option = {
+  name = vladwyn_ironsteel_defer
+  hidden_effect = { if = { limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 2 } } title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 } } } }
+  ai_chance = { base = 5 }
+ }
 }
-
 vladwyn_flavor.0303 = {
-	type = character_event
-	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
-	title = vladwyn_flavor.0303.t
-	desc = vladwyn_flavor.0303.desc
-	theme = martial
-	override_background = { reference = study }
-	left_portrait = { character = root animation = personality_honorable }
-	trigger = { dynasty = dynasty:dynn_Vladwyn has_title = title:k_vladwyn_iron_marches NOT = { has_global_variable = vladwyn_ironsteel_created } title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_stage var:vladwyn_ironsteel_stage = 3 } }
-	option = { name = vladwyn_flavor.0303.a
-		trigger = { gold >= 750 has_title = title:k_vladwyn_iron_marches NOT = { has_global_variable = vladwyn_ironsteel_created } title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 3 } }
-		remove_short_term_gold = 750
-		vladwyn_create_ironsteel_effect = yes
-		if = {
-			limit = { has_global_variable = vladwyn_ironsteel_created }
-			title:k_vladwyn_iron_marches = { remove_variable = vladwyn_ironsteel_stage remove_variable = vladwyn_ironsteel_wait }
-			add_prestige = 500
-			dynasty = { add_dynasty_prestige = 150 }
-		}
-		else = { add_gold = 750 }
-		ai_chance = { base = 100 }
-	}
-	option = { name = vladwyn_flavor.0303.b
-		if = { limit = { has_title = title:k_vladwyn_iron_marches title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_stage = 3 } } title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 } } } ai_chance = { base = 0 }
-	}
+ type = character_event
+ title = vladwyn_flavor.0303.t
+ desc = {
+  desc = vladwyn_flavor.0303.desc
+  desc = vladwyn_ironsteel_investment_desc
+  triggered_desc = { trigger = { exists = scope:vladwyn_ironsteel_display_smith } desc = vladwyn_ironsteel_smith_name_desc }
+  triggered_desc = { trigger = { NOT = { exists = scope:vladwyn_ironsteel_display_smith } } desc = vladwyn_ironsteel_smith_missing_desc }
+ }
+ theme = martial
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 3 } vladwyn_ironsteel_work_available_trigger = yes title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_v2 } }
+ immediate = { save_scope_value_as = { name = vladwyn_ironsteel_display_spent value = title:k_vladwyn_iron_marches.var:vladwyn_ironsteel_spent } clear_saved_scope = vladwyn_ironsteel_display_smith title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_smith ?= { if = { limit = { is_alive = yes } save_scope_as = vladwyn_ironsteel_display_smith } } } }
+ option = {
+  name = vladwyn_flavor.0303.a
+  trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 3 } vladwyn_ironsteel_work_available_trigger = yes gold >= 750 title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_smith ?= { is_alive = yes } } }
+  custom_tooltip = vladwyn_ironsteel_cost_750_tt
+  hidden_effect = { vladwyn_ironsteel_pay_stage_effect = { COST = 750 BONUS = 3 } vladwyn_ironsteel_advance_effect = { STAGE = 4 DAYS = 120 EVENT = vladwyn_flavor.0304 } }
+  ai_chance = { base = 100 }
+ }
+ option = {
+  name = vladwyn_flavor.0303.c
+  trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 3 } vladwyn_ironsteel_work_available_trigger = yes gold >= 1000 title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_smith ?= { is_alive = yes } } }
+  custom_tooltip = vladwyn_ironsteel_cost_1000_tt
+  hidden_effect = { vladwyn_ironsteel_pay_stage_effect = { COST = 1000 BONUS = 6 } vladwyn_ironsteel_advance_effect = { STAGE = 4 DAYS = 90 EVENT = vladwyn_flavor.0304 } }
+  ai_chance = { base = 30 }
+ }
+ option = {
+  name = vladwyn_flavor.0303.d
+  trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 3 } vladwyn_ironsteel_work_available_trigger = yes  NOT = { title:k_vladwyn_iron_marches = { var:vladwyn_ironsteel_smith ?= { is_alive = yes } } } }
+  
+  hidden_effect = { vladwyn_ironsteel_replace_smith_effect = yes }
+  ai_chance = { base = 100 }
+ }
+ option = {
+  name = vladwyn_ironsteel_defer
+  hidden_effect = { if = { limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 3 } } title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 } } } }
+  ai_chance = { base = 5 }
+ }
+}
+vladwyn_flavor.0304 = {
+ type = character_event
+ title = vladwyn_flavor.0304.t
+ desc = { desc = vladwyn_flavor.0304.desc desc = vladwyn_ironsteel_investment_desc }
+ theme = martial
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 4 } vladwyn_ironsteel_work_available_trigger = yes title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_v2 } }
+ 
+ immediate = { save_scope_value_as = { name = vladwyn_ironsteel_display_spent value = title:k_vladwyn_iron_marches.var:vladwyn_ironsteel_spent } }
+ option = {
+  name = vladwyn_flavor.0304.a
+  trigger = { vladwyn_ironsteel_stage_trigger = { STAGE = 4 } vladwyn_ironsteel_work_available_trigger = yes   }
+  
+  hidden_effect = { vladwyn_create_ironsteel_effect = yes }
+  ai_chance = { base = 100 }
+ }
+ option = {
+  name = vladwyn_ironsteel_defer
+  hidden_effect = { if = { limit = { vladwyn_ironsteel_stage_trigger = { STAGE = 4 } } title:k_vladwyn_iron_marches = { set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 } } } }
+  ai_chance = { base = 5 }
+ }
+}
+vladwyn_flavor.0305 = {
+ type = character_event
+ title = vladwyn_flavor.0305.t
+ desc = vladwyn_flavor.0305.desc
+ theme = martial
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ 
+ trigger = { global_var:vladwyn_ironsteel_artifact ?= { artifact_owner = root } }
+ option = { name = vladwyn_flavor.0305.a }
+}
+vladwyn_flavor.0306 = {
+ type = character_event
+ title = vladwyn_flavor.0306.t
+ desc = vladwyn_flavor.0306.desc
+ theme = martial
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_honorable }
+ 
+ 
+ option = { name = vladwyn_flavor.0306.a }
 }

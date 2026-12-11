@@ -179,40 +179,39 @@ vladwyn_create_iron_marches_decision = {
 	ai_will_do = { base = 12 modifier = { add = 55 has_trait = ambitious } modifier = { factor = 0 gold < 1000 } }
 }
 
+# The commission is separate from founding the kingdom and never disappears
+# merely because a delayed event or a monthly pulse failed.
 vladwyn_seek_ironsteel_decision = {
-	picture = { reference = "gfx/interface/illustrations/decisions/vladwyn_ironkeep_host_decision_background.dds" }
-	decision_group_type = ice_and_fire
-	desc = vladwyn_seek_ironsteel_decision_desc
-	selection_tooltip = vladwyn_seek_ironsteel_decision_tooltip
-	confirm_text = vladwyn_seek_ironsteel_decision_confirm
-	is_shown = {
-		vladwyn_flavor_lord_trigger = yes
-		has_title = title:k_vladwyn_iron_marches
-		NOT = { has_global_variable = vladwyn_ironsteel_created }
-		title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_stage } }
-	}
-	is_valid_showing_failures_only = {
-		# Keep engine availability checks enforced but present one localized failure.
-		custom_description = {
-			text = vladwyn_flavor_available_tt
-			is_available_adult = yes
-		}
-		is_at_war = no
-	}
-	
-	cost = { gold = 300 }
-	effect = {
-		hidden_effect = {
-			title:k_vladwyn_iron_marches = {
-				set_variable = { name = vladwyn_ironsteel_stage value = 1 }
-				set_variable = { name = vladwyn_ironsteel_wait value = yes days = 180 }
-			}
-		}
-		custom_tooltip = vladwyn_flavor_ironsteel_search_effect_tt
-	}
-	ai_check_interval = 60
-	ai_potential = { dynasty = dynasty:dynn_Vladwyn }
-	ai_will_do = { base = 8 modifier = { add = 30 has_trait = ambitious } modifier = { add = 20 has_trait = brave } modifier = { factor = 0 gold < 1500 } }
+ picture = { reference = "gfx/interface/illustrations/decisions/vladwyn_ironkeep_host_decision_background.dds" }
+ decision_group_type = ice_and_fire
+ desc = vladwyn_seek_ironsteel_decision_desc
+ selection_tooltip = vladwyn_seek_ironsteel_decision_tooltip
+ confirm_text = vladwyn_seek_ironsteel_decision_confirm
+ is_shown = { vladwyn_ironsteel_patron_trigger = yes title:k_vladwyn_iron_marches = { NOT = { has_variable = vladwyn_ironsteel_stage } } }
+ is_valid_showing_failures_only = { is_adult = yes is_imprisoned = no is_incapable = no is_at_war = no }
+ cost = { gold = 300 }
+ effect = {
+  custom_tooltip = vladwyn_flavor_ironsteel_search_effect_tt
+  hidden_effect = {
+   vladwyn_ironsteel_begin_effect = yes
+  }
+ }
+ ai_check_interval = 60
+ ai_potential = { dynasty = dynasty:dynn_Vladwyn gold >= 2300 }
+ ai_will_do = { base = 8 modifier = { add = 30 has_trait = ambitious } modifier = { add = 20 has_trait = brave } }
+}
+
+vladwyn_continue_ironsteel_decision = {
+ picture = { reference = "gfx/interface/illustrations/decisions/vladwyn_ironkeep_host_decision_background.dds" }
+ decision_group_type = ice_and_fire
+ desc = vladwyn_continue_ironsteel_decision_desc
+ selection_tooltip = vladwyn_continue_ironsteel_decision_tooltip
+ confirm_text = vladwyn_continue_ironsteel_decision_confirm
+ is_shown = { vladwyn_ironsteel_patron_trigger = yes title:k_vladwyn_iron_marches = { has_variable = vladwyn_ironsteel_stage } }
+ is_valid_showing_failures_only = { is_adult = yes is_imprisoned = no is_incapable = no is_at_war = no }
+ effect = { custom_tooltip = vladwyn_ironsteel_resume_tt hidden_effect = { vladwyn_ironsteel_migrate_effect = yes vladwyn_ironsteel_open_stage_effect = yes } }
+ ai_check_interval = 0
+ ai_will_do = { base = 0 }
 }
 
 vladwyn_sword_that_chose_tristan_decision = {
