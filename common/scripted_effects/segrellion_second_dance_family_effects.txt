@@ -106,36 +106,25 @@ segrellion_second_dance_family_aftermath_effect = {
  }
 }
 
-# The second dragon's historical identity is not yet documented. Use the
-# actual living ridden dragon, not a random dragon or a fabricated ID.
+# Canon collision: the two actual bonded dragons must still be alive.
 segrellion_second_dance_collision_effect = {
  clear_saved_scope = sd_collision_rhaenys
- clear_saved_scope = sd_collision_elaena_dragon
  clear_saved_scope = sd_collision_valerion
  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_17 ID = Segrellion_17 SCOPE = sd_collision_rhaenys }
  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_19 ID = Segrellion_19 SCOPE = sd_collision_valerion }
  if = {
   limit = {
    scope:sd_collision_valerion ?= { any_character_war = { using_cb = segrellion_second_dance_war } }
-   scope:sd_collision_rhaenys ?= { is_alive = yes }
+   scope:sd_collision_rhaenys ?= { is_alive = yes var:current_dragon ?= character:dragon_silverwing }
+   character:Targaryen_85 ?= { is_alive = yes var:current_dragon ?= character:dragon_stormcloud }
    character:dragon_silverwing ?= { is_alive = yes var:current_rider ?= scope:sd_collision_rhaenys }
-   character:Targaryen_85 ?= { is_alive = yes has_variable = current_dragon }
+   character:dragon_stormcloud ?= { is_alive = yes var:current_rider ?= character:Targaryen_85 }
   }
-  character:Targaryen_85 = { var:current_dragon ?= { save_scope_as = sd_collision_elaena_dragon } }
-  if = {
-   limit = {
-    scope:sd_collision_elaena_dragon ?= {
-     is_alive = yes
-     this != character:dragon_silverwing
-     var:current_rider ?= character:Targaryen_85
-    }
-   }
-   set_global_variable = { name = iaf_second_dance_collision_done value = yes }
-   scope:sd_collision_rhaenys = { death = { death_reason = death_segrellion_dragon_collision_rider } }
-   character:Targaryen_85 = { death = { death_reason = death_segrellion_dragon_collision_rider } }
-   character:dragon_silverwing = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
-   scope:sd_collision_elaena_dragon = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
-   scope:sd_collision_valerion = { trigger_event = { id = segrellion_second_dance.0008 } }
-  }
+  set_global_variable = { name = iaf_second_dance_collision_done value = yes }
+  scope:sd_collision_rhaenys = { death = { death_reason = death_segrellion_dragon_collision_rider } }
+  character:Targaryen_85 = { death = { death_reason = death_segrellion_dragon_collision_rider } }
+  character:dragon_silverwing = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
+  character:dragon_stormcloud = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
+  scope:sd_collision_valerion = { trigger_event = { id = segrellion_second_dance.0008 } }
  }
 }
