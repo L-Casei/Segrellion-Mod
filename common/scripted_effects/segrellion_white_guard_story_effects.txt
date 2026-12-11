@@ -22,26 +22,72 @@ segrellion_white_guard_foundation_reward_effect = {
  add_character_modifier = { modifier = segrellion_white_guard_founder years = 15 }
  segrellion_white_guard_create_book_effect = yes
 }
-# The event cursor belongs to the reader; member order comes from the dynasty variable list.
+# A read-only archive browser. The cursor and transient scan counters belong to the reader.
+# Count valid character scopes first, then clamp the requested entry and index page.
+# Four names per index keeps native event options compact even in long campaigns.
 segrellion_white_guard_prepare_book_effect = {
  save_scope_as = wg_book_reader
  clear_saved_scope = wg_book_member
  clear_saved_scope = wg_book_first_lord
- set_variable = { name = wg_book_scan value = 0 }
+ clear_saved_scope = wg_book_slot_1
+ clear_saved_scope = wg_book_slot_2
+ clear_saved_scope = wg_book_slot_3
+ clear_saved_scope = wg_book_slot_4
+ if = { limit = { NOT = { has_variable = wg_book_page } } set_variable = { name = wg_book_page value = 0 } }
+ if = { limit = { NOT = { has_variable = wg_book_index_offset } } set_variable = { name = wg_book_index_offset value = 0 } }
  set_variable = { name = wg_book_total value = 0 }
  dynasty:dynn_Segrellion = {
-  every_in_list = {
-   variable = segrellion_white_guard_historical_members
-   scope:wg_book_reader = { change_variable = { name = wg_book_total add = 1 } }
-   if = {
-    limit = { scope:wg_book_reader = { var:wg_book_scan = var:wg_book_page } }
-    save_scope_as = wg_book_member
+  if = {
+   limit = { has_variable_list = segrellion_white_guard_historical_members }
+   every_in_list = {
+    variable = segrellion_white_guard_historical_members
+    limit = { exists = this }
+    scope:wg_book_reader = { change_variable = { name = wg_book_total add = 1 } }
    }
-   scope:wg_book_reader = { change_variable = { name = wg_book_scan add = 1 } }
   }
  }
+ set_variable = { name = wg_book_last value = var:wg_book_total }
+ change_variable = { name = wg_book_last subtract = 1 }
+ change_variable = { name = wg_book_last max = 0 }
+ change_variable = { name = wg_book_page max = 0 }
+ change_variable = { name = wg_book_page min = var:wg_book_last }
+ change_variable = { name = wg_book_index_offset max = 0 }
+ change_variable = { name = wg_book_index_offset min = var:wg_book_last }
+ # Align the index with a four-name boundary, including when returning from an entry.
+ set_variable = { name = wg_book_index_remainder value = var:wg_book_index_offset }
+ change_variable = { name = wg_book_index_remainder modulo = 4 }
+ change_variable = { name = wg_book_index_offset subtract = var:wg_book_index_remainder }
+ set_variable = { name = wg_book_index_end value = var:wg_book_index_offset }
+ change_variable = { name = wg_book_index_end add = 4 }
+ change_variable = { name = wg_book_index_end min = var:wg_book_total }
  save_scope_value_as = { name = wg_book_total value = var:wg_book_total }
  save_scope_value_as = { name = wg_book_page_display value = { value = var:wg_book_page add = 1 } }
+ save_scope_value_as = { name = wg_book_index_start value = { value = var:wg_book_index_offset add = 1 } }
+ save_scope_value_as = { name = wg_book_index_end value = var:wg_book_index_end }
+ save_scope_value_as = { name = wg_book_slot_index_1 value = { value = var:wg_book_index_offset add = 0 } }
+ save_scope_value_as = { name = wg_book_slot_number_1 value = { value = var:wg_book_index_offset add = 1 } }
+ save_scope_value_as = { name = wg_book_slot_index_2 value = { value = var:wg_book_index_offset add = 1 } }
+ save_scope_value_as = { name = wg_book_slot_number_2 value = { value = var:wg_book_index_offset add = 2 } }
+ save_scope_value_as = { name = wg_book_slot_index_3 value = { value = var:wg_book_index_offset add = 2 } }
+ save_scope_value_as = { name = wg_book_slot_number_3 value = { value = var:wg_book_index_offset add = 3 } }
+ save_scope_value_as = { name = wg_book_slot_index_4 value = { value = var:wg_book_index_offset add = 3 } }
+ save_scope_value_as = { name = wg_book_slot_number_4 value = { value = var:wg_book_index_offset add = 4 } }
+ set_variable = { name = wg_book_scan value = 0 }
+ dynasty:dynn_Segrellion = {
+  if = {
+   limit = { has_variable_list = segrellion_white_guard_historical_members }
+   every_in_list = {
+    variable = segrellion_white_guard_historical_members
+    limit = { exists = this }
+    if = { limit = { scope:wg_book_reader = { var:wg_book_scan = var:wg_book_page } } save_scope_as = wg_book_member }
+    if = { limit = { scope:wg_book_reader = { var:wg_book_scan = scope:wg_book_slot_index_1 } } save_scope_as = wg_book_slot_1 }
+    if = { limit = { scope:wg_book_reader = { var:wg_book_scan = scope:wg_book_slot_index_2 } } save_scope_as = wg_book_slot_2 }
+    if = { limit = { scope:wg_book_reader = { var:wg_book_scan = scope:wg_book_slot_index_3 } } save_scope_as = wg_book_slot_3 }
+    if = { limit = { scope:wg_book_reader = { var:wg_book_scan = scope:wg_book_slot_index_4 } } save_scope_as = wg_book_slot_4 }
+    scope:wg_book_reader = { change_variable = { name = wg_book_scan add = 1 } }
+   }
+  }
+ }
  save_scope_value_as = { name = wg_book_member_years value = 0 }
  save_scope_value_as = { name = wg_book_member_victories value = 0 }
  save_scope_value_as = { name = wg_book_member_commissions value = 0 }
@@ -55,7 +101,15 @@ segrellion_white_guard_prepare_book_effect = {
  }
  remove_variable = wg_book_scan
  remove_variable = wg_book_total
+ remove_variable = wg_book_last
+ remove_variable = wg_book_index_remainder
+ remove_variable = wg_book_index_end
 }
+segrellion_white_guard_close_book_effect = {
+ if = { limit = { has_variable = wg_book_page } remove_variable = wg_book_page }
+ if = { limit = { has_variable = wg_book_index_offset } remove_variable = wg_book_index_offset }
+}
+
 # Select an available sworn officer who is allowed to undertake the actual native scheme.
 # Called in the ruler's scope; TYPE is a CK3 scheme key, target is saved by the audience.
 segrellion_white_guard_pick_agent_effect = {

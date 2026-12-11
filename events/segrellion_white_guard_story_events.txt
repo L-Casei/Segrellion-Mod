@@ -5,54 +5,125 @@ segrellion_white_guard_story.0001 = {
  theme = learning
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_background = { reference = study }
- override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/type_learning.dds" }
  title = segrellion_white_guard_story.0001.t
- desc = segrellion_white_guard_story.0001.desc
- left_portrait = root
+ desc = {
+  desc = segrellion_white_guard_story.book_cover_intro
+  desc = {
+   first_valid = {
+    triggered_desc = { trigger = { global_var:segrellion_white_guard_stage = 4 } desc = segrellion_white_guard_story.book_stage_4 }
+    triggered_desc = { trigger = { global_var:segrellion_white_guard_stage = 3 } desc = segrellion_white_guard_story.book_stage_3 }
+    triggered_desc = { trigger = { global_var:segrellion_white_guard_stage = 2 } desc = segrellion_white_guard_story.book_stage_2 }
+    desc = segrellion_white_guard_story.book_stage_1
+   }
+  }
+  desc = segrellion_white_guard_story.0001.desc
+  triggered_desc = { trigger = { NOT = { has_global_variable = segrellion_white_guard_active } } desc = segrellion_white_guard_story.book_dormant }
+  triggered_desc = { trigger = { scope:wg_book_total = 0 } desc = segrellion_white_guard_story.book_no_records }
+ }
  immediate = {
   segrellion_white_guard_initialize_effect = yes
   save_scope_value_as = { name = wg_book_appointed value = global_var:segrellion_white_guard_appointed }
   save_scope_value_as = { name = wg_book_fallen value = global_var:segrellion_white_guard_fallen }
   save_scope_value_as = { name = wg_book_victories value = global_var:segrellion_white_guard_victories }
   save_scope_value_as = { name = wg_book_years value = global_var:segrellion_white_guard_years }
+  save_scope_value_as = { name = wg_book_service_years value = global_var:segrellion_white_guard_service_years }
   set_variable = { name = wg_book_page value = 0 }
+  set_variable = { name = wg_book_index_offset value = 0 }
   segrellion_white_guard_prepare_book_effect = yes
  }
- option = { name = segrellion_white_guard_story.open trigger = { scope:wg_book_total > 0 } trigger_event = segrellion_white_guard_story.0002 ai_chance = { base = 0 } }
- option = { name = segrellion_white_guard_story.close remove_variable = wg_book_page ai_chance = { base = 100 } }
+ option = {
+  name = segrellion_white_guard_story.book_open_index
+  trigger = { scope:wg_book_total > 0 }
+  hidden_effect = { trigger_event = segrellion_white_guard_story.0003 }
+  ai_chance = { base = 0 }
+ }
+ option = { name = segrellion_white_guard_story.book_close hidden_effect = { segrellion_white_guard_close_book_effect = yes } ai_chance = { base = 100 } }
 }
+
 segrellion_white_guard_story.0002 = {
  type = character_event
  theme = learning
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_background = { reference = study }
- override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/type_learning.dds" }
  title = segrellion_white_guard_story.0002.t
  desc = {
-  first_valid = {
-   triggered_desc = { trigger = { exists = scope:wg_book_member } desc = segrellion_white_guard_story.0002.desc }
-   desc = segrellion_white_guard_story.0002.empty
+  desc = {
+   first_valid = {
+    triggered_desc = { trigger = { exists = scope:wg_book_member } desc = segrellion_white_guard_story.0002.desc }
+    desc = segrellion_white_guard_story.0002.empty
+   }
   }
   triggered_desc = { trigger = { scope:wg_book_member ?= { has_character_flag = segrellion_white_guard_ever_horn } } desc = segrellion_white_guard_story.book_horn }
   triggered_desc = { trigger = { exists = scope:wg_book_first_lord } desc = segrellion_white_guard_story.book_first_lord }
-  first_valid = {
-   triggered_desc = { trigger = { scope:wg_book_member ?= { has_trait = segrellion_broken_white_oath } } desc = segrellion_white_guard_story.book_broken }
-   triggered_desc = { trigger = { scope:wg_book_member ?= { has_character_flag = segrellion_white_guard_died_in_service } } desc = segrellion_white_guard_story.book_fallen }
-   triggered_desc = { trigger = { scope:wg_book_member ?= { is_alive = no } } desc = segrellion_white_guard_story.book_dead }
-   triggered_desc = { trigger = { scope:wg_book_member ?= { has_trait = segrellion_whiteknight } } desc = segrellion_white_guard_story.book_active }
-   triggered_desc = { trigger = { exists = scope:wg_book_member } desc = segrellion_white_guard_story.book_released }
-  }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { has_trait = segrellion_broken_white_oath } } desc = segrellion_white_guard_story.book_broken }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { NOT = { has_trait = segrellion_broken_white_oath } has_character_flag = segrellion_white_guard_died_in_service } } desc = segrellion_white_guard_story.book_fallen }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { NOT = { has_trait = segrellion_broken_white_oath } NOT = { has_character_flag = segrellion_white_guard_died_in_service } is_alive = no } } desc = segrellion_white_guard_story.book_dead }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { is_alive = yes NOT = { has_trait = segrellion_broken_white_oath } NOT = { has_character_flag = segrellion_white_guard_died_in_service } has_trait = segrellion_whiteknight } } desc = segrellion_white_guard_story.book_active }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { is_alive = yes NOR = { has_trait = segrellion_broken_white_oath has_trait = segrellion_whiteknight has_character_flag = segrellion_white_guard_died_in_service } } } desc = segrellion_white_guard_story.book_released }
+  triggered_desc = { trigger = { exists = scope:wg_book_member } desc = segrellion_white_guard_story.book_deeds_heading }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { has_variable = segrellion_white_guard_member_years } } desc = segrellion_white_guard_story.book_service_years }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { NOT = { has_variable = segrellion_white_guard_member_years } } } desc = segrellion_white_guard_story.book_service_unknown }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { has_variable = segrellion_white_guard_personal_victories } } desc = segrellion_white_guard_story.book_victories }
+  triggered_desc = { trigger = { scope:wg_book_member ?= { NOT = { has_variable = segrellion_white_guard_personal_victories } } } desc = segrellion_white_guard_story.book_victories_unknown }
+  triggered_desc = { trigger = { exists = scope:wg_book_member scope:wg_book_member_commissions > 0 } desc = segrellion_white_guard_story.book_commissions }
+  triggered_desc = { trigger = { exists = scope:wg_book_member scope:wg_book_member_confirmed > 0 } desc = segrellion_white_guard_story.book_confirmed }
  }
- immediate = {
-  if = { limit = { NOT = { has_variable = wg_book_page } } set_variable = { name = wg_book_page value = 0 } }
-  segrellion_white_guard_prepare_book_effect = yes
- }
+ immediate = { segrellion_white_guard_prepare_book_effect = yes }
  left_portrait = { character = scope:wg_book_member }
  option = { name = segrellion_white_guard_story.next trigger = { scope:wg_book_page_display < scope:wg_book_total } hidden_effect = { change_variable = { name = wg_book_page add = 1 } trigger_event = segrellion_white_guard_story.0002 } ai_chance = { base = 0 } }
- option = { name = segrellion_white_guard_story.previous trigger = { var:wg_book_page > 0 } hidden_effect = { change_variable = { name = wg_book_page subtract = 1 } trigger_event = segrellion_white_guard_story.0002 } ai_chance = { base = 0 } }
- option = { name = segrellion_white_guard_story.index hidden_effect = { trigger_event = segrellion_white_guard_story.0001 } ai_chance = { base = 0 } }
- option = { name = segrellion_white_guard_story.close hidden_effect = { remove_variable = wg_book_page } ai_chance = { base = 100 } }
+ option = { name = segrellion_white_guard_story.previous trigger = { scope:wg_book_page_display > 1 } hidden_effect = { change_variable = { name = wg_book_page subtract = 1 } trigger_event = segrellion_white_guard_story.0002 } ai_chance = { base = 0 } }
+ option = { name = segrellion_white_guard_story.index hidden_effect = { set_variable = { name = wg_book_index_offset value = var:wg_book_page } trigger_event = segrellion_white_guard_story.0003 } ai_chance = { base = 0 } }
+ option = { name = segrellion_white_guard_story.book_close hidden_effect = { segrellion_white_guard_close_book_effect = yes } ai_chance = { base = 100 } }
 }
+
+segrellion_white_guard_story.0003 = {
+ type = character_event
+ theme = learning
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_background = { reference = study }
+ override_icon = { reference = "gfx/interface/icons/event_types/type_learning.dds" }
+ title = segrellion_white_guard_story.book_index_title
+ desc = {
+  desc = {
+   first_valid = {
+    triggered_desc = { trigger = { scope:wg_book_total > 0 } desc = segrellion_white_guard_story.book_index_desc }
+    desc = segrellion_white_guard_story.book_no_records
+   }
+  }
+ }
+ immediate = { segrellion_white_guard_prepare_book_effect = yes }
+ option = {
+  name = segrellion_white_guard_story.book_index_name_1
+  trigger = { exists = scope:wg_book_slot_1 }
+  hidden_effect = { set_variable = { name = wg_book_page value = scope:wg_book_slot_index_1 } trigger_event = segrellion_white_guard_story.0002 }
+  ai_chance = { base = 0 }
+ }
+ option = {
+  name = segrellion_white_guard_story.book_index_name_2
+  trigger = { exists = scope:wg_book_slot_2 }
+  hidden_effect = { set_variable = { name = wg_book_page value = scope:wg_book_slot_index_2 } trigger_event = segrellion_white_guard_story.0002 }
+  ai_chance = { base = 0 }
+ }
+ option = {
+  name = segrellion_white_guard_story.book_index_name_3
+  trigger = { exists = scope:wg_book_slot_3 }
+  hidden_effect = { set_variable = { name = wg_book_page value = scope:wg_book_slot_index_3 } trigger_event = segrellion_white_guard_story.0002 }
+  ai_chance = { base = 0 }
+ }
+ option = {
+  name = segrellion_white_guard_story.book_index_name_4
+  trigger = { exists = scope:wg_book_slot_4 }
+  hidden_effect = { set_variable = { name = wg_book_page value = scope:wg_book_slot_index_4 } trigger_event = segrellion_white_guard_story.0002 }
+  ai_chance = { base = 0 }
+ }
+ option = { name = segrellion_white_guard_story.book_index_next trigger = { scope:wg_book_index_end < scope:wg_book_total } hidden_effect = { change_variable = { name = wg_book_index_offset add = 4 } trigger_event = segrellion_white_guard_story.0003 } ai_chance = { base = 0 } }
+ option = { name = segrellion_white_guard_story.book_index_previous trigger = { var:wg_book_index_offset >= 4 } hidden_effect = { change_variable = { name = wg_book_index_offset subtract = 4 } trigger_event = segrellion_white_guard_story.0003 } ai_chance = { base = 0 } }
+ option = { name = segrellion_white_guard_story.book_cover_back hidden_effect = { trigger_event = segrellion_white_guard_story.0001 } ai_chance = { base = 0 } }
+ option = { name = segrellion_white_guard_story.book_close hidden_effect = { segrellion_white_guard_close_book_effect = yes } ai_chance = { base = 100 } }
+}
+
 segrellion_white_guard_story.0100 = {
  type = character_event
  theme = crown
