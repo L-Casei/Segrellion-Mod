@@ -175,6 +175,8 @@ iaf_pact_bank_mature_investment_effect = {
   15 = { save_scope_value_as = { name = iaf_pact_investment_return value = { value = scope:iaf_pact_investment_principal multiply = 0.5 floor = yes } } }
  }
  change_global_variable = { name = iaf_pact_treasury_gold add = scope:iaf_pact_investment_return }
+ save_scope_value_as = { name = iaf_pact_report_investment_net value = { value = scope:iaf_pact_investment_return subtract = scope:iaf_pact_investment_principal } }
+ iaf_pact_bank_notify_office_effect = { EVENT = iaf_pact_bank.0020 }
  if = {
   limit = { exists = global_var:iaf_pact_bank_investor }
   iaf_pact_record_effect = { TYPE = 14 ACTOR = global_var:iaf_pact_bank_investor TARGET = global_var:iaf_pact_bank_investor AMOUNT = scope:iaf_pact_investment_return DETAIL = scope:iaf_pact_investment_principal RESULT = 1 EXTRA = 0 }
@@ -238,6 +240,8 @@ iaf_pact_bank_repay_effect = {
   change_global_variable = { name = iaf_pact_treasury_gold add = scope:iaf_pact_loan_payment }
   change_global_variable = { name = iaf_pact_bank_outstanding subtract = var:iaf_pact_bank_principal }
   iaf_pact_record_effect = { TYPE = 16 ACTOR = scope:iaf_pact_bank_borrower TARGET = global_var:segrellion_pact_founder AMOUNT = scope:iaf_pact_loan_payment DETAIL = var:iaf_pact_bank_principal RESULT = 1 EXTRA = 0 }
+  save_scope_value_as = { name = iaf_pact_report_loan_principal value = var:iaf_pact_bank_principal }
+  iaf_pact_bank_notify_office_effect = { EVENT = iaf_pact_bank.0021 }
   iaf_pact_bank_clear_debt_effect = yes
  }
 }
@@ -247,6 +251,9 @@ iaf_pact_bank_default_effect = {
   save_scope_as = iaf_pact_bank_borrower
   change_global_variable = { name = iaf_pact_bank_outstanding subtract = var:iaf_pact_bank_principal }
   iaf_pact_record_effect = { TYPE = 17 ACTOR = scope:iaf_pact_bank_borrower TARGET = global_var:segrellion_pact_founder AMOUNT = var:iaf_pact_bank_principal DETAIL = var:iaf_pact_bank_debt RESULT = 0 EXTRA = 0 }
+  save_scope_value_as = { name = iaf_pact_report_loan_principal value = var:iaf_pact_bank_principal }
+  save_scope_value_as = { name = iaf_pact_report_loan_unpaid value = var:iaf_pact_bank_debt }
+  iaf_pact_bank_notify_office_effect = { EVENT = iaf_pact_bank.0022 }
   if = { limit = { is_alive = yes } add_character_flag = { flag = iaf_pact_bank_default_cooldown years = 10 } add_prestige = -100 }
  }
  iaf_pact_bank_clear_debt_effect = yes
@@ -262,6 +269,7 @@ iaf_pact_bank_debt_pulse_effect = {
     limit = { NOT = { has_character_flag = iaf_pact_bank_loan_extended } }
     add_character_flag = iaf_pact_bank_loan_extended
     add_character_flag = { flag = iaf_pact_bank_loan_term years = 1 }
+    if = { limit = { is_ai = no } save_scope_value_as = { name = iaf_pact_report_loan_unpaid value = var:iaf_pact_bank_debt } trigger_event = iaf_pact_bank.0023 }
    }
    else = { iaf_pact_bank_default_effect = yes }
   }
@@ -291,4 +299,17 @@ iaf_pact_bank_close_effect = {
  remove_global_variable = iaf_pact_rejected_leader
  remove_global_variable = iaf_pact_rejected_treasurer
  remove_global_variable = iaf_pact_treasury_election_initialized
+}
+
+# Send only one accounting notice, to the human officer or (if AI) the human leader.
+# These reports are informational: the transaction is already complete.
+iaf_pact_bank_notify_office_effect = {
+ if = {
+  limit = { global_var:iaf_pact_treasurer ?= { iaf_pact_treasurer_holds_office_trigger = yes is_ai = no } }
+  global_var:iaf_pact_treasurer = { trigger_event = $EVENT$ }
+ }
+ else_if = {
+  limit = { global_var:segrellion_pact_leader ?= { segrellion_pact_leader_trigger = yes is_ai = no } }
+  global_var:segrellion_pact_leader = { trigger_event = $EVENT$ }
+ }
 }
