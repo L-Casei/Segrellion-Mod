@@ -48,3 +48,30 @@ iaf_pact_petition_reply_pending_trigger = {
   var:iaf_pact_petition_serial = scope:iaf_pact_petition_ticket
  }
 }
+
+# All admission routes reject an applicant who is fighting a signatory.
+iaf_pact_admission_peace_trigger = {
+ save_temporary_scope_as = iaf_pact_admission_war_candidate
+ NOT = { any_ruler = { segrellion_pact_member_trigger = yes is_at_war_with = scope:iaf_pact_admission_war_candidate } }
+}
+# An old raven may not resolve a newer invitation. Legacy queued letters
+# without tickets are accepted only while their original pending flag survives.
+iaf_pact_invitation_reply_pending_trigger = {
+ has_character_flag = segrellion_pact_invitation_pending
+ OR = {
+  AND = {
+   exists = scope:iaf_pact_invitation_ticket
+   has_variable = iaf_pact_invitation_serial
+   var:iaf_pact_invitation_serial = scope:iaf_pact_invitation_ticket
+  }
+  AND = { NOT = { exists = scope:iaf_pact_invitation_ticket } NOT = { has_variable = iaf_pact_invitation_serial } }
+ }
+}
+iaf_pact_invitation_reply_valid_trigger = {
+ iaf_pact_invitation_reply_pending_trigger = yes
+ segrellion_pact_candidate_trigger = yes
+ iaf_pact_open_seat_trigger = yes
+ iaf_pact_admission_peace_trigger = yes
+ scope:segrellion_pact_proposer ?= { segrellion_pact_member_trigger = yes }
+ NOT = { has_global_variable = iaf_pact_after_aeryn_pending }
+}
