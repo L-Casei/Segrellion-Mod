@@ -168,14 +168,14 @@ iaf_pact_invite_regent_interaction = {
  auto_accept = yes
  is_shown = {
   scope:actor = { segrellion_pact_member_trigger = yes }
-  scope:recipient = { is_alive = yes is_adult = yes this != scope:actor liege ?= { iaf_pact_minor_candidate_trigger = yes diarch = scope:recipient } }
+  scope:recipient = { is_alive = yes is_adult = yes this != scope:actor liege_or_court_owner ?= { iaf_pact_minor_candidate_trigger = yes diarch = scope:recipient } }
  }
  is_valid = {
   scope:actor = { iaf_pact_available_member_trigger = yes segrellion_pact_council_idle_trigger = yes in_diplomatic_range = scope:recipient NOT = { has_global_variable = iaf_pact_election_stage } }
   scope:recipient = {
    is_imprisoned = no is_incapable = no
    custom_tooltip = { text = segrellion_pact_invite_opinion_tt iaf_pact_invitation_relationship_with_trigger = { INVITER = scope:actor INVITEE = scope:recipient } }
-   liege ?= {
+   liege_or_court_owner ?= {
     custom_tooltip = { text = iaf_pact_invite_legacy_cooldown_tt NOT = { has_character_flag = segrellion_pact_invitation_cooldown } }
     custom_tooltip = { text = iaf_pact_invite_raven_pending_tt NOR = { has_character_flag = segrellion_pact_invitation_pending has_character_flag = iaf_pact_petition_pending } }
     custom_tooltip = { text = iaf_pact_polish.admission_peace_tt iaf_pact_admission_peace_trigger = yes }
@@ -187,7 +187,7 @@ iaf_pact_invite_regent_interaction = {
  on_accept = {
   hidden_effect = {
    scope:actor = { save_scope_as = segrellion_pact_proposer }
-   scope:recipient = { save_scope_as = iaf_pact_regent liege = { save_scope_as = iaf_pact_invite_target if = { limit = { NOT = { has_variable = iaf_pact_invitation_serial } } set_variable = { name = iaf_pact_invitation_serial value = 0 } } change_variable = { name = iaf_pact_invitation_serial add = 1 } save_scope_value_as = { name = iaf_pact_regent_ticket value = var:iaf_pact_invitation_serial } add_character_flag = { flag = segrellion_pact_invitation_pending days = 45 } } trigger_event = { id = iaf_pact_admission.0020 days = 3 } }
+   scope:recipient = { save_scope_as = iaf_pact_regent liege_or_court_owner = { save_scope_as = iaf_pact_invite_target if = { limit = { NOT = { has_variable = iaf_pact_invitation_serial } } set_variable = { name = iaf_pact_invitation_serial value = 0 } } change_variable = { name = iaf_pact_invitation_serial add = 1 } save_scope_value_as = { name = iaf_pact_regent_ticket value = var:iaf_pact_invitation_serial } add_character_flag = { flag = segrellion_pact_invitation_pending days = 45 } } trigger_event = { id = iaf_pact_admission.0020 days = 3 } }
   }
  }
  ai_potential = { always = no }
