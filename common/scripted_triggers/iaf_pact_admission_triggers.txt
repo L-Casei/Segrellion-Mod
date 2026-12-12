@@ -1,20 +1,46 @@
-# Applicant conditions are independent of the leader's willingness.
-iaf_pact_petition_eligible_trigger = {
- segrellion_pact_candidate_trigger = yes
+# Unsolicited admission is a privilege of major lords or exceptional counts.
+# Deliberately separate from member-initiated invitations and hereditary renewal.
+iaf_pact_petition_standing_trigger = {
+ highest_held_title_tier >= tier_county
+ OR = {
+  highest_held_title_tier >= tier_duchy
+  max_military_strength >= 5000
+  is_current_dragonrider = yes
+  AND = {
+   max_military_strength >= 3000
+   prestige_level >= 3
+  }
+  AND = {
+   prestige_level >= 4
+   OR = { diplomacy >= 20 martial >= 20 stewardship >= 20 }
+  }
+  any_courtier = { is_alive = yes is_current_dragonrider = yes }
+ }
+}
+
+# Cheap preflight: use before scanning seats or other rulers.
+iaf_pact_petition_preflight_trigger = {
  has_global_variable = segrellion_pact_established
- NOT = { has_global_variable = iaf_pact_after_aeryn_pending }
- segrellion_pact_council_idle_trigger = yes
- NOT = { has_global_variable = iaf_pact_election_stage }
- iaf_pact_open_seat_trigger = yes
  exists = global_var:segrellion_pact_leader
- save_temporary_scope_as = iaf_pact_petition_candidate
- NOT = { any_ruler = { segrellion_pact_member_trigger = yes is_at_war_with = scope:iaf_pact_petition_candidate } }
+ NOT = { has_global_variable = iaf_pact_after_aeryn_pending }
+ NOT = { has_global_variable = iaf_pact_election_stage }
+ highest_held_title_tier >= tier_county
  NOR = {
   has_character_flag = iaf_pact_petition_pending
   has_character_flag = iaf_pact_petition_cooldown
   has_character_flag = segrellion_pact_invitation_pending
   has_character_flag = segrellion_pact_invitation_cooldown
  }
+ segrellion_pact_candidate_trigger = yes
+ segrellion_pact_council_idle_trigger = yes
+ global_var:segrellion_pact_leader ?= { iaf_pact_petition_leader_available_trigger = yes }
+ iaf_pact_petition_standing_trigger = yes
+}
+# Applicant conditions are independent of the leader's willingness.
+iaf_pact_petition_eligible_trigger = {
+ iaf_pact_petition_preflight_trigger = yes
+ iaf_pact_open_seat_trigger = yes
+ iaf_pact_admission_peace_trigger = yes
 }
 iaf_pact_petition_leader_available_trigger = {
  segrellion_pact_leader_trigger = yes
@@ -30,13 +56,14 @@ iaf_pact_petition_valid_trigger = {
  NOT = { has_global_variable = iaf_pact_after_aeryn_pending }
  segrellion_pact_council_idle_trigger = yes
  NOT = { has_global_variable = iaf_pact_election_stage }
- iaf_pact_open_seat_trigger = yes
  scope:iaf_pact_petitioner ?= {
-  segrellion_pact_candidate_trigger = yes
   has_character_flag = iaf_pact_petition_pending
   NOR = { has_character_flag = segrellion_pact_invitation_pending has_character_flag = segrellion_pact_invitation_cooldown }
-  NOT = { any_ruler = { segrellion_pact_member_trigger = yes is_at_war_with = scope:iaf_pact_petitioner } }
+  segrellion_pact_candidate_trigger = yes
+  iaf_pact_petition_standing_trigger = yes
+  iaf_pact_admission_peace_trigger = yes
  }
+ iaf_pact_open_seat_trigger = yes
 }
 
 # Ticket guards prevent an old unanswered popup from resolving a later petition.
@@ -51,8 +78,11 @@ iaf_pact_petition_reply_pending_trigger = {
 
 # All admission routes reject an applicant who is fighting a signatory.
 iaf_pact_admission_peace_trigger = {
- save_temporary_scope_as = iaf_pact_admission_war_candidate
- NOT = { any_ruler = { segrellion_pact_member_trigger = yes is_at_war_with = scope:iaf_pact_admission_war_candidate } }
+ trigger_if = {
+  limit = { is_at_war = yes }
+  save_temporary_scope_as = iaf_pact_admission_war_candidate
+  NOT = { any_ruler = { segrellion_pact_member_trigger = yes is_at_war_with = scope:iaf_pact_admission_war_candidate } }
+ }
 }
 # An old raven may not resolve a newer invitation. Legacy queued letters
 # without tickets are accepted only while their original pending flag survives.
