@@ -1,0 +1,67 @@
+# The invitation is approved first in iaf_house_bond.0101.
+# Use the engine's native marriage interface, including two candidate lists,
+# marriage/betrothal creation, and the optional matrilineal setting.
+iaf_bond_dynastic_marriage_interaction = {
+ category = interaction_category_diplomacy
+ icon = icon_marriage
+ interface_priority = 78
+ interface = marriage
+ special_interaction = arrange_marriage_interaction
+ common_interaction = yes
+ desc = iaf_bond_dynastic_marriage_interaction_desc
+ greeting = positive
+ notification_text = iaf_bond_dynastic_marriage_interaction_notification
+ use_diplomatic_range = yes
+ can_send_despite_rejection = yes
+ ai_maybe = yes
+ ai_min_reply_days = 2
+ ai_max_reply_days = 7
+ is_shown = { iaf_bond_marriage_permission_trigger = yes }
+ is_valid = { iaf_bond_marriage_permission_trigger = yes }
+ populate_actor_list = {
+  scope:actor.dynasty = {
+   every_dynasty_member = {
+    limit = {
+     iaf_bond_marriage_candidate_trigger = { HEAD = scope:actor }
+     trigger_if = { limit = { scope:secondary_recipient ?= { iaf_bond_marriage_candidate_trigger = { HEAD = scope:recipient } } } can_marry_character_trigger = { CHARACTER = scope:secondary_recipient } }
+    }
+    add_to_list = characters
+   }
+  }
+ }
+ populate_recipient_list = {
+  scope:recipient.dynasty = {
+   every_dynasty_member = {
+    limit = {
+     iaf_bond_marriage_candidate_trigger = { HEAD = scope:recipient }
+     trigger_if = { limit = { scope:secondary_actor ?= { iaf_bond_marriage_candidate_trigger = { HEAD = scope:actor } } } can_marry_character_trigger = { CHARACTER = scope:secondary_actor } }
+    }
+    add_to_list = characters
+   }
+  }
+ }
+ can_send = {
+  iaf_bond_marriage_permission_trigger = yes
+  exists = scope:secondary_actor
+  exists = scope:secondary_recipient
+  scope:secondary_actor ?= { iaf_bond_marriage_candidate_trigger = { HEAD = scope:actor } can_marry_character_trigger = { CHARACTER = scope:secondary_recipient } }
+  scope:secondary_recipient ?= { iaf_bond_marriage_candidate_trigger = { HEAD = scope:recipient } can_marry_character_trigger = { CHARACTER = scope:secondary_actor } }
+ }
+ send_option = {
+  flag = matrilineal
+  localization = MATRILINEAL_OFFER
+  is_shown = { always = yes }
+  is_valid = { always = yes }
+  starts_enabled = { always = no }
+ }
+ on_accept = { scope:actor = { remove_variable = iaf_bond_marriage_partner } }
+ on_decline = { scope:actor = { remove_variable = iaf_bond_marriage_partner } }
+ ai_potential = { always = no }
+ ai_accept = {
+  base = 10
+  opinion_modifier = { opinion_target = scope:actor who = scope:recipient multiplier = 0.6 }
+  modifier = { add = 25 desc = iaf_bond_oath_reason scope:actor = { has_hook = scope:recipient } }
+  modifier = { add = -40 desc = iaf_bond_rival_reason scope:recipient = { has_relation_rival = scope:actor } }
+  modifier = { add = -25 desc = iaf_bond_matrilineal_reason scope:matrilineal = yes scope:secondary_recipient ?= { is_male = yes } }
+ }
+}

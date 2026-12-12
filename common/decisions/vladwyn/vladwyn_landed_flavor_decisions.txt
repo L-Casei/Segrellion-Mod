@@ -250,37 +250,22 @@ vladwyn_chronicles_of_house_decision = {
 }
 
 vladwyn_oath_of_our_fathers_decision = {
-	picture = { reference = "gfx/interface/illustrations/decisions/vladwyn_ironkeep_courtyard_decision_background.dds" }
-	decision_group_type = iaf_dynasty
-	desc = vladwyn_oath_of_our_fathers_decision_desc
-	selection_tooltip = vladwyn_oath_of_our_fathers_decision_tooltip
-	confirm_text = vladwyn_oath_of_our_fathers_decision_confirm
-	is_shown = {
-		vladwyn_flavor_lord_trigger = yes
-
-	}
-	is_valid = {
-		custom_description = { text = vladwyn_flavor_beacon_lord_tt title:c_farring_cross.holder ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion NOT = { this = root } } }
-	}
-
-	is_valid_showing_failures_only = {
-		# Keep engine availability checks enforced but present one localized failure.
-		custom_description = {
-			text = vladwyn_flavor_available_tt
-			is_available_adult = yes
-		}
-	}
-	cooldown = { years = 10 }
-	
-	effect = {
-		custom_tooltip = vladwyn_flavor_renewed_oath_effect_tt
-		vladwyn_renew_bond_effect = yes
-		add_piety = 100
-		add_prestige = 100
-	}
-	ai_check_interval = 60
-	ai_potential = { dynasty = dynasty:dynn_Vladwyn }
-	ai_will_do = { base = 25 modifier = { add = 25 has_trait = loyal } modifier = { add = 15 has_trait = honest } }
+ picture = { reference = "gfx/interface/illustrations/decisions/vladwyn_ironkeep_courtyard_decision_background.dds" }
+ decision_group_type = iaf_dynasty
+ desc = vladwyn_oath_of_our_fathers_decision_desc
+ selection_tooltip = vladwyn_oath_of_our_fathers_decision_tooltip
+ confirm_text = vladwyn_oath_of_our_fathers_decision_confirm
+ is_shown = { iaf_bond_vladwyn_head_trigger = yes current_date >= 8139.4.18 NOT = { iaf_is_canon_identity_trigger = { ID = Vladwyn_1 } } }
+ is_valid = {
+  custom_description = { text = iaf_bond_oath_host_tt title:c_farring_cross.holder ?= { iaf_bond_segrellion_head_trigger = yes NOT = { iaf_is_canon_identity_trigger = { ID = Segrellion_1 } } location.county = title:c_farring_cross NOT = { exists = current_travel_plan } } }
+  custom_description = { text = iaf_bond_travel_tt is_available_adult = yes is_at_war = no NOT = { exists = current_travel_plan } NOT = { has_variable = iaf_bond_oath_stage } }
+  iaf_bond_pair_trigger = { OTHER = title:c_farring_cross.holder }
+ }
+ cooldown = { years = 10 }
+ effect = { custom_tooltip = iaf_bond_oath_depart_tt hidden_effect = { iaf_bond_start_oath_effect = yes } }
+ ai_check_interval = 60
+ ai_potential = { iaf_bond_vladwyn_head_trigger = yes }
+ ai_will_do = { base = 12 modifier = { add = 20 has_trait = loyal } modifier = { add = 15 has_trait = honest } }
 }
 
 vladwyn_restore_honour_decision = {
@@ -382,36 +367,49 @@ vladwyn_discover_origins_decision = {
 }
 
 vladwyn_two_houses_decision = {
-	picture = { reference = "gfx/interface/illustrations/decisions/vladwyn_ironkeep_courtyard_decision_background.dds" }
-	decision_group_type = iaf_dynasty
-	desc = vladwyn_two_houses_decision_desc
-	selection_tooltip = vladwyn_two_houses_decision_tooltip
-	confirm_text = vladwyn_two_houses_decision_confirm
-	is_shown = {
-		vladwyn_flavor_lord_trigger = yes
+ picture = { reference = "gfx/interface/illustrations/decisions/vladwyn_ironkeep_host_decision_background.dds" }
+ decision_group_type = iaf_dynasty
+ desc = vladwyn_two_houses_decision_desc
+ selection_tooltip = iaf_bond_diplomacy_tooltip
+ confirm_text = iaf_bond_diplomacy_confirm
+ is_shown = { iaf_bond_vladwyn_head_trigger = yes }
+ is_valid = {
+  custom_description = { text = iaf_bond_other_head_tt iaf_bond_pair_trigger = { OTHER = title:c_farring_cross.holder } }
+  custom_description = { text = iaf_bond_request_available_tt NOT = { has_character_flag = iaf_bond_request_pending } }
+ }
+ effect = {
+  custom_tooltip = iaf_bond_diplomacy_tooltip
+  hidden_effect = {
+   save_scope_as = iaf_bond_requester
+   title:c_farring_cross.holder = { save_scope_as = iaf_bond_host }
+   trigger_event = iaf_house_bond.0100
+  }
+ }
+ ai_check_interval = 60
+ ai_potential = { is_ai = yes iaf_bond_ai_request_trigger = { OTHER = title:c_farring_cross.holder } }
+ ai_will_do = { base = 10 }
+}
 
-	}
-	is_valid = {
-		custom_description = { text = vladwyn_flavor_beacon_lord_tt title:c_farring_cross.holder ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion NOT = { this = root } } }
-	}
-
-	is_valid_showing_failures_only = {
-		# Keep engine availability checks enforced but present one localized failure.
-		custom_description = {
-			text = vladwyn_flavor_available_tt
-			is_available_adult = yes
-		}
-	}
-	cooldown = { years = 5 }
-	cost = { gold = 150 }
-	effect = {
-		custom_tooltip = vladwyn_flavor_renewed_oath_effect_tt
-		vladwyn_renew_bond_effect = yes
-		add_prestige = 150
-		add_diplomacy_lifestyle_xp = 150
-		dynasty = { add_dynasty_prestige = 50 }
-	}
-	ai_check_interval = 60
-	ai_potential = { dynasty = dynasty:dynn_Vladwyn }
-	ai_will_do = { base = 12 modifier = { add = 25 has_trait = gregarious } modifier = { factor = 0 gold < 350 } }
+segrellion_vladwyn_diplomacy_decision = {
+ picture = { reference = "gfx/interface/illustrations/decisions/vladwyn_ironkeep_host_decision_background.dds" }
+ decision_group_type = iaf_dynasty
+ desc = segrellion_vladwyn_diplomacy_decision_desc
+ selection_tooltip = iaf_bond_diplomacy_tooltip
+ confirm_text = iaf_bond_diplomacy_confirm
+ is_shown = { iaf_bond_segrellion_head_trigger = yes }
+ is_valid = {
+  custom_description = { text = iaf_bond_other_head_tt iaf_bond_pair_trigger = { OTHER = house:house_Vladwyn.house_head } }
+  custom_description = { text = iaf_bond_request_available_tt NOT = { has_character_flag = iaf_bond_request_pending } }
+ }
+ effect = {
+  custom_tooltip = iaf_bond_diplomacy_tooltip
+  hidden_effect = {
+   save_scope_as = iaf_bond_requester
+   house:house_Vladwyn.house_head = { save_scope_as = iaf_bond_host }
+   trigger_event = iaf_house_bond.0100
+  }
+ }
+ ai_check_interval = 60
+ ai_potential = { is_ai = yes iaf_bond_ai_request_trigger = { OTHER = house:house_Vladwyn.house_head } }
+ ai_will_do = { base = 10 }
 }

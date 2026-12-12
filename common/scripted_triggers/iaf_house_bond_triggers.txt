@@ -1,0 +1,94 @@
+# Exact houses, not cadet branches or merely members of a dynasty.
+iaf_bond_vladwyn_head_trigger = {
+ is_alive = yes is_landed = yes is_adult = yes is_imprisoned = no is_incapable = no
+ house = house:house_Vladwyn
+ house.house_head = this
+ highest_held_title_tier >= tier_county
+ NOT = { government_has_flag = government_is_nw }
+}
+iaf_bond_segrellion_head_trigger = {
+ is_alive = yes is_landed = yes is_adult = yes is_imprisoned = no is_incapable = no
+ house = house:house_Segrellion
+ house.house_head = this
+ has_title = title:c_farring_cross
+ highest_held_title_tier >= tier_county
+ NOT = { government_has_flag = government_is_nw }
+}
+iaf_bond_pair_trigger = {
+ exists = $OTHER$
+ this != $OTHER$
+ in_diplomatic_range = $OTHER$
+ NOT = { is_at_war_with = $OTHER$ }
+ OR = {
+  AND = { iaf_bond_vladwyn_head_trigger = yes $OTHER$ ?= { iaf_bond_segrellion_head_trigger = yes } }
+  AND = { iaf_bond_segrellion_head_trigger = yes $OTHER$ ?= { iaf_bond_vladwyn_head_trigger = yes } }
+ }
+}
+iaf_bond_live_pair_trigger = {
+ scope:iaf_bond_requester ?= { iaf_bond_pair_trigger = { OTHER = scope:iaf_bond_host } }
+}
+iaf_bond_oath_pair_trigger = {
+ iaf_bond_live_pair_trigger = yes
+ scope:iaf_bond_requester ?= { var:iaf_bond_oath_stage >= 2 vladwyn_sword_at_beacon_trigger = yes }
+ scope:iaf_bond_host ?= { location.county = title:c_farring_cross NOT = { exists = current_travel_plan } }
+}
+iaf_bond_marriage_candidate_trigger = {
+ is_alive = yes is_imprisoned = no
+ house.house_head = $HEAD$
+ OR = { this = $HEAD$ matchmaker = $HEAD$ }
+ is_married = no is_betrothed = no
+ can_marry_trigger = yes
+ NOT = { has_trait = refusing_marriage }
+}
+# War scope, only actual wars led by the petitioner. No joining against the
+# other house, no duplicate participation, no great holy wars.
+iaf_bond_eligible_war_trigger = {
+ OR = { primary_attacker = scope:iaf_bond_requester primary_defender = scope:iaf_bond_requester }
+ NOT = { is_participant = scope:iaf_bond_host }
+ is_religious_war = no
+ save_temporary_scope_as = target
+ can_join_war_liege_vassal_check_trigger = { WARRIOR = scope:iaf_bond_requester JOINER = scope:iaf_bond_host }
+ joiner_not_already_in_another_war_with_any_target_war_participants_trigger = { WARRIOR = scope:iaf_bond_requester JOINER = scope:iaf_bond_host }
+}
+iaf_bond_marriage_permission_trigger = {
+ scope:actor = {
+  iaf_bond_pair_trigger = { OTHER = scope:recipient }
+  var:iaf_bond_marriage_partner ?= { this = scope:recipient }
+ }
+}
+
+# Verify the same request is still open, not a later request from the same ruler.
+iaf_bond_request_current_trigger = {
+ scope:iaf_bond_requester ?= {
+  has_character_flag = iaf_bond_request_pending
+  has_variable = iaf_bond_request_serial
+  var:iaf_bond_request_serial = scope:iaf_bond_request_serial_value
+ }
+}
+
+# Only candidates whose marriage can actually be arranged by the heads.
+iaf_bond_possible_marriage_trigger = {
+ scope:iaf_bond_requester.dynasty ?= {
+  any_dynasty_member = {
+   iaf_bond_marriage_candidate_trigger = { HEAD = scope:iaf_bond_requester }
+   save_temporary_scope_as = iaf_bond_candidate_own
+   scope:iaf_bond_host.dynasty ?= {
+    any_dynasty_member = {
+     iaf_bond_marriage_candidate_trigger = { HEAD = scope:iaf_bond_host }
+     can_marry_character_trigger = { CHARACTER = scope:iaf_bond_candidate_own }
+    }
+   }
+  }
+ }
+}
+# The AI may ask for practical aid but does not autonomously negotiate new
+# dynastic marriages through this system; the existing canon systems remain in charge.
+iaf_bond_ai_request_trigger = {
+ iaf_bond_pair_trigger = { OTHER = $OTHER$ }
+ NOT = { has_character_flag = iaf_bond_request_pending }
+ $OTHER$ ?= { opinion = { target = prev value >= 20 } }
+ OR = {
+  AND = { gold < 100 NOT = { has_character_flag = iaf_bond_finance_cooldown } $OTHER$ ?= { gold >= 250 } }
+  AND = { is_at_war = yes NOT = { has_character_flag = iaf_bond_war_cooldown } $OTHER$ ?= { is_at_war = no } }
+ }
+}

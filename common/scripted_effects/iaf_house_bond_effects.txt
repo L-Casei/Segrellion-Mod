@@ -1,0 +1,82 @@
+# All requests carry the original ruler scopes; succession invalidates them.
+iaf_bond_start_oath_effect = {
+ save_scope_as = iaf_bond_requester
+ set_variable = { name = iaf_bond_oath_stage value = 1 }
+ add_character_flag = { flag = iaf_bond_oath_grace days = 90 }
+ if = {
+  limit = { vladwyn_sword_at_beacon_trigger = yes }
+  iaf_bond_oath_arrival_effect = yes
+ }
+ else = {
+  start_travel_plan = {
+   destination = title:b_castle_farring.title_province
+   return_trip = yes
+   on_arrival_event = iaf_house_bond.0001
+   on_arrival_destinations = first
+   on_travel_planner_cancel_event = iaf_house_bond.0009
+  }
+ }
+}
+iaf_bond_oath_arrival_effect = {
+ if = {
+  limit = { var:iaf_bond_oath_stage = 1 vladwyn_sword_at_beacon_trigger = yes }
+  save_scope_as = iaf_bond_requester
+  clear_saved_scope = iaf_bond_host
+  title:c_farring_cross.holder ?= { save_scope_as = iaf_bond_host }
+  if = {
+   limit = { iaf_bond_live_pair_trigger = yes scope:iaf_bond_host ?= { location.county = title:c_farring_cross NOT = { exists = current_travel_plan } } }
+   set_variable = { name = iaf_bond_oath_stage value = 2 }
+   remove_character_flag = iaf_bond_oath_grace
+   add_character_flag = { flag = iaf_bond_oath_reply days = 90 }
+   current_travel_plan ?= { pause_travel_plan = yes }
+   scope:iaf_bond_host = { trigger_event = iaf_house_bond.0002 }
+  }
+  else = { iaf_bond_oath_finish_effect = yes trigger_event = iaf_house_bond.0008 }
+ }
+}
+iaf_bond_oath_finish_effect = {
+ if = { limit = { has_variable = iaf_bond_oath_stage var:iaf_bond_oath_stage >= 2 } current_travel_plan ?= { resume_travel_plan = yes } }
+ if = { limit = { has_variable = iaf_bond_oath_stage } remove_variable = iaf_bond_oath_stage }
+ remove_character_flag = iaf_bond_oath_grace
+ remove_character_flag = iaf_bond_oath_reply
+}
+iaf_bond_oath_watchdog_effect = {
+ if = {
+  limit = { var:iaf_bond_oath_stage = 1 }
+  if = { limit = { vladwyn_sword_at_beacon_trigger = yes } iaf_bond_oath_arrival_effect = yes }
+  else_if = { limit = { NOT = { exists = current_travel_plan } NOT = { has_character_flag = iaf_bond_oath_grace } } iaf_bond_oath_finish_effect = yes trigger_event = iaf_house_bond.0008 }
+ }
+ else_if = { limit = { var:iaf_bond_oath_stage >= 2 NOT = { has_character_flag = iaf_bond_oath_reply } } iaf_bond_oath_finish_effect = yes trigger_event = iaf_house_bond.0008 }
+}
+iaf_bond_grant_mutual_hooks_effect = {
+ scope:iaf_bond_requester = {
+  if = { limit = { NOT = { has_strong_hook = scope:iaf_bond_host } } add_hook = { target = scope:iaf_bond_host type = strong_favor_hook } }
+  remove_opinion = { target = scope:iaf_bond_host modifier = vladwyn_renewed_oath_opinion }
+  add_opinion = { target = scope:iaf_bond_host modifier = vladwyn_renewed_oath_opinion years = 10 }
+ }
+ scope:iaf_bond_host = {
+  if = { limit = { NOT = { has_strong_hook = scope:iaf_bond_requester } } add_hook = { target = scope:iaf_bond_requester type = strong_favor_hook } }
+  remove_opinion = { target = scope:iaf_bond_requester modifier = vladwyn_renewed_oath_opinion }
+  add_opinion = { target = scope:iaf_bond_requester modifier = vladwyn_renewed_oath_opinion years = 10 }
+ }
+}
+iaf_bond_begin_request_effect = {
+ if = { limit = { NOT = { has_variable = iaf_bond_request_serial } } set_variable = { name = iaf_bond_request_serial value = 0 } }
+ change_variable = { name = iaf_bond_request_serial add = 1 }
+ save_scope_value_as = { name = iaf_bond_request_serial_value value = var:iaf_bond_request_serial }
+ add_character_flag = { flag = iaf_bond_request_pending days = 90 }
+}
+iaf_bond_request_finish_effect = {
+ if = { limit = { iaf_bond_request_current_trigger = yes } scope:iaf_bond_requester ?= { remove_character_flag = iaf_bond_request_pending } }
+}
+# The war selected in the request is preserved in the saved scope.
+iaf_bond_join_war_effect = {
+ scope:iaf_bond_selected_war ?= {
+  if = {
+   limit = { iaf_bond_eligible_war_trigger = yes }
+   if = { limit = { NOT = { was_called = scope:iaf_bond_host } } set_called_to = scope:iaf_bond_host }
+   if = { limit = { primary_attacker = scope:iaf_bond_requester } add_attacker = scope:iaf_bond_host }
+   else_if = { limit = { primary_defender = scope:iaf_bond_requester } add_defender = scope:iaf_bond_host }
+  }
+ }
+}
