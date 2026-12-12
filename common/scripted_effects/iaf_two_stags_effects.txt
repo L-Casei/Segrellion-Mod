@@ -12,7 +12,11 @@ iaf_two_stags_prepare_restoration_effect = {
 					is_alive = yes
 					is_landed = yes
 					is_imprisoned = no
+					is_ai = yes
+					highest_held_title_tier > tier_barony
+					NOR = { dynasty = dynasty:dynn_Errol dynasty = dynasty:dynn_Swann dynasty = dynasty:dynn_Wylde }
 					OR = {
+						AND = { OR = { dynasty = dynasty:dynn_Fell dynasty = dynasty:dynn_Peasebury } opinion = { target = character:IAF_Baratheon_1 value > -50 } }
 						AND = { opinion = { target = character:IAF_Baratheon_1 value >= 20 } opinion = { target = character:IAF_Baratheon_5 value < 0 } }
 						AND = { opinion = { target = character:IAF_Baratheon_1 value >= 50 } opinion = { target = character:IAF_Baratheon_5 value < 30 } }
 						AND = { scope:iaf_two_stags_preparing_aeryn = { has_character_flag = iaf_two_stags_protection_promised } opinion = { target = character:IAF_Baratheon_1 value >= 10 } opinion = { target = character:IAF_Baratheon_5 value < 20 } }
@@ -24,6 +28,108 @@ iaf_two_stags_prepare_restoration_effect = {
 					if = { limit = { var:iaf_two_stags_prepared_host < 6000 } change_variable = { name = iaf_two_stags_prepared_host add = 1000 } }
 				}
 			}
+		}
+		iaf_two_stags_queue_council_effect = yes
+	}
+}
+
+# No court-wide or realm-wide daily searches. Queue the historical opening once.
+iaf_two_stags_queue_council_effect = {
+	if = {
+		limit = { iaf_two_stags_restoration_ready_trigger = yes NOT = { has_character_flag = iaf_two_stags_riverrun_queued } }
+		add_character_flag = iaf_two_stags_riverrun_queued
+		trigger_event = { id = segrellion_argella_story.0040 days = 20 }
+		trigger_event = { id = segrellion_argella_story.0049 days = 20 }
+	}
+}
+
+# Only Aeryn; the CB remains the sole owner of war and territorial settlement.
+iaf_two_stags_declare_restoration_effect = {
+	if = {
+		limit = { this = character:Segrellion_12 iaf_two_stags_can_declare_trigger = yes prestige >= 200 }
+		start_war = { cb = segrellion_restore_argella_baratheon_cb target = character:IAF_Baratheon_5 }
+	}
+}
+
+# Scope = Aeryn, after declaration. Every participant check is against this exact war.
+iaf_two_stags_mobilize_restoration_effect = {
+	if = {
+		limit = { this = character:Segrellion_12 iaf_two_stags_active_war_trigger = yes NOT = { has_character_flag = iaf_two_stags_host_mustered } }
+		random_character_war = {
+			limit = { using_cb = segrellion_restore_argella_baratheon_cb primary_attacker = character:Segrellion_12 primary_defender = character:IAF_Baratheon_5 }
+			save_scope_as = iaf_two_stags_war
+		}
+		if = {
+			limit = { exists = scope:iaf_two_stags_war }
+			add_character_flag = iaf_two_stags_host_mustered
+			set_variable = { name = iaf_two_stags_prepared_host value = 2000 }
+			save_scope_as = iaf_two_stags_aeryn
+			# Supporters are represented by the single claimant host, not by additional full armies.
+			character:IAF_Baratheon_5 = {
+				every_vassal = {
+					limit = { is_alive = yes is_landed = yes is_ai = yes is_imprisoned = no highest_held_title_tier > tier_barony }
+					if = {
+						limit = {
+							NOR = { dynasty = dynasty:dynn_Errol dynasty = dynasty:dynn_Swann dynasty = dynasty:dynn_Wylde }
+							OR = {
+								has_character_flag = iaf_two_stags_argella_supporter
+								AND = { OR = { dynasty = dynasty:dynn_Fell dynasty = dynasty:dynn_Peasebury } opinion = { target = character:IAF_Baratheon_1 value > -50 } }
+							}
+						}
+						add_character_flag = iaf_two_stags_argella_supporter
+						save_scope_as = iaf_two_stags_stormlord
+						scope:iaf_two_stags_war = {
+							if = { limit = { is_defender = scope:iaf_two_stags_stormlord } remove_participant = scope:iaf_two_stags_stormlord }
+							if = { limit = { NOT = { was_called = scope:iaf_two_stags_stormlord } } set_called_to = scope:iaf_two_stags_stormlord }
+						}
+						# Already active attackers bring their own armies and are not counted again.
+						if = {
+							limit = { scope:iaf_two_stags_war = { NOT = { is_attacker = scope:iaf_two_stags_stormlord } } }
+							scope:iaf_two_stags_aeryn = {
+								if = { limit = { var:iaf_two_stags_prepared_host < 6000 } change_variable = { name = iaf_two_stags_prepared_host add = 1000 } }
+							}
+						}
+					}
+					else_if = {
+						limit = {
+							OR = {
+								dynasty = dynasty:dynn_Errol
+								dynasty = dynasty:dynn_Swann
+								dynasty = dynasty:dynn_Wylde
+								opinion = { target = character:IAF_Baratheon_5 value >= -35 }
+							}
+						}
+						save_scope_as = iaf_two_stags_stormlord
+						scope:iaf_two_stags_war = {
+							if = { limit = { NOT = { is_participant = scope:iaf_two_stags_stormlord } } add_defender = scope:iaf_two_stags_stormlord }
+							if = { limit = { is_defender = scope:iaf_two_stags_stormlord NOT = { was_called = scope:iaf_two_stags_stormlord } } set_called_to = scope:iaf_two_stags_stormlord }
+						}
+						if = { limit = { scope:iaf_two_stags_war = { is_defender = scope:iaf_two_stags_stormlord } } add_character_flag = iaf_two_stags_rolland_supporter }
+					}
+				}
+			}
+			# A single war-bound host using the capped, revalidated total.
+			spawn_army = {
+				name = iaf_two_stags_restoration_host
+				levies = var:iaf_two_stags_prepared_host
+				location = capital_province
+				origin = capital_province
+				inheritable = no
+				uses_supply = yes
+				war = scope:iaf_two_stags_war
+			}
+			add_character_modifier = { modifier = iaf_two_stags_campaign_prepared months = 6 }
+			# Willing AI Flamelands lords contribute their native armies, not spawned troops.
+			every_vassal = {
+				limit = { is_ai = yes is_alive = yes is_landed = yes is_imprisoned = no highest_held_title_tier > tier_barony opinion = { target = character:Segrellion_12 value >= 20 } }
+				save_scope_as = iaf_two_stags_flamelands_lord
+				scope:iaf_two_stags_war = {
+					if = { limit = { NOT = { is_participant = scope:iaf_two_stags_flamelands_lord } } add_attacker = scope:iaf_two_stags_flamelands_lord }
+					if = { limit = { is_attacker = scope:iaf_two_stags_flamelands_lord NOT = { was_called = scope:iaf_two_stags_flamelands_lord } } set_called_to = scope:iaf_two_stags_flamelands_lord }
+				}
+			}
+			trigger_event = { id = segrellion_argella_story.0048 days = 1 }
+			trigger_event = { id = segrellion_argella_story.0050 days = 15 }
 		}
 	}
 }
