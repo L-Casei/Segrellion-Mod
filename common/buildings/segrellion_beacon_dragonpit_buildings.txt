@@ -1,18 +1,9 @@
-# =========================================================
-# LEGACY COMPATIBILITY BUILDING
-#
-# New games use AGOT's native dragonpit_03 directly as the single
-# Special Building of The Great Dragonpit. This old key is retained
-# only so saves created by earlier Ice and Fire versions can load and
-# be migrated cleanly by segrellion_beacon_dragonpit_effects.txt.
-# =========================================================
-
+# Independent Knight's Bridge special building; only the Great Project creates level I.
+# Level II is historical decay, not a purchasable upgrade. Level III restores operations.
 segrellion_beacon_dragonpit_01 = {
 	type_icon = "icon_building_dragonpit.dds"
 
-	can_construct_potential = {
-		always = no
-	}
+	can_construct_potential = { always = no }
 
 	is_enabled = {
 		agot_generic_is_special_building_enabled = yes
@@ -44,7 +35,36 @@ segrellion_beacon_dragonpit_01 = {
 	}
 
 	type = special
+	next_building = segrellion_beacon_dragonpit_02
 
 	flag = travel_point_of_interest_martial
 	flag = segrellion_beacon_dragonpit
+}
+
+
+segrellion_beacon_dragonpit_02 = {
+	type = special
+	type_icon = "icon_building_dragonpit.dds"
+	can_construct_potential = { always = no }
+	is_enabled = { this = province:7263 }
+	province_modifier = { monthly_income = -1 fort_level = 1 }
+	county_modifier = { county_opinion_add = -5 development_growth_factor = -0.05 }
+	next_building = segrellion_beacon_dragonpit_03
+}
+
+segrellion_beacon_dragonpit_03 = {
+	type = special
+	type_icon = "icon_building_dragonpit.dds"
+	construction_time = very_slow_construction_time
+	cost_gold = 2500
+	can_construct_potential = { this = province:7263 has_building = segrellion_beacon_dragonpit_02 }
+	can_construct = { has_building = segrellion_beacon_dragonpit_02 }
+	is_enabled = { agot_generic_is_special_building_enabled = yes }
+	effect_desc = segrellion_beacon_dragonpit_01_effect_desc
+	province_modifier = { monthly_income = -4 fort_level = 3 }
+	county_modifier = { county_opinion_add = -3 }
+	character_modifier = { dread_gain_mult = 0.1 monthly_dynasty_prestige_mult = 0.15 intimidated_vassal_tax_contribution_mult = 0.1 }
+	flag = travel_point_of_interest_martial
+	flag = segrellion_beacon_dragonpit
+	ai_value = { base = 0 }
 }

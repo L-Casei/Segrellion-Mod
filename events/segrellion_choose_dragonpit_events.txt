@@ -39,6 +39,8 @@ segrellion_choose_dragonpit_event.0001 = {
 	}
 
 	immediate = {
+		clear_variable_list = possible_titles
+		remove_variable = selected_title
 		if = {
 			limit = { employs_court_position = head_dragonkeeper_court_position }
 			court_position:head_dragonkeeper_court_position = { save_scope_as = head_dragonkeeper }
@@ -95,7 +97,15 @@ segrellion_choose_dragonpit_event.0001 = {
 	# Choose where to house the dragon.
 	option = {
 		name = agot_choose_dragonpit_event.0001.a
-		trigger = { exists = var:selected_title }
+		trigger = {
+			exists = var:selected_title
+			var:selected_title = { iaf_dragonpit_county_active_trigger = yes holder = root }
+			scope:dragon = {
+				is_alive = yes
+				NOT = { has_character_flag = in_dragonpit }
+				OR = { NOT = { exists = var:current_rider } var:current_rider = root }
+			}
+		}
 
 		show_as_unavailable = {
 			custom_tooltip = {

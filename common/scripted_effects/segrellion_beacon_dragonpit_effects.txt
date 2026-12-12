@@ -18,7 +18,9 @@ segrellion_repair_great_dragonpit_title_effect = {
 					has_building_or_higher = dragonpit_01
 
 					# Compatibility with saves from older mod versions.
-					has_building_or_higher = segrellion_beacon_dragonpit_01
+					has_building = segrellion_beacon_dragonpit_01
+					has_building = segrellion_beacon_dragonpit_02
+					has_building = segrellion_beacon_dragonpit_03
 					has_building_or_higher = generic_dragon_pit_01
 				}
 			}
@@ -158,10 +160,11 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 
 	if = {
 		limit = {
-			current_date >= 8160.1.1
+			current_date < 8205.1.24
+			exists = title:c_farring_cross.holder
 
 			province:7263 = {
-				has_building_or_higher = dragonpit_01
+				segrellion_beacon_dragonpit_building_active_trigger = yes
 			}
 
 			title:c_farring_cross = {
@@ -175,6 +178,12 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 		every_living_character = {
 			limit = {
 				has_trait = dragon
+				NOT = { owns_story_of_type = story_dragon_at_war }
+				NOT = { exists = current_travel_plan }
+				OR = {
+					NOR = { this = character:dragon_azuron has_character_flag = segrellion_azuron_dragon }
+					var:current_rider ?= { iaf_canon_family_identity_trigger = { ID = Segrellion_21 } }
+				}
 
 				OR = {
 					# Dragons already tied to the Segrellion household by 160 AC.
@@ -183,11 +192,10 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 					this = character:dragon_valor
 					this = character:dragon_silverwing
 
-					# Azuron remains a King's Landing dragon until Aegon
-					# Dragonspear claims him in 167 AC.
+					# Azuron remains in King's Landing until Aegon actually claims him.
 					AND = {
-						current_date >= 8167.1.1
-						this = character:dragon_azuron
+						OR = { this = character:dragon_azuron has_character_flag = segrellion_azuron_dragon }
+						var:current_rider ?= { iaf_canon_family_identity_trigger = { ID = Segrellion_21 } }
 					}
 
 					# Dynamic early-bookmark versions.
@@ -208,7 +216,7 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 				# player may release or relocate it without the monthly repair
 				# dragging it back forever.
 				NOT = {
-					has_character_flag = segrellion_great_dragonpit_historical_seeded
+					has_character_flag = iaf_beacon_dragonpit_historical_seeded_v2
 				}
 			}
 
@@ -222,7 +230,7 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 
 				# Already correct in this bookmark/save. Mark it as seeded
 				# without touching the existing dragonpit state.
-				add_character_flag = segrellion_great_dragonpit_historical_seeded
+				add_character_flag = iaf_beacon_dragonpit_historical_seeded_v2
 			}
 			else = {
 
@@ -249,7 +257,10 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 					DRAGONPIT_COUNTY = title:c_farring_cross
 				}
 
-				add_character_flag = segrellion_great_dragonpit_historical_seeded
+				if = {
+					limit = { has_character_flag = in_dragonpit var:pitted_dragon_location ?= title:c_farring_cross }
+					add_character_flag = iaf_beacon_dragonpit_historical_seeded_v2
+				}
 			}
 		}
 
@@ -276,147 +287,65 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 # ---------------------------------------------------------
 
 segrellion_beacon_dragonpit_historical_progression_effect = {
-
-	# Canon inauguration: 160 AC. New bookmarks at or after this date
-	# receive the castle and AGOT's fully completed native Dragonpit.
-	if = {
-		limit = {
-			current_date >= 8160.1.1
-
-			NOT = {
-				has_global_variable = segrellion_beacon_dragonpit_project_active
-			}
-
-			province:7263 = {
-				OR = {
-					has_holding = no
-					has_holding_type = castle_holding
-				}
-			}
-		}
-
-		province:7263 = {
-
-			if = {
-				limit = {
-					has_holding = no
-				}
-
-				set_holding_type = castle_holding
-				add_building = castle_01
-			}
-
-			if = {
-				limit = {
-					has_special_building_slot = no
-				}
-
-				add_special_building_slot = dragonpit_03
-			}
-
-			if = {
-				limit = {
-					NOT = {
-						has_building_or_higher = dragonpit_01
-					}
-				}
-
-				add_special_building = dragonpit_03
-			}
-		}
-	}
-
-
-	# Migrate earlier Ice and Fire versions that used a custom Great
-	# Building plus generic_dragon_pit_01 as a backend. The result is
-	# now one visible Special Building: AGOT's native dragonpit_03.
-	if = {
-		limit = {
-			province:7263 = {
-				OR = {
-					has_building_or_higher = segrellion_beacon_dragonpit_01
-					has_building_or_higher = generic_dragon_pit_01
-				}
-
-				NOT = {
-					has_building_or_higher = dragonpit_01
-				}
-			}
-		}
-
-		province:7263 = {
-
-			if = {
-				limit = {
-					has_special_building_slot = no
-				}
-
-				add_special_building_slot = dragonpit_03
-			}
-
-			if = {
-				limit = {
-					has_building_or_higher = generic_dragon_pit_01
-				}
-
-				remove_building = generic_dragon_pit_01
-			}
-
-			if = {
-				limit = {
-					has_building_or_higher = segrellion_beacon_dragonpit_01
-				}
-
-				remove_building = segrellion_beacon_dragonpit_01
-			}
-
-			add_special_building = dragonpit_03
-		}
-	}
-
-
-	# Never leave the obsolete generic backend beside the real Special
-	# Building, otherwise the holding would display two Dragonpits.
-	if = {
-		limit = {
-			province:7263 = {
-				has_building_or_higher = dragonpit_01
-				has_building_or_higher = generic_dragon_pit_01
-			}
-		}
-
-		province:7263 = {
-			remove_building = generic_dragon_pit_01
-		}
-	}
-
-
-	if = {
-		limit = {
-			province:7263 = {
-				has_building_or_higher = dragonpit_01
-			}
-		}
-
-		if = {
-			limit = {
-				has_global_variable = segrellion_beacon_dragonpit_project_active
-			}
-
-			remove_global_variable = segrellion_beacon_dragonpit_project_active
-		}
-
-		set_global_variable = {
-			name = segrellion_beacon_dragonpit_completed
-			value = yes
-		}
-
-		segrellion_repair_great_dragonpit_title_effect = yes
-
-		title:c_farring_cross.holder ?= {
-			segrellion_activate_beacon_dragonpit_effect = yes
-		}
-
-		segrellion_seed_great_dragonpit_dragons_effect = yes
-	}
+ # Migrate only Knight's Bridge. Never alter King's Landing.
+ if = {
+  limit = {
+   province:7263 = {
+    OR = { has_building_or_higher = dragonpit_01 has_building_or_higher = generic_dragon_pit_01 }
+    NOR = { has_building = segrellion_beacon_dragonpit_01 has_building = segrellion_beacon_dragonpit_02 has_building = segrellion_beacon_dragonpit_03 }
+   }
+  }
+  province:7263 = {
+   if = { limit = { has_building_or_higher = generic_dragon_pit_01 } remove_building = generic_dragon_pit_01 }
+   add_special_building = segrellion_beacon_dragonpit_01
+  }
+ }
+ # Historical construction for bookmarks/AI; never finish a running project.
+ if = {
+  limit = {
+   current_date >= 8160.1.1
+   NOT = { has_global_variable = segrellion_beacon_dragonpit_project_active }
+   province:7263 = {
+    NOR = { has_building = segrellion_beacon_dragonpit_01 has_building = segrellion_beacon_dragonpit_02 has_building = segrellion_beacon_dragonpit_03 }
+    OR = { has_holding = no has_holding_type = castle_holding }
+   }
+  }
+  province:7263 = {
+   if = { limit = { has_holding = no } set_holding_type = castle_holding add_building = castle_01 }
+   add_special_building = segrellion_beacon_dragonpit_01
+  }
+ }
+ # Historical abandonment; explicit level I only, never ruins a later restoration.
+ if = {
+  limit = { current_date >= 8205.1.24 province:7263 = { has_building = segrellion_beacon_dragonpit_01 } }
+  every_living_character = {
+   limit = { has_trait = dragon has_character_flag = in_dragonpit var:pitted_dragon_location ?= title:c_farring_cross }
+   save_scope_as = iaf_dragon_released_from_ruins
+   agot_remove_from_dragonpit_no_event = { DRAGON = scope:iaf_dragon_released_from_ruins DRAGONPIT_COUNTY = title:c_farring_cross }
+  }
+  province:7263 = { add_special_building = segrellion_beacon_dragonpit_02 }
+ }
+ if = {
+  limit = {
+   province:7263 = { OR = { has_building = segrellion_beacon_dragonpit_01 has_building = segrellion_beacon_dragonpit_02 has_building = segrellion_beacon_dragonpit_03 } }
+  }
+  if = { limit = { has_global_variable = segrellion_beacon_dragonpit_project_active } remove_global_variable = segrellion_beacon_dragonpit_project_active }
+  set_global_variable = { name = segrellion_beacon_dragonpit_completed value = yes }
+  segrellion_repair_great_dragonpit_title_effect = yes
+  if = {
+   limit = { province:7263 = { segrellion_beacon_dragonpit_building_active_trigger = yes } }
+   title:c_farring_cross.holder ?= { segrellion_activate_beacon_dragonpit_effect = yes }
+   segrellion_seed_great_dragonpit_dragons_effect = yes
+  }
+  else_if = {
+   limit = {
+    province:7263 = { has_building = segrellion_beacon_dragonpit_02 }
+    title:c_farring_cross = {
+     has_variable = has_dragonkeeper_order
+     NOT = { any_county_province = { has_any_dragonpits = yes } }
+    }
+   }
+   title:c_farring_cross = { remove_variable = has_dragonkeeper_order }
+  }
+ }
 }
