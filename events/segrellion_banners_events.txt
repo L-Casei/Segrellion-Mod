@@ -127,57 +127,7 @@ segrellion_banners.0010 = {
 # scope:segrellion_banner_joiner = responding vassal
 # =========================================================
 
-segrellion_banners.0020 = {
-
-	type = letter_event
-	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
-
-	sender = scope:segrellion_banner_joiner
-
-	opening = segrellion_banners.0020.opening
-
-	title = segrellion_banners.0020.t
-
-	desc = segrellion_banners.0020.desc
-
-	theme = war
-
-
-	trigger = {
-
-		NOT = {
-			any_character_war = {
-				using_cb = segrellion_dance_of_the_dragons_war
-			}
-		}
-
-		exists = scope:segrellion_banner_joiner
-
-		scope:segrellion_banner_joiner = {
-			is_alive = yes
-		}
-	}
-
-
-	left_portrait = {
-
-		character = root
-		animation = personality_bold
-	}
-
-
-	right_portrait = {
-
-		character = scope:segrellion_banner_joiner
-		animation = personality_honorable
-	}
-
-
-	option = {
-
-		name = segrellion_banners.0020.a
-	}
-}
+segrellion_banners.0020 = { type = character_event hidden = yes immediate = { if = { limit = { is_ai = no exists = scope:segrellion_banner_joiner } send_interface_message = { title = iaf_banner_joined_message desc = iaf_banner_joined_message_desc left_icon = scope:segrellion_banner_joiner } } } }
 
 
 # =========================================================
@@ -187,59 +137,7 @@ segrellion_banners.0020 = {
 # scope:segrellion_banner_refuser = responding vassal
 # =========================================================
 
-segrellion_banners.0021 = {
-
-	type = letter_event
-
-	sender = scope:segrellion_banner_refuser
-
-	opening = segrellion_banners.0021.opening
-
-	title = segrellion_banners.0021.t
-
-	desc = segrellion_banners.0021.desc
-
-	theme = diplomacy
-	override_header_background = {
-		reference = "gfx/interface/window_event/event_header_blue.dds"
-	}
-
-
-	trigger = {
-
-		NOT = {
-			any_character_war = {
-				using_cb = segrellion_dance_of_the_dragons_war
-			}
-		}
-
-		exists = scope:segrellion_banner_refuser
-
-		scope:segrellion_banner_refuser = {
-			is_alive = yes
-		}
-	}
-
-
-	left_portrait = {
-
-		character = root
-		animation = thinking
-	}
-
-
-	right_portrait = {
-
-		character = scope:segrellion_banner_refuser
-		animation = personality_rational
-	}
-
-
-	option = {
-
-		name = segrellion_banners.0021.a
-	}
-}
+segrellion_banners.0021 = { type = character_event hidden = yes immediate = { if = { limit = { is_ai = no exists = scope:segrellion_banner_refuser } send_interface_message = { title = iaf_banner_refused_message desc = iaf_banner_refused_message_desc left_icon = scope:segrellion_banner_refuser } } } }
 
 
 # =========================================================
@@ -249,57 +147,7 @@ segrellion_banners.0021 = {
 # scope:segrellion_banner_traitor = traitorous vassal
 # =========================================================
 
-segrellion_banners.0022 = {
-
-	type = letter_event
-	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
-
-	sender = scope:segrellion_banner_traitor
-
-	opening = segrellion_banners.0022.opening
-
-	title = segrellion_banners.0022.t
-
-	desc = segrellion_banners.0022.desc
-
-	theme = war
-
-
-	trigger = {
-
-		NOT = {
-			any_character_war = {
-				using_cb = segrellion_dance_of_the_dragons_war
-			}
-		}
-
-		exists = scope:segrellion_banner_traitor
-
-		scope:segrellion_banner_traitor = {
-			is_alive = yes
-		}
-	}
-
-
-	left_portrait = {
-
-		character = root
-		animation = anger
-	}
-
-
-	right_portrait = {
-
-		character = scope:segrellion_banner_traitor
-		animation = personality_bold
-	}
-
-
-	option = {
-
-		name = segrellion_banners.0022.a
-	}
-}
+segrellion_banners.0022 = { type = character_event hidden = yes immediate = { if = { limit = { is_ai = no exists = scope:segrellion_banner_traitor } send_interface_message = { title = iaf_banner_betrayed_message desc = iaf_banner_betrayed_message_desc left_icon = scope:segrellion_banner_traitor } } } }
 
 # =========================================================
 # 0023 - A NAME STAINED BY TREASON
@@ -1198,4 +1046,20 @@ segrellion_banners.0050 = {
 			}
 		}
 	}
+}
+# Large calls are spread across ten days; only eligible vassals may answer.
+segrellion_banners.0025 = {
+ type = character_event hidden = yes
+ trigger = {
+  is_alive = yes is_ai = yes is_landed = yes is_imprisoned = no is_incapable = no
+  liege = scope:segrellion_banner_liege
+  NOR = { has_character_flag = segrellion_banner_answered_current_call has_character_flag = segrellion_banner_refused_current_call has_character_flag = segrellion_banner_betrayed_current_call }
+  save_temporary_scope_as = iaf_banner_delayed_vassal
+  scope:segrellion_banner_liege ?= {
+   is_alive = yes
+   NOT = { any_character_war = { using_cb = segrellion_dance_of_the_dragons_war } }
+   any_character_war = { NOT = { is_participant = scope:iaf_banner_delayed_vassal } save_temporary_scope_as = iaf_banner_delayed_war scope:iaf_banner_delayed_vassal = { NOR = { is_at_war_with = scope:iaf_banner_delayed_war.primary_attacker is_at_war_with = scope:iaf_banner_delayed_war.primary_defender } } }
+  }
+ }
+ immediate = { segrellion_resolve_banner_vassal_response_effect = yes }
 }
