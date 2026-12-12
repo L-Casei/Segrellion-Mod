@@ -1,4 +1,4 @@
-monthly_playable_pulse = { on_actions = { iaf_two_stags_refuge_cleanup iaf_two_stags_act_ii_recovery iaf_two_stags_act_iii_recovery iaf_two_stags_act_v_progression } }
+monthly_playable_pulse = { on_actions = { iaf_two_stags_refuge_cleanup iaf_two_stags_act_ii_recovery iaf_two_stags_act_iii_recovery iaf_two_stags_act_v_progression iaf_two_stags_sentence_recovery } }
 iaf_two_stags_refuge_cleanup = {
 	trigger = {
 		this = character:Segrellion_12
@@ -76,4 +76,21 @@ iaf_two_stags_act_v_progression = {
 		}
 	}
 	effect = { add_character_flag = iaf_two_stags_triarchy_queued trigger_event = { id = segrellion_argella_story.0060 days = 1 } }
+}
+
+# If a pending duel is interrupted, Argella can still decide the defeated lord's fate.
+iaf_two_stags_sentence_recovery = {
+	trigger = {
+		this = character:IAF_Baratheon_1
+		iaf_two_stags_restored_trigger = yes
+		iaf_two_stags_rolland_available_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_rolland_sentence_done }
+		NOT = { has_character_flag = iaf_two_stags_sentence_recovery_queued }
+		OR = {
+			character:Segrellion_12 ?= { is_alive = no }
+			character:Segrellion_12 ?= { is_imprisoned = yes }
+			character:Segrellion_12 ?= { has_character_flag = iaf_two_stags_duel_started NOT = { var:iaf_two_stags_champion ?= { is_alive = yes } } }
+		}
+	}
+	effect = { add_character_flag = iaf_two_stags_sentence_recovery_queued trigger_event = { id = segrellion_argella_story.0072 days = 1 } }
 }
