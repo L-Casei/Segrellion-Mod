@@ -1,0 +1,28 @@
+# Record support once. No levies or event troops are created in peacetime.
+# Only Rolland's actual direct vassals can pledge support.
+iaf_two_stags_prepare_restoration_effect = {
+	if = {
+		limit = { iaf_two_stags_sanctuary_active_trigger = yes NOT = { has_character_flag = iaf_two_stags_restoration_prepared } }
+		add_character_flag = iaf_two_stags_restoration_prepared
+		set_variable = { name = iaf_two_stags_prepared_host value = 2000 }
+		save_scope_as = iaf_two_stags_preparing_aeryn
+		character:IAF_Baratheon_5 = {
+			every_vassal = {
+				limit = {
+					is_alive = yes
+					is_landed = yes
+					is_imprisoned = no
+					OR = {
+						AND = { opinion = { target = character:IAF_Baratheon_1 value >= 20 } opinion = { target = character:IAF_Baratheon_5 value < 0 } }
+						AND = { opinion = { target = character:IAF_Baratheon_1 value >= 50 } opinion = { target = character:IAF_Baratheon_5 value < 30 } }
+					}
+				}
+				add_character_flag = iaf_two_stags_argella_supporter
+				add_opinion = { target = character:IAF_Baratheon_1 modifier = iaf_two_stags_restoration_support_opinion }
+				scope:iaf_two_stags_preparing_aeryn = {
+					if = { limit = { var:iaf_two_stags_prepared_host < 6000 } change_variable = { name = iaf_two_stags_prepared_host add = 1000 } }
+				}
+			}
+		}
+	}
+}

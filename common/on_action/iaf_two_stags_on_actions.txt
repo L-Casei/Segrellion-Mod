@@ -15,3 +15,21 @@ iaf_two_stags_refuge_cleanup = {
 		}
 	}
 }
+
+# Cheap one-character migration, only for saves already in sanctuary.
+monthly_playable_pulse = { on_actions = { iaf_two_stags_act_ii_recovery } }
+iaf_two_stags_act_ii_recovery = {
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_act_ii_queued }
+		OR = { has_character_flag = iaf_two_stags_garden_seen NOT = { has_character_flag = iaf_two_stags_garden_queued } }
+	}
+	effect = {
+		if = {
+			limit = { has_character_flag = iaf_two_stags_garden_seen }
+			if = { limit = { NOT = { has_character_flag = iaf_two_stags_act_ii_queued } } add_character_flag = iaf_two_stags_act_ii_queued trigger_event = { id = segrellion_argella_story.0020 days = 50 } trigger_event = { id = segrellion_argella_story.0021 days = 95 } trigger_event = { id = segrellion_argella_story.0025 days = 130 } }
+		}
+		else = { add_character_flag = iaf_two_stags_garden_queued trigger_event = { id = segrellion_argella_story.0002 days = 1 } }
+	}
+}
