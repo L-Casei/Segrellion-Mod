@@ -1,0 +1,11 @@
+# Vladwyn and Tower artwork
+
+- Ironkeep is Antlers (`c_antlers`, `b_antlers`, province 4318). Highwatch is Hayford (`c_hayford`, `b_hayford`, province 4177).
+- All nine supplied DDS files are installed unchanged. The four full event compositions are 1920x1080 DXT5; their panoramas are 1100x440 DXT1. Highwatch holding art is 1100x440 DXT5. None has additional mip levels.
+- Character backgrounds use the full compositions. Living Vladwyns physically at Antlers use the throne hall if they hold the county, otherwise the common room. Living Towers physically at Hayford use Highwatch Hall. These rules follow the existing Segrellion character-background section and do not replace travel, prison or other higher-priority portrait contexts.
+- The four interiors and four panoramas have dedicated event-background definitions in `common/event_backgrounds/iaf_vladwyn_tower_backgrounds.txt`. Location-aware audience and private-room backgrounds also recognize the Beacon, Vhal and White Hall. Outside those seats they fall back to a generic study. The courtyard background uses Highwatch only at Hayford and otherwise retains the generic courtyard.
+- Relevant Vladwyn ambition, legacy, landed-flavor and sword-story scenes, plus the Segrellion/Vladwyn diplomatic exchanges, use these location-aware backgrounds. Eldric's opening family reflection uses the private-room background. No dedicated Tower event chain exists in this checkout; its hall and courtyard are available to appropriate scenes occurring at Hayford.
+- Founding the Iron Marches and restoring honour use the Ironkeep throne-hall panorama. Family chronicles and origins research use the common-room panorama. The two Highwatch panoramas are registered for compact scenes without forcing them into unrelated decisions.
+- Highwatch holding art is added to `castle_01` through `castle_04` in the existing holding-art compatibility file, retaining each tier's mesh and sound settings.
+
+Validation: DDS headers and payload sizes, reference resolution, script braces, four castle tiers, and unchanged gameplay content. Actual rendering and portrait selection still require an in-game check. Changes are in this repository; an older installed copy must be updated before testing.
