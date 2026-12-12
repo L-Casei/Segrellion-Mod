@@ -1,0 +1,119 @@
+activity_iaf_driftmark_tourney = {
+ sort_order = 100
+ is_shown = { iaf_driftmark_host_available_trigger = yes }
+ can_start_showing_failures_only = { iaf_driftmark_host_available_trigger = yes }
+ can_always_plan = yes
+ can_start = { iaf_driftmark_host_available_trigger = yes }
+ is_valid = { scope:host = { is_alive = yes has_title = title:d_driftmark } }
+ # Temporary existing header until Driftmark artwork is supplied.
+ background = { texture = "gfx/interface/illustrations/activity_header_backgrounds/activity_segrellion_winterfell_council.dds" }
+ cost = { gold = { if = { limit = { is_ai = yes } value = 0 } else = { value = 100 } } }
+ is_single_location = yes
+ province_filter = realm
+ ai_province_filter = realm
+ max_route_deviation_mult = 1.0
+ is_location_valid = { this = scope:host.capital_province }
+ province_description = { desc = activity_iaf_driftmark_tourney_province_desc }
+ max_province_icons = 1
+ province_score = { value = 0 if = { limit = { this = scope:host.capital_province } add = 1000 } }
+ ai_will_select_province = { value = 0 if = { limit = { this = scope:host.capital_province } add = 10000 } }
+ wait_time_before_start = { days = 60 }
+ max_guest_arrival_delay_time = { days = 60 }
+ host_intents = { intents = { iaf_driftmark_intent } default = iaf_driftmark_intent player_defaults = { iaf_driftmark_intent } }
+ guest_intents = { intents = { iaf_driftmark_intent } default = iaf_driftmark_intent player_defaults = { iaf_driftmark_intent } }
+ max_guests = 40
+ reserved_guest_slots = 12
+ allow_zero_guest_invites = yes
+ guest_invite_rules = {
+  defaults = { 1 = activity_invite_rule_iaf_driftmark_historical_guests }
+  rules = { 2 = activity_invite_rule_friends 3 = activity_invite_rule_vassals }
+ }
+ can_be_activity_guest = { is_alive = yes is_adult = yes is_imprisoned = no in_diplomatic_range = scope:host is_pool_guest = no }
+ guest_join_chance = { base = 85 }
+ on_start = {
+  scope:host = {
+   set_global_variable = { name = iaf_driftmark_tourney_started value = yes }
+   iaf_driftmark_invite_core_effect = yes
+  }
+  scope:activity = {
+   # Capability only, never a DLC requirement for the activity.
+   if = {
+    limit = { scope:host = { iaf_driftmark_advanced_contests_available_trigger = yes } }
+    set_variable = { name = iaf_driftmark_advanced_contests_available value = yes }
+   }
+  }
+ }
+ phases = {
+  iaf_driftmark_arrival_phase = {
+   is_predefined = yes
+   order = 1
+   location_source = pickable
+   can_pick = { scope:province = scope:host.capital_province }
+   is_valid = { scope:province = scope:host.capital_province }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 7 } } }
+    if = { limit = { is_ai = no } trigger_event = iaf_driftmark.100 }
+   }
+  }
+  iaf_driftmark_opening_phase = {
+   is_predefined = yes
+   order = 2
+   location_source = pickable
+   can_pick = { scope:province = scope:host.capital_province }
+   is_valid = { scope:province = scope:host.capital_province }
+   on_enter_phase = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } }
+   }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 3 } } }
+    if = { limit = { is_ai = no } trigger_event = iaf_driftmark.101 }
+   }
+  }
+  iaf_driftmark_joust_phase = {
+   is_predefined = yes
+   order = 3
+   location_source = pickable
+   can_pick = { scope:province = scope:host.capital_province }
+   is_valid = { scope:province = scope:host.capital_province }
+   on_enter_phase = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } }
+   }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 5 } } }
+    if = { limit = { is_ai = no } trigger_event = iaf_driftmark.102 }
+   }
+  }
+  iaf_driftmark_melee_phase = {
+   is_predefined = yes
+   order = 4
+   location_source = pickable
+   can_pick = { scope:province = scope:host.capital_province }
+   is_valid = { scope:province = scope:host.capital_province }
+   on_enter_phase = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } }
+   }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 5 } } }
+    if = { limit = { is_ai = no } trigger_event = iaf_driftmark.103 }
+   }
+  }
+  iaf_driftmark_closing_phase = {
+   is_predefined = yes
+   order = 5
+   location_source = pickable
+   can_pick = { scope:province = scope:host.capital_province }
+   is_valid = { scope:province = scope:host.capital_province }
+   on_enter_phase = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } }
+   }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 3 } } }
+    if = { limit = { is_ai = no } trigger_event = iaf_driftmark.104 }
+   }
+  }
+ }
+ on_complete = { scope:host = { set_global_variable = { name = iaf_driftmark_tourney_completed value = yes } } }
+ # AI uses the normal planner, no realm-wide activity spawning pulse.
+ ai_check_interval_by_tier = { barony = 0 county = 1 duchy = 1 kingdom = 1 empire = 1 hegemony = 1 }
+ ai_will_do = { value = 1000 }
+}
