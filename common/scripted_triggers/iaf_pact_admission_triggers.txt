@@ -1,7 +1,59 @@
+# Only ordinary landed Westerosi feudal rulers may join by admission.
+iaf_pact_westerosi_lord_trigger = {
+ is_landed = yes
+ highest_held_title_tier >= tier_county
+ government_has_flag = government_is_feudal
+ capital_province ?= { geographical_region = world_westeros }
+ NOR = {
+  has_title = title:h_the_iron_throne
+  has_title = title:e_the_wall
+  has_title = title:k_the_wall
+  has_title = title:d_the_wall
+  has_title = title:b_the_citadel
+  has_title = title:e_beyond_the_wall
+  government_has_flag = government_is_theocracy
+  government_has_flag = government_is_holy_order
+  government_has_flag = government_is_republic
+ }
+ NOT = { capital_county.empire ?= { OR = { this = title:e_the_wall this = title:e_beyond_the_wall } } }
+ NOT = { any_liege_or_above = { OR = { has_title = title:e_the_wall has_title = title:k_the_wall has_title = title:d_the_wall has_title = title:e_beyond_the_wall } } }
+}
+
+# Explicit sender/recipient scopes work in the interaction as well as a delayed event.
+iaf_pact_invitation_relationship_with_trigger = {
+ OR = {
+  opinion = { target = $INVITER$ value >= 40 }
+  has_relation_friend = $INVITER$
+  has_relation_best_friend = $INVITER$
+  has_relation_lover = $INVITER$
+  has_relation_soulmate = $INVITER$
+  $INVITER$ = { has_hook = $INVITEE$ }
+ }
+}
+
+# Final send guard, matching the interaction's conditions.
+iaf_pact_invite_send_valid_trigger = {
+ exists = scope:segrellion_pact_proposer
+ exists = scope:iaf_pact_invite_target
+ scope:segrellion_pact_proposer ?= {
+  iaf_pact_available_member_trigger = yes
+  segrellion_pact_council_idle_trigger = yes
+  NOR = { has_global_variable = iaf_pact_election_stage has_global_variable = iaf_pact_after_aeryn_pending }
+  in_diplomatic_range = scope:iaf_pact_invite_target
+ }
+ iaf_pact_westerosi_lord_trigger = yes
+ segrellion_pact_candidate_trigger = yes
+ this != scope:segrellion_pact_proposer
+ NOR = { has_character_flag = segrellion_pact_invitation_pending has_character_flag = iaf_pact_petition_pending has_character_flag = segrellion_pact_invitation_cooldown }
+ iaf_pact_invitation_relationship_with_trigger = { INVITER = scope:segrellion_pact_proposer INVITEE = scope:iaf_pact_invite_target }
+ iaf_pact_open_seat_trigger = yes
+ iaf_pact_admission_peace_trigger = yes
+}
+
 # Unsolicited admission is a privilege of major lords or exceptional counts.
 # Deliberately separate from member-initiated invitations and hereditary renewal.
 iaf_pact_petition_standing_trigger = {
- highest_held_title_tier >= tier_county
+ iaf_pact_westerosi_lord_trigger = yes
  OR = {
   highest_held_title_tier >= tier_duchy
   max_military_strength >= 5000
@@ -99,6 +151,7 @@ iaf_pact_invitation_reply_pending_trigger = {
 }
 iaf_pact_invitation_reply_valid_trigger = {
  iaf_pact_invitation_reply_pending_trigger = yes
+ iaf_pact_westerosi_lord_trigger = yes
  segrellion_pact_candidate_trigger = yes
  iaf_pact_open_seat_trigger = yes
  iaf_pact_admission_peace_trigger = yes

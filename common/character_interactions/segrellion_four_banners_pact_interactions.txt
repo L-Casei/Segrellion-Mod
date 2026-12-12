@@ -8,15 +8,38 @@ segrellion_pact_invite_interaction = {
  auto_accept = yes
  is_shown = {
   scope:actor = { segrellion_pact_member_trigger = yes }
-  scope:recipient = { segrellion_pact_candidate_trigger = yes this != scope:actor }
+  scope:recipient = { is_landed = yes this != scope:actor }
  }
  is_valid_showing_failures_only = {
-  scope:actor = { custom_description = { text = iaf_pact_interaction_can_act_tt iaf_pact_available_member_trigger = yes } custom_description = { text = segrellion_pact_council_available_tt segrellion_pact_council_idle_trigger = yes NOR = { has_global_variable = iaf_pact_election_stage has_global_variable = iaf_pact_after_aeryn_pending } } save_temporary_scope_as = segrellion_pact_proposer }
+  scope:actor = {
+   custom_description = { text = iaf_pact_invite_actor_adult_tt is_adult = yes }
+   custom_description = { text = iaf_pact_invite_actor_free_tt is_imprisoned = no }
+   custom_description = { text = iaf_pact_invite_actor_capable_tt is_incapable = no }
+   custom_description = { text = segrellion_pact_council_available_tt segrellion_pact_council_idle_trigger = yes }
+   custom_description = { text = iaf_pact_invite_election_tt NOT = { has_global_variable = iaf_pact_election_stage } }
+   custom_description = { text = iaf_pact_invite_transition_tt NOT = { has_global_variable = iaf_pact_after_aeryn_pending } }
+   custom_description = { text = iaf_pact_invite_range_tt in_diplomatic_range = scope:recipient }
+  }
   scope:recipient = {
+   custom_description = { text = iaf_pact_invite_westeros_tt iaf_pact_westerosi_lord_trigger = yes }
+   custom_description = { text = iaf_pact_invite_not_member_tt NOR = { segrellion_pact_member_trigger = yes segrellion_pact_renewable_trigger = yes } }
+   custom_description = { text = iaf_pact_invite_candidate_tt segrellion_pact_candidate_trigger = yes }
    custom_description = { text = iaf_pact_capacity_full_tt iaf_pact_open_seat_trigger = yes }
-   custom_description = { text = segrellion_pact_invite_opinion_tt iaf_pact_invitation_relationship_trigger = yes }
-   custom_description = { text = iaf_pact_invite_pending_tt NOR = { has_character_flag = segrellion_pact_invitation_pending has_character_flag = iaf_pact_petition_pending } }
-   custom_description = { text = iaf_pact_invite_cooldown_tt NOT = { has_character_flag = segrellion_pact_invitation_cooldown } }
+   custom_description = { text = segrellion_pact_invite_opinion_tt iaf_pact_invitation_relationship_with_trigger = { INVITER = scope:actor INVITEE = scope:recipient } }
+   custom_description = { text = iaf_pact_invite_raven_pending_tt NOT = { has_character_flag = segrellion_pact_invitation_pending } }
+   custom_description = { text = iaf_pact_invite_petition_pending_tt NOT = { has_character_flag = iaf_pact_petition_pending } }
+   trigger_if = {
+    limit = { has_character_flag = segrellion_pact_invitation_cooldown has_variable = iaf_pact_invite_cooldown_until }
+    custom_description = {
+     text = iaf_pact_invite_remaining_tt
+     subject = scope:recipient
+     value = iaf_pact_invite_remaining_days_value
+     NOT = { has_character_flag = segrellion_pact_invitation_cooldown }
+    }
+   }
+   trigger_else = {
+    custom_description = { text = iaf_pact_invite_legacy_cooldown_tt NOT = { has_character_flag = segrellion_pact_invitation_cooldown } }
+   }
    custom_description = { text = iaf_pact_polish.admission_peace_tt iaf_pact_admission_peace_trigger = yes }
   }
  }
