@@ -51,13 +51,13 @@ segrellion_elaena_remove_penrose_union_effect = {
   if = {
    limit = {
     any_spouse = {
-     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 AND = { always = $HISTORICAL$ dynasty = dynasty:dynn_Penrose } }
+     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 }
      OR = { always = $HISTORICAL$ AND = { is_ai = yes scope:iaf_elaena = { is_ai = yes } } }
     }
    }
    random_spouse = {
     limit = {
-     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 AND = { always = $HISTORICAL$ dynasty = dynasty:dynn_Penrose } }
+     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 }
      OR = { always = $HISTORICAL$ AND = { is_ai = yes scope:iaf_elaena = { is_ai = yes } } }
     }
     save_scope_as = iaf_elaena_wrong_penrose
@@ -67,7 +67,7 @@ segrellion_elaena_remove_penrose_union_effect = {
   if = {
    limit = {
     betrothed ?= {
-     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 AND = { always = $HISTORICAL$ dynasty = dynasty:dynn_Penrose } }
+     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 }
      OR = { always = $HISTORICAL$ AND = { is_ai = yes scope:iaf_elaena = { is_ai = yes } } }
     }
    }
@@ -92,7 +92,7 @@ segrellion_elaena_release_maidenvault_effect = {
  remove_character_flag = iaf_elaena_owns_union_lock
 }
 
-# One-time fallback for old 166 AC saves or engines without the history override.
+# One-time fallback for old 166 AC saves; the full AGOT history file now supplies the corrected birth.
 segrellion_elaena_166_age_fallback_effect = {
  if = {
   limit = {
@@ -333,7 +333,7 @@ iaf_elaena_verified_union_effect = {
     limit = {
      is_alive = yes
      scope:iaf_elaena_rhaegar ?= { is_alive = yes is_adult = yes NOT = { has_trait = nightswatch } OR = { is_married = no is_spouse_of = scope:iaf_elaena } }
-     OR = { NOT = { has_character_flag = iaf_elaena_verified_union_v5 } any_spouse = { OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 dynasty = dynasty:dynn_Penrose } } }
+     OR = { NOT = { has_character_flag = iaf_elaena_verified_union_v5 } any_spouse = { OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 } } }
     }
     segrellion_elaena_166_age_fallback_effect = yes
     segrellion_elaena_remove_penrose_union_effect = { HISTORICAL = yes }
@@ -341,9 +341,12 @@ iaf_elaena_verified_union_effect = {
     iaf_lineage_release_partner_effect = yes
     scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
     if = {
-     limit = { is_adult = yes NOT = { is_spouse_of = scope:iaf_elaena_rhaegar } is_married = no scope:iaf_elaena_rhaegar = { is_married = no } }
-     scope:iaf_elaena_rhaegar = { add_spouse = scope:iaf_elaena }
-     if = { limit = { NOT = { is_spouse_of = scope:iaf_elaena_rhaegar } is_married = no } scope:iaf_elaena_rhaegar = { marry = scope:iaf_elaena } }
+     limit = {
+      is_adult = yes is_married = no is_imprisoned = no
+      OR = { is_betrothed = no betrothed = scope:iaf_elaena_rhaegar }
+      scope:iaf_elaena_rhaegar = { is_married = no is_imprisoned = no OR = { is_betrothed = no betrothed = scope:iaf_elaena } }
+     }
+     scope:iaf_elaena_rhaegar = { marry = scope:iaf_elaena }
     }
     if = { limit = { is_spouse_of = scope:iaf_elaena_rhaegar } add_character_flag = iaf_elaena_verified_union_v5 }
    }
