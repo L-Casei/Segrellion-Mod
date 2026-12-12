@@ -1,0 +1,23 @@
+# A decision opens a ticket; fees are charged only when a chapter resolves.
+vladwyn_origins_open_effect = {
+ if = { limit = { NOT = { has_variable = vladwyn_origins_serial } } set_variable = { name = vladwyn_origins_serial value = 0 } }
+ change_variable = { name = vladwyn_origins_serial add = 1 }
+ save_scope_value_as = { name = vladwyn_origins_ticket value = var:vladwyn_origins_serial }
+ set_variable = { name = vladwyn_origins_stage value = $STAGE$ }
+ set_variable = { name = vladwyn_origins_phase value = 1 }
+ add_character_flag = { flag = vladwyn_origins_pending days = 90 }
+}
+vladwyn_origins_release_effect = {
+ remove_character_flag = vladwyn_origins_pending
+ remove_variable = vladwyn_origins_phase
+}
+vladwyn_origins_advance_effect = {
+ vladwyn_origins_release_effect = yes
+ set_variable = { name = vladwyn_origins_stage value = $NEXT$ }
+ add_character_flag = { flag = vladwyn_origins_research_cooldown days = 90 }
+}
+vladwyn_origins_finish_effect = {
+ vladwyn_origins_release_effect = yes
+ remove_variable = vladwyn_origins_stage
+ add_character_flag = vladwyn_origins_completed
+}

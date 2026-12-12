@@ -1,0 +1,48 @@
+vladwyn_origins_eligible_trigger = {
+ dynasty = dynasty:dynn_Vladwyn
+ NOT = { iaf_is_canon_identity_trigger = { ID = Vladwyn_1 } }
+ OR = { is_landed = yes is_playable_character = yes }
+ NOT = { has_character_flag = vladwyn_origins_completed }
+ dynasty = { NOT = { has_variable = vladwyn_origins_public_archive } }
+ NOT = { character:Vladwyn_1 ?= { has_character_flag = vladwyn_public_parentage } }
+}
+vladwyn_origins_ready_trigger = {
+ vladwyn_origins_eligible_trigger = yes
+ is_available_adult = yes
+ NOR = { has_character_flag = vladwyn_origins_pending has_character_flag = vladwyn_origins_research_cooldown }
+}
+vladwyn_origins_ticket_trigger = {
+ has_character_flag = vladwyn_origins_pending
+ has_variable = vladwyn_origins_serial
+ exists = scope:vladwyn_origins_ticket
+ var:vladwyn_origins_serial = scope:vladwyn_origins_ticket
+}
+vladwyn_origins_live_stage_trigger = {
+ vladwyn_origins_ticket_trigger = yes
+ vladwyn_origins_eligible_trigger = yes
+ is_available_adult = yes
+ has_variable = vladwyn_origins_stage
+ var:vladwyn_origins_stage = $STAGE$
+}
+vladwyn_origins_storm_host_available_trigger = {
+ title:b_storms_end.holder ?= { is_available_adult = yes this != root }
+ in_diplomatic_range = title:b_storms_end.holder
+ NOT = { is_at_war_with = title:b_storms_end.holder }
+ NOT = { character:Baratheon_34 ?= { is_alive = yes } }
+}
+vladwyn_origins_storm_host_reply_trigger = {
+ this = scope:vladwyn_origins_host
+ this = title:b_storms_end.holder is_available_adult = yes scope:vladwyn_origins_researcher ?= { vladwyn_origins_live_stage_trigger = { STAGE = 4 } var:vladwyn_origins_phase = 1 in_diplomatic_range = scope:vladwyn_origins_host NOT = { is_at_war_with = scope:vladwyn_origins_host } }
+ NOT = { character:Baratheon_34 ?= { is_alive = yes } }
+}
+vladwyn_origins_north_host_available_trigger = {
+ title:c_winterfell.holder ?= { is_available_adult = yes this != root }
+ in_diplomatic_range = title:c_winterfell.holder
+ NOT = { is_at_war_with = title:c_winterfell.holder }
+ 
+}
+vladwyn_origins_north_host_reply_trigger = {
+ this = scope:vladwyn_origins_host
+ this = title:c_winterfell.holder is_available_adult = yes scope:vladwyn_origins_researcher ?= { vladwyn_origins_live_stage_trigger = { STAGE = 5 } var:vladwyn_origins_phase = 1 in_diplomatic_range = scope:vladwyn_origins_host NOT = { is_at_war_with = scope:vladwyn_origins_host } }
+ 
+}
