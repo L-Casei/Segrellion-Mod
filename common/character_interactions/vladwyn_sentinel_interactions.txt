@@ -1,0 +1,61 @@
+vladwyn_sentinel_invite_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ icon = alliance
+ desc = vladwyn_sentinel_invite_interaction_desc
+ is_shown = {
+  scope:actor = { vladwyn_sentinel_patron_trigger = yes }
+  scope:recipient = { this != scope:actor court_owner = scope:actor has_trait = knight NOT = { has_character_flag = vladwyn_sentinel_sworn } }
+ }
+ is_valid_showing_failures_only = {
+  scope:actor = { is_available_adult = yes gold >= 50 }
+  scope:recipient = {
+   custom_description = { text = vladwyn_sentinel_candidate_tt vladwyn_sentinel_candidate_trigger = yes }
+   custom_description = { text = vladwyn_sentinel_serves_tt vladwyn_sentinel_serves_lord_trigger = { LORD = scope:actor } }
+  }
+ }
+ on_accept = {
+  if = {
+   limit = { scope:actor = { vladwyn_sentinel_patron_trigger = yes is_available_adult = yes gold >= 50 } scope:recipient = { vladwyn_sentinel_candidate_trigger = yes vladwyn_sentinel_serves_lord_trigger = { LORD = scope:actor } } }
+   scope:actor = { remove_short_term_gold = 50 }
+   scope:recipient = { add_gold = 50 vladwyn_sentinel_enrol_effect = yes }
+  }
+ }
+ ai_accept = {
+  base = -15
+  modifier = { add = 35 scope:recipient = { dynasty = dynasty:dynn_Vladwyn } }
+  modifier = { add = 25 scope:recipient = { has_trait = loyal } }
+  modifier = { add = 20 scope:recipient = { opinion = { target = scope:actor value >= 40 } } }
+  modifier = { add = 25 scope:recipient = { opinion = { target = scope:actor value >= 75 } } }
+  modifier = { add = 20 scope:recipient = { has_character_modifier = vladwyn_academy_graduate_modifier } }
+  modifier = { add = -40 scope:recipient = { opinion = { target = scope:actor value < 0 } } }
+  modifier = { add = -100 scope:recipient = { has_relation_rival = scope:actor } }
+ }
+ ai_potential = { always = no }
+}
+vladwyn_sentinel_honour_interaction = {
+ category = interaction_category_diplomacy
+ common_interaction = yes
+ icon = alliance
+ desc = vladwyn_sentinel_honour_interaction_desc
+ auto_accept = yes
+ is_shown = {
+  scope:actor = { vladwyn_sentinel_patron_trigger = yes }
+  scope:recipient = { court_owner = scope:actor has_character_flag = vladwyn_sentinel_veteran NOT = { has_character_flag = vladwyn_sentinel_decorated } }
+ }
+ is_valid_showing_failures_only = {
+  scope:actor = { is_available_adult = yes gold >= 75 }
+  scope:recipient = {
+   custom_description = { text = vladwyn_sentinel_veteran_tt vladwyn_sentinel_veteran_candidate_trigger = yes }
+   custom_description = { text = vladwyn_sentinel_serves_tt vladwyn_sentinel_serves_lord_trigger = { LORD = scope:actor } }
+  }
+ }
+ on_accept = {
+  if = {
+   limit = { scope:actor = { vladwyn_sentinel_patron_trigger = yes is_available_adult = yes gold >= 75 } scope:recipient = { vladwyn_sentinel_veteran_candidate_trigger = yes vladwyn_sentinel_serves_lord_trigger = { LORD = scope:actor } } }
+   scope:actor = { vladwyn_sentinel_decorate_effect = { KNIGHT = scope:recipient LORD = scope:actor } }
+  }
+ }
+ ai_accept = { base = 100 }
+ ai_potential = { always = no }
+}

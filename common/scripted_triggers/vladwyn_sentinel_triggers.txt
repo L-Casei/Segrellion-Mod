@@ -1,0 +1,42 @@
+# Black Sentinels are an institution, separate from the MAA and the temporary legacy host.
+vladwyn_sentinel_patron_trigger = {
+ dynasty = dynasty:dynn_Vladwyn
+ dynasty = { has_variable = vladwyn_sentinels_raised_by_decision }
+ is_landed = yes
+ highest_held_title_tier >= tier_county
+ NOT = { government_has_flag = government_is_nw }
+}
+vladwyn_sentinel_service_eligible_trigger = {
+ is_alive = yes
+ is_landed = no
+ has_trait = knight
+ NOR = { has_trait = kingsguard has_trait = nightswatch has_trait = maester }
+ court_owner ?= { vladwyn_sentinel_patron_trigger = yes }
+}
+vladwyn_sentinel_candidate_trigger = {
+ vladwyn_sentinel_service_eligible_trigger = yes
+ is_available_adult = yes
+ prowess >= 16
+ NOT = { has_character_flag = vladwyn_sentinel_sworn }
+ OR = {
+  dynasty = dynasty:dynn_Vladwyn
+  AND = {
+   dynasty:dynn_Vladwyn = { NOT = { has_variable = vladwyn_sentinel_blood_charter } }
+   OR = { has_character_modifier = vladwyn_academy_graduate_modifier has_trait = loyal prowess >= 20 }
+  }
+ }
+}
+vladwyn_sentinel_serves_lord_trigger = {
+ court_owner = $LORD$
+ save_temporary_scope_as = vladwyn_sentinel_serving_knight
+ $LORD$ ?= {
+  vladwyn_sentinel_patron_trigger = yes
+  any_knight = { this = scope:vladwyn_sentinel_serving_knight }
+ }
+}
+vladwyn_sentinel_veteran_candidate_trigger = {
+ vladwyn_sentinel_service_eligible_trigger = yes
+ has_character_flag = vladwyn_sentinel_sworn
+ has_character_flag = vladwyn_sentinel_veteran
+ NOT = { has_character_flag = vladwyn_sentinel_decorated }
+}
