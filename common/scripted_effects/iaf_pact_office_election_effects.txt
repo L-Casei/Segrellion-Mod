@@ -1,0 +1,108 @@
+# Historical only. The 155 transition is provisional.
+iaf_pact_seed_historical_offices_effect = {
+ set_global_variable = { name = iaf_pact_treasury_election_initialized value = yes }
+ if = { limit = { iaf_pact_financial_support_trigger = yes game_start_date < 8155.1.1 character:IAF_Tully_Edmure_1 ?= { iaf_pact_treasurer_holds_office_trigger = yes } } set_global_variable = { name = iaf_pact_treasurer value = character:IAF_Tully_Edmure_1 } }
+ else_if = { limit = { iaf_pact_financial_support_trigger = yes game_start_date < 8166.1.1 character:Vladwyn_2 ?= { iaf_pact_treasurer_holds_office_trigger = yes } } set_global_variable = { name = iaf_pact_treasurer value = character:Vladwyn_2 } }
+ else = { remove_global_variable = iaf_pact_treasurer }
+}
+iaf_pact_start_office_election_effect = {
+ if = {
+  limit = { iaf_pact_office_election_available_trigger = yes }
+  set_global_variable = { name = iaf_pact_office_type value = $TYPE$ }
+  remove_global_variable = iaf_pact_office_retiring
+  if = { limit = { global_var:iaf_pact_office_type = 1 segrellion_pact_leader_trigger = yes } set_global_variable = { name = iaf_pact_office_retiring value = this } }
+  if = {
+   limit = { any_ruler = { iaf_pact_office_candidate_trigger = yes } }
+   if = { limit = { NOT = { has_global_variable = iaf_pact_office_serial } } set_global_variable = { name = iaf_pact_office_serial value = 0 } }
+   change_global_variable = { name = iaf_pact_office_serial add = 1 }
+   save_scope_value_as = { name = iaf_office_ballot_ticket value = global_var:iaf_pact_office_serial }
+   set_global_variable = { name = iaf_pact_office_election_open value = yes }
+   set_global_variable = { name = iaf_pact_office_election_timer value = yes days = 30 }
+   set_global_variable = { name = iaf_pact_office_received value = 0 }
+   set_global_variable = { name = iaf_pact_office_total value = 0 }
+   every_ruler = {
+    limit = { iaf_pact_available_member_trigger = yes }
+    set_variable = { name = iaf_pact_office_ticket value = global_var:iaf_pact_office_serial }
+    remove_character_flag = iaf_pact_office_voted
+    clear_variable_list = iaf_pact_office_seen
+    change_global_variable = { name = iaf_pact_office_total add = 1 }
+    if = { limit = { iaf_pact_office_candidate_trigger = yes } set_variable = { name = iaf_pact_office_candidate_ticket value = global_var:iaf_pact_office_serial } set_variable = { name = iaf_pact_office_votes value = 0 } }
+   }
+   every_ruler = {
+    limit = { iaf_pact_office_voter_trigger = yes }
+    if = { limit = { is_ai = yes } iaf_pact_office_ai_vote_effect = yes }
+    else = { iaf_pact_prepare_office_page_effect = yes trigger_event = iaf_pact_office_election.0001 }
+   }
+   if = { limit = { has_global_variable = iaf_pact_office_election_open global_var:iaf_pact_office_received >= global_var:iaf_pact_office_total } iaf_pact_finish_office_election_effect = yes }
+  }
+  else = { remove_global_variable = iaf_pact_office_type remove_global_variable = iaf_pact_office_retiring }
+ }
+}
+iaf_pact_prepare_office_page_effect = {
+ save_scope_as = iaf_office_voter
+ clear_saved_scope = iaf_office_candidate_1
+ clear_saved_scope = iaf_office_candidate_2
+ clear_saved_scope = iaf_office_candidate_3
+ clear_saved_scope = iaf_office_candidate_4
+ clear_saved_scope = iaf_office_candidate_5
+ clear_saved_scope = iaf_office_candidate_6
+ set_variable = { name = iaf_office_page_remaining value = 0 }
+ every_ruler = {
+  limit = { iaf_pact_office_ballot_candidate_trigger = yes }
+  save_scope_as = iaf_office_page_candidate
+  if = {
+   limit = { scope:iaf_office_voter = { NOT = { is_target_in_variable_list = { name = iaf_pact_office_seen target = scope:iaf_office_page_candidate } } } }
+   if = {
+    limit = { NOT = { exists = scope:iaf_office_candidate_6 } }
+    if = { limit = { NOT = { exists = scope:iaf_office_candidate_1 } } save_scope_as = iaf_office_candidate_1 }
+    else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_2 } } save_scope_as = iaf_office_candidate_2 }
+    else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_3 } } save_scope_as = iaf_office_candidate_3 }
+    else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_4 } } save_scope_as = iaf_office_candidate_4 }
+    else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_5 } } save_scope_as = iaf_office_candidate_5 }
+    else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_6 } } save_scope_as = iaf_office_candidate_6 }
+    scope:iaf_office_voter = { add_to_variable_list = { name = iaf_pact_office_seen target = scope:iaf_office_page_candidate } }
+   }
+   else = { scope:iaf_office_voter = { change_variable = { name = iaf_office_page_remaining add = 1 } } }
+  }
+ }
+}
+iaf_pact_office_ai_vote_effect = {
+ save_scope_as = iaf_office_ai_voter
+ clear_saved_scope = iaf_office_ai_choice
+ ordered_ruler = { limit = { iaf_pact_office_ballot_candidate_trigger = yes } order_by = iaf_pact_office_ai_score position = 0 check_range_bounds = no save_scope_as = iaf_office_ai_choice }
+ if = { limit = { exists = scope:iaf_office_ai_choice } iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_ai_choice } }
+}
+iaf_pact_office_cast_vote_effect = {
+ if = {
+  limit = { iaf_pact_office_voter_trigger = yes $CANDIDATE$ ?= { iaf_pact_office_ballot_candidate_trigger = yes } }
+  add_character_flag = iaf_pact_office_voted
+  $CANDIDATE$ = { change_variable = { name = iaf_pact_office_votes add = 1 } }
+  change_global_variable = { name = iaf_pact_office_received add = 1 }
+  if = { limit = { global_var:iaf_pact_office_received >= global_var:iaf_pact_office_total } iaf_pact_finish_office_election_effect = yes }
+ }
+}
+iaf_pact_finish_office_election_effect = {
+ if = {
+  limit = { has_global_variable = iaf_pact_office_election_open }
+  save_scope_value_as = { name = iaf_office_best_votes value = 0 }
+  clear_saved_scope = iaf_office_winner
+  every_ruler = {
+   limit = { iaf_pact_office_ballot_candidate_trigger = yes var:iaf_pact_office_votes > 0 }
+   if = { limit = { var:iaf_pact_office_votes > scope:iaf_office_best_votes } save_scope_value_as = { name = iaf_office_best_votes value = var:iaf_pact_office_votes } save_scope_as = iaf_office_winner }
+   else_if = { limit = { var:iaf_pact_office_votes = scope:iaf_office_best_votes } clear_saved_scope = iaf_office_winner }
+  }
+  if = {
+   limit = { exists = scope:iaf_office_winner }
+   if = { limit = { global_var:iaf_pact_office_type = 1 } set_global_variable = { name = segrellion_pact_leader value = scope:iaf_office_winner } if = { limit = { global_var:iaf_pact_treasurer ?= { this = scope:iaf_office_winner } } remove_global_variable = iaf_pact_treasurer } }
+   else = { set_global_variable = { name = iaf_pact_treasurer value = scope:iaf_office_winner } }
+  }
+  every_ruler = { limit = { segrellion_pact_member_trigger = yes is_ai = no } trigger_event = iaf_pact_office_election.0002 }
+  remove_global_variable = iaf_pact_office_election_open
+  remove_global_variable = iaf_pact_office_election_timer
+  remove_global_variable = iaf_pact_office_retiring
+  remove_global_variable = iaf_pact_office_type
+ }
+}
+iaf_pact_office_election_recover_effect = {
+ if = { limit = { has_global_variable = iaf_pact_office_election_open NOT = { has_global_variable = iaf_pact_office_election_timer } } iaf_pact_finish_office_election_effect = yes }
+}
