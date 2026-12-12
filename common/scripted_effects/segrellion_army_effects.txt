@@ -87,6 +87,15 @@ segrellion_call_the_banners_effect = {
 				segrellion_is_long_night_dead_trigger = yes
 			}
 
+			# Two Stags has its own Stormlands allegiance, including negotiated neutrality.
+			NOT = {
+				AND = {
+					this = character:IAF_Baratheon_5
+					iaf_two_stags_active_war_trigger = yes
+					NOT = { any_character_war = { NOT = { using_cb = segrellion_restore_argella_baratheon_cb } } }
+				}
+			}
+
 			# AGOT Mega Wars already resolve allegiance during the Dance.
 			# Running our banner logic on top of that creates false traitors.
 			NOT = {
@@ -497,6 +506,14 @@ segrellion_banner_join_enemy_wars_effect = {
 	scope:segrellion_banner_liege = {
 
 		every_character_war = {
+			limit = {
+				NOT = {
+					AND = {
+						using_cb = segrellion_restore_argella_baratheon_cb
+						scope:segrellion_banner_traitor = { OR = { has_character_flag = iaf_two_stags_stormlord_neutral has_character_flag = iaf_two_stags_argella_supporter } }
+					}
+				}
+			}
 
 			save_scope_as = segrellion_banner_betrayal_war
 
@@ -1869,6 +1886,14 @@ segrellion_banner_join_liege_wars_effect = {
 			limit = {
 
 				is_participant = scope:segrellion_banner_liege
+
+				# Do not reverse a negotiated neutrality or count the claimant's host twice.
+				NOT = {
+					AND = {
+						using_cb = segrellion_restore_argella_baratheon_cb
+						scope:segrellion_banner_joiner = { OR = { has_character_flag = iaf_two_stags_stormlord_neutral has_character_flag = iaf_two_stags_argella_supporter } }
+					}
+				}
 
 				NOT = {
 					is_participant = scope:segrellion_banner_joiner

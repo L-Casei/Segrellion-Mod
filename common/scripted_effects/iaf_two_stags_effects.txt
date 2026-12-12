@@ -130,6 +130,57 @@ iaf_two_stags_mobilize_restoration_effect = {
 			}
 			trigger_event = { id = segrellion_argella_story.0048 days = 1 }
 			trigger_event = { id = segrellion_argella_story.0050 days = 15 }
+			trigger_event = { id = segrellion_argella_story.0053 days = 35 }
+			trigger_event = { id = segrellion_argella_story.0052 days = 60 }
+		}
+	}
+}
+
+# Resolve only the actual defenders in this particular war; never shift land or create another war.
+iaf_two_stags_resolve_conference_effect = {
+	if = {
+		limit = { this = character:Segrellion_12 iaf_two_stags_active_war_trigger = yes NOT = { has_character_flag = iaf_two_stags_conference_effect_applied } }
+		random_character_war = { limit = { using_cb = segrellion_restore_argella_baratheon_cb primary_attacker = character:Segrellion_12 primary_defender = character:IAF_Baratheon_5 } save_scope_as = iaf_two_stags_conference_war }
+		if = {
+			limit = { exists = scope:iaf_two_stags_conference_war }
+			add_character_flag = iaf_two_stags_conference_effect_applied
+			character:IAF_Baratheon_5 = {
+				every_vassal = {
+					limit = { is_alive = yes is_ai = yes is_landed = yes is_imprisoned = no highest_held_title_tier > tier_barony NOR = { dynasty = dynasty:dynn_Swann dynasty = dynasty:dynn_Wylde } }
+					save_scope_as = iaf_two_stags_conference_lord
+					if = {
+						limit = {
+							scope:iaf_two_stags_conference_war = { is_defender = scope:iaf_two_stags_conference_lord }
+							character:Segrellion_12 = { has_character_flag = iaf_two_stags_neutrality_agreed }
+							OR = {
+								AND = { opinion = { target = character:Segrellion_12 value >= -40 } opinion = { target = character:IAF_Baratheon_5 value < 60 } }
+								AND = { character:Segrellion_12 = { has_character_flag = iaf_two_stags_conference_diplomacy } opinion = { target = character:IAF_Baratheon_1 value >= 0 } opinion = { target = character:IAF_Baratheon_5 value < 80 } }
+								AND = { character:Segrellion_12 = { has_character_flag = iaf_two_stags_conference_intimidation } opinion = { target = character:IAF_Baratheon_5 value < 80 } }
+								AND = { character:Segrellion_12 = { has_character_flag = iaf_two_stags_conference_legitimacy } has_trait = just opinion = { target = character:IAF_Baratheon_5 value < 80 } }
+							}
+						}
+						scope:iaf_two_stags_conference_war = { remove_participant = scope:iaf_two_stags_conference_lord }
+						add_character_flag = iaf_two_stags_stormlord_neutral
+						remove_character_flag = iaf_two_stags_rolland_supporter
+						add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_neutrality_opinion }
+					}
+					else_if = {
+						limit = {
+							scope:iaf_two_stags_conference_war = { is_defender = scope:iaf_two_stags_conference_lord }
+							character:Segrellion_12 = { has_character_flag = iaf_two_stags_conference_demanded_support }
+							opinion = { target = character:IAF_Baratheon_1 value >= 50 }
+							opinion = { target = character:IAF_Baratheon_5 value < 0 }
+						}
+						scope:iaf_two_stags_conference_war = {
+							remove_participant = scope:iaf_two_stags_conference_lord
+							if = { limit = { NOT = { is_participant = scope:iaf_two_stags_conference_lord } } add_attacker = scope:iaf_two_stags_conference_lord }
+						}
+						remove_character_flag = iaf_two_stags_rolland_supporter
+						if = { limit = { scope:iaf_two_stags_conference_war = { is_attacker = scope:iaf_two_stags_conference_lord } } add_character_flag = iaf_two_stags_argella_supporter add_opinion = { target = character:IAF_Baratheon_1 modifier = iaf_two_stags_restoration_support_opinion } }
+						else = { add_character_flag = iaf_two_stags_stormlord_neutral }
+					}
+				}
+			}
 		}
 	}
 }

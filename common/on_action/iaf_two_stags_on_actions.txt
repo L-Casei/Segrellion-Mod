@@ -38,3 +38,27 @@ iaf_two_stags_act_iii_recovery = {
 	trigger = { this = character:Segrellion_12 iaf_two_stags_restoration_ready_trigger = yes NOT = { has_character_flag = iaf_two_stags_riverrun_queued } }
 	effect = { iaf_two_stags_queue_council_effect = yes }
 }
+
+# Engine callbacks run in combat_side scope. Only substantial engagements in the exact CB count.
+on_combat_end_loser = { on_actions = { iaf_two_stags_real_defeat } }
+iaf_two_stags_real_defeat = {
+	trigger = {
+		combat = { combat_war ?= { using_cb = segrellion_restore_argella_baratheon_cb primary_attacker = character:Segrellion_12 primary_defender = character:IAF_Baratheon_5 } }
+		any_side_participant = { this = character:Segrellion_12 }
+		side_max_army_size >= 1000
+		enemy_side = { num_enemies_killed >= 200 }
+		character:Segrellion_12 ?= { is_alive = yes NOT = { has_character_flag = iaf_two_stags_parley_opened } NOT = { has_character_flag = iaf_two_stags_defeat_queued } }
+	}
+	effect = { character:Segrellion_12 = { add_character_flag = iaf_two_stags_defeat_queued trigger_event = { id = segrellion_argella_story.0051 days = 1 } } }
+}
+on_combat_end_winner = { on_actions = { iaf_two_stags_real_victory } }
+iaf_two_stags_real_victory = {
+	trigger = {
+		combat = { combat_war ?= { using_cb = segrellion_restore_argella_baratheon_cb primary_attacker = character:Segrellion_12 primary_defender = character:IAF_Baratheon_5 } }
+		any_side_participant = { this = character:Segrellion_12 }
+		side_max_army_size >= 1000
+		num_enemies_killed >= 200
+		character:Segrellion_12 ?= { is_alive = yes has_character_flag = iaf_two_stags_sunrise_prepared NOT = { has_character_flag = iaf_two_stags_sunrise_victory_seen } NOT = { has_character_flag = iaf_two_stags_sunrise_victory_queued } }
+	}
+	effect = { character:Segrellion_12 = { add_character_flag = iaf_two_stags_sunrise_victory_queued trigger_event = { id = segrellion_argella_story.0058 days = 1 } } }
+}
