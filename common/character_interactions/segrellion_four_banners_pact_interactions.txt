@@ -8,15 +8,47 @@ segrellion_pact_invite_interaction = {
  auto_accept = yes
  is_shown = {
   scope:actor = { segrellion_pact_member_trigger = yes }
-  scope:recipient = { segrellion_pact_candidate_trigger = yes this != scope:actor }
+  scope:recipient = { is_landed = yes this != scope:actor }
  }
  is_valid_showing_failures_only = {
-  scope:actor = { custom_description = { text = iaf_pact_interaction_can_act_tt iaf_pact_available_member_trigger = yes } custom_description = { text = segrellion_pact_council_available_tt segrellion_pact_council_idle_trigger = yes NOR = { has_global_variable = iaf_pact_election_stage has_global_variable = iaf_pact_after_aeryn_pending } } save_temporary_scope_as = segrellion_pact_proposer }
+  scope:actor = {
+   custom_description = { text = iaf_pact_invite_actor_adult_tt is_adult = yes }
+   custom_description = { text = iaf_pact_invite_actor_free_tt is_imprisoned = no }
+   custom_description = { text = iaf_pact_invite_actor_capable_tt is_incapable = no }
+   custom_description = { text = iaf_pact_invite_founding_tt NOT = { has_global_variable = segrellion_pact_founding_open } }
+   custom_description = { text = iaf_pact_invite_vote_tt NOT = { has_global_variable = segrellion_pact_vote_open } }
+   custom_description = { text = iaf_pact_invite_war_call_tt NOT = { has_global_variable = segrellion_pact_call_open } }
+   custom_description = { text = iaf_pact_invite_election_tt NOT = { has_global_variable = iaf_pact_election_stage } }
+   custom_description = { text = iaf_pact_invite_transition_tt NOT = { has_global_variable = iaf_pact_after_aeryn_pending } }
+   custom_description = { text = iaf_pact_invite_range_tt in_diplomatic_range = scope:recipient }
+  }
   scope:recipient = {
+   custom_description = { text = iaf_pact_invite_recipient_rank_tt highest_held_title_tier >= tier_county }
+   custom_description = { text = iaf_pact_invite_recipient_location_tt iaf_pact_westerosi_location_trigger = yes }
+   custom_description = { text = iaf_pact_invite_recipient_office_tt iaf_pact_excluded_office_trigger = no }
+   custom_description = { text = iaf_pact_invite_recipient_government_tt iaf_pact_secular_feudal_government_trigger = yes }
+   custom_description = { text = iaf_pact_invite_recipient_alive_tt is_alive = yes }
+   custom_description = { text = iaf_pact_invite_recipient_adult_tt is_adult = yes }
+   custom_description = { text = iaf_pact_invite_recipient_free_tt is_imprisoned = no }
+   custom_description = { text = iaf_pact_invite_recipient_capable_tt is_incapable = no }
+   custom_description = { text = iaf_pact_invite_not_member_tt NOT = { segrellion_pact_signed_trigger = yes } }
+   custom_description = { text = iaf_pact_invite_renewal_tt NOT = { has_character_flag = segrellion_pact_renewal_pending } }
+   custom_description = { text = iaf_pact_invite_closed_tt NOT = { has_global_variable = segrellion_pact_permanently_closed } }
    custom_description = { text = iaf_pact_capacity_full_tt iaf_pact_open_seat_trigger = yes }
-   custom_description = { text = segrellion_pact_invite_opinion_tt iaf_pact_invitation_relationship_trigger = yes }
-   custom_description = { text = iaf_pact_invite_pending_tt NOR = { has_character_flag = segrellion_pact_invitation_pending has_character_flag = iaf_pact_petition_pending } }
-   custom_description = { text = iaf_pact_invite_cooldown_tt NOT = { has_character_flag = segrellion_pact_invitation_cooldown } }
+   custom_description = { text = segrellion_pact_invite_opinion_tt iaf_pact_invitation_relationship_with_trigger = { INVITER = scope:actor INVITEE = scope:recipient } }
+   custom_description = { text = iaf_pact_invite_raven_pending_tt NOT = { has_character_flag = segrellion_pact_invitation_pending } }
+   custom_description = { text = iaf_pact_invite_petition_pending_tt NOT = { has_character_flag = iaf_pact_petition_pending } }
+   trigger_if = {
+    limit = { has_character_flag = segrellion_pact_invitation_cooldown has_variable = iaf_pact_invite_cooldown_until }
+    custom_description = {
+     text = iaf_pact_invite_remaining_tt
+     subject = scope:recipient
+     NOT = { has_character_flag = segrellion_pact_invitation_cooldown }
+    }
+   }
+   trigger_else = {
+    custom_description = { text = iaf_pact_invite_legacy_cooldown_tt NOT = { has_character_flag = segrellion_pact_invitation_cooldown } }
+   }
    custom_description = { text = iaf_pact_polish.admission_peace_tt iaf_pact_admission_peace_trigger = yes }
   }
  }
@@ -33,7 +65,7 @@ segrellion_pact_invite_interaction = {
    scope:actor = { if = { limit = { is_ai = yes } add_character_flag = { flag = segrellion_pact_ai_invite_cooldown years = 1 } } }
   }
  }
- ai_potential = { is_ai = yes segrellion_pact_member_trigger = yes segrellion_pact_council_idle_trigger = yes NOT = { has_character_flag = segrellion_pact_ai_invite_cooldown } }
+ ai_potential = { is_ai = yes segrellion_pact_member_trigger = yes NOT = { has_character_flag = segrellion_pact_ai_invite_cooldown } segrellion_pact_council_idle_trigger = yes iaf_pact_open_seat_trigger = yes }
  ai_targets = { ai_recipients = scripted_relations max = 8 }
  ai_targets = { ai_recipients = neighboring_rulers max = 5 }
  ai_frequency = 24
@@ -105,7 +137,7 @@ iaf_pact_petition_interaction = {
  desc = iaf_pact_petition_interaction_desc
  auto_accept = yes
  is_shown = {
-  scope:actor = { segrellion_pact_candidate_trigger = yes }
+  scope:actor = { highest_held_title_tier >= tier_county segrellion_pact_candidate_trigger = yes iaf_pact_petition_standing_trigger = yes }
   scope:recipient = { segrellion_pact_leader_trigger = yes }
  }
  is_valid_showing_failures_only = {
