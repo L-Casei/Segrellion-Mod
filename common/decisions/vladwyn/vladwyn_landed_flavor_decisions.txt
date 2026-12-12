@@ -337,33 +337,29 @@ vladwyn_knight_white_unicorn_decision = {
 }
 
 vladwyn_discover_origins_decision = {
-	picture = { reference = "gfx/interface/illustrations/event_scenes/vladwyn_ironkeep_common_room_panorama.dds" }
-	decision_group_type = iaf_journeys
-	desc = vladwyn_discover_origins_decision_desc
-	selection_tooltip = vladwyn_discover_origins_decision_tooltip
-	confirm_text = vladwyn_discover_origins_decision_confirm
-	is_shown = {
-		vladwyn_flavor_lord_trigger = yes
-		NOT = { has_character_flag = vladwyn_examined_origins }
-	}
-	is_valid_showing_failures_only = {
-		# Keep engine availability checks enforced but present one localized failure.
-		custom_description = {
-			text = vladwyn_flavor_available_tt
-			is_available_adult = yes
-		}
-	}
-	
-	cost = { gold = 100 }
-	effect = {
-		hidden_effect = { add_character_flag = vladwyn_examined_origins }
-		add_learning_lifestyle_xp = 150
-		trigger_event = vladwyn_flavor.0102
-		custom_tooltip = vladwyn_flavor_origins_clue_tt
-	}
-	ai_check_interval = 60
-	ai_potential = { dynasty = dynasty:dynn_Vladwyn }
-	ai_will_do = { base = 8 modifier = { add = 25 learning >= 15 } modifier = { factor = 0 gold < 300 } }
+ picture = { reference = "gfx/interface/illustrations/event_scenes/vladwyn_ironkeep_common_room_panorama.dds" }
+ decision_group_type = iaf_journeys
+ desc = vladwyn_discover_origins_decision_desc
+ selection_tooltip = vladwyn_discover_origins_decision_tooltip
+ confirm_text = vladwyn_discover_origins_decision_confirm
+ is_shown = { vladwyn_origins_eligible_trigger = yes OR = { AND = { NOT = { has_variable = vladwyn_origins_stage } NOT = { has_character_flag = vladwyn_examined_origins } } AND = { has_variable = vladwyn_origins_stage var:vladwyn_origins_stage = 1 } } }
+ is_valid = {
+  custom_description = { text = vladwyn_origins_funds_1_tt gold >= 100 }
+ }
+ is_valid_showing_failures_only = {
+  custom_description = { text = vladwyn_flavor_available_tt is_available_adult = yes }
+  custom_description = { text = vladwyn_origins_pending_tt NOT = { has_character_flag = vladwyn_origins_pending } }
+  custom_description = { text = vladwyn_origins_research_cooldown_tt NOT = { has_character_flag = vladwyn_origins_research_cooldown } }
+ }
+ effect = {
+  custom_tooltip = vladwyn_origins_chapter_tt
+  hidden_effect = {
+   vladwyn_origins_open_effect = { STAGE = 1 }
+   trigger_event = vladwyn_origins.0101
+  }
+ }
+ ai_potential = { always = no }
+ ai_will_do = { base = 0 }
 }
 
 vladwyn_two_houses_decision = {

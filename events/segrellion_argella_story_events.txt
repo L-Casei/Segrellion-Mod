@@ -209,6 +209,7 @@ segrellion_argella_story.0001 = {
 		}
 		if = { limit = { character:Fell_31 ?= { is_alive = yes is_landed = no is_imprisoned = no } } add_courtier = character:Fell_31 }
 		if = { limit = { has_relation_rival = character:IAF_Baratheon_1 } remove_relation_rival = character:IAF_Baratheon_1 }
+		add_character_flag = iaf_two_stags_garden_queued
 		trigger_event = { id = segrellion_argella_story.0002 days = 50 }
 		ai_chance = { base = 100 }
 	}
@@ -223,6 +224,7 @@ segrellion_argella_story.0001 = {
 		}
 		if = { limit = { character:Fell_31 ?= { is_alive = yes is_landed = no is_imprisoned = no } } add_courtier = character:Fell_31 }
 		if = { limit = { has_relation_rival = character:IAF_Baratheon_1 } remove_relation_rival = character:IAF_Baratheon_1 }
+		add_character_flag = iaf_two_stags_garden_queued
 		trigger_event = { id = segrellion_argella_story.0002 days = 50 }
 		character:IAF_Baratheon_1 = { add_opinion = { target = root modifier = stag_dragon_hostility_opinion } }
 		add_character_flag = iaf_two_stags_conditional_refuge
@@ -277,6 +279,1063 @@ segrellion_argella_story.0002 = {
 		character:IAF_Baratheon_1 = { add_opinion = { target = root modifier = iaf_two_stags_sympathy_opinion } }
 		add_opinion = { target = character:IAF_Baratheon_1 modifier = iaf_two_stags_sympathy_opinion }
 		add_character_flag = iaf_two_stags_romance_open
+		ai_chance = { base = 100 }
+	}
+	after = { if = { limit = { NOT = { has_character_flag = iaf_two_stags_act_ii_queued } } add_character_flag = iaf_two_stags_act_ii_queued trigger_event = { id = segrellion_argella_story.0020 days = 50 } trigger_event = { id = segrellion_argella_story.0021 days = 95 } trigger_event = { id = segrellion_argella_story.0025 days = 130 } } }
+}
+
+# Act II: the political story runs independently of the optional romance.
+segrellion_argella_story.0020 = {
+	type = character_event
+	title = iaf_two_stags.0020.t
+	desc = iaf_two_stags.0020.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Tully_Molden_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		character:IAF_Baratheon_1 ?= { is_spouse_of = character:IAF_Tully_Molden_1 }
+		character:IAF_Tully_Molden_1 ?= { is_alive = yes }
+		NOT = { has_character_flag = iaf_two_stags_marriage_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_marriage_seen }
+	option = {
+		name = iaf_two_stags.0020.a
+		character:IAF_Tully_Molden_1 = { add_opinion = { target = character:IAF_Baratheon_1 modifier = iaf_two_stags_marital_trust_opinion } add_opinion = { target = root modifier = iaf_two_stags_marital_trust_opinion } }
+		character:IAF_Baratheon_1 = { add_opinion = { target = character:IAF_Tully_Molden_1 modifier = iaf_two_stags_marital_trust_opinion } }
+		add_prestige = 50
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0020.b
+		add_prestige = 25
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0020.c
+		character:IAF_Tully_Molden_1 = { add_opinion = { target = root modifier = iaf_two_stags_marital_trust_opinion } }
+		character:IAF_Tully_Edmure_1 ?= { if = { limit = { is_alive = yes } add_opinion = { target = root modifier = iaf_two_stags_marital_trust_opinion } } }
 		ai_chance = { base = 0 }
 	}
 }
+
+segrellion_argella_story.0021 = {
+	type = character_event
+	title = iaf_two_stags.0021.t
+	desc = iaf_two_stags.0021.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_icebringer_weirwood }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		character:Segrellion_12 ?= { is_adult = yes }
+		character:IAF_Baratheon_1 ?= { is_adult = yes }
+		NOT = { has_character_flag = iaf_two_stags_romance_resolved }
+		NOT = { has_character_flag = iaf_two_stags_heart_tree_seen }
+		NOT = { has_relation_lover = character:IAF_Baratheon_1 }
+	}
+	immediate = { add_character_flag = iaf_two_stags_heart_tree_seen }
+	option = {
+		name = iaf_two_stags.0021.a
+		trigger = { has_character_flag = iaf_two_stags_romance_open opinion = { target = character:IAF_Baratheon_1 value >= 10 } character:IAF_Baratheon_1 = { opinion = { target = root value >= 10 } } }
+		custom_tooltip = iaf_two_stags.romance_request_tt
+		hidden_effect = { character:IAF_Baratheon_1 ?= { trigger_event = { id = segrellion_argella_story.0022 days = 2 } } }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0021.b
+		set_relation_friend = character:IAF_Baratheon_1
+		add_character_flag = iaf_two_stags_romance_declined
+		add_character_flag = iaf_two_stags_romance_resolved
+		ai_chance = { base = 20 }
+	}
+	option = {
+		name = iaf_two_stags.0021.c
+		add_stress = -10
+		add_character_flag = iaf_two_stags_romance_declined
+		add_character_flag = iaf_two_stags_romance_resolved
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0022 = {
+	type = character_event
+	title = iaf_two_stags.0022.t
+	desc = iaf_two_stags.0022.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:Segrellion_12
+	trigger = {
+		this = character:IAF_Baratheon_1
+		iaf_two_stags_sanctuary_active_trigger = yes
+		character:Segrellion_12 ?= { is_adult = yes }
+		character:IAF_Baratheon_1 ?= { is_adult = yes }
+		character:Segrellion_12 = { NOT = { has_character_flag = iaf_two_stags_romance_resolved } }
+		NOT = { has_character_flag = iaf_two_stags_romance_answered }
+	}
+	immediate = { add_character_flag = iaf_two_stags_romance_answered }
+	option = {
+		name = iaf_two_stags.0022.a
+		trigger = { opinion = { target = character:Segrellion_12 value >= 10 } character:Segrellion_12 = { opinion = { target = root value >= 10 } } }
+		character:Segrellion_12 = { set_relation_lover = root add_character_flag = iaf_two_stags_romance_accepted }
+		if = { limit = { character:Segrellion_17 ?= { is_alive = yes is_adult = yes is_spouse_of = character:Segrellion_12 } } character:Segrellion_17 ?= { trigger_event = { id = segrellion_argella_story.0023 days = 2 } } }
+		else = { character:Segrellion_12 = { add_character_flag = iaf_two_stags_romance_resolved } }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0022.b
+		set_relation_friend = character:Segrellion_12
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_romance_declined
+		add_character_flag = iaf_two_stags_romance_resolved trigger_event = { id = segrellion_argella_story.0024 days = 2 } }
+		ai_chance = { base = 15 }
+	}
+	option = {
+		name = iaf_two_stags.0022.c
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_romance_declined
+		add_character_flag = iaf_two_stags_romance_resolved trigger_event = { id = segrellion_argella_story.0024 days = 2 } }
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0024 = {
+	type = character_event
+	title = iaf_two_stags.0024.t
+	desc = iaf_two_stags.0024.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		has_character_flag = iaf_two_stags_romance_declined
+	}
+	option = {
+		name = iaf_two_stags.0024.a
+		add_prestige = 25
+		ai_chance = { base = 100 }
+	}
+}
+
+segrellion_argella_story.0023 = {
+	type = character_event
+	title = iaf_two_stags.0023.t
+	desc = iaf_two_stags.0023.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:Segrellion_12
+	trigger = {
+		this = character:Segrellion_17
+		iaf_two_stags_sanctuary_active_trigger = yes
+		character:Segrellion_17 ?= { is_alive = yes is_adult = yes is_spouse_of = character:Segrellion_12 }
+		character:Segrellion_12 = { has_relation_lover = character:IAF_Baratheon_1 NOT = { has_character_flag = iaf_two_stags_romance_resolved } }
+		NOT = { has_character_flag = iaf_two_stags_rhaenys_response_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_rhaenys_response_seen }
+	option = {
+		name = iaf_two_stags.0023.a
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_rhaenys_consent add_character_flag = iaf_two_stags_romance_resolved add_opinion = { target = root modifier = iaf_two_stags_reassurance_opinion } trigger_event = { id = segrellion_argella_story.0030 days = 2 } }
+		add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_reassurance_opinion }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0023.b
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_rhaenys_objects trigger_event = { id = segrellion_argella_story.0031 days = 2 } }
+		add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_betrayal_opinion }
+		ai_chance = { base = 10 }
+	}
+	option = {
+		name = iaf_two_stags.0023.c
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_rhaenys_objects trigger_event = { id = segrellion_argella_story.0031 days = 2 } }
+		add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_betrayal_opinion }
+		add_stress = 15
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0030 = {
+	type = character_event
+	title = iaf_two_stags.0030.t
+	desc = iaf_two_stags.0030.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:Segrellion_17
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		character:Segrellion_17 ?= { is_alive = yes is_adult = yes is_spouse_of = character:Segrellion_12 }
+		has_character_flag = iaf_two_stags_rhaenys_consent
+		has_relation_lover = character:IAF_Baratheon_1
+	}
+	option = {
+		name = iaf_two_stags.0030.a
+		add_opinion = { target = character:Segrellion_17 modifier = iaf_two_stags_reassurance_opinion }
+		character:Segrellion_17 = { add_opinion = { target = root modifier = iaf_two_stags_reassurance_opinion } }
+		add_stress = -15
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0030.b
+		remove_relation_lover = character:IAF_Baratheon_1
+		remove_character_flag = iaf_two_stags_rhaenys_consent
+		add_character_flag = iaf_two_stags_romance_declined
+		add_character_flag = iaf_two_stags_romance_resolved
+		character:IAF_Baratheon_1 = { add_opinion = { target = root modifier = iaf_two_stags_betrayal_opinion } }
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0031 = {
+	type = character_event
+	title = iaf_two_stags.0031.t
+	desc = iaf_two_stags.0031.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:Segrellion_17
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		character:Segrellion_17 ?= { is_alive = yes is_adult = yes is_spouse_of = character:Segrellion_12 }
+		has_character_flag = iaf_two_stags_rhaenys_objects
+		NOT = { has_character_flag = iaf_two_stags_romance_resolved }
+		has_relation_lover = character:IAF_Baratheon_1
+	}
+	option = {
+		name = iaf_two_stags.0031.a
+		remove_relation_lover = character:IAF_Baratheon_1
+		add_character_flag = iaf_two_stags_romance_declined
+		add_character_flag = iaf_two_stags_romance_resolved
+		character:Segrellion_17 = { add_opinion = { target = root modifier = iaf_two_stags_reassurance_opinion } }
+		character:IAF_Baratheon_1 = { add_opinion = { target = root modifier = iaf_two_stags_betrayal_opinion } }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0031.b
+		add_character_flag = iaf_two_stags_romance_resolved
+		character:Segrellion_17 = { add_opinion = { target = root modifier = iaf_two_stags_betrayal_opinion } }
+		add_stress = 20
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0025 = {
+	type = character_event
+	title = iaf_two_stags.0025.t
+	desc = iaf_two_stags.0025.desc
+	theme = intrigue
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_knives_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_knives_seen
+		if = { limit = { character:IAF_Hugh_Correy ?= { is_alive = yes is_imprisoned = no OR = { is_courtier_of = root is_vassal_of = root } } } character:IAF_Hugh_Correy = { add_prestige = 100 add_opinion = { target = root modifier = iaf_two_stags_escort_gratitude_opinion } } character:IAF_Baratheon_1 = { add_opinion = { target = character:IAF_Hugh_Correy modifier = iaf_two_stags_escort_gratitude_opinion } } add_character_flag = iaf_two_stags_hugh_saved_argella } }
+	option = {
+		name = iaf_two_stags.0025.a
+		trigger = { gold >= 25 }
+		character:IAF_Baratheon_1 = { add_character_modifier = { modifier = iaf_two_stags_guarded_claimant months = 18 } add_opinion = { target = root modifier = iaf_two_stags_sanctuary_opinion } }
+		add_gold = -25
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0025.b
+		add_character_flag = iaf_two_stags_investigate_rolland
+		trigger_event = { id = segrellion_argella_story.0026 days = 18 }
+		character:IAF_Baratheon_1 = { add_character_modifier = { modifier = iaf_two_stags_guarded_claimant months = 12 } }
+		ai_chance = { base = 25 }
+	}
+	option = {
+		name = iaf_two_stags.0025.c
+		add_opinion = { target = character:IAF_Baratheon_5 modifier = iaf_two_stags_rolland_distrust_opinion }
+		add_character_flag = iaf_two_stags_restoration_intent
+		add_prestige = 75
+		ai_chance = { base = 0 }
+	}
+	after = { trigger_event = { id = segrellion_argella_story.0027 days = 60 } }
+}
+
+segrellion_argella_story.0026 = {
+	type = character_event
+	title = iaf_two_stags.0026.t
+	desc = iaf_two_stags.0026.desc
+	theme = intrigue
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_5
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_investigation_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_investigation_seen }
+	option = {
+		name = iaf_two_stags.0026.a
+		add_character_flag = iaf_two_stags_rolland_testimony
+		add_opinion = { target = character:IAF_Baratheon_5 modifier = iaf_two_stags_rolland_distrust_opinion }
+		add_prestige = 50
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0026.b
+		add_piety = 50
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0027 = {
+	type = character_event
+	title = iaf_two_stags.0027.t
+	desc = iaf_two_stags.0027.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_5
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_tyrant_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_tyrant_seen
+		character:IAF_Baratheon_5 = { add_character_modifier = { modifier = iaf_two_stags_tyrant_stag years = 3 } } }
+	option = {
+		name = iaf_two_stags.0027.a
+		add_character_flag = iaf_two_stags_restoration_intent
+		remove_character_flag = iaf_two_stags_crown_restraint
+		custom_tooltip = iaf_two_stags.banners_gather_tt
+		hidden_effect = { trigger_event = { id = segrellion_argella_story.0028 days = 55 } }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0027.b
+		add_character_flag = iaf_two_stags_petition_crown
+		title:h_the_iron_throne.holder ?= { add_opinion = { target = root modifier = iaf_two_stags_royal_testimony_opinion } }
+		custom_tooltip = iaf_two_stags.banners_delay_tt
+		hidden_effect = { trigger_event = { id = segrellion_argella_story.0028 days = 115 } }
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0027.c
+		add_character_flag = iaf_two_stags_restoration_delayed
+		add_stress = -10
+		custom_tooltip = iaf_two_stags.banners_delay_tt
+		hidden_effect = { trigger_event = { id = segrellion_argella_story.0028 days = 115 } }
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0028 = {
+	type = character_event
+	title = iaf_two_stags.0028.t
+	desc = iaf_two_stags.0028.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_sanctuary_active_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_banners_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_banners_seen }
+	option = {
+		name = iaf_two_stags.0028.a
+		custom_tooltip = iaf_two_stags.restoration_ready_tt
+		hidden_effect = { iaf_two_stags_prepare_restoration_effect = yes }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0028.b
+		trigger = { prestige >= 100 }
+		add_prestige = -100
+		add_character_flag = iaf_two_stags_protection_promised
+		custom_tooltip = iaf_two_stags.restoration_protection_tt
+		hidden_effect = { iaf_two_stags_prepare_restoration_effect = yes }
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0028.c
+		add_character_flag = iaf_two_stags_restoration_abandoned
+		add_prestige = 50
+		ai_chance = { base = 0 }
+	}
+}
+
+# Act III: Edmure's political opening and the council of the Flamelands.
+segrellion_argella_story.0040 = {
+	type = character_event
+	title = iaf_two_stags.0040.t
+	desc = iaf_two_stags.0040.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Tully_Edmure_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_restoration_ready_trigger = yes
+		character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no }
+		NOT = { has_character_flag = iaf_two_stags_riverrun_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_riverrun_seen }
+	option = {
+		name = iaf_two_stags.0040.a
+		add_character_flag = iaf_two_stags_edmure_diplomatic_cover
+		character:IAF_Tully_Edmure_1 = { add_opinion = { target = root modifier = iaf_two_stags_riverrun_goodwill_opinion } }
+		add_character_flag = iaf_two_stags_council_queued trigger_event = { id = segrellion_argella_story.0044 days = 5 }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0040.b
+		add_character_flag = iaf_two_stags_edmure_support_requested
+		character:IAF_Tully_Edmure_1 ?= { trigger_event = { id = segrellion_argella_story.0041 days = 2 } }
+		add_character_flag = iaf_two_stags_council_queued trigger_event = { id = segrellion_argella_story.0044 days = 25 }
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0040.c
+		trigger = { title:h_the_iron_throne.holder ?= { is_alive = yes is_landed = yes } }
+		add_character_flag = iaf_two_stags_royal_permission_requested
+		title:h_the_iron_throne.holder ?= { trigger_event = { id = segrellion_argella_story.0042 days = 2 } }
+		add_character_flag = iaf_two_stags_council_queued trigger_event = { id = segrellion_argella_story.0044 days = 25 }
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0049 = {
+	type = character_event
+	title = iaf_two_stags.0049.t
+	desc = iaf_two_stags.0049.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_restoration_ready_trigger = yes
+		NOT = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no } }
+		NOT = { has_character_flag = iaf_two_stags_riverrun_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_riverrun_seen }
+	option = {
+		name = iaf_two_stags.0049.a
+		add_character_flag = iaf_two_stags_council_queued trigger_event = { id = segrellion_argella_story.0044 days = 5 }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0049.b
+		trigger = { title:h_the_iron_throne.holder ?= { is_alive = yes is_landed = yes } }
+		add_character_flag = iaf_two_stags_royal_permission_requested
+		title:h_the_iron_throne.holder ?= { trigger_event = { id = segrellion_argella_story.0042 days = 2 } }
+		add_character_flag = iaf_two_stags_council_queued trigger_event = { id = segrellion_argella_story.0044 days = 25 }
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0041 = {
+	type = character_event
+	title = iaf_two_stags.0041.t
+	desc = iaf_two_stags.0041.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:Segrellion_12
+	trigger = {
+		this = character:IAF_Tully_Edmure_1
+		iaf_two_stags_restoration_ready_trigger = yes
+		character:Segrellion_12 = { has_character_flag = iaf_two_stags_edmure_support_requested NOT = { has_character_flag = iaf_two_stags_edmure_response_seen } NOT = { has_character_flag = iaf_two_stags_council_seen } }
+	}
+	option = {
+		name = iaf_two_stags.0041.a
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_edmure_response_seen add_character_flag = iaf_two_stags_edmure_diplomatic_cover add_opinion = { target = root modifier = iaf_two_stags_riverrun_goodwill_opinion } add_prestige = 100 }
+		add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_riverrun_goodwill_opinion }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0041.b
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_edmure_response_seen add_character_flag = iaf_two_stags_edmure_declined }
+		add_prestige = 25
+		ai_chance = { base = 25 }
+	}
+}
+
+segrellion_argella_story.0042 = {
+	type = character_event
+	title = iaf_two_stags.0042.t
+	desc = iaf_two_stags.0042.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:Segrellion_12
+	trigger = {
+		this = title:h_the_iron_throne.holder
+		iaf_two_stags_restoration_ready_trigger = yes
+		character:Segrellion_12 = { has_character_flag = iaf_two_stags_royal_permission_requested NOT = { has_character_flag = iaf_two_stags_royal_response_seen } NOT = { has_character_flag = iaf_two_stags_council_seen } }
+	}
+	option = {
+		name = iaf_two_stags.0042.a
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_royal_response_seen add_character_flag = iaf_two_stags_royal_permission_granted add_prestige = 100 }
+		add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_royal_permission_opinion }
+		ai_chance = { base = 20 }
+	}
+	option = {
+		name = iaf_two_stags.0042.b
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_royal_response_seen add_character_flag = iaf_two_stags_royal_permission_refused }
+		add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_royal_defiance_opinion }
+		ai_chance = { base = 80 }
+	}
+}
+
+segrellion_argella_story.0044 = {
+	type = character_event
+	title = iaf_two_stags.0044.t
+	desc = iaf_two_stags.0044.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	lower_left_portrait = character:Segrellion_17
+	lower_center_portrait = character:IAF_Hugh_Correy
+	lower_right_portrait = character:IAF_Gerald_Fair
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_restoration_ready_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_council_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_council_seen }
+	option = {
+		name = iaf_two_stags.0044.a
+		trigger = { prestige >= 200 NOT = { is_at_war_with = character:IAF_Baratheon_5 } }
+		add_character_flag = iaf_two_stags_declaration_authorized
+		custom_tooltip = iaf_two_stags.declaration_now_tt
+		hidden_effect = { iaf_two_stags_declare_restoration_effect = yes }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0044.b
+		add_character_flag = iaf_two_stags_ultimatum_sent
+		custom_tooltip = iaf_two_stags.ultimatum_tt
+		hidden_effect = { character:IAF_Baratheon_5 ?= { trigger_event = { id = segrellion_argella_story.0045 days = 2 } } trigger_event = { id = segrellion_argella_story.0046 days = 14 } }
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0044.c
+		add_character_flag = iaf_two_stags_restoration_abandoned
+		remove_character_flag = iaf_two_stags_declaration_authorized
+		add_prestige = 50
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0044.d
+		add_character_flag = iaf_two_stags_declaration_authorized
+		custom_tooltip = iaf_two_stags.declaration_ready_tt
+		ai_chance = { base = 20 }
+	}
+}
+
+segrellion_argella_story.0045 = {
+	type = character_event
+	title = iaf_two_stags.0045.t
+	desc = iaf_two_stags.0045.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:Segrellion_12
+	trigger = {
+		this = character:IAF_Baratheon_5
+		iaf_two_stags_restoration_ready_trigger = yes
+		character:Segrellion_12 = { has_character_flag = iaf_two_stags_ultimatum_sent NOT = { has_character_flag = iaf_two_stags_ultimatum_answered } NOT = { has_character_flag = iaf_two_stags_ultimatum_conclusion_seen } }
+	}
+	option = {
+		name = iaf_two_stags.0045.a
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_ultimatum_answered add_character_flag = iaf_two_stags_ultimatum_refused }
+		add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_royal_defiance_opinion }
+		add_prestige = 75
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0045.b
+		character:Segrellion_12 = { add_character_flag = iaf_two_stags_ultimatum_answered add_character_flag = iaf_two_stags_ultimatum_talks_offered }
+		add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_riverrun_goodwill_opinion }
+		ai_chance = { base = 10 }
+	}
+}
+
+segrellion_argella_story.0046 = {
+	type = character_event
+	title = iaf_two_stags.0046.t
+	desc = iaf_two_stags.0046.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_5
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_restoration_ready_trigger = yes
+		has_character_flag = iaf_two_stags_ultimatum_sent
+		NOT = { has_character_flag = iaf_two_stags_ultimatum_conclusion_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_ultimatum_conclusion_seen }
+	option = {
+		name = iaf_two_stags.0046.a
+		trigger = { prestige >= 200 NOT = { is_at_war_with = character:IAF_Baratheon_5 } }
+		add_character_flag = iaf_two_stags_declaration_authorized
+		custom_tooltip = iaf_two_stags.declaration_now_tt
+		hidden_effect = { iaf_two_stags_declare_restoration_effect = yes }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0046.b
+		add_character_flag = iaf_two_stags_declaration_authorized
+		custom_tooltip = iaf_two_stags.declaration_ready_tt
+		ai_chance = { base = 20 }
+	}
+	option = {
+		name = iaf_two_stags.0046.c
+		add_character_flag = iaf_two_stags_restoration_abandoned
+		remove_character_flag = iaf_two_stags_declaration_authorized
+		add_prestige = 50
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0047 = {
+	type = character_event
+	hidden = yes
+	trigger = { this = character:Segrellion_12 iaf_two_stags_active_war_trigger = yes NOT = { has_character_flag = iaf_two_stags_host_mustered } }
+	immediate = { iaf_two_stags_mobilize_restoration_effect = yes }
+}
+
+segrellion_argella_story.0048 = {
+	type = character_event
+	title = iaf_two_stags.0048.t
+	desc = iaf_two_stags.0048.desc
+	theme = war
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		has_character_flag = iaf_two_stags_host_mustered
+		NOT = { has_character_flag = iaf_two_stags_war_opening_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_war_opening_seen }
+	option = {
+		name = iaf_two_stags.0048.a
+		add_prestige = 75
+		ai_chance = { base = 100 }
+	}
+}
+
+segrellion_argella_story.0050 = {
+	type = character_event
+	title = iaf_two_stags.0050.t
+	desc = iaf_two_stags.0050.desc
+	theme = war
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_errol_report_seen }
+		character:IAF_Baratheon_5 = { any_vassal = { dynasty = dynasty:dynn_Errol has_character_flag = iaf_two_stags_rolland_supporter } }
+	}
+	immediate = { add_character_flag = iaf_two_stags_errol_report_seen }
+	option = {
+		name = iaf_two_stags.0050.a
+		add_character_modifier = { modifier = iaf_two_stags_campaign_prepared months = 6 }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0050.b
+		add_character_flag = iaf_two_stags_seek_stormlord_parley
+		add_prestige = -25
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0050.c
+		add_prestige = 25
+		ai_chance = { base = 0 }
+	}
+}
+
+# Act IV: no fabricated losses; a genuine battle or the timed political fallback opens negotiations.
+segrellion_argella_story.0051 = {
+	type = character_event
+	title = iaf_two_stags.0051.t
+	desc = iaf_two_stags.0051.desc
+	theme = war
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_parley_opened }
+	}
+	immediate = { add_character_flag = iaf_two_stags_parley_opened add_character_flag = iaf_two_stags_military_setback_recorded }
+	option = {
+		name = iaf_two_stags.0051.a
+		add_character_flag = iaf_two_stags_conference_requested
+		trigger_event = { id = segrellion_argella_story.0054 days = 10 }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0051.b
+		trigger = { character:IAF_Hugh_Correy ?= { is_alive = yes is_imprisoned = no OR = { is_courtier_of = root is_vassal_of = root } } }
+		add_character_flag = iaf_two_stags_conference_requested
+		add_character_flag = iaf_two_stags_hugh_negotiator
+		character:IAF_Hugh_Correy = { add_prestige = 50 add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_parley_trust_opinion } }
+		trigger_event = { id = segrellion_argella_story.0054 days = 10 }
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0051.c
+		add_character_flag = iaf_two_stags_parley_declined
+		add_character_flag = iaf_two_stags_conference_completed
+		trigger_event = { id = segrellion_argella_story.0057 days = 10 }
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0052 = {
+	type = character_event
+	title = iaf_two_stags.0052.t
+	desc = iaf_two_stags.0052.desc
+	theme = war
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_parley_opened }
+	}
+	immediate = { add_character_flag = iaf_two_stags_parley_opened }
+	option = {
+		name = iaf_two_stags.0052.a
+		add_character_flag = iaf_two_stags_conference_requested
+		trigger_event = { id = segrellion_argella_story.0054 days = 10 }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0052.b
+		trigger = { character:IAF_Hugh_Correy ?= { is_alive = yes is_imprisoned = no OR = { is_courtier_of = root is_vassal_of = root } } }
+		add_character_flag = iaf_two_stags_conference_requested
+		add_character_flag = iaf_two_stags_hugh_negotiator
+		character:IAF_Hugh_Correy = { add_prestige = 50 add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_parley_trust_opinion } }
+		trigger_event = { id = segrellion_argella_story.0054 days = 10 }
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0052.c
+		add_character_flag = iaf_two_stags_parley_declined
+		add_character_flag = iaf_two_stags_conference_completed
+		trigger_event = { id = segrellion_argella_story.0057 days = 10 }
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0053 = {
+	type = character_event
+	hidden = yes
+	trigger = { this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes NOT = { has_character_flag = iaf_two_stags_benjen_offer_queued } }
+	immediate = {
+		add_character_flag = iaf_two_stags_benjen_offer_queued
+		clear_saved_scope = iaf_two_stags_benjen
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_Benjen_Snow ID = Segrellion_Benjen_Snow SCOPE = iaf_two_stags_benjen }
+		if = {
+			limit = { scope:iaf_two_stags_benjen ?= { is_alive = yes is_landed = no is_imprisoned = no is_ai = yes age >= 12 age <= 25 is_married = no } }
+			trigger_event = { id = segrellion_argella_story.0059 days = 1 }
+		}
+	}
+}
+
+segrellion_argella_story.0059 = {
+	type = character_event
+	title = iaf_two_stags.0059.t
+	desc = iaf_two_stags.0059.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = scope:iaf_two_stags_benjen
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		NOT = { has_character_flag = iaf_two_stags_benjen_offer_seen }
+		scope:iaf_two_stags_benjen ?= { is_alive = yes is_landed = no is_imprisoned = no is_ai = yes is_married = no }
+	}
+	immediate = { add_character_flag = iaf_two_stags_benjen_offer_seen }
+	option = {
+		name = iaf_two_stags.0059.a
+		if = { limit = { scope:iaf_two_stags_benjen = { NOT = { is_courtier_of = root } } } add_courtier = scope:iaf_two_stags_benjen }
+		scope:iaf_two_stags_benjen = { add_character_flag = iaf_two_stags_benjen_served add_prestige = 50 add_opinion = { target = character:Segrellion_12 modifier = iaf_two_stags_parley_trust_opinion } }
+		add_character_flag = iaf_two_stags_benjen_served
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0059.b
+		trigger = { character:IAF_Hugh_Correy ?= { is_alive = yes is_imprisoned = no OR = { is_courtier_of = root is_vassal_of = root } } }
+		if = { limit = { scope:iaf_two_stags_benjen = { NOT = { is_courtier_of = root } } } add_courtier = scope:iaf_two_stags_benjen }
+		scope:iaf_two_stags_benjen = { add_character_flag = iaf_two_stags_benjen_served add_prestige = 50 add_opinion = { target = character:IAF_Hugh_Correy modifier = iaf_two_stags_parley_trust_opinion } }
+		add_character_flag = iaf_two_stags_benjen_served
+		add_character_flag = iaf_two_stags_benjen_hugh_training
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0059.c
+		add_character_flag = iaf_two_stags_benjen_refused
+		add_prestige = 25
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0054 = {
+	type = character_event
+	title = iaf_two_stags.0054.t
+	desc = iaf_two_stags.0054.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		has_character_flag = iaf_two_stags_conference_requested
+		NOT = { has_character_flag = iaf_two_stags_conference_completed }
+		NOT = { has_character_flag = iaf_two_stags_conference_open_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_conference_open_seen }
+	option = {
+		name = iaf_two_stags.0054.a
+		add_character_flag = iaf_two_stags_conference_legitimacy
+		add_prestige = 75
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0054.b
+		add_character_flag = iaf_two_stags_conference_diplomacy
+		character:IAF_Baratheon_1 ?= { add_prestige = 75 }
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0054.c
+		add_character_flag = iaf_two_stags_conference_intimidation
+		add_dread = 10
+		ai_chance = { base = 0 }
+	}
+	after = { if = { limit = { character:IAF_Baratheon_5 = { any_vassal = { dynasty = dynasty:dynn_Swann is_alive = yes is_ai = yes is_imprisoned = no has_character_flag = iaf_two_stags_rolland_supporter } } } trigger_event = { id = segrellion_argella_story.0055 days = 2 } } else = { trigger_event = { id = segrellion_argella_story.0056 days = 2 } } }
+}
+
+segrellion_argella_story.0055 = {
+	type = character_event
+	title = iaf_two_stags.0055.t
+	desc = iaf_two_stags.0055.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = scope:iaf_two_stags_swann
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		has_character_flag = iaf_two_stags_conference_requested
+		NOT = { has_character_flag = iaf_two_stags_conference_completed }
+		NOT = { has_character_flag = iaf_two_stags_swann_confrontation_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_swann_confrontation_seen clear_saved_scope = iaf_two_stags_swann
+		character:IAF_Baratheon_5 = { random_vassal = { limit = { dynasty = dynasty:dynn_Swann is_alive = yes is_ai = yes is_imprisoned = no has_character_flag = iaf_two_stags_rolland_supporter } save_scope_as = iaf_two_stags_swann } } }
+	option = {
+		name = iaf_two_stags.0055.a
+		add_character_flag = iaf_two_stags_swann_confrontation_settled
+		if = { limit = { scope:iaf_two_stags_swann ?= { is_alive = yes } } add_opinion = { target = scope:iaf_two_stags_swann modifier = iaf_two_stags_swann_hostility_opinion } }
+		add_prestige = 50
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0055.b
+		add_character_flag = iaf_two_stags_swann_confrontation_settled
+		add_character_flag = iaf_two_stags_conference_intimidation
+		if = { limit = { scope:iaf_two_stags_swann ?= { is_alive = yes } } set_relation_rival = scope:iaf_two_stags_swann }
+		add_dread = 10
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0055.c
+		add_character_flag = iaf_two_stags_conference_intimidation
+		add_prestige = 25
+		ai_chance = { base = 0 }
+	}
+	after = { trigger_event = { id = segrellion_argella_story.0056 days = 3 } }
+}
+
+segrellion_argella_story.0056 = {
+	type = character_event
+	title = iaf_two_stags.0056.t
+	desc = iaf_two_stags.0056.desc
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		has_character_flag = iaf_two_stags_conference_requested
+		NOT = { has_character_flag = iaf_two_stags_conference_completed }
+		NOT = { has_character_flag = iaf_two_stags_neutrality_offer_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_neutrality_offer_seen }
+	option = {
+		name = iaf_two_stags.0056.a
+		add_character_flag = iaf_two_stags_neutrality_agreed
+		add_character_flag = iaf_two_stags_conference_completed
+		custom_tooltip = iaf_two_stags.neutrality_agreed_tt
+		hidden_effect = { iaf_two_stags_resolve_conference_effect = yes }
+		trigger_event = { id = segrellion_argella_story.0057 days = 10 }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0056.b
+		add_character_flag = iaf_two_stags_conference_demanded_support
+		add_character_flag = iaf_two_stags_conference_completed
+		custom_tooltip = iaf_two_stags.conference_demanded_support_tt
+		hidden_effect = { iaf_two_stags_resolve_conference_effect = yes }
+		trigger_event = { id = segrellion_argella_story.0057 days = 10 }
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0056.c
+		add_character_flag = iaf_two_stags_conference_completed
+		add_character_flag = iaf_two_stags_neutrality_rejected
+		add_prestige = 50
+		trigger_event = { id = segrellion_argella_story.0057 days = 10 }
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0057 = {
+	type = character_event
+	title = iaf_two_stags.0057.t
+	desc = iaf_two_stags.0057.desc
+	theme = war
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		has_character_flag = iaf_two_stags_conference_completed
+		NOT = { has_character_flag = iaf_two_stags_sunrise_prepared }
+	}
+	option = {
+		name = iaf_two_stags.0057.a
+		add_character_flag = iaf_two_stags_sunrise_prepared
+		add_character_modifier = { modifier = iaf_two_stags_campaign_prepared months = 6 }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = iaf_two_stags.0057.b
+		add_character_flag = iaf_two_stags_sunrise_prepared
+		add_character_flag = iaf_two_stags_sunrise_peace_offer
+		add_opinion = { target = character:IAF_Baratheon_5 modifier = iaf_two_stags_riverrun_goodwill_opinion }
+		add_prestige = 25
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = iaf_two_stags.0057.c
+		add_character_flag = iaf_two_stags_sunrise_prepared
+		add_character_modifier = { modifier = iaf_two_stags_campaign_prepared months = 3 }
+		add_stress = -10
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_argella_story.0058 = {
+	type = character_event
+	title = iaf_two_stags.0058.t
+	desc = iaf_two_stags.0058.desc
+	theme = war
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_throne_room }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		iaf_two_stags_active_war_trigger = yes
+		has_character_flag = iaf_two_stags_sunrise_prepared
+		NOT = { has_character_flag = iaf_two_stags_sunrise_victory_seen }
+	}
+	immediate = { add_character_flag = iaf_two_stags_sunrise_victory_seen add_character_flag = iaf_two_stags_campaign_advance_ready }
+	option = {
+		name = iaf_two_stags.0058.a
+		add_prestige = 100
+		ai_chance = { base = 100 }
+	}
+}
+

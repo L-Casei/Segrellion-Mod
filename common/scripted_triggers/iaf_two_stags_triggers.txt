@@ -1,0 +1,27 @@
+# Valid sanctuary for both Aeryn's and other actors' event perspectives.
+iaf_two_stags_sanctuary_active_trigger = {
+	has_global_variable = segrellion_argella_deposed
+	character:Segrellion_12 ?= { is_alive = yes is_landed = yes is_imprisoned = no has_character_flag = segrellion_argella_given_refuge }
+	character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = no is_imprisoned = no is_courtier_of = character:Segrellion_12 }
+	character:IAF_Baratheon_5 ?= { is_alive = yes has_title = title:e_the_stormlands }
+}
+
+# The council, not the mere preparation of a host, authorises declaration.
+iaf_two_stags_restoration_ready_trigger = {
+	iaf_two_stags_sanctuary_active_trigger = yes
+	character:Segrellion_12 = {
+		has_character_flag = iaf_two_stags_restoration_prepared
+		NOT = { has_character_flag = iaf_two_stags_restoration_abandoned }
+		NOT = { has_character_flag = iaf_two_stags_war_started }
+	}
+}
+iaf_two_stags_can_declare_trigger = {
+	iaf_two_stags_restoration_ready_trigger = yes
+	character:Segrellion_12 = { has_character_flag = iaf_two_stags_declaration_authorized NOT = { is_at_war_with = character:IAF_Baratheon_5 } }
+}
+iaf_two_stags_active_war_trigger = {
+	character:Segrellion_12 ?= {
+		is_alive = yes
+		any_character_war = { using_cb = segrellion_restore_argella_baratheon_cb primary_attacker = character:Segrellion_12 primary_defender = character:IAF_Baratheon_5 }
+	}
+}
