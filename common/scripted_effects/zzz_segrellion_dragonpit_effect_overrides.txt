@@ -12,125 +12,44 @@
 # ============================================================
 
 agot_change_dragonpit_status = {
+ save_scope_as = dragon
+ scope:owner = {
+  if = { limit = { segrellion_has_active_beacon_dragonpit = yes } segrellion_activate_beacon_dragonpit_effect = yes }
+  if = { limit = { has_title = title:c_blackmark } segrellion_activate_vhal_dragonpit_effect = yes }
+  if = {
+   limit = { scope:dragon ?= { has_character_flag = in_dragonpit exists = var:pitted_dragon_location } }
+   scope:dragon = {
+    var:pitted_dragon_location = { save_scope_as = dragon_pit_location }
+    add_character_flag = iaf_dragonpit_manual_choice
+    agot_remove_from_dragonpit_effect = { DRAGON = scope:dragon DRAGONPIT_HOLDER = scope:owner DRAGONPIT_COUNTY = scope:dragon_pit_location }
+   }
+  }
+  else_if = {
+   limit = { segrellion_has_active_vhal_dragonpit = yes segrellion_has_active_beacon_dragonpit = yes }
+   trigger_event = segrellion_choose_dragonpit_event.0002
+  }
+  else_if = { limit = { iaf_has_multiple_dragonpits_trigger = yes } trigger_event = segrellion_choose_dragonpit_event.0001 }
+  else = {
+   clear_saved_scope = dragon_pit_location
+   random_held_county = { limit = { iaf_dragonpit_county_active_trigger = yes } save_scope_as = dragon_pit_location }
+   if = { limit = { exists = scope:dragon_pit_location } iaf_place_selected_dragon_effect = { COUNTY = scope:dragon_pit_location } }
+  }
+ }
+}
 
-	save_scope_as = dragon
-
-	scope:owner = {
-
-		# --------------------------------------------------------
-		# MULTIPLE DRAGONPITS
-		# --------------------------------------------------------
-
-		if = {
-			limit = {
-				OR = {
-				iaf_has_multiple_dragonpits_trigger = yes
-				AND = {
-					segrellion_has_active_vhal_dragonpit = yes
-					segrellion_has_active_beacon_dragonpit = yes
-				}
-			}
-			}
-
-			trigger_event = segrellion_choose_dragonpit_event.0001
-		}
-
-		# --------------------------------------------------------
-		# SINGLE DRAGONPIT
-		# --------------------------------------------------------
-
-		else = {
-
-			random_held_county = {
-				limit = {
-
-					OR = {
-
-						# Generic constructed Dragonpit
-						any_county_province = {
-							has_holding_type = castle_holding
-							has_building_or_higher = generic_dragon_pit_01
-						}
-
-						# Historical / special Dragonpits
-						any_county_province = {
-							OR = {
-								has_building_or_higher = dragonpit_01
-								has_building = dragonpit_ruins_03
-								has_building = agot_dragonmont_01
-
-								# Caverns of Vhal
-								segrellion_vhal_dragonpit_building_active_trigger = yes
-
-								# Knight's Bridge Dragonpit
-								segrellion_beacon_dragonpit_building_active_trigger = yes
-							}
-						}
-					}
-
-					has_variable = has_dragonkeeper_order
-				}
-
-				save_scope_as = dragon_pit_location
-			}
-
-
-			# ----------------------------------------------------
-			# ACT ON THE DRAGON
-			# ----------------------------------------------------
-
-			scope:dragon = {
-
-				# Dragon is already inside a pit
-				if = {
-					limit = {
-						has_character_flag = in_dragonpit
-					}
-
-					agot_remove_from_dragonpit_effect = {
-						DRAGON = root
-						DRAGONPIT_HOLDER = scope:owner
-						DRAGONPIT_COUNTY = scope:dragon_pit_location
-					}
-				}
-
-
-				# Owned dragon -> send normally ONLY if riderless or ridden
-				# by the ruler attempting to place it in the pit.
-				else_if = {
-					limit = {
-						has_character_flag = owned_dragon
-						OR = {
-							NOT = { exists = var:current_rider }
-							var:current_rider = scope:owner
-						}
-					}
-
-					agot_send_to_dragonpit_effect = {
-						DRAGON = root
-						DRAGONPIT_HOLDER = scope:owner
-						DRAGONPIT_COUNTY = scope:dragon_pit_location
-					}
-				}
-
-
-				# Wild / unowned dragon -> force into pit
-				else_if = {
-					limit = {
-						NOT = {
-							has_character_flag = owned_dragon
-						}
-					}
-
-					agot_force_wild_dragon_into_dragonpit_effect = {
-						DRAGON = root
-						DRAGONPIT_HOLDER = scope:owner
-						DRAGONPIT_COUNTY = scope:dragon_pit_location
-					}
-				}
-			}
-		}
-	}
+# Ruler scope. Always act on the saved dragon and exact chosen county.
+iaf_place_selected_dragon_effect = {
+ if = {
+  limit = {
+   $COUNTY$ ?= { holder = scope:owner iaf_dragonpit_county_active_trigger = yes }
+   scope:dragon ?= { is_alive = yes NOT = { has_character_flag = in_dragonpit } NOT = { owns_story_of_type = story_dragon_at_war } NOT = { exists = current_travel_plan } OR = { NOT = { exists = var:current_rider } var:current_rider = scope:owner } }
+  }
+  scope:dragon = {
+   add_character_flag = iaf_dragonpit_manual_choice
+   if = { limit = { has_character_flag = owned_dragon } agot_send_to_dragonpit_effect = { DRAGON = scope:dragon DRAGONPIT_HOLDER = scope:owner DRAGONPIT_COUNTY = $COUNTY$ } }
+   else = { agot_force_wild_dragon_into_dragonpit_effect = { DRAGON = scope:dragon DRAGONPIT_HOLDER = scope:owner DRAGONPIT_COUNTY = $COUNTY$ } }
+  }
+ }
 }
 
 
@@ -188,7 +107,7 @@ agot_change_dragonpit_status_ai = {
 			agot_remove_from_dragonpit_effect = {
 				DRAGON = $DRAGON_REC$
 				DRAGONPIT_HOLDER = $OWNER$
-				DRAGONPIT_COUNTY = scope:dragon_pit_location
+				DRAGONPIT_COUNTY = var:pitted_dragon_location
 			}
 		}
 

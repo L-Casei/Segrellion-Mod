@@ -76,11 +76,7 @@ segrellion_activate_beacon_dragonpit_effect = {
 
 		limit = {
 
-			title:c_farring_cross = {
-				any_county_province = {
-					segrellion_beacon_dragonpit_building_active_trigger = yes
-				}
-			}
+			province:7263 = { segrellion_beacon_dragonpit_building_active_trigger = yes }
 		}
 
 		title:c_farring_cross = {
@@ -128,18 +124,17 @@ segrellion_activate_beacon_dragonpit_effect = {
 				}
 
 				NOT = {
-					has_character_flag = segrellion_beacon_head_dragonkeeper_event_pending
+					has_character_flag = iaf_head_dragonkeeper_event_pending
 				}
 			}
 
 			add_character_flag = {
-				flag = segrellion_beacon_head_dragonkeeper_event_pending
+				flag = iaf_head_dragonkeeper_event_pending
 				days = 30
 			}
 
 			trigger_event = {
 				id = agot_dragonkeepers.0001
-				days = 1
 			}
 		}
 	}
@@ -175,8 +170,10 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 		# This deliberately runs as a repair instead of a one-shot.
 		# It only moves dragons that are not already housed in the
 		# Great Dragonpit, so bookmarks and old saves repair cleanly.
-		every_living_character = {
+		every_in_global_list = {
+			variable = living_dragons
 			limit = {
+				is_alive = yes
 				has_trait = dragon
 				NOT = { owns_story_of_type = story_dragon_at_war }
 				NOT = { exists = current_travel_plan }
@@ -190,6 +187,7 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 					this = character:dragon_vhalyrax
 					this = character:dragon_maenor
 					this = character:dragon_valor
+					this = character:dragon_nightdancer
 					this = character:dragon_silverwing
 
 					# Azuron remains in King's Landing until Aegon actually claims him.
@@ -216,7 +214,7 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 				# player may release or relocate it without the monthly repair
 				# dragging it back forever.
 				NOT = {
-					has_character_flag = iaf_beacon_dragonpit_historical_seeded_v2
+					OR = { has_character_flag = iaf_beacon_dragonpit_historical_seeded_v3 has_character_flag = iaf_dragonpit_manual_choice }
 				}
 			}
 
@@ -230,7 +228,7 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 
 				# Already correct in this bookmark/save. Mark it as seeded
 				# without touching the existing dragonpit state.
-				add_character_flag = iaf_beacon_dragonpit_historical_seeded_v2
+				add_character_flag = iaf_beacon_dragonpit_historical_seeded_v3
 			}
 			else = {
 
@@ -259,7 +257,7 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 
 				if = {
 					limit = { has_character_flag = in_dragonpit var:pitted_dragon_location ?= title:c_farring_cross }
-					add_character_flag = iaf_beacon_dragonpit_historical_seeded_v2
+					add_character_flag = iaf_beacon_dragonpit_historical_seeded_v3
 				}
 			}
 		}
