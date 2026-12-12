@@ -483,14 +483,54 @@ segrellion_apply_maegor_usurper_canon_history_effect = {
 }
 
 
+# Public historical family links must be restored independently of the
+# living-character story progression. CK3 1.19 skips dated history effects
+# for deceased characters and has no effect_even_if_dead history key.
+# Only fixed historical starts are repaired here; live campaign decisions
+# from earlier starts are untouched.
+segrellion_restore_alex_historical_genealogy_effect = {
+	if = {
+		limit = { game_start_date >= 8145.1.1 exists = character:Segrellion_1 exists = character:Hightower_95 }
+		character:Segrellion_Alison_Hightower ?= {
+			if = {
+				limit = { OR = { NOT = { father = character:Segrellion_1 } NOT = { mother = character:Hightower_95 } NOT = { house = house:house_Segrellion } NOT = { has_character_flag = segrellion_alex_bastard_public } } }
+				set_father = character:Segrellion_1
+				set_real_father = character:Segrellion_1
+				set_mother = character:Hightower_95
+				set_house = house:house_Segrellion
+				add_character_flag = segrellion_alex_bastard_public
+			}
+			add_character_flag = segrellion_alex_parentage_initialized
+			segrellion_alex_historical_legitimation_effect = yes
+		}
+	}
+	if = {
+		limit = { game_start_date >= 8146.1.1 exists = character:Segrellion_1 exists = character:Stark_88 }
+		character:Segrellion_Benjen_Snow ?= {
+			if = {
+				limit = { OR = { NOT = { father = character:Segrellion_1 } NOT = { mother = character:Stark_88 } NOT = { house = house:house_Segrellion } NOT = { has_character_flag = segrellion_alex_bastard_public } } }
+				set_father = character:Segrellion_1
+				set_real_father = character:Segrellion_1
+				set_mother = character:Stark_88
+				set_real_mother = character:Stark_88
+				set_house = house:house_Segrellion
+				add_character_flag = segrellion_alex_bastard_public
+			}
+			add_character_flag = segrellion_alex_parentage_initialized
+			segrellion_alex_historical_legitimation_effect = yes
+		}
+	}
+}
+
 segrellion_repair_alex_children_parentage_effect = {
+	segrellion_restore_alex_historical_genealogy_effect = yes
 
 	if = {
 		limit = {
 			current_date >= 8114.1.1
 			character:Segrellion_1 ?= { }
 			character:Hightower_95 ?= { }
-			character:Segrellion_Alison_Hightower ?= { }
+			character:Segrellion_Alison_Hightower ?= { is_alive = yes }
 		}
 		character:Segrellion_Alison_Hightower = {
 			segrellion_apply_alison_canon_history_effect = yes
@@ -512,7 +552,7 @@ segrellion_repair_alex_children_parentage_effect = {
 			character:Segrellion_1 ?= { }
 			character:Stark_86 ?= { }
 			character:Stark_88 ?= { }
-			character:Segrellion_Benjen_Snow ?= { }
+			character:Segrellion_Benjen_Snow ?= { is_alive = yes }
 		}
 		character:Segrellion_Benjen_Snow = {
 			segrellion_apply_benjen_canon_history_effect = yes
