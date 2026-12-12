@@ -1,12 +1,27 @@
-# Daily exact-date canon enforcement, monthly random progression and visual age.
+# Resolve the real historical or runtime-born Aeryn once, then cache the
+# living identity for the daily death guard. No daily world-wide lookup.
 on_game_start_after_lobby = { on_actions = { segrellion_aeryn_illness_sync } }
 monthly_global_pulse = { on_actions = { segrellion_aeryn_illness_sync } }
 daily_global_pulse = { on_actions = { segrellion_aeryn_illness_daily_canon } }
+
 segrellion_aeryn_illness_sync = {
+	trigger = { game_start_date < 8168.1.1 current_date >= 8128.1.1 }
 	effect = {
-		character:Segrellion_12 ?= {
+		if = {
+			limit = { character:Segrellion_12 ?= { is_alive = yes } }
+			character:Segrellion_12 = { set_global_variable = { name = iaf_aeryn_illness_character value = this } }
+		}
+		else_if = {
+			limit = { NOT = { global_var:iaf_aeryn_illness_character ?= { is_alive = yes iaf_canon_family_identity_trigger = { ID = Segrellion_12 } } } }
+			clear_saved_scope = iaf_aeryn_illness_resolved
+			agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_12 ID = Segrellion_12 SCOPE = iaf_aeryn_illness_resolved }
+			scope:iaf_aeryn_illness_resolved ?= {
+				if = { limit = { is_alive = yes iaf_canon_family_identity_trigger = { ID = Segrellion_12 } } set_global_variable = { name = iaf_aeryn_illness_character value = this } }
+			}
+		}
+		global_var:iaf_aeryn_illness_character ?= {
 			if = {
-				limit = { is_alive = yes }
+				limit = { is_alive = yes iaf_canon_family_identity_trigger = { ID = Segrellion_12 } }
 				segrellion_aeryn_update_illness_effect = yes
 				if = { limit = { is_alive = yes } segrellion_aeryn_sync_visual_age_effect = yes }
 			}
@@ -14,6 +29,10 @@ segrellion_aeryn_illness_sync = {
 	}
 }
 segrellion_aeryn_illness_daily_canon = {
-	trigger = { has_game_rule = segrellion_aeryn_illness_full_canon }
-	effect = { character:Segrellion_12 ?= { segrellion_aeryn_canon_guard_effect = yes } }
+	trigger = {
+		has_game_rule = segrellion_aeryn_illness_full_canon
+		game_start_date < 8168.1.1
+		global_var:iaf_aeryn_illness_character ?= { is_alive = yes }
+	}
+	effect = { global_var:iaf_aeryn_illness_character ?= { segrellion_aeryn_canon_guard_effect = yes } }
 }

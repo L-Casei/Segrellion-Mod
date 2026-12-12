@@ -25,7 +25,6 @@ agot_send_to_dragonpit = {
 		scope:actor = {
 			is_ai = yes
 			is_human = yes
-
 			OR = {
 				agot_has_an_active_dragonpit = yes
 				segrellion_has_active_vhal_dragonpit = yes
@@ -43,6 +42,7 @@ agot_send_to_dragonpit = {
 							this = scope:actor
 						}
 					}
+
 					agot_title_is_an_active_dragonpit = yes
 				}
 
@@ -51,8 +51,21 @@ agot_send_to_dragonpit = {
 			}
 
 			has_trait = dragon
-			NOT = { has_character_flag = in_dragonpit }
-			NOT = { owns_story_of_type = story_dragon_at_war }
+
+			NOT = {
+				has_character_flag = in_dragonpit
+			}
+
+			NOT = {
+				owns_story_of_type = story_dragon_at_war
+			}
+
+			# A dragon bonded to someone else cannot be instantly entombed
+			# by its liege/court owner.
+			OR = {
+				NOT = { exists = var:current_rider }
+				var:current_rider = scope:actor
+			}
 
 			trigger_if = {
 				limit = {
@@ -79,7 +92,10 @@ agot_send_to_dragonpit = {
 
 		scope:actor = {
 			if = {
-				limit = { is_ai = yes }
+				limit = {
+					is_ai = yes
+				}
+
 				debug_log = "AI tried to entomb dragon"
 				debug_log_scopes = yes
 			}

@@ -85,11 +85,19 @@ send_to_dragonpit = {
 				segrellion_has_active_vhal_dragonpit = yes
 			}
 		}
+
 		has_trait = dragon
 		exists = employer
 		employer = scope:owner
 		has_character_flag = owned_dragon
 		NOT = { has_character_flag = in_dragonpit }
+
+		# Riderless captured dragons may be managed by the pit owner.
+		# A bonded dragon can only be sent directly by its actual rider.
+		OR = {
+			NOT = { exists = var:current_rider }
+			var:current_rider = scope:owner
+		}
 	}
 
 	is_valid = {
@@ -99,6 +107,7 @@ send_to_dragonpit = {
 				owns_story_of_type = story_dragon_at_war
 			}
 		}
+
 		custom_tooltip = {
 			text = CANT_SENT_TO_DRAGONPIT_TRAVELING_TT
 			trigger_if = {
@@ -106,10 +115,12 @@ send_to_dragonpit = {
 					exists = var:current_rider
 					exists = var:current_rider.current_travel_plan
 				}
+
 				var:current_rider.current_travel_plan = {
 					NOT = { has_travel_option = dragon_flight_option }
 				}
 			}
+
 			NOT = { exists = current_travel_plan }
 		}
 	}
@@ -121,10 +132,16 @@ send_to_dragonpit = {
 				segrellion_has_active_vhal_dragonpit = yes
 			}
 		}
+
 		has_trait = dragon
 		exists = employer
 		has_character_flag = owned_dragon
 		NOT = { has_character_flag = in_dragonpit }
+
+		OR = {
+			NOT = { exists = var:current_rider }
+			var:current_rider = scope:owner
+		}
 	}
 
 	effect = {
