@@ -268,7 +268,7 @@ segrellion_pact_accept_invitation_effect = {
  if = {
   limit = {
    iaf_pact_westerosi_lord_trigger = yes
-   segrellion_pact_candidate_trigger = yes
+   OR = { segrellion_pact_candidate_trigger = yes AND = { iaf_pact_minor_candidate_trigger = yes scope:iaf_pact_regent ?= { is_alive = yes } diarch = scope:iaf_pact_regent } }
    iaf_pact_open_seat_trigger = yes
    iaf_pact_admission_peace_trigger = yes
    NOT = { has_global_variable = iaf_pact_after_aeryn_pending }
@@ -702,6 +702,8 @@ segrellion_pact_migrate_effect = {
 # Enumerate distinct active members for a single charter page. The seen list
 # belongs to the viewer; each entry is added only after a slot is assigned.
 segrellion_pact_prepare_roster_effect = {
+ save_scope_as = iaf_pact_roster_viewer
+ if = { limit = { NOT = { has_variable_list = segrellion_pact_roster_seen } } set_variable = { name = iaf_pact_roster_displayed value = 0 } }
  clear_saved_scope = segrellion_pact_roster_leader
  global_var:segrellion_pact_leader ?= {
   if = { limit = { segrellion_pact_member_trigger = yes } save_scope_as = segrellion_pact_roster_leader }
@@ -715,11 +717,11 @@ segrellion_pact_prepare_roster_effect = {
  clear_saved_scope = segrellion_pact_roster_6
  every_ruler = {
   limit = { segrellion_pact_member_trigger = yes }
-  root = { change_variable = { name = segrellion_pact_roster_count add = 1 } }
+  scope:iaf_pact_roster_viewer = { change_variable = { name = segrellion_pact_roster_count add = 1 } }
   save_scope_as = segrellion_pact_roster_candidate
   if = {
    limit = {
-    root = { OR = { NOT = { has_variable_list = segrellion_pact_roster_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } } } }
+    scope:iaf_pact_roster_viewer = { OR = { NOT = { has_variable_list = segrellion_pact_roster_seen } NOT = { is_target_in_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } } } }
     NOT = { exists = scope:segrellion_pact_roster_6 }
    }
    if = {
@@ -746,7 +748,7 @@ segrellion_pact_prepare_roster_effect = {
     limit = { NOT = { exists = scope:segrellion_pact_roster_6 } }
     save_scope_as = segrellion_pact_roster_6
    }
-   root = { add_to_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } }
+   scope:iaf_pact_roster_viewer = { add_to_variable_list = { name = segrellion_pact_roster_seen target = scope:segrellion_pact_roster_candidate } change_variable = { name = iaf_pact_roster_displayed add = 1 } }
   }
  }
 }

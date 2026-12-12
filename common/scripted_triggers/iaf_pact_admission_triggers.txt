@@ -7,6 +7,7 @@ iaf_pact_westerosi_location_trigger = {
 iaf_pact_excluded_office_trigger = {
  OR = {
   has_title = title:h_the_iron_throne
+  this = title:h_the_iron_throne.holder
   has_title = title:e_the_wall
   has_title = title:k_the_wall
   has_title = title:d_the_wall
@@ -169,4 +170,24 @@ iaf_pact_invitation_reply_valid_trigger = {
  iaf_pact_admission_peace_trigger = yes
  scope:segrellion_pact_proposer ?= { segrellion_pact_member_trigger = yes }
  NOT = { has_global_variable = iaf_pact_after_aeryn_pending }
+}
+
+iaf_pact_minor_candidate_trigger = {
+ iaf_pact_westerosi_lord_trigger = yes
+ is_alive = yes is_adult = no
+ NOR = { segrellion_pact_signed_trigger = yes has_character_flag = segrellion_pact_renewal_pending has_global_variable = segrellion_pact_permanently_closed }
+}
+iaf_pact_regent_invitation_valid_trigger = {
+ scope:segrellion_pact_proposer ?= { iaf_pact_available_member_trigger = yes }
+ scope:iaf_pact_regent ?= { is_alive = yes is_adult = yes }
+ scope:iaf_pact_invite_target ?= {
+  iaf_pact_minor_candidate_trigger = yes
+  diarch = scope:iaf_pact_regent
+  has_character_flag = segrellion_pact_invitation_pending
+  var:iaf_pact_invitation_serial = scope:iaf_pact_regent_ticket
+  iaf_pact_admission_peace_trigger = yes
+  NOT = { is_at_war_with = scope:segrellion_pact_proposer }
+ }
+ iaf_pact_open_seat_trigger = yes
+ segrellion_pact_council_idle_trigger = yes
 }
