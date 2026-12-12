@@ -1,7 +1,23 @@
-monthly_global_pulse = { on_actions = { iaf_valyria_canon_protection_pulse } }
-iaf_valyria_canon_protection_pulse = {
- trigger = { has_global_variable = segrellion_valyria_plague_started NOT = { has_global_variable = segrellion_valyria_plague_aftermath_seen } }
- effect = { iaf_valyria_protect_canon_family_effect = yes }
-}
-
 on_game_start_after_lobby = { on_actions = { iaf_valyria_canon_protection_pulse } }
+monthly_global_pulse = { on_actions = { iaf_valyria_canon_protection_pulse } }
+daily_global_pulse = { on_actions = { iaf_valyria_canon_protection_recovery } }
+iaf_valyria_canon_protection_pulse = {
+ trigger = { has_global_variable = segrellion_valyria_plague_started NOT = { has_global_variable = iaf_valyria_protection_closed } }
+ effect = {
+  if = {
+   limit = { OR = { has_global_variable = segrellion_valyria_plague_aftermath_seen AND = { NOT = { has_global_variable = iaf_valyria_minimum_protection } province:4373 = { NOT = { any_province_epidemic = { outbreak_province = province:4373 } } } } } }
+   iaf_valyria_clear_canon_protection_effect = yes
+  }
+  else = { iaf_valyria_protect_canon_family_effect = yes }
+ }
+}
+iaf_valyria_canon_protection_recovery = {
+ trigger = { has_global_variable = segrellion_valyria_plague_started NOT = { has_global_variable = iaf_valyria_protection_closed } }
+ effect = {
+  every_in_global_list = {
+   variable = iaf_valyria_protected_family
+   limit = { is_alive = yes has_trait = typhus }
+   remove_trait = typhus
+  }
+ }
+}
