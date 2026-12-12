@@ -2469,40 +2469,7 @@ segrellion_daenerys_marriage_guard = {
 # IMMEDIATE EARLY-PREGNANCY KILL SWITCH
 # =========================================================
 
-segrellion_daenerys_early_pregnancy_guard = {
-
-	trigger = {
-		this = character:Segrellion_3
-
-		is_alive = yes
-
-		has_game_rule = segrellion_canon_children_enabled
-					current_date < 8108.1.1
-
-		any_spouse = {
-			this = character:Segrellion_1
-		}
-	}
-
-
-	effect = {
-
-		end_pregnancy = yes
-
-
-		if = {
-			limit = {
-				NOT = {
-					has_character_modifier = segrellion_daenerys_canon_pregnancy_waiting_modifier
-				}
-			}
-
-			add_character_modifier = {
-				modifier = segrellion_daenerys_canon_pregnancy_waiting_modifier
-			}
-		}
-	}
-}
+segrellion_daenerys_early_pregnancy_guard = { effect = { } }
 
 # =========================================================
 # DAENERYS SEGRELLION
@@ -2513,75 +2480,9 @@ segrellion_daenerys_early_pregnancy_guard = {
 # =========================================================
 
 segrellion_daenerys_canon_pregnancy_guard = {
-
-	effect = {
-
-		character:Segrellion_3 ?= {
-
-			if = {
-				limit = {
-					is_alive = yes
-					has_game_rule = segrellion_canon_children_enabled
-					current_date < 8108.1.1
-
-					any_spouse = {
-						this = character:Segrellion_1
-					}
-				}
-
-
-				# =================================================
-				# KEEP THE FERTILITY LOCK ACTIVE
-				# =================================================
-
-				if = {
-					limit = {
-						NOT = {
-							has_character_modifier = segrellion_daenerys_canon_pregnancy_waiting_modifier
-						}
-					}
-
-					add_character_modifier = {
-						modifier = segrellion_daenerys_canon_pregnancy_waiting_modifier
-					}
-				}
-
-
-				# =================================================
-				# DESTROY ANY NON-CANON EARLY PREGNANCY
-				#
-				# This protects against vanilla, AGOT or another
-				# scripted effect bypassing fertility entirely.
-				# =================================================
-
-				if = {
-					limit = {
-						has_trait = pregnant
-					}
-
-					end_pregnancy = yes
-				}
-			}
-
-
-			# =================================================
-			# RELEASE THE LOCK IN 108 AC
-			# =================================================
-
-			else_if = {
-				limit = {
-					OR = {
-						current_date >= 8108.1.1
-						NOT = { has_game_rule = segrellion_canon_children_enabled }
-					}
-
-					has_character_modifier = segrellion_daenerys_canon_pregnancy_waiting_modifier
-				}
-
-				remove_character_modifier = segrellion_daenerys_canon_pregnancy_waiting_modifier
-			}
-		}
-	}
+ effect = {
+  character:Segrellion_3 ?= { if = { limit = { has_character_modifier = segrellion_daenerys_canon_pregnancy_waiting_modifier } remove_character_modifier = segrellion_daenerys_canon_pregnancy_waiting_modifier } }
+ }
 }
 
 # Arianne is reserved for Daemon's or Young Griff's scripted proposal
