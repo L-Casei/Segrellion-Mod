@@ -180,7 +180,10 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 				has_trait = dragon
 				NOT = { owns_story_of_type = story_dragon_at_war }
 				NOT = { exists = current_travel_plan }
-				NOT = { this = character:dragon_azuron NOT = { var:current_rider ?= { iaf_canon_family_identity_trigger = { ID = Segrellion_21 } } } }
+				OR = {
+					NOR = { this = character:dragon_azuron has_character_flag = segrellion_azuron_dragon }
+					var:current_rider ?= { iaf_canon_family_identity_trigger = { ID = Segrellion_21 } }
+				}
 
 				OR = {
 					# Dragons already tied to the Segrellion household by 160 AC.
@@ -189,10 +192,9 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 					this = character:dragon_valor
 					this = character:dragon_silverwing
 
-					# Azuron remains a King's Landing dragon until Aegon
-					# Dragonspear claims him in 167 AC.
+					# Azuron remains in King's Landing until Aegon actually claims him.
 					AND = {
-						this = character:dragon_azuron
+						OR = { this = character:dragon_azuron has_character_flag = segrellion_azuron_dragon }
 						var:current_rider ?= { iaf_canon_family_identity_trigger = { ID = Segrellion_21 } }
 					}
 
@@ -255,7 +257,10 @@ segrellion_seed_great_dragonpit_dragons_effect = {
 					DRAGONPIT_COUNTY = title:c_farring_cross
 				}
 
-				add_character_flag = iaf_beacon_dragonpit_historical_seeded_v2
+				if = {
+					limit = { has_character_flag = in_dragonpit var:pitted_dragon_location ?= title:c_farring_cross }
+					add_character_flag = iaf_beacon_dragonpit_historical_seeded_v2
+				}
 			}
 		}
 
@@ -324,13 +329,23 @@ segrellion_beacon_dragonpit_historical_progression_effect = {
   limit = {
    province:7263 = { OR = { has_building = segrellion_beacon_dragonpit_01 has_building = segrellion_beacon_dragonpit_02 has_building = segrellion_beacon_dragonpit_03 } }
   }
-  remove_global_variable = segrellion_beacon_dragonpit_project_active
+  if = { limit = { has_global_variable = segrellion_beacon_dragonpit_project_active } remove_global_variable = segrellion_beacon_dragonpit_project_active }
   set_global_variable = { name = segrellion_beacon_dragonpit_completed value = yes }
   segrellion_repair_great_dragonpit_title_effect = yes
   if = {
    limit = { province:7263 = { segrellion_beacon_dragonpit_building_active_trigger = yes } }
    title:c_farring_cross.holder ?= { segrellion_activate_beacon_dragonpit_effect = yes }
    segrellion_seed_great_dragonpit_dragons_effect = yes
+  }
+  else_if = {
+   limit = {
+    province:7263 = { has_building = segrellion_beacon_dragonpit_02 }
+    title:c_farring_cross = {
+     has_variable = has_dragonkeeper_order
+     NOT = { any_county_province = { has_any_dragonpits = yes } }
+    }
+   }
+   title:c_farring_cross = { remove_variable = has_dragonkeeper_order }
   }
  }
 }
