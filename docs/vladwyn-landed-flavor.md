@@ -27,3 +27,8 @@
 - Runtime QA required: native project visibility, invitation filters, donor interactions, completion/succession, Citadel initialization and artifact inheritance, localization and error.log.
 
 - Final artwork: gfx/interface/icons/great_projects/vladwyn_ironsteel.dds (256x256, DXT5/BC3, 9 mip levels); gfx/interface/illustrations/great_projects/vladwyn_ironsteel.dds (1100x440, DXT1/BC1, no mipmaps); gfx/interface/icons/artifact/artifact_vladwyn_ironsteel.dds (240x240, DXT5/BC3, no mipmaps, alpha). These match the existing Dragonpit and Deathwish DDS headers.
+
+## Eldric: A Name of Our Own
+- 144 AC intro choice initializes one personal route (five chapters each). Only the current chapter decision is visible; objectives are enforced both before opening and on resolution. Optional investments have explicit gold costs. Chapters use actual academy, tournament, Sentinels, Iron Marches, Ironsteel, pact and oath systems, never fabricate titles or canon events.
+- Original 20-year ambition modifier is the deadline; legacy saves with a surviving modifier migrate on the monthly playable pulse without resetting its duration. Completion removes the initial modifier and grants a lifetime personal capstone and 200 renown. Voluntary abandonment or timeout is permanent (-150 prestige, +20 stress). AI advances through native decisions; no world scans. Existing art reused.
+- QA: choose each route in 144, check each chapter's conditions, both options, missing gold, changed conditions, abandon/cancel, timeout, save/reload and existing intro modifier migration. CK3 runtime not executed.
