@@ -1,0 +1,52 @@
+# A native random hatch must never consume an egg reserved for a named scripted hatch.
+iaf_lock_scripted_hatch_egg_effect = {
+ set_variable = { name = iaf_reserved_named_dragon_egg value = yes }
+ set_variable = { name = agot_artifact_cannot_gift value = yes }
+ set_variable = { name = dud_egg value = yes }
+ if = { limit = { has_variable = cradled_egg } remove_variable = cradled_egg }
+ if = { limit = { has_variable = cradled_egg_year } remove_variable = cradled_egg_year }
+ if = { limit = { has_variable = selected_egg_for_hatching } remove_variable = selected_egg_for_hatching }
+}
+# Newborn character scope, invoked after the identity is established. No random artifact lookup.
+iaf_assign_newborn_canon_egg_effect = {
+ if = {
+  limit = { is_alive = yes iaf_birth_specific_egg_child_trigger = yes current_date < 8284.1.8 }
+  save_scope_as = iaf_direct_canon_egg_recipient
+  if = {
+   limit = { iaf_canon_family_identity_trigger = { ID = Segrellion_18 } }
+   if = {
+    limit = { NOT = { has_global_variable = iaf_canon_darkfyre_egg_created } NOT = { exists = global_var:iaf_canon_darkfyre_egg }  }
+    if = { limit = { global_var:segrellion_historical_maenor ?= { is_alive = yes } } iaf_create_darkfyre_canon_egg_effect = { OWNER = scope:iaf_direct_canon_egg_recipient PARENT = global_var:segrellion_historical_maenor } }
+    else_if = { limit = { character:dragon_maenor ?= { is_alive = yes } } iaf_create_darkfyre_canon_egg_effect = { OWNER = scope:iaf_direct_canon_egg_recipient PARENT = character:dragon_maenor } }
+   }
+   global_var:iaf_canon_darkfyre_egg ?= {
+    if = { limit = { has_variable = dragon_egg has_variable = iaf_canon_darkfyre_egg } iaf_canon_deliver_registered_egg_effect = { RECIPIENT = scope:iaf_direct_canon_egg_recipient } }
+   }
+   
+  }
+  else_if = {
+   limit = { iaf_canon_family_identity_trigger = { ID = Segrellion_19 } }
+   if = {
+    limit = { NOT = { has_global_variable = iaf_canon_valor_egg_created } NOT = { exists = global_var:iaf_canon_valor_egg } NOT = { exists = global_var:segrellion_historical_valor } NOT = { character:dragon_valor ?= { is_alive = yes } } }
+    if = { limit = { global_var:segrellion_historical_maenor ?= { is_alive = yes } } iaf_create_valor_canon_egg_effect = { OWNER = scope:iaf_direct_canon_egg_recipient PARENT = global_var:segrellion_historical_maenor } }
+    else_if = { limit = { character:dragon_maenor ?= { is_alive = yes } } iaf_create_valor_canon_egg_effect = { OWNER = scope:iaf_direct_canon_egg_recipient PARENT = character:dragon_maenor } }
+   }
+   global_var:iaf_canon_valor_egg ?= {
+    if = { limit = { has_variable = dragon_egg has_variable = iaf_canon_valor_egg } iaf_canon_deliver_registered_egg_effect = { RECIPIENT = scope:iaf_direct_canon_egg_recipient } }
+   }
+   if = { limit = { game_start_date < 8146.6.9 current_date >= 8146.6.9 NOT = { has_variable = current_dragon } NOT = { exists = global_var:segrellion_historical_valor } global_var:iaf_canon_valor_egg ?= { has_variable = iaf_canon_valor_egg artifact_owner = scope:iaf_direct_canon_egg_recipient } } segrellion_spawn_valor_from_egg_effect = { OWNER = scope:iaf_direct_canon_egg_recipient EGG = global_var:iaf_canon_valor_egg } }
+  }
+  else_if = {
+   limit = { iaf_canon_family_identity_trigger = { ID = Segrellion_20 } }
+   if = {
+    limit = { NOT = { has_global_variable = iaf_canon_sunflower_egg_created } NOT = { exists = global_var:iaf_canon_sunflower_egg }  }
+    if = { limit = { global_var:segrellion_historical_maenor ?= { is_alive = yes } } iaf_create_sunflower_canon_egg_effect = { OWNER = scope:iaf_direct_canon_egg_recipient PARENT = global_var:segrellion_historical_maenor } }
+    else_if = { limit = { character:dragon_maenor ?= { is_alive = yes } } iaf_create_sunflower_canon_egg_effect = { OWNER = scope:iaf_direct_canon_egg_recipient PARENT = character:dragon_maenor } }
+   }
+   global_var:iaf_canon_sunflower_egg ?= {
+    if = { limit = { has_variable = dragon_egg has_variable = iaf_canon_sunflower_egg } iaf_canon_deliver_registered_egg_effect = { RECIPIENT = scope:iaf_direct_canon_egg_recipient } }
+   }
+   
+  }
+ }
+}
