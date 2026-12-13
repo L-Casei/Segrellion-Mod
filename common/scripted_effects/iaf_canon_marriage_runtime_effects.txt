@@ -1,0 +1,107 @@
+# Historical character or actual living runtime identity, never an unborn template.
+# Cache native birth identities, but retain an AGOT/list fallback for pre-patch saves.
+iaf_resolve_canon_marriage_character_effect = {
+ clear_saved_scope = $SCOPE$
+ if = {
+  limit = { $TARGET$ ?= { is_alive = yes } }
+  $TARGET$ = { save_scope_as = $SCOPE$ }
+ }
+ else_if = {
+  limit = { global_var:iaf_union_identity_$ID$ ?= { is_alive = yes has_character_flag = is_$ID$ } }
+  global_var:iaf_union_identity_$ID$ = { save_scope_as = $SCOPE$ }
+ }
+ else = {
+  agot_canon_children_get_character_scope_effect = { TARGET = $TARGET$ ID = $ID$ SCOPE = $SCOPE$ }
+  if = {
+   limit = { NOT = { scope:$SCOPE$ ?= { is_alive = yes iaf_canon_family_identity_trigger = { ID = $ID$ } } } }
+   clear_saved_scope = $SCOPE$
+   every_in_global_list = {
+    variable = agot_born_canon_children_scopes
+    limit = { is_alive = yes has_character_flag = is_$ID$ NOT = { exists = scope:$SCOPE$ } }
+    save_scope_as = $SCOPE$
+   }
+  }
+  scope:$SCOPE$ ?= { set_global_variable = { name = iaf_union_identity_$ID$ value = this } }
+ }
+}
+
+# Only incorrect AI-to-AI engagements are replaceable; never divorce an
+# existing spouse, undo a completed canonical marriage, or break a player engagement.
+iaf_canon_union_clear_wrong_betrothal_effect = {
+ if = {
+  limit = {
+   is_ai = yes
+   $PARTNER$ ?= { is_alive = yes is_ai = yes is_married = no }
+   betrothed ?= { is_ai = yes NOT = { this = $PARTNER$ } }
+  }
+  break_betrothal = betrothed
+ }
+}
+
+iaf_canon_union_unlock_effect = {
+ iaf_lineage_release_partner_effect = yes
+ segrellion_targeted_union_unlock_effect = yes
+ if = { limit = { has_character_flag = iaf_elaena_owns_union_lock } remove_trait = refusing_marriage remove_character_flag = iaf_elaena_owns_union_lock }
+ # Elyse's original historical refusal is incompatible with her authored marriage.
+ if = { limit = { iaf_canon_family_identity_trigger = { ID = IAF_Sunglass_2 } } remove_trait = refusing_marriage }
+}
+
+# Shared reservation/engagement logic. At least one minor is required by CK3.
+iaf_canon_union_prepare_effect = {
+ if = {
+  limit = {
+   has_game_rule = segrellion_forced_canon_marriages_enabled
+   $HUSBAND$ ?= { is_alive = yes is_married = no NOT = { has_character_flag = $DONE$ } }
+   $WIFE$ ?= { is_alive = yes is_married = no NOT = { has_character_flag = $DONE$ } }
+  }
+  if = {
+   limit = { current_date >= $BETROTHAL$ }
+   $HUSBAND$ = { iaf_canon_union_clear_wrong_betrothal_effect = { PARTNER = $WIFE$ } }
+   $WIFE$ = { iaf_canon_union_clear_wrong_betrothal_effect = { PARTNER = $HUSBAND$ } }
+   if = {
+    limit = {
+     $HUSBAND$ = { is_betrothed = no }
+     $WIFE$ = { is_betrothed = no }
+     OR = { $HUSBAND$ = { is_adult = no } $WIFE$ = { is_adult = no } }
+    }
+    $HUSBAND$ = { iaf_canon_union_unlock_effect = yes }
+    $WIFE$ = { iaf_canon_union_unlock_effect = yes }
+    if = { limit = { always = $MATRILINEAL$ } $HUSBAND$ = { create_betrothal_matrilineal = $WIFE$ } }
+    else = { $HUSBAND$ = { create_betrothal = $WIFE$ } }
+   }
+  }
+  # Keep free AI adults reserved before their intended wedding, including
+  # pairs for whom the engine cannot create a betrothal because both are adult.
+  $HUSBAND$ = { iaf_lineage_reserve_partner_effect = { DONE = $DONE$ } }
+  $WIFE$ = { iaf_lineage_reserve_partner_effect = { DONE = $DONE$ } }
+ }
+}
+
+iaf_canon_union_complete_effect = {
+ if = {
+  limit = {
+   has_game_rule = segrellion_forced_canon_marriages_enabled
+   $HUSBAND$ ?= { is_alive = yes is_adult = yes is_married = no is_imprisoned = no NOT = { has_character_flag = $DONE$ } OR = { is_betrothed = no betrothed = $WIFE$ } }
+   $WIFE$ ?= { is_alive = yes is_adult = yes is_married = no is_imprisoned = no NOT = { has_character_flag = $DONE$ } OR = { is_betrothed = no betrothed = $HUSBAND$ } }
+  }
+  $HUSBAND$ = { iaf_canon_union_unlock_effect = yes }
+  $WIFE$ = { iaf_canon_union_unlock_effect = yes }
+  if = { limit = { always = $MATRILINEAL$ } $HUSBAND$ = { marry_matrilineal = $WIFE$ } }
+  else = { $HUSBAND$ = { marry = $WIFE$ } }
+ }
+ if = {
+  limit = { $HUSBAND$ ?= { is_alive = yes is_spouse_of = $WIFE$ } }
+  $HUSBAND$ = { add_character_flag = $DONE$ iaf_canon_union_unlock_effect = yes }
+  $WIFE$ = { add_character_flag = $DONE$ iaf_canon_union_unlock_effect = yes }
+ }
+}
+
+iaf_lineage_scheduled_union_effect = {
+ if = {
+  limit = { $MOTHER$ ?= { iaf_canon_family_identity_trigger = { ID = IAF_Baratheon_2 } } }
+  segrellion_targeted_union_effect = { HUSBAND = $FATHER$ WIFE = $MOTHER$ BETROTHAL = $BETROTHAL$ WEDDING = $WEDDING$ DONE = $DONE$ MATRILINEAL = yes }
+ }
+ else = {
+  segrellion_targeted_union_effect = { HUSBAND = $FATHER$ WIFE = $MOTHER$ BETROTHAL = $BETROTHAL$ WEDDING = $WEDDING$ DONE = $DONE$ MATRILINEAL = no }
+ }
+}

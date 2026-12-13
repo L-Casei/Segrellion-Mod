@@ -121,7 +121,7 @@ segrellion_elaena_initial_setup_effect = {
    NOT = { has_character_flag = iaf_elaena_historical_union_repaired_v4 }
   }
   clear_saved_scope = iaf_elaena_rhaegar
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
   if = {
    limit = {
     scope:iaf_elaena_rhaegar ?= {
@@ -180,64 +180,19 @@ segrellion_elaena_initial_setup_effect = {
 }
 
 segrellion_elaena_marriage_pair_effect = {
- # Scope is Elaena, with actual Rhaegar saved. Both are free of other spouses.
  if = {
   limit = {
+   has_game_rule = segrellion_forced_canon_marriages_enabled
    current_date >= 8152.1.1 current_date < 8168.12.1
-   is_alive = yes is_married = no
-   scope:iaf_elaena_rhaegar ?= { is_alive = yes is_married = no NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } }
+   is_alive = yes
+   scope:iaf_elaena_rhaegar ?= { is_alive = yes NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } }
   }
-  # AGOT may reserve Elaena for its original Penrose marriage. In live
-  # canon-marriage campaigns, replace only that exact AI-to-AI betrothal;
-  # never break a player's divergent marriage or another chosen engagement.
+  segrellion_elaena_remove_penrose_union_effect = { HISTORICAL = no }
   if = {
-   limit = {
-    has_game_rule = segrellion_forced_canon_marriages_enabled
-    is_ai = yes
-    betrothed ?= {
-     OR = { this = character:Penrose_29 has_character_flag = is_Penrose_29 iaf_canon_family_identity_trigger = { ID = Penrose_29 } }
-     is_ai = yes
-    }
-    scope:iaf_elaena_rhaegar = {
-     is_ai = yes
-     OR = { is_betrothed = no betrothed = scope:iaf_elaena }
-    }
-   }
-   break_betrothal = betrothed
-  }
-  if = {
-   limit = {
-    has_game_rule = segrellion_forced_canon_marriages_enabled
-    is_betrothed = no
-    scope:iaf_elaena_rhaegar = { is_betrothed = no }
-   }
-   iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes
-   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
-   create_betrothal = scope:iaf_elaena_rhaegar
-  }
-  if = {
-   limit = { betrothed ?= scope:iaf_elaena_rhaegar }
-   iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes
-   scope:iaf_elaena_rhaegar = { iaf_lineage_release_partner_effect = yes iaf_elaena_own_union_unlock_effect = yes }
-  }
-  if = {
-   limit = {
-    current_date >= 8161.1.1
-    is_adult = yes
-    scope:iaf_elaena_rhaegar = { is_adult = yes is_imprisoned = no }
-    OR = {
-     betrothed ?= scope:iaf_elaena_rhaegar
-     AND = { has_game_rule = segrellion_forced_canon_marriages_enabled is_betrothed = no scope:iaf_elaena_rhaegar = { is_betrothed = no } }
-    }
-   }
-   # The base Maidenvault history must not keep the intended bride imprisoned
-   # past the marriage date. Do not release her from an unrelated prison.
+   limit = { current_date >= 8161.1.1 OR = { is_married = no is_spouse_of = scope:iaf_elaena_rhaegar } }
    segrellion_elaena_release_maidenvault_effect = yes
-   if = {
-    limit = { is_imprisoned = no }
-    scope:iaf_elaena_rhaegar = { marry = scope:iaf_elaena }
-   }
   }
+  segrellion_targeted_union_effect = { HUSBAND = scope:iaf_elaena_rhaegar WIFE = scope:iaf_elaena BETROTHAL = 8152.1.1 WEDDING = 8161.1.1 DONE = iaf_rhaegar_elaena_union_completed MATRILINEAL = no }
  }
 }
 
@@ -246,8 +201,8 @@ segrellion_elaena_canon_monthly_effect = {
   limit = { current_date >= 8150.1.1 current_date < 8168.12.1 }
   clear_saved_scope = iaf_elaena
   clear_saved_scope = iaf_elaena_rhaegar
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena }
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
   scope:iaf_elaena ?= {
    if = {
     limit = { is_alive = yes }
@@ -260,8 +215,7 @@ segrellion_elaena_canon_monthly_effect = {
     if = {
      limit = {
       has_game_rule = segrellion_forced_canon_marriages_enabled
-      is_ai = yes
-      scope:iaf_elaena_rhaegar ?= { is_alive = yes is_ai = yes OR = { is_married = no is_spouse_of = scope:iaf_elaena } NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } }
+      scope:iaf_elaena_rhaegar ?= { is_alive = yes OR = { is_married = no is_spouse_of = scope:iaf_elaena } NOT = { has_trait = nightswatch } NOT = { has_trait = nightswatch_historical } }
      }
      segrellion_elaena_remove_penrose_union_effect = { HISTORICAL = no }
      if = {
@@ -302,8 +256,8 @@ iaf_elaena_cleanup_union_locks_effect = {
   limit = { current_date >= 8150.1.1 }
   clear_saved_scope = iaf_elaena_lock_rhaegar
   clear_saved_scope = iaf_elaena_lock_bride
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_lock_rhaegar }
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena_lock_bride }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_lock_rhaegar }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena_lock_bride }
   if = {
    limit = {
     OR = {
@@ -326,8 +280,8 @@ iaf_elaena_verified_union_effect = {
   limit = { game_start_date >= 8161.1.1 game_start_date < 8168.3.15 current_date < 8168.3.15 }
   clear_saved_scope = iaf_elaena
   clear_saved_scope = iaf_elaena_rhaegar
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena }
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_elaena }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_elaena_rhaegar }
   scope:iaf_elaena ?= {
    if = {
     limit = {
