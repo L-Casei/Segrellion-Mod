@@ -1,21 +1,19 @@
-# Owned dragons only; preserve the authority of other riders and pit owners.
 iaf_manage_dragonpit_candidate_trigger = {
  is_alive = yes
  has_trait = dragon
- has_character_flag = owned_dragon
  OR = {
   var:current_rider ?= { OR = { this = $OWNER$ is_courtier_of = $OWNER$ } }
-  AND = { NOT = { exists = var:current_rider } employer ?= { this = $OWNER$ } }
+  AND = { NOT = { var:current_rider ?= { is_alive = yes } } OR = { employer ?= { this = $OWNER$ } var:pitted_dragon_location ?= { holder = $OWNER$ } } }
  }
  NOT = { owns_story_of_type = story_dragon_at_war }
  NOT = { exists = current_travel_plan }
- trigger_if = { limit = { exists = var:current_rider.current_travel_plan } var:current_rider.current_travel_plan = { NOT = { has_travel_option = dragon_flight_option } } }
- trigger_if = { limit = { has_character_flag = in_dragonpit } var:pitted_dragon_location ?= { holder = $OWNER$ } }
+ NOT = { var:current_rider ?= { exists = current_travel_plan } }
+ trigger_if = { limit = { has_character_flag = in_dragonpit exists = var:pitted_dragon_location } var:pitted_dragon_location ?= { holder = $OWNER$ } }
 }
 iaf_manage_dragonpit_destination_trigger = {
  $COUNTY$ ?= { holder = root iaf_dragonpit_county_active_trigger = yes }
  scope:dragon ?= {
   iaf_manage_dragonpit_candidate_trigger = { OWNER = root }
-  NOT = { var:pitted_dragon_location ?= { this = $COUNTY$ } }
+  NOT = { AND = { has_character_flag = in_dragonpit var:pitted_dragon_location ?= { this = $COUNTY$ } } }
  }
 }

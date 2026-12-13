@@ -147,12 +147,17 @@ segrellion_activate_beacon_dragonpit_effect = {
 # Explicit player choices, travel and warfare take precedence.
 # ---------------------------------------------------------
 iaf_beacon_house_canon_dragon_effect = {
+ save_scope_as = segrellion_dragon_to_move
  if = {
   limit = {
    iaf_beacon_canon_dragon_should_be_housed_trigger = yes
    NOT = { AND = { has_character_flag = in_dragonpit var:pitted_dragon_location ?= title:c_farring_cross } }
   }
-  save_scope_as = segrellion_dragon_to_move
+  if = {
+   limit = { var:current_rider ?= { is_alive = yes OR = { this = title:c_farring_cross.holder is_courtier_of = title:c_farring_cross.holder } } }
+   var:current_rider = { save_scope_as = iaf_beacon_housing_rider }
+   agot_set_as_owned_dragon = { OWNER = scope:iaf_beacon_housing_rider DRAGON = scope:segrellion_dragon_to_move }
+  }
   if = {
    limit = { has_character_flag = in_dragonpit exists = var:pitted_dragon_location }
    var:pitted_dragon_location = { save_scope_as = segrellion_previous_dragonpit }
@@ -166,6 +171,8 @@ iaf_beacon_house_canon_dragon_effect = {
  }
  if = {
   limit = { has_character_flag = in_dragonpit var:pitted_dragon_location ?= title:c_farring_cross }
+  if = { limit = { NOT = { has_character_modifier = agot_dragon_in_dragonpit } } add_character_modifier = agot_dragon_in_dragonpit }
+  title:c_farring_cross = { if = { limit = { NOT = { is_target_in_variable_list = { name = dragons_in_pit target = scope:segrellion_dragon_to_move } } } add_to_variable_list = { name = dragons_in_pit target = scope:segrellion_dragon_to_move } } }
   add_character_flag = iaf_beacon_dragonpit_historical_seeded_v3
  }
 }
@@ -181,7 +188,6 @@ segrellion_seed_great_dragonpit_dragons_effect = {
    variable = living_dragons
    limit = {
     iaf_beacon_canon_dragon_should_be_housed_trigger = yes
-    NOT = { AND = { has_character_flag = in_dragonpit var:pitted_dragon_location ?= title:c_farring_cross } }
    }
    iaf_beacon_house_canon_dragon_effect = yes
   }
