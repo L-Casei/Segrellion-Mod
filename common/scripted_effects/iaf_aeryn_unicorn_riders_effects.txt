@@ -1,6 +1,35 @@
 # The historical order grows as one permanent regiment (100 riders per size).
-# One milestone per reign; never destroy or shrink player-created regiments.
+# Repair older starts before checking milestone flags, keeping the largest
+# personal regiment intact (including its stationing and accumulated state).
+iaf_aeryn_unicorn_riders_remove_duplicates_effect = {
+ if = {
+  limit = {
+   any_maa_regiment = {
+    is_maa_type = segrellion_unicorn_riders
+    is_personal_maa_regiment = yes
+    count > 1
+   }
+  }
+  ordered_maa_regiment = {
+   limit = { is_maa_type = segrellion_unicorn_riders is_personal_maa_regiment = yes }
+   order_by = maa_size
+   max = 1
+   save_scope_as = iaf_aeryn_unicorn_riders_kept_regiment
+  }
+  every_maa_regiment = {
+   limit = {
+    is_maa_type = segrellion_unicorn_riders
+    is_personal_maa_regiment = yes
+    NOT = { this = scope:iaf_aeryn_unicorn_riders_kept_regiment }
+   }
+   destroy_maa_regiment = yes
+  }
+ }
+}
+
+# One milestone per reign; history and live progression share the same guard.
 iaf_aeryn_unicorn_riders_milestone_effect = {
+ iaf_aeryn_unicorn_riders_remove_duplicates_effect = yes
  if = {
   limit = {
    NOT = { has_character_flag = $FLAG$ }
