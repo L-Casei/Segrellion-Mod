@@ -41,10 +41,13 @@ iaf_ledger_totals_effect = {
   limit = { iaf_dragonpit_county_active_trigger = yes }
   save_scope_as = iaf_ledger_count_pit
   scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_pits_total add = 1 } }
-  every_in_list = {
-   variable = dragons_in_pit
-   limit = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_count_pit } }
-   scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_dragons_total add = 1 } }
+  if = {
+   limit = { has_variable_list = dragons_in_pit }
+   every_in_list = {
+    variable = dragons_in_pit
+    limit = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_count_pit } }
+    scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_dragons_total add = 1 } }
+   }
   }
  }
 }
@@ -55,10 +58,13 @@ iaf_ledger_store_pit_effect = {
   set_variable = { name = iaf_ledger_count_$INDEX$ value = 0 }
   add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_count_pit }
  }
- every_in_list = {
-  variable = dragons_in_pit
-  limit = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_count_pit } }
-  scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_count_$INDEX$ add = 1 } }
+ if = {
+  limit = { has_variable_list = dragons_in_pit }
+  every_in_list = {
+   variable = dragons_in_pit
+   limit = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_count_pit } }
+   scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_count_$INDEX$ add = 1 } }
+  }
  }
 }
 iaf_ledger_prepare_pits_effect = {
@@ -88,20 +94,23 @@ iaf_ledger_prepare_dragons_effect = {
   limit = { iaf_ledger_source_valid_trigger = yes }
   var:iaf_ledger_source = {
    save_scope_as = iaf_ledger_count_pit
-   every_in_list = {
-    variable = dragons_in_pit
-    limit = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_count_pit } }
-    scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_source_count add = 1 } }
-    save_scope_as = iaf_ledger_scan
-    if = {
-     limit = {
-      OR = { scope:iaf_ledger_owner = { var:iaf_ledger_mode = 1 } iaf_ledger_movable_trigger = { PIT = scope:iaf_ledger_count_pit } }
-      scope:iaf_ledger_owner = { NOT = { is_target_in_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
+   if = {
+    limit = { has_variable_list = dragons_in_pit }
+    every_in_list = {
+     variable = dragons_in_pit
+     limit = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_count_pit } }
+     scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_source_count add = 1 } }
+     save_scope_as = iaf_ledger_scan
+     if = {
+      limit = {
+       OR = { scope:iaf_ledger_owner = { var:iaf_ledger_mode = 1 } iaf_ledger_movable_trigger = { PIT = scope:iaf_ledger_count_pit } }
+       scope:iaf_ledger_owner = { NOT = { is_target_in_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
+      }
+      if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_1 } } } scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_slot_1 value = scope:iaf_ledger_scan } add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
+    else_if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_2 } } } scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_slot_2 value = scope:iaf_ledger_scan } add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
+    else_if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_3 } } } scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_slot_3 value = scope:iaf_ledger_scan } add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
+      else = { scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_more value = yes } } }
      }
-     if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_1 } } } scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_slot_1 value = scope:iaf_ledger_scan } add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
-   else_if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_2 } } } scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_slot_2 value = scope:iaf_ledger_scan } add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
-   else_if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_3 } } } scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_slot_3 value = scope:iaf_ledger_scan } add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
-     else = { scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_more value = yes } } }
     }
    }
   }
