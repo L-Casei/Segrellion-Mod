@@ -54,3 +54,7 @@ Four user-supplied DDS from main commit 0763f472e5345489081a614486c465a1ecc8404a
 ## Planner UI and cost
 
 Base organisation cost is 1,000 gold for both player and AI hosts, with existing separate melee prize transfers unchanged (currently 400–600 for the Blacks, 300 for the alternate Greens result, only if funded). Activity name excludes its article to avoid duplicated articles in UI; host/guest article and description keys added in English and Spanish. The real start gate is preserved but hidden from ordinary requirement rendering; a single localized failure tooltip is used instead of the raw internal checks. CK3 UI and actual gold deductions must be confirmed in game.
+
+## Phase icons and choice feedback
+
+All eight phase IDs have matching DDS in gfx/interface/icons/activity_phases, following the vanilla filename convention and the existing Winterfell implementation. Reuse existing mod textures provisionally (no native binary assets accessible); opening and greater joust share the Driftmark emblem. Every event option has English and Spanish explanatory custom_tooltip text. Historical outcome tooltips explicitly describe effects already resolved by phase hooks, never apply them twice. Existing branch choices and timers preserved. Host receives 150 Prestige on successful activity completion with a historical melee, otherwise 75, guarded by completion global flag. Runtime verification of phase icons and tooltips still required.

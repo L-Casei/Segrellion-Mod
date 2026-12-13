@@ -186,7 +186,17 @@ activity_iaf_driftmark_tourney = {
    }
   }
  }
- on_complete = { scope:host = { set_global_variable = { name = iaf_driftmark_tourney_completed value = yes } } }
+ # Host reward is paid once, on successful completion, not on event acknowledgement.
+ on_complete = {
+  scope:host = {
+   if = {
+    limit = { NOT = { has_global_variable = iaf_driftmark_tourney_completed } }
+    if = { limit = { scope:activity = { has_variable = iaf_driftmark_melee_fought } } add_prestige = 150 }
+    else = { add_prestige = 75 }
+    set_global_variable = { name = iaf_driftmark_tourney_completed value = yes }
+   }
+  }
+ }
  # AI uses the normal planner, no realm-wide activity spawning pulse.
  ai_check_interval_by_tier = { barony = 0 county = 1 duchy = 1 kingdom = 1 empire = 1 hegemony = 1 }
  ai_will_do = { value = 1000 }
