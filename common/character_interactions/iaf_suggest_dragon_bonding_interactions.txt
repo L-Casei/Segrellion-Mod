@@ -1,0 +1,36 @@
+iaf_suggest_dragon_bonding_interaction = {
+ icon = icon_scheme_dragon
+ category = interaction_category_diplomacy
+ desc = iaf_suggest_dragon_bonding_interaction_desc
+ interface_priority = 91
+ auto_accept = yes
+ cooldown_against_recipient = { years = 1 }
+ is_shown = {
+  scope:actor = { is_ai = no is_landed = yes }
+  scope:recipient = {
+   is_human = yes
+   is_alive = yes
+   NOT = { this = scope:actor }
+   NOT = { has_trait = dragonrider }
+   is_courtier_of = scope:actor
+  }
+ }
+ is_valid_showing_failures_only = {
+  scope:actor = {
+   is_imprisoned = no
+   custom_tooltip = {
+    text = iaf_suggest_bond_available_tt
+    any_courtier = { iaf_suggest_bond_candidate_trigger = { RIDER = scope:recipient } }
+   }
+  }
+  scope:recipient = { is_imprisoned = no NOT = { has_trait = incapable } }
+ }
+ ai_will_do = { base = 0 }
+ on_accept = {
+  hidden_effect = {
+   scope:actor = { save_scope_as = iaf_bond_adviser }
+   scope:recipient = { save_scope_as = iaf_bond_rider }
+   scope:actor = { trigger_event = iaf_suggest_dragon_bond.0001 }
+  }
+ }
+}
