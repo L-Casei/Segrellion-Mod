@@ -1,0 +1,66 @@
+# Character-scoped eligibility. The castle title owns the administrative record.
+iaf_beacon_corruption_subject_trigger = {
+ is_alive = yes
+ exists = title:b_castle_farring.holder
+ OR = {
+  is_councillor_of = title:b_castle_farring.holder
+  is_vassal_of = title:b_castle_farring.holder
+  is_courtier_of = title:b_castle_farring.holder
+ }
+ NOT = { this = title:b_castle_farring.holder }
+}
+iaf_beacon_corruption_access_trigger = {
+ iaf_beacon_corruption_subject_trigger = yes
+ is_adult = yes
+ is_imprisoned = no
+ is_incapable = no
+ title:b_castle_farring.holder = { iaf_beacon_residence_owned_trigger = yes }
+ OR = {
+  is_councillor_of = title:b_castle_farring.holder
+  AND = {
+   is_vassal_of = title:b_castle_farring.holder
+   stewardship >= 10
+   OR = { has_trait = greedy has_trait = deceitful has_trait = ambitious }
+  }
+ }
+}
+iaf_beacon_audit_ready_trigger = {
+ iaf_beacon_household_decision_ready_trigger = yes
+ domicile ?= {
+  has_domicile_building_or_higher = iaf_beacon_estate_ancestral_keep_02
+  has_domicile_building_or_higher = iaf_beacon_estate_servants_quarters_02
+ }
+ any_councillor = { iaf_beacon_household_adviser_trigger = yes }
+}
+iaf_beacon_audit_active_trigger = {
+ iaf_beacon_household_decision_ready_trigger = yes
+ title:b_castle_farring = {
+  has_variable = iaf_beacon_audit_active
+  has_variable = iaf_beacon_audit_investigator
+  var:iaf_beacon_audit_investigator = root
+ }
+}
+iaf_beacon_audit_case_trigger = {
+ iaf_beacon_audit_active_trigger = yes
+ title:b_castle_farring = {
+  has_variable = iaf_beacon_audit_suspect
+  var:iaf_beacon_audit_suspect ?= {
+   iaf_beacon_corruption_subject_trigger = yes
+   has_variable = iaf_beacon_stolen_gold
+  }
+ }
+}
+iaf_beacon_audit_cover_trigger = {
+ iaf_beacon_corruption_subject_trigger = yes
+ has_variable = iaf_beacon_stolen_gold
+ title:b_castle_farring = {
+  has_variable = iaf_beacon_audit_active
+  has_variable = iaf_beacon_audit_suspect
+  var:iaf_beacon_audit_suspect = root
+  NOT = { has_variable = iaf_beacon_audit_cover_answered }
+  var:iaf_beacon_audit_investigator ?= {
+   is_alive = yes
+   this = title:b_castle_farring.holder
+  }
+ }
+}
