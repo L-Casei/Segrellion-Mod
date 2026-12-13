@@ -5,20 +5,127 @@ iaf_pact_office_election.0001 = {
  desc = iaf_pact_office_election.desc
  theme = diplomacy
  left_portrait = root
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  trigger = { iaf_pact_office_voter_trigger = yes }
- option = { name = iaf_pact_office_election.vote_1 trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_1 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_1 } } }
- option = { name = iaf_pact_office_election.vote_2 trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_2 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_2 } } }
- option = { name = iaf_pact_office_election.vote_3 trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_3 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_3 } } }
- option = { name = iaf_pact_office_election.vote_4 trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_4 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_4 } } }
- option = { name = iaf_pact_office_election.vote_5 trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_5 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_5 } } }
- option = { name = iaf_pact_office_election.vote_6 trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_6 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_6 } } }
+ option = { name = iaf_pact_office_election.vote_1 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_1 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_1 } } }
+ option = { name = iaf_pact_office_election.vote_2 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_2 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_2 } } }
+ option = { name = iaf_pact_office_election.vote_3 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_3 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_3 } } }
+ option = { name = iaf_pact_office_election.vote_4 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_4 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_4 } } }
+ option = { name = iaf_pact_office_election.vote_5 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_5 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_5 } } }
+ option = { name = iaf_pact_office_election.vote_6 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes scope:iaf_office_candidate_6 ?= { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_6 } } }
  option = { name = iaf_pact_office_election.next trigger = { var:iaf_office_page_remaining > 0 iaf_pact_office_voter_trigger = yes } hidden_effect = { iaf_pact_prepare_office_page_effect = yes trigger_event = iaf_pact_office_election.0001 } }
  option = { name = iaf_pact_office_election.abstain hidden_effect = { if = { limit = { iaf_pact_office_voter_trigger = yes } add_character_flag = iaf_pact_office_voted change_global_variable = { name = iaf_pact_office_received add = 1 } if = { limit = { global_var:iaf_pact_office_received >= global_var:iaf_pact_office_total } iaf_pact_finish_office_election_effect = yes } } } }
 }
 iaf_pact_office_election.0002 = {
  type = character_event
  title = iaf_pact_office_election.result_t
- desc = { first_valid = { triggered_desc = { trigger = { exists = scope:iaf_office_winner } desc = iaf_pact_office_election.winner } desc = iaf_pact_office_election.tie } }
+ desc = {
+  first_valid = { triggered_desc = { trigger = { exists = scope:iaf_office_winner } desc = iaf_pact_office_election.winner } desc = iaf_pact_office_election.tie }
+  triggered_desc = { trigger = { scope:iaf_office_result_type = 1 } desc = iaf_pact_office_election.result_leader }
+  triggered_desc = { trigger = { scope:iaf_office_result_type = 2 } desc = iaf_pact_office_election.result_treasurer }
+  desc = iaf_pact_office_election.result_roll
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_1 exists = scope:iaf_office_result_choice_1 } desc = iaf_pact_office_election.result_1_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_1 scope:iaf_office_result_status_1 = 1 } desc = iaf_pact_office_election.result_1_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_1 } desc = iaf_pact_office_election.result_1_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_2 exists = scope:iaf_office_result_choice_2 } desc = iaf_pact_office_election.result_2_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_2 scope:iaf_office_result_status_2 = 1 } desc = iaf_pact_office_election.result_2_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_2 } desc = iaf_pact_office_election.result_2_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_3 exists = scope:iaf_office_result_choice_3 } desc = iaf_pact_office_election.result_3_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_3 scope:iaf_office_result_status_3 = 1 } desc = iaf_pact_office_election.result_3_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_3 } desc = iaf_pact_office_election.result_3_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_4 exists = scope:iaf_office_result_choice_4 } desc = iaf_pact_office_election.result_4_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_4 scope:iaf_office_result_status_4 = 1 } desc = iaf_pact_office_election.result_4_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_4 } desc = iaf_pact_office_election.result_4_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_5 exists = scope:iaf_office_result_choice_5 } desc = iaf_pact_office_election.result_5_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_5 scope:iaf_office_result_status_5 = 1 } desc = iaf_pact_office_election.result_5_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_5 } desc = iaf_pact_office_election.result_5_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_6 exists = scope:iaf_office_result_choice_6 } desc = iaf_pact_office_election.result_6_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_6 scope:iaf_office_result_status_6 = 1 } desc = iaf_pact_office_election.result_6_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_6 } desc = iaf_pact_office_election.result_6_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_7 exists = scope:iaf_office_result_choice_7 } desc = iaf_pact_office_election.result_7_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_7 scope:iaf_office_result_status_7 = 1 } desc = iaf_pact_office_election.result_7_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_7 } desc = iaf_pact_office_election.result_7_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_8 exists = scope:iaf_office_result_choice_8 } desc = iaf_pact_office_election.result_8_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_8 scope:iaf_office_result_status_8 = 1 } desc = iaf_pact_office_election.result_8_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_8 } desc = iaf_pact_office_election.result_8_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_9 exists = scope:iaf_office_result_choice_9 } desc = iaf_pact_office_election.result_9_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_9 scope:iaf_office_result_status_9 = 1 } desc = iaf_pact_office_election.result_9_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_9 } desc = iaf_pact_office_election.result_9_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_10 exists = scope:iaf_office_result_choice_10 } desc = iaf_pact_office_election.result_10_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_10 scope:iaf_office_result_status_10 = 1 } desc = iaf_pact_office_election.result_10_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_10 } desc = iaf_pact_office_election.result_10_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_11 exists = scope:iaf_office_result_choice_11 } desc = iaf_pact_office_election.result_11_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_11 scope:iaf_office_result_status_11 = 1 } desc = iaf_pact_office_election.result_11_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_11 } desc = iaf_pact_office_election.result_11_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_12 exists = scope:iaf_office_result_choice_12 } desc = iaf_pact_office_election.result_12_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_12 scope:iaf_office_result_status_12 = 1 } desc = iaf_pact_office_election.result_12_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_12 } desc = iaf_pact_office_election.result_12_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_13 exists = scope:iaf_office_result_choice_13 } desc = iaf_pact_office_election.result_13_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_13 scope:iaf_office_result_status_13 = 1 } desc = iaf_pact_office_election.result_13_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_13 } desc = iaf_pact_office_election.result_13_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_14 exists = scope:iaf_office_result_choice_14 } desc = iaf_pact_office_election.result_14_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_14 scope:iaf_office_result_status_14 = 1 } desc = iaf_pact_office_election.result_14_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_14 } desc = iaf_pact_office_election.result_14_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_15 exists = scope:iaf_office_result_choice_15 } desc = iaf_pact_office_election.result_15_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_15 scope:iaf_office_result_status_15 = 1 } desc = iaf_pact_office_election.result_15_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_15 } desc = iaf_pact_office_election.result_15_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_16 exists = scope:iaf_office_result_choice_16 } desc = iaf_pact_office_election.result_16_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_16 scope:iaf_office_result_status_16 = 1 } desc = iaf_pact_office_election.result_16_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_16 } desc = iaf_pact_office_election.result_16_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_17 exists = scope:iaf_office_result_choice_17 } desc = iaf_pact_office_election.result_17_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_17 scope:iaf_office_result_status_17 = 1 } desc = iaf_pact_office_election.result_17_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_17 } desc = iaf_pact_office_election.result_17_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_18 exists = scope:iaf_office_result_choice_18 } desc = iaf_pact_office_election.result_18_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_18 scope:iaf_office_result_status_18 = 1 } desc = iaf_pact_office_election.result_18_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_18 } desc = iaf_pact_office_election.result_18_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_19 exists = scope:iaf_office_result_choice_19 } desc = iaf_pact_office_election.result_19_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_19 scope:iaf_office_result_status_19 = 1 } desc = iaf_pact_office_election.result_19_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_19 } desc = iaf_pact_office_election.result_19_absent }
+  }
+  first_valid = {
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_20 exists = scope:iaf_office_result_choice_20 } desc = iaf_pact_office_election.result_20_vote }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_20 scope:iaf_office_result_status_20 = 1 } desc = iaf_pact_office_election.result_20_abstain }
+   triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_20 } desc = iaf_pact_office_election.result_20_absent }
+  }
+ }
  theme = diplomacy
  option = { name = iaf_pact_office_election.close }
 }
@@ -28,4 +135,15 @@ iaf_pact_office_election.0003 = {
  hidden = yes
  trigger = { has_global_variable = iaf_pact_office_election_open scope:iaf_office_ballot_ticket = global_var:iaf_pact_office_serial }
  immediate = { iaf_pact_finish_office_election_effect = yes }
+}
+
+# Delayed delivery retains the election serial, so stale ravens cannot vote.
+iaf_pact_office_election.0004 = {
+ type = character_event
+ hidden = yes
+ trigger = { iaf_pact_office_voter_trigger = yes }
+ immediate = {
+  if = { limit = { is_ai = yes } iaf_pact_office_ai_vote_effect = yes }
+  else = { iaf_pact_prepare_office_page_effect = yes trigger_event = iaf_pact_office_election.0001 }
+ }
 }
