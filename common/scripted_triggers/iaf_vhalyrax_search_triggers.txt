@@ -5,25 +5,30 @@ iaf_vhal_search_eggs_available_trigger = {
   AND = { current_date >= 8170.1.1 OR = { AND = { NOT = { has_global_variable = iaf_vhal_search_darkred_created } NOT = { exists = global_var:iaf_vhal_search_darkred } } AND = { NOT = { has_global_variable = iaf_vhal_search_darkblue_created } NOT = { exists = global_var:iaf_vhal_search_darkblue } } AND = { NOT = { has_global_variable = iaf_vhal_search_flame_created } NOT = { exists = global_var:iaf_vhal_search_flame } } } }
  }
 }
+# Geography also works before the titular Flamelands kingdom is founded.
+iaf_vhal_search_county_trigger = {
+ OR = {
+  this = title:c_farring_cross
+  this = title:c_blackmark
+  this = title:c_noblewood
+  kingdom = title:k_flamelands
+  duchy = title:d_the_baywater_woods
+  duchy = title:d_masseys_hook
+  duchy = title:d_vhalerion
+ }
+}
 iaf_vhal_search_regional_trigger = {
  OR = {
   AND = {
    is_landed = yes
    OR = {
     has_title = title:k_flamelands
-    has_title = title:c_farring_cross
-    has_title = title:c_blackmark
-    has_title = title:c_noblewood
-    is_vassal_or_below_of = title:k_flamelands.holder
+    has_title = title:e_flamelands
+    any_held_county = { iaf_vhal_search_county_trigger = yes }
+    any_liege_or_above = { OR = { has_title = title:k_flamelands has_title = title:e_flamelands } }
    }
   }
-  AND = {
-   is_landless_adventurer = yes
-   OR = {
-    location.county ?= { OR = { this = title:c_farring_cross this = title:c_blackmark this = title:c_noblewood kingdom = title:k_flamelands } }
-    location.county.holder ?= { is_vassal_or_below_of = title:k_flamelands.holder }
-   }
-  }
+  AND = { is_landless_adventurer = yes location.county ?= { iaf_vhal_search_county_trigger = yes } }
  }
 }
 iaf_vhal_search_beacon_ready_trigger = {
