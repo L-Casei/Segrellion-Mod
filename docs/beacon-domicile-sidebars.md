@@ -7,6 +7,6 @@ Five extra bookmark tabs for the two Beacon governments only. Native overview an
 - Defences: war status, recorded levels of defensive wings, existing White Guard institution trigger, castle-title link. No invented siege supplies/damage.
 - Tab state mutually exclusive and reset when opening the domicile or clicking a native tab/building.
 ## Compatibility
-gui/window_domicile.gui uses vanilla 1.19.0.6 (jesec/ck3-mod-base c1d509d4561980cb963a8783258b8ef5c29fe49e). No previous override in Segrellion. Actual upstream AGOT file was unavailable; if AGOT ships a different version, merge these changes against it before release. Other mods replacing the file may conflict. No CK3 runtime available.
+Merged the exact six upstream changes from the user-supplied AGOT window_domicile.gui (normalized text fingerprint FNV-1a 81ac1565, 117489 characters), verified by reconstructing the supplied file from the original base. Pirate tab restrictions and rename restrictions, AGOT camp header localization, and disabled tooltip margin retained. Beacon uses native domicile name in a separate conditional header. Other mods replacing the file may conflict. No CK3 runtime available.
 ## Test
 Open Beacon; check five tabs, switch/close/reopen, native overview/buildings/edit mode/hide UI; check title, family, artifact links and values. Test ordinary estate/camp/pirate domicile (no Beacon tabs, normal controls intact). Check error.log for GUI, script value, datamodel errors. No extra DDS required.
