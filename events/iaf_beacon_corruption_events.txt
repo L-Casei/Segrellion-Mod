@@ -1,0 +1,249 @@
+namespace = iaf_beacon_corruption
+iaf_beacon_corruption.1000 = {
+ type = character_event
+ title = iaf_beacon_corruption.1000.t
+ desc = iaf_beacon_corruption.1000.desc
+ theme = intrigue
+ override_background = { reference = segrellion_the_beacon }
+ trigger = { iaf_beacon_corruption_access_trigger = yes NOT = { has_variable = iaf_beacon_stolen_gold } NOT = { has_variable = iaf_beacon_restitution_debt } NOT = { has_variable = iaf_beacon_embezzle_cooldown } title:b_castle_farring = { NOT = { has_variable = iaf_beacon_embezzle_reserve_cooldown } NOT = { has_variable = iaf_beacon_audit_active } } }
+ 
+ option = {
+  name = iaf_beacon_corruption.1000.small
+  
+  if = { limit = { iaf_beacon_corruption_access_trigger = yes NOT = { has_variable = iaf_beacon_stolen_gold } NOT = { has_variable = iaf_beacon_restitution_debt } NOT = { has_variable = iaf_beacon_embezzle_cooldown } title:b_castle_farring = { NOT = { has_variable = iaf_beacon_embezzle_reserve_cooldown } NOT = { has_variable = iaf_beacon_audit_active } } } iaf_beacon_embezzle_funds_effect = { AMOUNT = 40 } }
+  ai_chance = { base = 45 }
+ }
+option = {
+  name = iaf_beacon_corruption.1000.large
+  
+  if = { limit = { iaf_beacon_corruption_access_trigger = yes NOT = { has_variable = iaf_beacon_stolen_gold } NOT = { has_variable = iaf_beacon_restitution_debt } NOT = { has_variable = iaf_beacon_embezzle_cooldown } title:b_castle_farring = { NOT = { has_variable = iaf_beacon_embezzle_reserve_cooldown } NOT = { has_variable = iaf_beacon_audit_active } } } iaf_beacon_embezzle_funds_effect = { AMOUNT = 80 } }
+  ai_chance = { base = 20 modifier = { add = 30 has_trait = greedy } }
+ }
+option = {
+  name = iaf_beacon_corruption.1000.leave
+  
+  add_prestige = 5
+  ai_chance = { base = 5 modifier = { add = 100 has_trait = honest } }
+ }
+}
+iaf_beacon_corruption.1100 = {
+ type = character_event
+ title = iaf_beacon_corruption.1100.t
+ desc = iaf_beacon_corruption.1100.desc
+ theme = intrigue
+ override_background = { reference = segrellion_the_beacon }
+ trigger = { iaf_beacon_audit_active_trigger = yes }
+ 
+ option = {
+  name = iaf_beacon_corruption.1100.ordinary
+  
+  hidden_effect = { iaf_beacon_audit_next_effect = yes }
+  ai_chance = { base = 50 }
+ }
+option = {
+  name = iaf_beacon_corruption.1100.thorough
+  trigger = { gold >= 35 }
+  remove_short_term_gold = 35
+ title:b_castle_farring = { set_variable = { name = iaf_beacon_audit_bonus value = 15 days = 180 } }
+ hidden_effect = { iaf_beacon_audit_next_effect = yes }
+  ai_chance = { base = 30 modifier = { add = 40 has_trait = diligent } }
+ }
+option = {
+  name = iaf_beacon_corruption.1100.cancel
+  
+  hidden_effect = { iaf_beacon_audit_finish_effect = yes }
+  ai_chance = { base = 0 }
+ }
+}
+iaf_beacon_corruption.1200 = {
+ type = character_event
+ title = iaf_beacon_corruption.1200.t
+ desc = iaf_beacon_corruption.1200.desc
+ theme = intrigue
+ override_background = { reference = segrellion_the_beacon }
+ trigger = { iaf_beacon_audit_cover_trigger = yes }
+ 
+ option = {
+  name = iaf_beacon_corruption.1200.nothing
+  
+  if = { limit = { iaf_beacon_audit_cover_trigger = yes  }
+ 
+ set_variable = { name = iaf_beacon_cover_strength value = 0 days = 180 }
+ title:b_castle_farring = {
+  set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 }
+  var:iaf_beacon_audit_investigator = { trigger_event = { id = iaf_beacon_corruption.1101 days = 1 } }
+ }
+}
+  ai_chance = { base = 30 }
+ }
+option = {
+  name = iaf_beacon_corruption.1200.bribe
+  trigger = { gold >= 20 }
+  if = { limit = { iaf_beacon_audit_cover_trigger = yes gold >= 20 }
+ remove_short_term_gold = 20
+ set_variable = { name = iaf_beacon_cover_strength value = 20 days = 180 }
+ title:b_castle_farring = {
+  set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 }
+  var:iaf_beacon_audit_investigator = { trigger_event = { id = iaf_beacon_corruption.1101 days = 1 } }
+ }
+}
+  ai_chance = { base = 40 }
+ }
+option = {
+  name = iaf_beacon_corruption.1200.extensive
+  trigger = { gold >= 45 }
+  if = { limit = { iaf_beacon_audit_cover_trigger = yes gold >= 45 }
+ remove_short_term_gold = 45
+ set_variable = { name = iaf_beacon_cover_strength value = 40 days = 180 }
+ title:b_castle_farring = {
+  set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 }
+  var:iaf_beacon_audit_investigator = { trigger_event = { id = iaf_beacon_corruption.1101 days = 1 } }
+ }
+}
+  ai_chance = { base = 20 modifier = { add = 40 has_trait = deceitful } }
+ }
+}
+iaf_beacon_corruption.1190 = {
+ type = character_event
+ hidden = yes
+ trigger = { iaf_beacon_audit_active_trigger = yes exists = scope:iaf_beacon_suspect title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect NOT = { has_variable = iaf_beacon_audit_cover_answered } } }
+ immediate = { 
+ title:b_castle_farring = { set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 } }
+ trigger_event = iaf_beacon_corruption.1101 }
+ 
+}
+iaf_beacon_corruption.1101 = {
+ type = character_event
+ hidden = yes
+ trigger = { iaf_beacon_audit_active_trigger = yes }
+ immediate = { 
+ if = {
+  limit = { iaf_beacon_audit_case_trigger = yes }
+  title:b_castle_farring.var:iaf_beacon_audit_suspect = { save_scope_as = iaf_beacon_suspect }
+  if = {
+   limit = { NOT = { has_variable = iaf_beacon_audit_result_sent } }
+   set_variable = { name = iaf_beacon_audit_result_sent value = yes days = 1 }
+   random = {
+    chance = iaf_beacon_audit_detection_chance
+    set_variable = { name = iaf_beacon_audit_detected value = yes days = 1 }
+   }
+   if = {
+    limit = { has_variable = iaf_beacon_audit_detected }
+    remove_variable = iaf_beacon_audit_detected
+    scope:iaf_beacon_suspect = { add_character_modifier = { modifier = iaf_beacon_exposed_embezzler_modifier years = 5 } }
+    trigger_event = iaf_beacon_corruption.1102
+   }
+   else = { trigger_event = iaf_beacon_corruption.1104 }
+  }
+ }
+ else = { iaf_beacon_audit_next_effect = yes } }
+ 
+}
+iaf_beacon_corruption.1102 = {
+ type = character_event
+ title = iaf_beacon_corruption.1102.t
+ desc = iaf_beacon_corruption.1102.desc
+ theme = intrigue
+ override_background = { reference = segrellion_the_beacon }
+ trigger = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+ 
+ option = {
+  name = iaf_beacon_corruption.1102.repay
+  
+  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+ scope:iaf_beacon_suspect = { if = {
+  limit = { gold >= var:iaf_beacon_stolen_gold }
+  pay_short_term_gold = { target = root gold = var:iaf_beacon_stolen_gold }
+ }
+ else = {
+  set_variable = { name = iaf_beacon_restitution_debt value = var:iaf_beacon_stolen_gold }
+  add_character_modifier = { modifier = iaf_beacon_restitution_modifier }
+ }
+ iaf_beacon_close_theft_effect = yes }
+ hidden_effect = { iaf_beacon_audit_next_effect = yes }
+}
+  ai_chance = { base = 60 modifier = { add = 30 has_trait = just } }
+ }
+option = {
+  name = iaf_beacon_corruption.1102.wall
+  trigger = { scope:iaf_beacon_suspect = { is_male = yes NOT = { has_trait = nightswatch } OR = { is_landed = no primary_heir ?= { is_alive = yes this != title:b_castle_farring.holder } } } title:k_the_wall.holder ?= { is_alive = yes } }
+  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+ scope:iaf_beacon_suspect = { iaf_beacon_close_theft_effect = yes
+ iaf_beacon_corruption_surrender_lands_effect = yes
+ if = {
+  limit = { is_ruler = no }
+  if = { limit = { is_imprisoned = yes } release_from_prison = yes }
+  add_trait = nightswatch
+  set_employer = title:k_the_wall.holder
+  set_location = title:k_the_wall.holder.capital_province
+ } }
+ hidden_effect = { iaf_beacon_audit_next_effect = yes }
+}
+  ai_chance = { base = 10 modifier = { add = 20 has_trait = wrathful } }
+ }
+option = {
+  name = iaf_beacon_corruption.1102.exile
+  trigger = { scope:iaf_beacon_suspect = { is_female = yes OR = { is_landed = no primary_heir ?= { is_alive = yes this != title:b_castle_farring.holder } } } }
+  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+ scope:iaf_beacon_suspect = { iaf_beacon_close_theft_effect = yes
+ iaf_beacon_corruption_surrender_lands_effect = yes
+ if = { limit = { is_ruler = no } if = { limit = { is_imprisoned = yes } release_from_prison = yes } banish = yes } }
+ hidden_effect = { iaf_beacon_audit_next_effect = yes }
+}
+  ai_chance = { base = 10 modifier = { add = 20 has_trait = callous } }
+ }
+option = {
+  name = iaf_beacon_corruption.1102.prison
+  trigger = { scope:iaf_beacon_suspect = { is_imprisoned = no } }
+  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } scope:iaf_beacon_suspect = { is_imprisoned = no } } imprison = { target = scope:iaf_beacon_suspect type = house_arrest } scope:iaf_beacon_suspect = { iaf_beacon_close_theft_effect = yes } hidden_effect = { iaf_beacon_audit_next_effect = yes } }
+  ai_chance = { base = 15 }
+ }
+option = {
+  name = iaf_beacon_corruption.1102.execute
+  
+  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+ scope:iaf_beacon_suspect = { iaf_beacon_close_theft_effect = yes death = { death_reason = death_execution killer = root } }
+ hidden_effect = { iaf_beacon_audit_next_effect = yes }
+}
+  ai_chance = { base = 1 modifier = { add = 25 has_trait = sadistic } modifier = { add = 10 has_trait = wrathful } }
+ }
+option = {
+  name = iaf_beacon_corruption.1102.mercy
+  
+  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+ scope:iaf_beacon_suspect = { iaf_beacon_close_theft_effect = yes }
+ hidden_effect = { iaf_beacon_audit_next_effect = yes }
+}
+  ai_chance = { base = 5 modifier = { add = 40 has_trait = forgiving } }
+ }
+}
+iaf_beacon_corruption.1104 = {
+ type = character_event
+ title = iaf_beacon_corruption.1104.t
+ desc = iaf_beacon_corruption.1104.desc
+ theme = intrigue
+ override_background = { reference = segrellion_the_beacon }
+ trigger = { iaf_beacon_audit_active_trigger = yes }
+ 
+ option = {
+  name = iaf_beacon_corruption.1104.continue
+  
+  hidden_effect = { iaf_beacon_audit_next_effect = yes }
+  ai_chance = { base = 100 }
+ }
+}
+iaf_beacon_corruption.1103 = {
+ type = character_event
+ title = iaf_beacon_corruption.1103.t
+ desc = iaf_beacon_corruption.1103.desc
+ theme = intrigue
+ override_background = { reference = segrellion_the_beacon }
+ trigger = { iaf_beacon_audit_active_trigger = yes }
+ 
+ option = {
+  name = iaf_beacon_corruption.1103.close
+  
+  hidden_effect = { iaf_beacon_audit_finish_effect = yes }
+  ai_chance = { base = 100 }
+ }
+}
