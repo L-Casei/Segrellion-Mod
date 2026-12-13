@@ -1,11 +1,33 @@
-# CK3 1.19.0.6: only the direct holder of the completed Beacon
-# who holds a kingdom or higher title may use this royal residence.
+# Scope: character. Use has_title rather than root for nested calls.
 iaf_beacon_domicile_owner_trigger = {
  is_alive = yes
  is_landed = yes
  highest_held_title_tier >= tier_kingdom
- title:b_castle_farring = { holder = root }
- province:4373 = {
-  has_building_or_higher = segrellion_beacon_01
+ has_title = title:b_castle_farring
+ province:4373 = { has_building_or_higher = segrellion_beacon_01 }
+}
+
+iaf_beacon_native_government_trigger = {
+ OR = {
+  has_government = iaf_beacon_lp_feudal_government
+  has_government = iaf_beacon_feudal_government
+ }
+}
+
+# Avoid replacing any existing unrelated domicile or non-feudal government.
+iaf_beacon_native_candidate_trigger = {
+ iaf_beacon_domicile_owner_trigger = yes
+ OR = {
+  AND = {
+   iaf_beacon_native_government_trigger = yes
+   NOT = { domicile ?= { NOT = { is_domicile_type = iaf_beacon_estate } } }
+  }
+  AND = {
+   OR = {
+    has_government = lp_feudal_government
+    has_government = feudal_government
+   }
+   NOT = { exists = domicile }
+  }
  }
 }

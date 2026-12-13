@@ -1,0 +1,55 @@
+# All hooks converge on the same guarded reconciliation effect.
+on_game_start_after_lobby = { on_actions = { iaf_beacon_native_startup } }
+monthly_global_pulse = { on_actions = { iaf_beacon_native_monthly } }
+on_building_completed = { on_actions = { iaf_beacon_native_building_completed } }
+on_title_gain = { on_actions = { iaf_beacon_native_title_gain } }
+on_title_lost = { on_actions = { iaf_beacon_native_title_lost } }
+
+iaf_beacon_native_startup = {
+ effect = { iaf_beacon_native_reconcile_effect = yes }
+}
+iaf_beacon_native_monthly = {
+ effect = { iaf_beacon_native_reconcile_effect = yes }
+}
+
+# CK3 1.19: root of on_building_completed is the province.
+iaf_beacon_native_building_completed = {
+ trigger = { this = province:4373 has_building_or_higher = segrellion_beacon_01 }
+ effect = {
+  title:b_castle_farring.holder ?= {
+   trigger_event = { id = iaf_beacon_native.0001 days = 1 }
+  }
+ }
+}
+
+# Defer until the engine has resolved the outer title transaction.
+iaf_beacon_native_title_gain = {
+ trigger = {
+  OR = {
+   has_title = title:b_castle_farring
+   scope:title ?= { this = title:b_castle_farring }
+   iaf_beacon_native_government_trigger = yes
+  }
+  title:b_castle_farring = { NOT = { has_variable = iaf_beacon_native_syncing } }
+ }
+ effect = { trigger_event = { id = iaf_beacon_native.0001 days = 1 } }
+}
+iaf_beacon_native_title_lost = {
+ trigger = {
+  OR = {
+   has_title = title:b_castle_farring
+   scope:title ?= { this = title:b_castle_farring }
+   iaf_beacon_native_government_trigger = yes
+  }
+  title:b_castle_farring = { NOT = { has_variable = iaf_beacon_native_syncing } }
+ }
+ effect = {
+  if = {
+   limit = { is_alive = yes }
+   trigger_event = { id = iaf_beacon_native.0001 days = 1 }
+  }
+  title:b_castle_farring.holder ?= {
+   trigger_event = { id = iaf_beacon_native.0001 days = 1 }
+  }
+ }
+}

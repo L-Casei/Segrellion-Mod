@@ -1,30 +1,24 @@
-# The Beacon: royal domicile (CK3 1.19.0.6)
+# The Beacon: native royal domicile (CK3 1.19.0.6)
 
-## Eligibility and intended lifecycle
-- Direct holder of b_castle_farring, with highest held title tier >= kingdom.
-- The physical special building segrellion_beacon_01 or a later tier must be constructed in province 4373.
-- Acquisition is automatic after eligibility, not a player decision; historical starts with a completed Beacon must qualify as well.
-- A duke/count cannot use it, nor can a king who does not directly own the Beacon. No dynasty, independence, capital or DLC restriction has been added.
-- Improvements are intended to remain with the physical castle across succession, conquest and temporary loss of eligibility.
+## Eligibility and activation
+The direct holder of b_castle_farring must hold a kingdom or empire and have the completed special building segrellion_beacon_01 or any higher tier in province 4373. No dynasty, independence or capital requirement. No activation decision or additional foundation price.
+Native activation initially supports feudal_government and lp_feudal_government, and the two corresponding Beacon variants. A character with an unrelated domicile or a different government is not forcibly converted. The old prototype decision stays debug-only and uses separate progress.
 
-## Implemented
-- Central eligibility trigger used by both the native definition and the old prototype.
-- Native domicile database type iaf_beacon_estate and 17 building definitions (five chains), using the 1.19.0.6 schema.
-- The eight existing DDS remain in the correct paths. Five provisional icon markers use the available building textures; real silhouette masks, fixed building placement and remaining assets are pending.
-- The old event menu is now a debug-only fallback. Its levels are independent test data, not native building progress.
+## Reference implementation inspected
+The supplied The Red Keep v1.16.2 archive, especially events/red_keep_kl_events.txt (rk_kings_landing.0001 and .0002), common/governments/red_keep_government_types.txt and common/on_action/red_keep_on_action.txt, establishes the 1.19 mechanism: a feudal variant with domicile_type, change_government, create_adventurer_title and change_title_holder via a title-and-vassal transaction. This implementation uses a separate Beacon variant, not the Iron Throne government, and does NOT reproduce the reference's destructive every_held_title cleanup. No reference graphics or narrative code are copied.
 
-## Blocker: automatic native title attachment
-The actual grant, transfer and reattachment of the native domicile title have NOT been implemented. 1.19 has no create_domicile_title effect. The public Red Keep compatibility discussion refers to create_adventurer_title and a government with domicile_type = red_keep_estate. It also documents title gains breaking the domicile linkage. Need the exact Red Keep 1.19 effect/on_action and AGOT government definitions to implement without blindly changing landed government behavior or risking succession.
-Reference: https://steamcommunity.com/sharedfiles/filedetails/comments/3662281614
-CK3 schema inspected: jesec/ck3-mod-base commit c1d509d4561980cb963a8783258b8ef5c29fe49e (base/.ck3-version.json = 1.19.0.6).
+## Native lifecycle
+Startup and a single monthly global check reconcile the recorded title and castle owner. Construction and relevant title gain/loss additionally queue a one-day hidden reconciliation. A castle-scoped guard prevents recursion. Existing dynamic titles are transferred rather than intentionally duplicated; when there is no eligible ruler, only the recorded secondary title may be destroyed, never a primary title or other realm title. Previous Beacon government variants return to their corresponding feudal base government when eligibility is lost.
+Completed native building levels are stored on b_castle_farring, with on_complete and reconciliation snapshots, and restored if a residence is created or transferred. Initial levels are 1 for the keep, tower, hall and gate; White Guard Quarters start unbuilt and require the active order. Monotonic levels intentionally do not support demolition as a permanent loss in this prototype.
 
-## Regression matrix (after native attachment)
-1. King/emperor holding built Beacon at game start: automatic native domicile, no activation decision.
-2. Count/duke with built Beacon: no domicile; gain kingdom and automatically unlock.
-3. King holding unbuilt Beacon: no domicile; build first special level and unlock.
-4. King without Beacon: no domicile. Transfer/inherit the castle; old holder loses access.
-5. Conquest, grant, inheritance of unrelated titles, realm capital relocation and save/reload must not reset construction.
-6. Only one native residence instance. Do not duplicate existing Dragonpit, duchy buildings or White Guard institution.
-7. Test with and without Roads to Power; actual DLC compatibility is not yet established.
+## Test matrix
+1. 144 AC: a direct holder with king tier and completed Beacon receives the native domicile automatically; otherwise wait for eligibility.
+2. Count/duke with completed Beacon: no residence; gain kingdom and receive it. A king with unfinished special building receives nothing until completion.
+3. Inherit/conquer the Beacon while royal: new owner receives the recorded native title; prior owner retains all ordinary titles.
+4. Save/reload, unrelated title gain, rank loss, regain, death and successor not yet royal. Verify primary title, government, succession, contracts, liege, vassals, ordinary domain, and completed building levels.
+5. Check native UI and map location; the exact location after a capital move and fixed visual slot behavior still need runtime verification.
+6. No DLC claim until tested. No guarantee that AGOT hard-coded government equality checks accept the custom variants.
+7. Check error.log for iaf_beacon_native, iaf_beacon_estate, change_government, create_adventurer_title and on_complete.
 
-Native construction prices/durations are provisional. No bonuses or upkeep yet. No runtime tests performed.
+## Limits
+No CK3 runtime is available in this environment. Government variant compatibility (including exact AGOT feudal flags/contract definitions), dynamic title persistence, DLC behavior, and succession must be tested before release. Five marker textures are provisional; real silhouette masks and remaining building art are outstanding. Construction costs/times provisional; no gameplay bonuses/upkeep yet. The code targets 1.19.0.6 and does not use create_domicile_title (introduced in 1.20).
