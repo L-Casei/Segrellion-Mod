@@ -156,7 +156,18 @@ iaf_beacon_house_canon_dragon_effect = {
   if = {
    limit = { var:current_rider ?= { is_alive = yes OR = { this = title:c_farring_cross.holder is_courtier_of = title:c_farring_cross.holder } } }
    var:current_rider = { save_scope_as = iaf_beacon_housing_rider }
-   agot_set_as_owned_dragon = { OWNER = scope:iaf_beacon_housing_rider DRAGON = scope:segrellion_dragon_to_move }
+   # Native AGOT clears pit state on court reassignment. Do this first,
+   # and only when the dragon is actually outside the rider's court.
+   if = {
+    limit = {
+     OR = {
+      AND = { scope:iaf_beacon_housing_rider = { is_ruler = yes } NOT = { is_courtier_of = scope:iaf_beacon_housing_rider } }
+      AND = { scope:iaf_beacon_housing_rider = { is_ruler = no } NOT = { is_courtier_of = title:c_farring_cross.holder } }
+      NOT = { has_character_flag = owned_dragon }
+     }
+    }
+    agot_set_as_owned_dragon = { OWNER = scope:iaf_beacon_housing_rider DRAGON = scope:segrellion_dragon_to_move }
+   }
   }
   if = {
    limit = { has_character_flag = in_dragonpit exists = var:pitted_dragon_location }
@@ -190,6 +201,18 @@ segrellion_seed_great_dragonpit_dragons_effect = {
     iaf_beacon_canon_dragon_should_be_housed_trigger = yes
    }
    iaf_beacon_house_canon_dragon_effect = yes
+  }
+  # A fresh bookmark can resolve the actual character before AGOT finishes
+  # populating living_dragons. Resolve Maenor explicitly as a fallback.
+  if = {
+   limit = {
+    global_var:segrellion_historical_maenor ?= { iaf_beacon_canon_dragon_should_be_housed_trigger = yes }
+   }
+   global_var:segrellion_historical_maenor = { iaf_beacon_house_canon_dragon_effect = yes }
+  }
+  else_if = {
+   limit = { character:dragon_maenor ?= { iaf_beacon_canon_dragon_should_be_housed_trigger = yes } }
+   character:dragon_maenor = { iaf_beacon_house_canon_dragon_effect = yes }
   }
   set_global_variable = { name = segrellion_great_dragonpit_dragons_initialized value = yes }
  }
@@ -260,5 +283,18 @@ segrellion_beacon_dragonpit_historical_progression_effect = {
    }
    title:c_farring_cross = { remove_variable = has_dragonkeeper_order }
   }
+ }
+}
+
+# Ruler scope. Shared by startup repair and the native Beacon domicile transition.
+iaf_beacon_reconcile_historical_pit_after_court_effect = {
+ if = {
+  limit = {
+   has_title = title:c_farring_cross
+   current_date < 8205.1.24
+   province:7263 = { segrellion_beacon_dragonpit_building_active_trigger = yes }
+  }
+  segrellion_activate_beacon_dragonpit_effect = yes
+  segrellion_seed_great_dragonpit_dragons_effect = yes
  }
 }
