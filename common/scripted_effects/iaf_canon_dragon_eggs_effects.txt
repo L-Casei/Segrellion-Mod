@@ -204,28 +204,11 @@ iaf_create_sunflower_canon_egg_effect = {
 	}
 }
 
+# Retain the old effect ID for compatibility with existing scripts.
 iaf_create_lost_canon_egg_effect = {
-	$OWNER$ = { save_scope_as = iaf_egg_owner }
-	$PARENT$ = { save_scope_as = dragon_parent }
-	if = {
-		limit = { NOT = { has_global_variable = iaf_canon_lost_egg_created } NOT = { exists = global_var:iaf_canon_lost_egg } }
-		save_scope_value_as = { name = quality value = 80 }
-		save_scope_value_as = { name = wealth value = 80 }
-		clear_saved_scope = newly_created_artifact
-		create_artifact_dragon_egg_greyBlue_effect = { OWNER = scope:iaf_egg_owner }
-		scope:newly_created_artifact ?= {
-			set_variable = { name = dragon_parent value = scope:dragon_parent }
-			if = { limit = { has_variable = dragon_parent_other } remove_variable = dragon_parent_other }
-			set_variable = { name = iaf_canon_clutch_egg value = yes }
-			set_variable = { name = iaf_canon_lost_egg value = yes }
-			if = { limit = { has_game_rule = iaf_canon_egg_hatching_historical } set_variable = { name = dud_egg value = yes } }
-
-			if = { limit = { has_game_rule = iaf_canon_egg_hatching_historical } set_variable = { name = agot_artifact_cannot_gift value = yes } }
-			set_artifact_description = iaf_canon_lost_egg_desc
-			set_global_variable = { name = iaf_canon_lost_egg value = this }
-			set_global_variable = { name = iaf_canon_lost_egg_created value = yes }
-		}
-	}
+ $OWNER$ = { save_scope_as = iaf_vhal_egg_owner }
+ $PARENT$ = { save_scope_as = dragon_parent }
+ iaf_vhal_create_discovered_egg_effect = { KEY = iaf_canon_lost_egg COLOR = icefire DESCRIPTION = iaf_canon_lost_egg_desc }
 }
 
 iaf_canon_egg_find_custodian_effect = {
@@ -531,12 +514,7 @@ iaf_canon_egg_progression_effect = {
 				set_owner = scope:iaf_canon_egg_custodian
 			}
 		}
-		global_var:iaf_canon_lost_egg ?= {
-			if = {
-				limit = { NOT = { artifact_owner ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion } } }
-				set_owner = scope:iaf_canon_egg_custodian
-			}
-		}
+		# Discovered eggs follow ordinary ownership; no scripted confiscation.
 	}
 	# The Black Moon transfers each surviving egg exactly once; a later gift is not overwritten.
 	if = {
@@ -613,15 +591,7 @@ iaf_canon_egg_progression_effect = {
 				set_variable = { name = iaf_black_moon_egg_transferred value = yes }
 			}
 		}
-		global_var:iaf_canon_lost_egg ?= {
-			if = {
-				limit = { NOT = { has_variable = iaf_black_moon_egg_transferred } }
-				set_owner = { target = character:Black_Unicorn_1 generate_history = yes }
-				if = { limit = { has_variable = cradled_egg } remove_variable = cradled_egg }
-				if = { limit = { has_variable = cradled_egg_year } remove_variable = cradled_egg_year }
-				set_variable = { name = iaf_black_moon_egg_transferred value = yes }
-			}
-		}
+		# Discovered eggs follow ordinary ownership; no scripted confiscation.
 	}
 }
 
