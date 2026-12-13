@@ -1,0 +1,40 @@
+# Character scope: the ruler requesting a single knight.
+iaf_wg_request_candidate_effect = {
+ save_scope_as = iaf_wg_requester
+ $CANDIDATE$ = { save_scope_as = iaf_wg_recruit }
+ if = {
+  limit = { segrellion_white_guard_institution_trigger = yes segrellion_white_guard_vacancy_trigger = yes scope:iaf_wg_recruit ?= { segrellion_white_guard_recruit_trigger = yes } }
+  add_character_flag = { flag = iaf_wg_recruitment_pending days = 120 }
+  if = { limit = { scope:iaf_wg_recruit = { is_courtier_of = scope:iaf_wg_requester } } iaf_wg_receive_candidate_effect = yes }
+  else_if = { limit = { scope:iaf_wg_recruit.liege_or_court_owner ?= { is_alive = yes is_landed = yes } } scope:iaf_wg_recruit.liege_or_court_owner = { save_scope_as = iaf_wg_patron trigger_event = { id = iaf_white_guard_recruitment.0002 days = 5 } } }
+  else = { iaf_wg_receive_candidate_effect = yes }
+ }
+ else = { remove_character_flag = iaf_wg_recruitment_pending }
+}
+iaf_wg_receive_candidate_effect = {
+ if = {
+  limit = { segrellion_white_guard_institution_trigger = yes segrellion_white_guard_vacancy_trigger = yes scope:iaf_wg_recruit ?= { segrellion_white_guard_recruit_trigger = yes } }
+  scope:iaf_wg_recruit = { if = { limit = { NOT = { is_courtier_of = scope:iaf_wg_requester } } set_employer = scope:iaf_wg_requester } }
+  set_variable = { name = iaf_wg_available_slots value = 0 }
+  if = { limit = { iaf_wg_free_slot_trigger = { SLOT = horn } } change_variable = { name = iaf_wg_available_slots add = 1 } }
+  if = { limit = { iaf_wg_free_slot_trigger = { SLOT = first } } change_variable = { name = iaf_wg_available_slots add = 1 } }
+  if = { limit = { iaf_wg_free_slot_trigger = { SLOT = second } } change_variable = { name = iaf_wg_available_slots add = 1 } }
+  if = { limit = { iaf_wg_free_slot_trigger = { SLOT = third } } change_variable = { name = iaf_wg_available_slots add = 1 } }
+  if = { limit = { iaf_wg_free_slot_trigger = { SLOT = fourth } } change_variable = { name = iaf_wg_available_slots add = 1 } }
+  if = { limit = { var:iaf_wg_available_slots > 1 is_ai = no } trigger_event = iaf_white_guard_recruitment.0005 }
+  else_if = { limit = { var:iaf_wg_available_slots >= 1 }
+   if = { limit = { iaf_wg_free_slot_trigger = { SLOT = horn } } iaf_wg_appoint_recruit_effect = { SLOT = horn } }
+   else_if = { limit = { iaf_wg_free_slot_trigger = { SLOT = first } } iaf_wg_appoint_recruit_effect = { SLOT = first } }
+   else_if = { limit = { iaf_wg_free_slot_trigger = { SLOT = second } } iaf_wg_appoint_recruit_effect = { SLOT = second } }
+   else_if = { limit = { iaf_wg_free_slot_trigger = { SLOT = third } } iaf_wg_appoint_recruit_effect = { SLOT = third } }
+   else_if = { limit = { iaf_wg_free_slot_trigger = { SLOT = fourth } } iaf_wg_appoint_recruit_effect = { SLOT = fourth } }
+  }
+  else = { remove_character_flag = iaf_wg_recruitment_pending remove_variable = iaf_wg_available_slots }
+ }
+ else = { remove_character_flag = iaf_wg_recruitment_pending }
+}
+iaf_wg_appoint_recruit_effect = {
+ if = { limit = { segrellion_white_guard_institution_trigger = yes iaf_wg_free_slot_trigger = { SLOT = $SLOT$ } } appoint_court_position = { court_position = segrellion_white_guard_$SLOT$_court_position recipient = scope:iaf_wg_recruit } }
+ remove_character_flag = iaf_wg_recruitment_pending
+ remove_variable = iaf_wg_available_slots
+}

@@ -1,0 +1,64 @@
+namespace = iaf_white_guard_recruitment
+iaf_white_guard_recruitment.0001 = {
+ type = character_event
+ title = iaf_wg_search_title
+ desc = iaf_wg_search_desc
+ theme = martial
+ trigger = { segrellion_white_guard_institution_trigger = yes segrellion_white_guard_vacancy_trigger = yes has_character_flag = iaf_wg_recruitment_pending }
+ immediate = {
+  ordered_living_character = { limit = { iaf_wg_westeros_candidate_trigger = yes  } order_by = prowess position = 0 check_range_bounds = no save_scope_as = iaf_wg_candidate_1 }
+  ordered_living_character = { limit = { iaf_wg_westeros_candidate_trigger = yes NOT = { this = scope:iaf_wg_candidate_1 } } order_by = prowess position = 0 check_range_bounds = no save_scope_as = iaf_wg_candidate_2 }
+  ordered_living_character = { limit = { iaf_wg_westeros_candidate_trigger = yes NOT = { this = scope:iaf_wg_candidate_1 } NOT = { this = scope:iaf_wg_candidate_2 } } order_by = prowess position = 0 check_range_bounds = no save_scope_as = iaf_wg_candidate_3 }
+ }
+ left_portrait = { character = scope:iaf_wg_candidate_1 }
+ right_portrait = { character = scope:iaf_wg_candidate_2 }
+ lower_left_portrait = { character = scope:iaf_wg_candidate_3 }
+ option = { name = iaf_wg_choose_1 trigger = { scope:iaf_wg_candidate_1 ?= { iaf_wg_westeros_candidate_trigger = yes } } iaf_wg_request_candidate_effect = { CANDIDATE = scope:iaf_wg_candidate_1 } ai_chance = { base = 3 } }
+ option = { name = iaf_wg_choose_2 trigger = { scope:iaf_wg_candidate_2 ?= { iaf_wg_westeros_candidate_trigger = yes } } iaf_wg_request_candidate_effect = { CANDIDATE = scope:iaf_wg_candidate_2 } ai_chance = { base = 2 } }
+ option = { name = iaf_wg_choose_3 trigger = { scope:iaf_wg_candidate_3 ?= { iaf_wg_westeros_candidate_trigger = yes } } iaf_wg_request_candidate_effect = { CANDIDATE = scope:iaf_wg_candidate_3 } ai_chance = { base = 1 } }
+ option = { name = iaf_wg_cancel remove_character_flag = iaf_wg_recruitment_pending ai_chance = { base = 0 } }
+}
+iaf_white_guard_recruitment.0002 = {
+ type = character_event
+ title = iaf_wg_raven_title
+ desc = iaf_wg_raven_desc
+ theme = diplomacy
+ left_portrait = { character = scope:iaf_wg_requester }
+ right_portrait = { character = scope:iaf_wg_recruit }
+ trigger = { scope:iaf_wg_requester ?= { segrellion_white_guard_institution_trigger = yes segrellion_white_guard_vacancy_trigger = yes has_character_flag = iaf_wg_recruitment_pending } scope:iaf_wg_recruit ?= { segrellion_white_guard_recruit_trigger = yes liege_or_court_owner = root } }
+ option = {
+  name = iaf_wg_accept
+  scope:iaf_wg_requester = { trigger_event = { id = iaf_white_guard_recruitment.0003 days = 1 } }
+  ai_chance = { base = 50 modifier = { add = 30 opinion = { target = scope:iaf_wg_requester value >= 50 } } modifier = { add = -40 opinion = { target = scope:iaf_wg_requester value <= -30 } } modifier = { add = 20 has_trait = generous } modifier = { add = 15 has_trait = just } modifier = { add = -20 has_trait = greedy } modifier = { add = 20 scope:iaf_wg_requester = { prestige_level >= 4 } } modifier = { add = 10 scope:iaf_wg_requester = { piety_level >= 3 } } modifier = { add = 15 scope:iaf_wg_requester = { highest_held_title_tier >= tier_kingdom } } modifier = { add = 15 scope:iaf_wg_recruit = { has_trait = brave } } modifier = { add = 15 scope:iaf_wg_recruit = { has_trait = loyal } } }
+ }
+ option = { name = iaf_wg_refuse scope:iaf_wg_requester = { trigger_event = { id = iaf_white_guard_recruitment.0004 days = 1 } } ai_chance = { base = 50 } }
+}
+iaf_white_guard_recruitment.0003 = {
+ type = character_event
+ title = iaf_wg_arrival_title
+ desc = iaf_wg_arrival_desc
+ theme = martial
+ right_portrait = { character = scope:iaf_wg_recruit }
+ immediate = { iaf_wg_receive_candidate_effect = yes }
+ option = { name = iaf_wg_welcome }
+}
+iaf_white_guard_recruitment.0004 = {
+ type = character_event
+ title = iaf_wg_refusal_title
+ desc = iaf_wg_refusal_desc
+ theme = diplomacy
+ option = { name = iaf_wg_cancel remove_character_flag = iaf_wg_recruitment_pending }
+}
+iaf_white_guard_recruitment.0005 = {
+ type = character_event
+ title = iaf_wg_seat_title
+ desc = iaf_wg_seat_desc
+ theme = martial
+ right_portrait = { character = scope:iaf_wg_recruit }
+ option = { name = segrellion_white_guard_horn_court_position trigger = { segrellion_white_guard_institution_trigger = yes iaf_wg_free_slot_trigger = { SLOT = horn } } iaf_wg_appoint_recruit_effect = { SLOT = horn } }
+ option = { name = segrellion_white_guard_first_court_position trigger = { segrellion_white_guard_institution_trigger = yes iaf_wg_free_slot_trigger = { SLOT = first } } iaf_wg_appoint_recruit_effect = { SLOT = first } }
+ option = { name = segrellion_white_guard_second_court_position trigger = { segrellion_white_guard_institution_trigger = yes iaf_wg_free_slot_trigger = { SLOT = second } } iaf_wg_appoint_recruit_effect = { SLOT = second } }
+ option = { name = segrellion_white_guard_third_court_position trigger = { segrellion_white_guard_institution_trigger = yes iaf_wg_free_slot_trigger = { SLOT = third } } iaf_wg_appoint_recruit_effect = { SLOT = third } }
+ option = { name = segrellion_white_guard_fourth_court_position trigger = { segrellion_white_guard_institution_trigger = yes iaf_wg_free_slot_trigger = { SLOT = fourth } } iaf_wg_appoint_recruit_effect = { SLOT = fourth } }
+ option = { name = iaf_wg_cancel remove_character_flag = iaf_wg_recruitment_pending remove_variable = iaf_wg_available_slots }
+}

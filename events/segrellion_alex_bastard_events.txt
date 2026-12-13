@@ -129,3 +129,35 @@ segrellion_bastards.0004 = {
 		ai_chance = { base = 0 }
 	}
 }
+
+# Historical petition: in canon the Iron Throne is held by Aegon III.
+segrellion_bastards.0010 = {
+ type = character_event
+ title = iaf_alex_petition_title
+ desc = iaf_alex_petition_desc
+ theme = family
+ immediate = { save_scope_as = iaf_alex_petitioner title:h_the_iron_throne.holder ?= { save_scope_as = iaf_alex_royal_grantor } }
+ right_portrait = { character = scope:iaf_alex_royal_grantor }
+ option = { name = iaf_alex_petition_send trigger = { scope:iaf_alex_royal_grantor ?= { is_alive = yes } } scope:iaf_alex_royal_grantor = { trigger_event = { id = segrellion_bastards.0011 days = 7 } } ai_chance = { base = 100 } }
+ option = { name = iaf_alex_petition_delay ai_chance = { base = 0 } }
+}
+segrellion_bastards.0011 = {
+ type = character_event
+ title = iaf_alex_petition_king_title
+ desc = iaf_alex_petition_king_desc
+ theme = family
+ left_portrait = { character = scope:iaf_alex_petitioner }
+ trigger = { has_title = title:h_the_iron_throne scope:iaf_alex_petitioner ?= { is_alive = yes } }
+ option = {
+  name = iaf_alex_petition_grant
+  segrellion_resolve_alex_child_effect = { ID = Segrellion_Alison_Hightower VAR = segrellion_runtime_alison SCOPE = iaf_royal_alison }
+  segrellion_resolve_alex_child_effect = { ID = Segrellion_Benjen_Snow VAR = segrellion_runtime_benjen SCOPE = iaf_royal_benjen }
+  scope:iaf_royal_alison ?= { if = { limit = { is_alive = yes has_character_flag = segrellion_alex_bastard_public NOT = { has_trait = legitimized_bastard } } add_character_flag = iaf_alex_royal_legitimation_granted segrellion_alex_historical_legitimation_effect = yes } }
+  scope:iaf_royal_benjen ?= { if = { limit = { is_alive = yes has_character_flag = segrellion_alex_bastard_public NOT = { has_trait = legitimized_bastard } } add_character_flag = iaf_alex_royal_legitimation_granted segrellion_alex_historical_legitimation_effect = yes } }
+  scope:iaf_alex_petitioner = { trigger_event = { id = segrellion_bastards.0012 days = 3 } }
+  ai_chance = { base = 100 }
+ }
+ option = { name = iaf_alex_petition_refuse scope:iaf_alex_petitioner = { trigger_event = { id = segrellion_bastards.0013 days = 3 } } ai_chance = { base = 0 } }
+}
+segrellion_bastards.0012 = { type = character_event title = iaf_alex_petition_granted_title desc = iaf_alex_petition_granted_desc theme = family option = { name = iaf_alex_petition_acknowledge } }
+segrellion_bastards.0013 = { type = character_event title = iaf_alex_petition_denied_title desc = iaf_alex_petition_denied_desc theme = family option = { name = iaf_alex_petition_acknowledge } }

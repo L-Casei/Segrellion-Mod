@@ -15,7 +15,34 @@ if = { limit = { scope:recipient = { this = global_var:segrellion_white_guard_se
 if = { limit = { scope:recipient = { this = global_var:segrellion_white_guard_third } } remove_global_variable = segrellion_white_guard_third set_global_variable = { name = segrellion_white_guard_horn value = scope:recipient } scope:actor = { revoke_court_position = { recipient = scope:recipient court_position = segrellion_white_guard_third_court_position } appoint_court_position = { recipient = scope:recipient court_position = segrellion_white_guard_horn_court_position } } }
 if = { limit = { scope:recipient = { this = global_var:segrellion_white_guard_fourth } } remove_global_variable = segrellion_white_guard_fourth set_global_variable = { name = segrellion_white_guard_horn value = scope:recipient } scope:actor = { revoke_court_position = { recipient = scope:recipient court_position = segrellion_white_guard_fourth_court_position } appoint_court_position = { recipient = scope:recipient court_position = segrellion_white_guard_horn_court_position } } } } ai_frequency = 0 ai_will_do = { base = 0 } }
 
-segrellion_white_guard_invite_interaction = { category = interaction_category_friendly icon = segrellion_kingsguard_interaction common_interaction = yes interface_priority = 80 desc = segrellion_white_guard_invite_interaction_desc use_diplomatic_range = yes is_shown = { scope:actor = { segrellion_white_guard_institution_trigger = yes segrellion_white_guard_vacancy_trigger = yes } scope:recipient = { segrellion_white_guard_recruit_trigger = yes this != scope:actor NOT = { is_courtier_of = scope:actor } } } is_valid_showing_failures_only = { scope:actor = { is_adult = yes is_imprisoned = no } } ai_accept = { base = 10 opinion_modifier = { who = scope:recipient opinion_target = scope:actor multiplier = 0.5 desc = AI_SIMPLE_OPINION_REASON } modifier = { add = 30 scope:recipient = { has_trait = loyal } } modifier = { add = 20 scope:recipient = { has_trait = brave } } modifier = { add = -100 scope:recipient = { any_heir_title = { exists = this } } } } on_accept = { scope:recipient = { set_employer = scope:actor } scope:actor = { segrellion_white_guard_appoint_invited_effect = yes } } ai_frequency = 0 ai_will_do = { base = 0 } }
+segrellion_white_guard_invite_interaction = {
+ category = interaction_category_friendly
+ icon = segrellion_kingsguard_interaction
+ common_interaction = yes
+ interface_priority = 80
+ desc = iaf_wg_invite_desc
+ use_diplomatic_range = yes
+ ai_maybe = yes
+ is_shown = { scope:actor = { segrellion_white_guard_institution_trigger = yes } scope:recipient = { segrellion_white_guard_recruit_trigger = yes this != scope:actor } }
+ is_valid = { scope:actor = { is_adult = yes is_imprisoned = no segrellion_white_guard_vacancy_trigger = yes NOT = { has_character_flag = iaf_wg_recruitment_pending } } scope:recipient = { segrellion_white_guard_recruit_trigger = yes } }
+ ai_accept = {
+  base = 10
+  opinion_modifier = { who = scope:recipient opinion_target = scope:actor multiplier = 0.5 desc = AI_SIMPLE_OPINION_REASON }
+  modifier = { add = 30 desc = iaf_wg_reason_loyal scope:recipient = { has_trait = loyal } }
+  modifier = { add = 20 desc = iaf_wg_reason_brave scope:recipient = { has_trait = brave } }
+  modifier = { add = 15 desc = iaf_wg_reason_honest scope:recipient = { has_trait = honest } }
+  modifier = { add = 10 desc = iaf_wg_reason_just scope:recipient = { has_trait = just } }
+  modifier = { add = -30 desc = iaf_wg_reason_craven scope:recipient = { has_trait = craven } }
+  modifier = { add = -30 desc = iaf_wg_reason_disloyal scope:recipient = { has_trait = disloyal } }
+  modifier = { add = -15 desc = iaf_wg_reason_ambitious scope:recipient = { has_trait = ambitious } }
+  modifier = { add = 20 desc = iaf_wg_reason_fame scope:actor = { prestige_level >= 4 } }
+  modifier = { add = 10 desc = iaf_wg_reason_piety scope:actor = { piety_level >= 3 } }
+  modifier = { add = 15 desc = iaf_wg_reason_status scope:actor = { highest_held_title_tier >= tier_kingdom } }
+ }
+ on_accept = { scope:actor = { iaf_wg_request_candidate_effect = { CANDIDATE = scope:recipient } } }
+ ai_frequency = 0
+ ai_will_do = { base = 0 }
+}
 
 segrellion_white_guard_entrust_child_interaction = { category = interaction_category_friendly icon = segrellion_kingsguard_interaction common_interaction = yes desc = segrellion_white_guard_entrust_child_interaction_desc is_shown = { scope:actor = { segrellion_white_guard_institution_trigger = yes employs_court_position = segrellion_white_guard_fourth_court_position } scope:recipient = { is_child_of = scope:actor age >= 6 age < 16 NOT = { has_character_modifier = segrellion_white_guard_ward_modifier } } } auto_accept = yes on_accept = { scope:recipient = { add_character_modifier = { modifier = segrellion_white_guard_ward_modifier years = 3 } } } ai_frequency = 0 ai_will_do = { base = 0 } }
 
