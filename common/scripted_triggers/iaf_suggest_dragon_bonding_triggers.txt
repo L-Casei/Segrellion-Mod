@@ -1,16 +1,47 @@
-# Current scope is the proposed dragon. Preserve both character scopes
-# before entering native scripted triggers which may change the current scope.
+# Scope is the proposed character or the dragon's landed controller.
+iaf_suggest_bond_in_realm_trigger = {
+ OR = {
+  this = $LORD$
+  is_vassal_or_below_of = $LORD$
+  liege_or_court_owner ?= { OR = { this = $LORD$ is_vassal_or_below_of = $LORD$ } }
+ }
+}
+iaf_suggest_bond_rider_trigger = {
+ is_alive = yes
+ is_human = yes
+ age >= 6
+ is_imprisoned = no
+ is_incapable = no
+ NOR = {
+  has_trait = dragon
+  has_trait = dragonrider
+  has_trait = dragonwidowed
+  has_trait_with_flag = can_not_bond_dragon
+  has_character_modifier = agot_dragon_disinterest
+  any_relation = { type = agot_dragon }
+  any_scheme = { scheme_type = bond_with_dragon_scheme }
+ }
+ OR = { has_game_rule = dragons_anyone agot_has_dragonblood_heritage = yes }
+}
 iaf_suggest_bond_candidate_trigger = {
  is_alive = yes
  has_trait = dragon
- NOT = { has_variable = current_rider }
- NOT = { has_character_flag = in_dragon_combat }
+ NOR = {
+  has_variable = current_rider
+  has_character_flag = in_dragon_combat
+  any_relation = { type = agot_dragon }
+ }
  save_temporary_scope_as = iaf_suggest_candidate_dragon
  $RIDER$ = {
   save_temporary_scope_as = iaf_suggest_candidate_rider
-  is_alive = yes
+  iaf_suggest_bond_rider_trigger = yes
   can_use_bond_with_dragon_scheme = { TARGET = scope:iaf_suggest_candidate_dragon }
   can_start_scheme = { type = bond_with_dragon_scheme target_character = scope:iaf_suggest_candidate_dragon }
+ }
+ OR = {
+  court_owner ?= { iaf_suggest_bond_in_realm_trigger = { LORD = $LORD$ } }
+  var:pitted_dragon_location.holder ?= { iaf_suggest_bond_in_realm_trigger = { LORD = $LORD$ } }
+  location.county.holder ?= { iaf_suggest_bond_in_realm_trigger = { LORD = $LORD$ } }
  }
  agot_can_tame_or_bond_or_etc_with_pitted_dragons = { DRAGON = scope:iaf_suggest_candidate_dragon ACTOR = scope:iaf_suggest_candidate_rider }
  trigger_if = {
