@@ -1,0 +1,39 @@
+# Same profile for historical and runtime Alysanne; adult gameplay changes persist.
+iaf_alysanne_karstark_profile_effect = {
+ if = {
+  limit = { is_alive = yes iaf_canon_family_identity_trigger = { ID = IAF_Karstark_Alysanne_1 } }
+  if = { limit = { has_game_rule = segrellion_canon_traits_enabled } segrellion_add_canon_modifier_effect = { MODIFIER = segrellion_canon_alysanne_karstark_modifier } }
+  else = { segrellion_remove_canon_modifier_effect = { MODIFIER = segrellion_canon_alysanne_karstark_modifier } }
+  if = {
+   limit = { NOT = { has_character_flag = iaf_alysanne_karstark_personality_finalized } }
+   if = {
+    limit = {
+     OR = {
+      AND = { age < 6 number_of_personality_traits > 0 }
+      AND = { age >= 6 age < 8 OR = { number_of_personality_traits > 1 NOT = { has_trait = patient } } }
+      AND = { age >= 8 age < 10 OR = { number_of_personality_traits > 2 NOT = { has_trait = patient } NOT = { has_trait = honest } } }
+      AND = { age >= 10 OR = { number_of_personality_traits > 3 NOT = { has_trait = patient } NOT = { has_trait = honest } NOT = { has_trait = stubborn } } }
+     }
+    }
+    segrellion_remove_standard_personality_traits_effect = yes
+    if = { limit = { has_trait = gluttonous } remove_trait = gluttonous }
+    if = { limit = { has_trait = inquisitive } remove_trait = inquisitive }
+    if = { limit = { age >= 6 } add_trait = patient }
+    if = { limit = { age >= 8 } add_trait = honest }
+    if = { limit = { age >= 10 } add_trait = stubborn }
+   }
+   if = {
+    limit = { is_adult = yes }
+    if = { limit = { NOT = { has_trait = education_stewardship_3 } } segrellion_remove_standard_education_traits_effect = yes add_trait = education_stewardship_3 }
+    add_character_flag = iaf_alysanne_karstark_personality_finalized
+   }
+  }
+ }
+}
+iaf_alysanne_karstark_profile_world_effect = {
+ if = {
+  limit = { current_date >= 8152.1.1 current_date < 8250.1.1 }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:IAF_Karstark_Alysanne_1 ID = IAF_Karstark_Alysanne_1 SCOPE = iaf_profile_alysanne_karstark }
+  scope:iaf_profile_alysanne_karstark ?= { iaf_alysanne_karstark_profile_effect = yes }
+ }
+}
