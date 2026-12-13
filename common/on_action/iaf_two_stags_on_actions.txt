@@ -94,3 +94,17 @@ iaf_two_stags_sentence_recovery = {
 	}
 	effect = { add_character_flag = iaf_two_stags_sentence_recovery_queued trigger_event = { id = segrellion_argella_story.0072 days = 1 } }
 }
+
+# Resolve the inherited war normally; if the engine invalidated it first, recover the same settlement.
+monthly_playable_pulse = { on_actions = { iaf_two_stags_dead_rolland_recovery iaf_two_stags_crown_recovery } }
+iaf_two_stags_dead_rolland_recovery = {
+ trigger = { this = character:Segrellion_12 is_alive = yes character:IAF_Baratheon_5 ?= { is_alive = no } character:IAF_Baratheon_1 ?= { is_alive = yes } OR = { has_character_flag = segrellion_argella_restoration_war_active has_character_flag = iaf_two_stags_dead_rolland_settlement_pending } }
+ effect = {
+  if = { limit = { any_character_war = { using_cb = segrellion_restore_argella_baratheon_cb primary_attacker = root } } random_character_war = { limit = { using_cb = segrellion_restore_argella_baratheon_cb primary_attacker = root } end_war = attacker } }
+  else_if = { limit = { title:e_the_stormlands.holder ?= { is_alive = yes } } iaf_two_stags_settle_restoration_effect = yes if = { limit = { iaf_two_stags_restored_trigger = yes } remove_character_flag = segrellion_argella_restoration_war_active add_character_flag = segrellion_argella_restoration_victory remove_character_flag = iaf_two_stags_dead_rolland_settlement_pending } }
+ }
+}
+iaf_two_stags_crown_recovery = {
+ trigger = { this = character:IAF_Baratheon_1 iaf_two_stags_restored_trigger = yes is_independent_ruler = yes NOT = { has_character_flag = iaf_two_stags_crown_repaired } }
+ effect = { iaf_two_stags_restore_crown_vassalage_effect = yes if = { limit = { is_independent_ruler = no } add_character_flag = iaf_two_stags_crown_repaired } }
+}
