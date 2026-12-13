@@ -1924,6 +1924,23 @@ iaf_beacon_native_reconcile_effect = {
    scope:iaf_beacon_current_candidate = {
     iaf_beacon_native_initialize_progress_effect = yes
     iaf_beacon_native_set_government_effect = yes
+    # Backfill AGOT's historical naming registry in existing saves.
+    # No extra government change or title recreation is needed.
+    if = {
+     limit = {
+      OR = {
+       AND = {
+        has_government = iaf_beacon_lp_feudal_government
+        NOT = { agot_is_historical_government_trigger = { GOV = lp_feudal } }
+       }
+       AND = {
+        has_government = iaf_beacon_feudal_government
+        NOT = { agot_is_historical_government_trigger = { GOV = feudal } }
+       }
+      }
+     }
+     agot_on_change_government_data_effect = { SCOPE = this }
+    }
 
     if = {
      limit = { iaf_beacon_native_government_trigger = yes }

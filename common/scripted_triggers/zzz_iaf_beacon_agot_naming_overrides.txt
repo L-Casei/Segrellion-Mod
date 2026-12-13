@@ -1,0 +1,43 @@
+# AGOT 0.5.2.1 / CK3 1.19.0.6: override ONLY the government naming classifier.
+# Retain original temporary and historical government logic; add exact Beacon aliases.
+agot_ruler_is_government_trigger = {
+	trigger_if = {
+		limit = { is_alive = yes }
+		OR = {
+			has_government = $GOV$_government
+			# Beacon government variants use their original AGOT naming family.
+			AND = {
+				flag:$GOV$ = flag:lp_feudal
+				has_government = iaf_beacon_lp_feudal_government
+			}
+			AND = {
+				flag:$GOV$ = flag:feudal
+				has_government = iaf_beacon_feudal_government
+			}
+			trigger_if = {
+				limit = { has_variable = temp_government_type }
+				var:temp_government_type ?= flag:$GOV$
+			}
+		}
+	}
+	trigger_else = {
+		trigger_if = {
+			limit = { agot_is_in_historical_government_list = yes }
+			agot_is_historical_government_trigger = { GOV = $GOV$ }
+		}
+		trigger_else = {
+			OR = {
+				has_government = $GOV$_government
+				# Beacon government variants use their original AGOT naming family.
+				AND = {
+					flag:$GOV$ = flag:lp_feudal
+					has_government = iaf_beacon_lp_feudal_government
+				}
+				AND = {
+					flag:$GOV$ = flag:feudal
+					has_government = iaf_beacon_feudal_government
+				}
+			}
+		}
+	}
+}
