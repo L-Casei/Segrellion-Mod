@@ -33,3 +33,46 @@ segrellion_beacon_dragonpit_contributor_valid_trigger = {
 		}
 	}
 }
+
+# Historical housing never changes a dragon's rider.
+iaf_beacon_canon_dragon_roster_trigger = {
+ is_alive = yes
+ has_trait = dragon
+ OR = {
+  AND = {
+   OR = { this = character:dragon_maenor has_character_flag = segrellion_maenor_dragon }
+   OR = { NOT = { var:current_rider ?= { is_alive = yes } } var:current_rider ?= { OR = { iaf_canon_family_identity_trigger = { ID = Segrellion_12 } iaf_canon_family_identity_trigger = { ID = Segrellion_20 } } } }
+  }
+  AND = {
+   this = character:dragon_silverwing
+   var:current_rider ?= { is_alive = yes iaf_canon_family_identity_trigger = { ID = Segrellion_17 } }
+  }
+  AND = {
+   OR = { this = character:dragon_nightdancer has_character_flag = segrellion_nightdancer_dragon }
+   OR = { NOT = { var:current_rider ?= { is_alive = yes } } var:current_rider ?= { OR = { iaf_canon_family_identity_trigger = { ID = Segrellion_Maegor_Usurper } AND = { exists = global_var:segrellion_runtime_maegor_usurper this = global_var:segrellion_runtime_maegor_usurper } } } }
+  }
+  AND = {
+   OR = { this = character:dragon_valor has_character_flag = segrellion_valor_dragon }
+   OR = { NOT = { var:current_rider ?= { is_alive = yes } } var:current_rider ?= { iaf_canon_family_identity_trigger = { ID = Segrellion_19 } } }
+  }
+  AND = {
+   OR = { this = character:dragon_vhalyrax has_character_flag = segrellion_vhalyrax_dragon }
+   var:current_rider ?= { is_alive = yes OR = { iaf_canon_family_identity_trigger = { ID = Segrellion_Benjen_Snow } AND = { exists = global_var:segrellion_runtime_benjen this = global_var:segrellion_runtime_benjen } } }
+  }
+  AND = {
+   OR = { this = character:dragon_azuron has_character_flag = segrellion_azuron_dragon }
+   var:current_rider ?= { is_alive = yes iaf_canon_family_identity_trigger = { ID = Segrellion_21 } location.county ?= title:c_farring_cross }
+  }
+ }
+}
+iaf_beacon_canon_dragon_should_be_housed_trigger = {
+ current_date < 8205.1.24
+ iaf_beacon_canon_dragon_roster_trigger = yes
+ NOT = { has_character_flag = iaf_dragonpit_manual_choice }
+ NOT = { owns_story_of_type = story_dragon_at_war }
+ NOT = { exists = current_travel_plan }
+ NOT = { var:current_rider ?= { exists = current_travel_plan } }
+ title:c_farring_cross.holder ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion }
+ title:c_farring_cross = { has_variable = has_dragonkeeper_order }
+ province:7263 = { segrellion_beacon_dragonpit_building_active_trigger = yes }
+}
