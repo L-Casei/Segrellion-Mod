@@ -1,0 +1,18 @@
+# Revalidate the chosen dragon and destination at confirmation.
+iaf_relocate_managed_dragon_effect = {
+ if = {
+  limit = { iaf_manage_dragonpit_destination_trigger = { COUNTY = $COUNTY$ } }
+  scope:dragon = {
+   if = {
+    limit = { has_character_flag = in_dragonpit exists = var:pitted_dragon_location }
+    var:pitted_dragon_location = { save_scope_as = iaf_managed_previous_pit }
+    agot_remove_from_dragonpit_no_event = { DRAGON = scope:dragon DRAGONPIT_COUNTY = scope:iaf_managed_previous_pit }
+   }
+   if = {
+    limit = { NOT = { has_character_flag = in_dragonpit } }
+    agot_send_to_dragonpit_no_event = { DRAGON = scope:dragon DRAGONPIT_COUNTY = $COUNTY$ }
+    if = { limit = { var:pitted_dragon_location ?= { this = $COUNTY$ } } add_character_flag = iaf_dragonpit_manual_choice }
+   }
+  }
+ }
+}

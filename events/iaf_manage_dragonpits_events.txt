@@ -1,0 +1,50 @@
+namespace = iaf_manage_dragonpits
+iaf_manage_dragonpits.0001 = {
+ type = character_event
+ title = iaf_manage_dragonpits_event_t
+ desc = iaf_manage_dragonpits_event_desc
+ theme = dragon
+ left_portrait = { character = root }
+ right_portrait = { character = scope:iaf_pit_candidate_1 }
+ immediate = {
+  save_scope_as = owner
+  clear_saved_scope = iaf_pit_candidate_1
+  clear_saved_scope = iaf_pit_candidate_2
+  clear_saved_scope = iaf_pit_candidate_3
+  remove_variable = iaf_pit_more_candidates
+  every_in_global_list = {
+   variable = living_dragons
+   limit = { iaf_manage_dragonpit_candidate_trigger = { OWNER = root } }
+   save_temporary_scope_as = iaf_pit_scan_dragon
+   if = {
+    limit = { root = { NOT = { is_target_in_variable_list = { name = iaf_dragonpit_candidates_seen target = scope:iaf_pit_scan_dragon } } } }
+    if = {
+     limit = { NOT = { exists = scope:iaf_pit_candidate_3 } }
+     if = { limit = { NOT = { exists = scope:iaf_pit_candidate_1 } } save_scope_as = iaf_pit_candidate_1 }
+     else_if = { limit = { NOT = { exists = scope:iaf_pit_candidate_2 } } save_scope_as = iaf_pit_candidate_2 }
+     else = { save_scope_as = iaf_pit_candidate_3 }
+     root = { add_to_variable_list = { name = iaf_dragonpit_candidates_seen target = scope:iaf_pit_scan_dragon } }
+    }
+    else = { root = { set_variable = { name = iaf_pit_more_candidates value = yes } } }
+   }
+  }
+ }
+ option = { name = iaf_manage_dragonpits_candidate_1 trigger = { scope:iaf_pit_candidate_1 ?= { iaf_manage_dragonpit_candidate_trigger = { OWNER = root } } } hidden_effect = { scope:iaf_pit_candidate_1 = { save_scope_as = dragon } clear_variable_list = iaf_dragonpit_candidates_seen remove_variable = iaf_pit_more_candidates trigger_event = iaf_manage_dragonpits.0002 } }
+ option = { name = iaf_manage_dragonpits_candidate_2 trigger = { scope:iaf_pit_candidate_2 ?= { iaf_manage_dragonpit_candidate_trigger = { OWNER = root } } } hidden_effect = { scope:iaf_pit_candidate_2 = { save_scope_as = dragon } clear_variable_list = iaf_dragonpit_candidates_seen remove_variable = iaf_pit_more_candidates trigger_event = iaf_manage_dragonpits.0002 } }
+ option = { name = iaf_manage_dragonpits_candidate_3 trigger = { scope:iaf_pit_candidate_3 ?= { iaf_manage_dragonpit_candidate_trigger = { OWNER = root } } } hidden_effect = { scope:iaf_pit_candidate_3 = { save_scope_as = dragon } clear_variable_list = iaf_dragonpit_candidates_seen remove_variable = iaf_pit_more_candidates trigger_event = iaf_manage_dragonpits.0002 } }
+ option = { name = iaf_manage_dragonpits_more trigger = { has_variable = iaf_pit_more_candidates } hidden_effect = { trigger_event = iaf_manage_dragonpits.0001 } }
+ option = { name = iaf_manage_dragonpits_close hidden_effect = { clear_variable_list = iaf_dragonpit_candidates_seen remove_variable = iaf_pit_more_candidates } }
+}
+iaf_manage_dragonpits.0002 = {
+ type = character_event
+ title = iaf_dragonpit_choose_site.t
+ desc = iaf_manage_dragonpits_destination_desc
+ theme = dragon
+ override_background = { reference = segrellion_choose_dragonpit_event_background }
+ left_portrait = { character = root }
+ right_portrait = { character = scope:dragon }
+ option = { name = iaf_dragonpit_choose_site.beacon trigger = { iaf_manage_dragonpit_destination_trigger = { COUNTY = title:c_farring_cross } } custom_tooltip = iaf_manage_dragonpits_move_tt hidden_effect = { iaf_relocate_managed_dragon_effect = { COUNTY = title:c_farring_cross } } }
+ option = { name = iaf_dragonpit_choose_site.vhal trigger = { iaf_manage_dragonpit_destination_trigger = { COUNTY = title:c_blackmark } } custom_tooltip = iaf_manage_dragonpits_move_tt hidden_effect = { iaf_relocate_managed_dragon_effect = { COUNTY = title:c_blackmark } } }
+ option = { name = iaf_manage_dragonpits_back hidden_effect = { clear_variable_list = iaf_dragonpit_candidates_seen trigger_event = iaf_manage_dragonpits.0001 } }
+ option = { name = iaf_manage_dragonpits_close }
+}
