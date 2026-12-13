@@ -79,3 +79,40 @@ iaf_dragonpit_county_active_trigger = {
 iaf_has_multiple_dragonpits_trigger = {
  any_held_county = { count > 1 iaf_dragonpit_county_active_trigger = yes }
 }
+
+# Dragon scope. Player orders can manage their own bonded dragons and
+# dragons of unlanded riders residing in their court. Never take a dragon
+# from a foreign ruler, nor mistake a riderless wild dragon for an owned one.
+iaf_player_can_house_owned_dragon_trigger = {
+ save_temporary_scope_as = iaf_player_housing_dragon
+ is_alive = yes
+ has_trait = dragon
+ OR = {
+  AND = {
+   NOT = { var:current_rider ?= { is_alive = yes } }
+   has_character_flag = owned_dragon
+   OR = { is_courtier_of = $OWNER$ employer ?= { this = $OWNER$ } }
+  }
+  AND = {
+   var:current_rider ?= {
+    is_alive = yes
+    OR = {
+     this = $OWNER$
+     AND = { is_landed = no OR = { is_courtier_of = $OWNER$ court_owner ?= { this = $OWNER$ } employer ?= { this = $OWNER$ } } }
+    }
+   }
+   OR = {
+    has_character_flag = owned_dragon
+    var:current_rider ?= { var:current_dragon ?= { this = scope:iaf_player_housing_dragon } }
+   }
+  }
+ }
+}
+# Scope: dragon. Explicit player orders are not restricted by manual-choice flags.
+iaf_player_dragon_can_enter_pit_trigger = {
+ iaf_player_can_house_owned_dragon_trigger = { OWNER = $OWNER$ }
+ NOT = { has_character_flag = in_dragonpit }
+ NOT = { owns_story_of_type = story_dragon_at_war }
+ NOT = { exists = current_travel_plan }
+ NOT = { var:current_rider ?= { exists = current_travel_plan } }
+}

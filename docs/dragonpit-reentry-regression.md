@@ -1,0 +1,4 @@
+# Dragonpit re-entry
+The prior player GUI required employer == player and current_rider == player (or no rider). This excluded a dragon bonded to another resident of the player's household. Player GUI and the explicit destination selector now share a household-aware permission. A separate player interaction uses the same path. Manual-choice flags remain for preventing automatic historical/AI housing, never for denying an explicit player order. AI behaviour and historical housing are unchanged.
+
+Test Vhalyrax released by Aeryn with Benjen in court; send from dragon window or Friendly interaction; select Beacon/Vhal; release and repeat. Test own rider, riderless owned dragon, foreign landed rider (must not be allowed), 1/2/3+ pits, travelling and war. Verify flags, location, native county roster and rider. No engine execution performed.

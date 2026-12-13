@@ -42,11 +42,27 @@ iaf_place_selected_dragon_effect = {
  if = {
   limit = {
    $COUNTY$ ?= { holder = scope:owner iaf_dragonpit_county_active_trigger = yes }
-   scope:dragon ?= { is_alive = yes NOT = { has_character_flag = in_dragonpit } NOT = { owns_story_of_type = story_dragon_at_war } NOT = { exists = current_travel_plan } OR = { NOT = { exists = var:current_rider } var:current_rider = scope:owner } }
+   scope:dragon ?= {
+    is_alive = yes has_trait = dragon NOT = { has_character_flag = in_dragonpit }
+    NOT = { owns_story_of_type = story_dragon_at_war } NOT = { exists = current_travel_plan }
+    NOT = { var:current_rider ?= { exists = current_travel_plan } }
+    OR = {
+     iaf_player_can_house_owned_dragon_trigger = { OWNER = scope:owner }
+     AND = { NOT = { has_character_flag = owned_dragon } NOT = { var:current_rider ?= { is_alive = yes } } }
+    }
+   }
   }
   scope:dragon = {
    add_character_flag = iaf_dragonpit_manual_choice add_character_flag = iaf_dragonpit_manual_choice_v2
-   if = { limit = { has_character_flag = owned_dragon } agot_send_to_dragonpit_effect = { DRAGON = scope:dragon DRAGONPIT_HOLDER = scope:owner DRAGONPIT_COUNTY = $COUNTY$ } }
+   if = {
+    limit = { iaf_player_can_house_owned_dragon_trigger = { OWNER = scope:owner } }
+    # The reciprocal rider link can identify an owned dragon even if the
+    # native ownership flag was lost. Do not change the rider or court.
+    add_character_flag = owned_dragon
+    agot_send_to_dragonpit_no_event = { DRAGON = scope:dragon DRAGONPIT_COUNTY = $COUNTY$ }
+    if = { limit = { NOT = { $COUNTY$ = scope:owner.capital_county } } add_character_flag = dragon_put_in_different_pit }
+    else = { remove_character_flag = dragon_put_in_different_pit }
+   }
    else = { agot_force_wild_dragon_into_dragonpit_effect = { DRAGON = scope:dragon DRAGONPIT_HOLDER = scope:owner DRAGONPIT_COUNTY = $COUNTY$ } }
   }
  }

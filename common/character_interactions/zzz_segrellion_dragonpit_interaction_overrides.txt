@@ -194,3 +194,26 @@ agot_remove_from_dragonpit = {
 		ai_recipients = courtiers
 	}
 }
+
+# Player-facing fallback for the dragon window, using the same native selector.
+iaf_player_send_dragon_to_pit_interaction = {
+ icon = icon_scheme_dragon
+ category = interaction_category_friendly
+ desc = iaf_player_send_dragon_to_pit_interaction_desc
+ auto_accept = yes
+ is_shown = {
+  scope:actor = { is_ai = no is_landed = yes any_held_county = { iaf_dragonpit_county_active_trigger = yes } }
+  scope:recipient = { iaf_player_can_house_owned_dragon_trigger = { OWNER = scope:actor } NOT = { has_character_flag = in_dragonpit } }
+ }
+ is_valid_showing_failures_only = {
+  scope:recipient = {
+   custom_description = { text = iaf_player_dragon_not_at_war_tt NOT = { owns_story_of_type = story_dragon_at_war } }
+   custom_description = { text = iaf_player_dragon_not_travelling_tt NOT = { exists = current_travel_plan } NOT = { var:current_rider ?= { exists = current_travel_plan } } }
+  }
+ }
+ on_accept = {
+  scope:actor = { save_scope_as = owner }
+  scope:recipient = { if = { limit = { iaf_player_dragon_can_enter_pit_trigger = { OWNER = scope:actor } } agot_change_dragonpit_status = yes } }
+ }
+ ai_will_do = { base = 0 }
+}

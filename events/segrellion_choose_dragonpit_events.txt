@@ -86,7 +86,10 @@ segrellion_choose_dragonpit_event.0001 = {
 			scope:dragon = {
 				is_alive = yes
 				NOT = { has_character_flag = in_dragonpit }
-				OR = { NOT = { exists = var:current_rider } var:current_rider = root }
+				OR = {
+     iaf_player_can_house_owned_dragon_trigger = { OWNER = root }
+     AND = { NOT = { has_character_flag = owned_dragon } NOT = { var:current_rider ?= { is_alive = yes } } }
+    }
 			}
 		}
 
@@ -115,77 +118,10 @@ segrellion_choose_dragonpit_event.0001 = {
 
 		if = {
 			limit = { exists = var:selected_title }
-
+			save_scope_as = owner
 			var:selected_title = { save_scope_as = dragon_pit_location }
-			scope:dragon = { add_character_flag = iaf_dragonpit_manual_choice }
-
-			custom_tooltip = {
-				text = agot_choose_dragonpit_event.0001.a.tt
-
-				if = {
-					limit = {
-						scope:dragon = {
-							has_character_flag = owned_dragon
-						}
-					}
-
-					agot_send_to_dragonpit_effect = {
-						DRAGON = scope:dragon
-						DRAGONPIT_HOLDER = scope:dragon_pit_location.holder
-						DRAGONPIT_COUNTY = scope:dragon_pit_location
-					}
-				}
-
-				else = {
-					agot_force_wild_dragon_into_dragonpit_effect = {
-						DRAGON = scope:dragon
-						DRAGONPIT_HOLDER = scope:dragon_pit_location.holder
-						DRAGONPIT_COUNTY = scope:dragon_pit_location
-					}
-				}
-			}
-
-			if = {
-				limit = {
-					NOT = {
-						var:selected_title = capital_county
-					}
-				}
-				scope:dragon = {
-					add_character_flag = dragon_put_in_different_pit
-				}
-			}
-
-			if = {
-				limit = {
-					exists = scope:dragon.var:current_rider
-
-					trigger_if = {
-						limit = {
-							scope:dragon.var:current_rider = {
-								is_landed = yes
-							}
-						}
-						NOT = {
-							scope:dragon_pit_location = scope:dragon.var:current_rider.capital_county
-						}
-					}
-
-					trigger_else = {
-						trigger_if = {
-							limit = {
-								exists = scope:dragon.var:current_rider.liege_or_court_owner
-								exists = scope:dragon.var:current_rider.liege_or_court_owner.capital_county
-							}
-							NOT = {
-								scope:dragon_pit_location = scope:dragon.var:current_rider.liege_or_court_owner.capital_county
-							}
-						}
-					}
-				}
-
-				custom_tooltip = agot_choose_dragonpit_event.0001.a.tt_2
-			}
+			custom_tooltip = agot_choose_dragonpit_event.0001.a.tt
+			hidden_effect = { iaf_place_selected_dragon_effect = { COUNTY = scope:dragon_pit_location } }
 		}
 	}
 
@@ -200,7 +136,7 @@ segrellion_choose_dragonpit_event.0001 = {
 		scope:dragon.var:pitted_dragon_location = {
 			save_scope_as = dragon_pit_location
 		}
-		if = { limit = { is_ai = no } scope:dragon = { add_character_flag = iaf_dragonpit_manual_choice } }
+		if = { limit = { is_ai = no } scope:dragon = { add_character_flag = iaf_dragonpit_manual_choice add_character_flag = iaf_dragonpit_manual_choice_v2 } }
 
 		agot_remove_from_dragonpit_effect = {
 			DRAGON = scope:dragon
