@@ -27,3 +27,15 @@ iaf_alex_bastards_live_letters = {
  trigger = { current_date >= 8145.1.1 current_date < 8168.1.1 character:Segrellion_12 ?= { is_alive = yes } }
  effect = { character:Segrellion_12 = { segrellion_alex_bastard_recipient_effect = yes } }
 }
+
+monthly_global_pulse = { on_actions = { iaf_alex_royal_petition_pulse } }
+iaf_alex_royal_petition_pulse = {
+ trigger = { current_date >= 8150.1.1 current_date < 8168.1.1 game_start_date < 8150.1.1 character:Segrellion_12 ?= { is_alive = yes is_landed = yes NOT = { has_character_flag = iaf_alex_royal_petition_pending } } title:h_the_iron_throne.holder ?= { is_alive = yes is_adult = yes } }
+ effect = {
+  segrellion_resolve_alex_child_effect = { ID = Segrellion_Alison_Hightower VAR = segrellion_runtime_alison SCOPE = iaf_royal_alison }
+  segrellion_resolve_alex_child_effect = { ID = Segrellion_Benjen_Snow VAR = segrellion_runtime_benjen SCOPE = iaf_royal_benjen }
+  if = { limit = { OR = { scope:iaf_royal_alison ?= { is_alive = yes has_character_flag = segrellion_alex_bastard_public NOT = { has_trait = legitimized_bastard } } scope:iaf_royal_benjen ?= { is_alive = yes has_character_flag = segrellion_alex_bastard_public NOT = { has_trait = legitimized_bastard } } } }
+   character:Segrellion_12 = { add_character_flag = { flag = iaf_alex_royal_petition_pending years = 1 } trigger_event = segrellion_bastards.0010 }
+  }
+ }
+}
