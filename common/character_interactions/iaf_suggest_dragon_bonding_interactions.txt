@@ -1,36 +1,102 @@
+# A normal character interaction with CK3's native secondary-character
+# picker (the same selection architecture as Offer Squire).
+# The person receiving the proposal is the prospective rider;
+# the secondary actor is the dragon selected by the player.
 iaf_suggest_dragon_bonding_interaction = {
  icon = icon_scheme_dragon
  category = interaction_category_diplomacy
- desc = iaf_suggest_dragon_bonding_interaction_desc
+ common_interaction = yes
  interface_priority = 91
- auto_accept = yes
- cooldown_against_recipient = { years = 1 }
+ desc = iaf_suggest_dragon_bonding_interaction_desc
+ greeting = positive
+ notification_text = iaf_suggest_dragon_bonding_notification
+ send_name = iaf_suggest_dragon_bonding_send
+ prompt = iaf_suggest_dragon_bonding_prompt
+ use_diplomatic_range = no
+ ai_maybe = yes
+ ai_min_reply_days = 2
+ ai_max_reply_days = 5
+ can_send_despite_rejection = yes
+ popup_on_receive = yes
+ cooldown_against_recipient = { months = 6 }
+
  is_shown = {
   scope:actor = { is_ai = no is_landed = yes }
   scope:recipient = {
-   is_human = yes
-   is_alive = yes
-   NOT = { this = scope:actor }
-   NOT = { has_trait = dragonrider }
-   is_courtier_of = scope:actor
+   this != scope:actor
+   iaf_suggest_bond_rider_trigger = yes
+   iaf_suggest_bond_in_realm_trigger = { LORD = scope:actor }
   }
  }
+
  is_valid_showing_failures_only = {
-  scope:actor = {
-   is_imprisoned = no
-   custom_tooltip = {
-    text = iaf_suggest_bond_available_tt
-    any_courtier = { iaf_suggest_bond_candidate_trigger = { RIDER = scope:recipient } }
+  scope:actor = { is_imprisoned = no is_incapable = no }
+  scope:recipient = { iaf_suggest_bond_rider_trigger = yes }
+  custom_tooltip = {
+   text = iaf_suggest_bond_available_tt
+   any_in_global_list = {
+    variable = living_dragons
+    iaf_suggest_bond_candidate_trigger = { RIDER = scope:recipient LORD = scope:actor }
    }
   }
-  scope:recipient = { is_imprisoned = no NOT = { has_trait = incapable } }
  }
- ai_will_do = { base = 0 }
- on_accept = {
-  hidden_effect = {
-   scope:actor = { save_scope_as = iaf_bond_adviser }
-   scope:recipient = { save_scope_as = iaf_bond_rider }
-   scope:actor = { trigger_event = iaf_suggest_dragon_bond.0001 }
+
+ populate_actor_list = {
+  every_in_global_list = {
+   variable = living_dragons
+   limit = { iaf_suggest_bond_candidate_trigger = { RIDER = scope:recipient LORD = scope:actor } }
+   add_to_list = characters
   }
  }
+ populate_recipient_list = {
+  scope:recipient = {
+   if = { limit = { iaf_suggest_bond_rider_trigger = yes } add_to_list = characters }
+  }
+ }
+ can_be_picked = {
+  OR = {
+   this = scope:recipient
+   iaf_suggest_bond_candidate_trigger = { RIDER = scope:recipient LORD = scope:actor }
+  }
+ }
+ has_valid_target_showing_failures_only = {
+  custom_tooltip = {
+   text = iaf_suggest_bond_valid_dragon_tt
+   scope:secondary_actor ?= { iaf_suggest_bond_candidate_trigger = { RIDER = scope:recipient LORD = scope:actor } }
+  }
+ }
+ can_send = {
+  scope:recipient = { iaf_suggest_bond_rider_trigger = yes iaf_suggest_bond_in_realm_trigger = { LORD = scope:actor } }
+  scope:secondary_actor ?= { iaf_suggest_bond_candidate_trigger = { RIDER = scope:recipient LORD = scope:actor } }
+ }
+
+ on_accept = {
+  hidden_effect = {
+   if = {
+    limit = {
+     scope:recipient = { iaf_suggest_bond_rider_trigger = yes iaf_suggest_bond_in_realm_trigger = { LORD = scope:actor } }
+     scope:secondary_actor ?= { iaf_suggest_bond_candidate_trigger = { RIDER = scope:recipient LORD = scope:actor } }
+    }
+    scope:recipient = {
+     start_scheme = { type = bond_with_dragon_scheme target_character = scope:secondary_actor }
+    }
+   }
+  }
+  custom_tooltip = iaf_suggest_bond_scheme_tt
+ }
+ ai_accept = {
+  base = 5
+  opinion_modifier = { opinion_target = scope:actor who = scope:recipient multiplier = 0.4 desc = AI_OPINION_REASON }
+  modifier = { add = 30 desc = iaf_suggest_bond_brave_reason scope:recipient = { has_trait = brave } }
+  modifier = { add = -40 desc = iaf_suggest_bond_craven_reason scope:recipient = { has_trait = craven } }
+  modifier = { add = 20 desc = iaf_suggest_bond_ambitious_reason scope:recipient = { has_trait = ambitious } }
+  modifier = { add = 20 desc = iaf_suggest_bond_blood_reason scope:recipient = { agot_is_dragonblood_character = yes } }
+  modifier = { add = 10 desc = iaf_suggest_bond_blood_reason scope:recipient = { agot_has_dragonblood_heritage = yes NOT = { agot_is_dragonblood_character = yes } } }
+  modifier = { add = -15 desc = iaf_suggest_bond_menacing_reason scope:secondary_actor ?= { dragon_size >= 100 } }
+  modifier = { add = -25 desc = iaf_suggest_bond_menacing_reason scope:secondary_actor ?= { dragon_size >= 200 } }
+  modifier = { add = -25 desc = iaf_suggest_bond_menacing_reason scope:secondary_actor ?= { has_trait = dragon_cannibal } }
+  modifier = { add = 50 desc = iaf_suggest_bond_canon_reason exists = scope:secondary_actor iaf_canon_preferred_dragon_pair_trigger = { RIDER = scope:recipient DRAGON = scope:secondary_actor } }
+ }
+ ai_potential = { always = no }
+ ai_will_do = { base = 0 }
 }
