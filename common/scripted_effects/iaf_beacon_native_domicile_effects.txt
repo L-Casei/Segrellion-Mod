@@ -1978,14 +1978,27 @@ iaf_beacon_native_reconcile_effect = {
        exists = title:b_castle_farring.var:iaf_beacon_native_title
        has_title = title:b_castle_farring.var:iaf_beacon_native_title
       }
-      title:b_castle_farring = {
-       set_variable = { name = iaf_beacon_native_owner value = scope:iaf_beacon_current_candidate }
-      }
       domicile ?= {
        if = {
         limit = { is_domicile_type = iaf_beacon_estate }
-        iaf_beacon_native_restore_progress_effect = yes
+        if = {
+         limit = {
+          exists = scope:iaf_beacon_previous_owner
+          scope:iaf_beacon_previous_owner = { this = scope:iaf_beacon_current_candidate }
+          NOT = { exists = scope:iaf_beacon_created_native_title }
+          has_domicile_building_or_higher = iaf_beacon_estate_ancestral_keep_01
+         }
+         iaf_beacon_native_snapshot_interiors_effect = yes
+         iaf_beacon_native_restore_progress_effect = yes
+        }
+        else = {
+         iaf_beacon_native_restore_progress_effect = yes
+         iaf_beacon_native_restore_interiors_effect = yes
+        }
        }
+      }
+      title:b_castle_farring = {
+       set_variable = { name = iaf_beacon_native_owner value = scope:iaf_beacon_current_candidate }
       }
      }
     }
