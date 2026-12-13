@@ -1,0 +1,80 @@
+# Persistent clues survive abandonment; only temporary expedition state is cleared.
+iaf_vhal_search_finish_effect = {
+ remove_character_flag = iaf_vhal_search_active
+ remove_character_flag = iaf_vhal_search_equipped
+ remove_character_flag = iaf_vhal_search_secret
+ remove_character_flag = iaf_vhal_search_shared
+ remove_character_flag = iaf_vhal_site_beacon
+ remove_character_flag = iaf_vhal_site_vhal
+ remove_character_flag = iaf_vhal_at_beacon_lair
+}
+iaf_vhal_search_knowledge_effect = {
+ if = { limit = { NOT = { has_variable = iaf_vhal_search_knowledge } } set_variable = { name = iaf_vhal_search_knowledge value = 0 } }
+ change_variable = { name = iaf_vhal_search_knowledge add = $AMOUNT$ }
+ if = { limit = { var:iaf_vhal_search_knowledge > 100 } set_variable = { name = iaf_vhal_search_knowledge value = 100 } }
+}
+iaf_vhal_create_discovered_egg_effect = {
+ if = {
+  limit = { NOT = { has_global_variable = $KEY$_created } NOT = { exists = global_var:$KEY$ } }
+  clear_saved_scope = newly_created_artifact
+  clear_saved_scope = dragon_parent_other
+  save_scope_value_as = { name = quality value = 80 }
+  save_scope_value_as = { name = wealth value = 80 }
+  create_artifact_dragon_egg_$COLOR$_effect = { OWNER = scope:iaf_vhal_egg_owner }
+  scope:newly_created_artifact ?= {
+   set_variable = { name = iaf_vhal_discovered_egg value = yes }
+   set_variable = { name = segrellion_vhalyrax_egg_parentage value = yes }
+   set_variable = { name = $KEY$ value = yes }
+   if = { limit = { exists = scope:dragon_parent } set_variable = { name = dragon_parent value = scope:dragon_parent } }
+   if = { limit = { has_variable = dragon_parent_other } remove_variable = dragon_parent_other }
+   set_artifact_description = $DESCRIPTION$
+   set_global_variable = { name = $KEY$ value = this }
+   set_global_variable = { name = $KEY$_created value = yes }
+  }
+ }
+}
+iaf_vhal_recover_eggs_effect = {
+ save_scope_as = iaf_vhal_egg_owner
+ clear_saved_scope = dragon_parent
+ if = { limit = { global_var:segrellion_historical_vhalyrax ?= { has_trait = dragon } } global_var:segrellion_historical_vhalyrax = { save_scope_as = dragon_parent } }
+ else_if = { limit = { character:dragon_vhalyrax ?= { has_trait = dragon } } character:dragon_vhalyrax = { save_scope_as = dragon_parent } }
+ set_variable = { name = iaf_vhal_discovery_count value = 0 }
+ if = {
+  limit = { NOT = { has_global_variable = iaf_canon_lost_egg_created } NOT = { exists = global_var:iaf_canon_lost_egg } }
+  iaf_vhal_create_discovered_egg_effect = { KEY = iaf_canon_lost_egg COLOR = icefire DESCRIPTION = iaf_canon_lost_egg_desc }
+  if = { limit = { global_var:iaf_canon_lost_egg ?= { artifact_owner = scope:iaf_vhal_egg_owner } } change_variable = { name = iaf_vhal_discovery_count add = 1 } }
+ }
+ if = {
+  limit = { current_date >= 8170.1.1 NOT = { has_global_variable = iaf_vhal_search_darkred_created } NOT = { exists = global_var:iaf_vhal_search_darkred } }
+  iaf_vhal_create_discovered_egg_effect = { KEY = iaf_vhal_search_darkred COLOR = darkred DESCRIPTION = iaf_vhal_search_darkred_desc }
+  if = { limit = { global_var:iaf_vhal_search_darkred ?= { artifact_owner = scope:iaf_vhal_egg_owner } } change_variable = { name = iaf_vhal_discovery_count add = 1 } }
+ }
+ if = {
+  limit = { current_date >= 8170.1.1 NOT = { has_global_variable = iaf_vhal_search_darkblue_created } NOT = { exists = global_var:iaf_vhal_search_darkblue } }
+  iaf_vhal_create_discovered_egg_effect = { KEY = iaf_vhal_search_darkblue COLOR = darkblue DESCRIPTION = iaf_vhal_search_darkblue_desc }
+  if = { limit = { global_var:iaf_vhal_search_darkblue ?= { artifact_owner = scope:iaf_vhal_egg_owner } } change_variable = { name = iaf_vhal_discovery_count add = 1 } }
+ }
+ if = {
+  limit = { current_date >= 8170.1.1 NOT = { has_global_variable = iaf_vhal_search_flame_created } NOT = { exists = global_var:iaf_vhal_search_flame } }
+  iaf_vhal_create_discovered_egg_effect = { KEY = iaf_vhal_search_flame COLOR = flame DESCRIPTION = iaf_vhal_search_flame_desc }
+  if = { limit = { global_var:iaf_vhal_search_flame ?= { artifact_owner = scope:iaf_vhal_egg_owner } } change_variable = { name = iaf_vhal_discovery_count add = 1 } }
+ }
+}
+iaf_vhal_search_request_access_effect = {
+ save_scope_as = iaf_vhal_seeker
+ clear_saved_scope = iaf_vhal_site_lord
+ $SITE$.holder ?= { save_scope_as = iaf_vhal_site_lord }
+ if = {
+  limit = { scope:iaf_vhal_site_lord ?= { is_alive = yes NOT = { this = scope:iaf_vhal_seeker } } }
+  scope:iaf_vhal_site_lord = { trigger_event = { id = iaf_vhalyrax_search.0040 days = 15 } }
+ }
+ else = { trigger_event = { id = iaf_vhalyrax_search.0041 days = 15 } }
+}
+iaf_vhal_search_gift_eggs_effect = {
+ save_scope_as = iaf_vhal_discoverer
+ title:c_farring_cross.holder ?= { save_scope_as = iaf_vhal_gift_recipient }
+ global_var:iaf_canon_lost_egg ?= { if = { limit = { artifact_owner = scope:iaf_vhal_discoverer scope:iaf_vhal_gift_recipient ?= { is_alive = yes } } set_owner = { target = scope:iaf_vhal_gift_recipient generate_history = yes } } }
+ global_var:iaf_vhal_search_darkred ?= { if = { limit = { artifact_owner = scope:iaf_vhal_discoverer scope:iaf_vhal_gift_recipient ?= { is_alive = yes } } set_owner = { target = scope:iaf_vhal_gift_recipient generate_history = yes } } }
+ global_var:iaf_vhal_search_darkblue ?= { if = { limit = { artifact_owner = scope:iaf_vhal_discoverer scope:iaf_vhal_gift_recipient ?= { is_alive = yes } } set_owner = { target = scope:iaf_vhal_gift_recipient generate_history = yes } } }
+ global_var:iaf_vhal_search_flame ?= { if = { limit = { artifact_owner = scope:iaf_vhal_discoverer scope:iaf_vhal_gift_recipient ?= { is_alive = yes } } set_owner = { target = scope:iaf_vhal_gift_recipient generate_history = yes } } }
+}

@@ -1,28 +1,47 @@
 iaf_search_vhalyrax_lost_egg_decision = {
-	picture = { reference = "gfx/interface/illustrations/decisions/segrellion_ancestral_chamber.dds" }
-	decision_group_type = iaf_dragons
-	desc = iaf_search_vhalyrax_lost_egg_decision_desc
-	selection_tooltip = iaf_search_vhalyrax_lost_egg_decision_tooltip
-	confirm_text = iaf_search_vhalyrax_lost_egg_decision_confirm
-	is_shown = {
-		current_date >= 8133.4.27
-		dynasty = dynasty:dynn_Segrellion
-		OR = { has_title = title:b_castle_farring has_title = title:c_blackmark }
-		NOT = { has_global_variable = iaf_canon_lost_egg_created }
-		OR = { exists = global_var:segrellion_historical_vhalyrax game_start_date >= 8133.4.27 }
-	}
-	is_valid = {
-		custom_description = { text = iaf_search_vhalyrax_lost_egg_unfound_tt NOT = { has_global_variable = iaf_canon_lost_egg_created } }
-	}
-	is_valid_showing_failures_only = { is_adult = yes is_imprisoned = no }
-	cost = { gold = 100 }
-	effect = {
-		custom_tooltip = iaf_search_vhalyrax_lost_egg_effect_tt
-		hidden_effect = {
-			if = { limit = { exists = global_var:segrellion_historical_vhalyrax } iaf_create_lost_canon_egg_effect = { OWNER = root PARENT = global_var:segrellion_historical_vhalyrax } }
-			else = { iaf_create_lost_canon_egg_effect = { OWNER = root PARENT = character:dragon_vhalyrax } }
-		}
-	}
-	ai_check_interval = 60
-	ai_will_do = { base = 0 }
+ picture = { reference = "gfx/interface/illustrations/decisions/iaf_search_vhalyrax_egg.dds" }
+ decision_group_type = iaf_dragons
+ desc = iaf_search_vhalyrax_lost_egg_decision_desc
+ selection_tooltip = iaf_search_vhalyrax_lost_egg_decision_tooltip
+ confirm_text = iaf_search_vhalyrax_lost_egg_decision_confirm
+ is_shown = {
+  current_date >= 8133.4.27
+  iaf_vhal_search_regional_trigger = yes
+  iaf_vhal_search_eggs_available_trigger = yes
+  NOT = { has_character_flag = iaf_vhal_search_active }
+ }
+ is_valid = {
+  custom_description = { text = iaf_search_vhalyrax_lost_egg_unfound_tt iaf_vhal_search_eggs_available_trigger = yes }
+ }
+ is_valid_showing_failures_only = { is_capable_adult = yes is_imprisoned = no }
+ cost = { gold = 50 }
+ cooldown = { years = 1 }
+ effect = {
+  custom_tooltip = iaf_search_vhalyrax_lost_egg_effect_tt
+  hidden_effect = {
+   add_character_flag = { flag = iaf_vhal_search_active years = 4 }
+   if = { limit = { NOT = { has_variable = iaf_vhal_search_knowledge } } set_variable = { name = iaf_vhal_search_knowledge value = 0 } }
+   if = { limit = { is_landless_adventurer = yes } trigger_event = iaf_vhalyrax_search.0002 }
+   else = { trigger_event = iaf_vhalyrax_search.0001 }
+  }
+ }
+ ai_potential = { always = no }
+ ai_will_do = { base = 0 }
+}
+
+iaf_restore_vhalyrax_lair_decision = {
+ picture = { reference = "gfx/interface/illustrations/decisions/iaf_search_vhalyrax_egg.dds" }
+ decision_group_type = iaf_dragons
+ desc = iaf_restore_vhalyrax_lair_desc
+ selection_tooltip = iaf_restore_vhalyrax_lair_tt
+ confirm_text = iaf_restore_vhalyrax_lair_confirm
+ is_shown = { has_title = title:c_farring_cross has_global_variable = iaf_vhal_beacon_lair_discovered NOT = { has_global_variable = iaf_vhal_beacon_lair_restored } }
+ is_valid_showing_failures_only = { is_capable_adult = yes is_imprisoned = no }
+ cost = { gold = 500 }
+ effect = {
+  title:c_farring_cross = { add_county_modifier = iaf_vhal_restored_lair_modifier }
+  hidden_effect = { set_global_variable = { name = iaf_vhal_beacon_lair_restored value = yes } }
+ }
+ ai_potential = { always = no }
+ ai_will_do = { base = 0 }
 }
