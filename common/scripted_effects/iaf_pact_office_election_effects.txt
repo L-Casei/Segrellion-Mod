@@ -25,14 +25,19 @@ iaf_pact_start_office_election_effect = {
     limit = { iaf_pact_available_member_trigger = yes }
     set_variable = { name = iaf_pact_office_ticket value = global_var:iaf_pact_office_serial }
     remove_character_flag = iaf_pact_office_voted
+    remove_variable = iaf_pact_office_choice
     clear_variable_list = iaf_pact_office_seen
     change_global_variable = { name = iaf_pact_office_total add = 1 }
     if = { limit = { iaf_pact_office_candidate_trigger = yes } set_variable = { name = iaf_pact_office_candidate_ticket value = global_var:iaf_pact_office_serial } set_variable = { name = iaf_pact_office_votes value = 0 } }
    }
    every_ruler = {
     limit = { iaf_pact_office_voter_trigger = yes }
-    if = { limit = { is_ai = yes } iaf_pact_office_ai_vote_effect = yes }
-    else = { iaf_pact_prepare_office_page_effect = yes trigger_event = iaf_pact_office_election.0001 }
+    # Each elector receives their own raven; even AI votes are delayed.
+    random_list = {
+     1 = { trigger_event = { id = iaf_pact_office_election.0004 days = 5 } }
+     1 = { trigger_event = { id = iaf_pact_office_election.0004 days = 8 } }
+     1 = { trigger_event = { id = iaf_pact_office_election.0004 days = 12 } }
+    }
    }
    if = { limit = { has_global_variable = iaf_pact_office_election_open global_var:iaf_pact_office_received >= global_var:iaf_pact_office_total } iaf_pact_finish_office_election_effect = yes }
   }
@@ -77,6 +82,7 @@ iaf_pact_office_cast_vote_effect = {
  if = {
   limit = { iaf_pact_office_voter_trigger = yes $CANDIDATE$ ?= { iaf_pact_office_ballot_candidate_trigger = yes } }
   add_character_flag = iaf_pact_office_voted
+  set_variable = { name = iaf_pact_office_choice value = $CANDIDATE$ }
   $CANDIDATE$ = { change_variable = { name = iaf_pact_office_votes add = 1 } }
   change_global_variable = { name = iaf_pact_office_received add = 1 }
   if = { limit = { global_var:iaf_pact_office_received >= global_var:iaf_pact_office_total } iaf_pact_finish_office_election_effect = yes }
@@ -96,6 +102,193 @@ iaf_pact_finish_office_election_effect = {
    limit = { exists = scope:iaf_office_winner }
    if = { limit = { global_var:iaf_pact_office_type = 1 } set_global_variable = { name = segrellion_pact_leader value = scope:iaf_office_winner } if = { limit = { global_var:iaf_pact_treasurer ?= { this = scope:iaf_office_winner } } remove_global_variable = iaf_pact_treasurer } }
    else = { set_global_variable = { name = iaf_pact_treasurer value = scope:iaf_office_winner } }
+  }
+  # Capture the result before the next election can change the live votes.
+  save_scope_value_as = { name = iaf_office_result_type value = global_var:iaf_pact_office_type }
+  save_scope_value_as = { name = iaf_office_result_total value = global_var:iaf_pact_office_total }
+  save_scope_value_as = { name = iaf_office_result_received value = global_var:iaf_pact_office_received }
+  clear_saved_scope = iaf_office_result_voter_1
+  clear_saved_scope = iaf_office_result_choice_1
+  clear_saved_scope = iaf_office_result_voter_2
+  clear_saved_scope = iaf_office_result_choice_2
+  clear_saved_scope = iaf_office_result_voter_3
+  clear_saved_scope = iaf_office_result_choice_3
+  clear_saved_scope = iaf_office_result_voter_4
+  clear_saved_scope = iaf_office_result_choice_4
+  clear_saved_scope = iaf_office_result_voter_5
+  clear_saved_scope = iaf_office_result_choice_5
+  clear_saved_scope = iaf_office_result_voter_6
+  clear_saved_scope = iaf_office_result_choice_6
+  clear_saved_scope = iaf_office_result_voter_7
+  clear_saved_scope = iaf_office_result_choice_7
+  clear_saved_scope = iaf_office_result_voter_8
+  clear_saved_scope = iaf_office_result_choice_8
+  clear_saved_scope = iaf_office_result_voter_9
+  clear_saved_scope = iaf_office_result_choice_9
+  clear_saved_scope = iaf_office_result_voter_10
+  clear_saved_scope = iaf_office_result_choice_10
+  clear_saved_scope = iaf_office_result_voter_11
+  clear_saved_scope = iaf_office_result_choice_11
+  clear_saved_scope = iaf_office_result_voter_12
+  clear_saved_scope = iaf_office_result_choice_12
+  clear_saved_scope = iaf_office_result_voter_13
+  clear_saved_scope = iaf_office_result_choice_13
+  clear_saved_scope = iaf_office_result_voter_14
+  clear_saved_scope = iaf_office_result_choice_14
+  clear_saved_scope = iaf_office_result_voter_15
+  clear_saved_scope = iaf_office_result_choice_15
+  clear_saved_scope = iaf_office_result_voter_16
+  clear_saved_scope = iaf_office_result_choice_16
+  clear_saved_scope = iaf_office_result_voter_17
+  clear_saved_scope = iaf_office_result_choice_17
+  clear_saved_scope = iaf_office_result_voter_18
+  clear_saved_scope = iaf_office_result_choice_18
+  clear_saved_scope = iaf_office_result_voter_19
+  clear_saved_scope = iaf_office_result_choice_19
+  clear_saved_scope = iaf_office_result_voter_20
+  clear_saved_scope = iaf_office_result_choice_20
+  every_ruler = {
+   limit = { has_variable = iaf_pact_office_ticket var:iaf_pact_office_ticket = global_var:iaf_pact_office_serial }
+   if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_1 } }
+    save_scope_as = iaf_office_result_voter_1
+    save_scope_value_as = { name = iaf_office_result_status_1 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_1 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_1 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_2 } }
+    save_scope_as = iaf_office_result_voter_2
+    save_scope_value_as = { name = iaf_office_result_status_2 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_2 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_2 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_3 } }
+    save_scope_as = iaf_office_result_voter_3
+    save_scope_value_as = { name = iaf_office_result_status_3 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_3 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_3 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_4 } }
+    save_scope_as = iaf_office_result_voter_4
+    save_scope_value_as = { name = iaf_office_result_status_4 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_4 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_4 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_5 } }
+    save_scope_as = iaf_office_result_voter_5
+    save_scope_value_as = { name = iaf_office_result_status_5 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_5 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_5 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_6 } }
+    save_scope_as = iaf_office_result_voter_6
+    save_scope_value_as = { name = iaf_office_result_status_6 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_6 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_6 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_7 } }
+    save_scope_as = iaf_office_result_voter_7
+    save_scope_value_as = { name = iaf_office_result_status_7 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_7 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_7 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_8 } }
+    save_scope_as = iaf_office_result_voter_8
+    save_scope_value_as = { name = iaf_office_result_status_8 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_8 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_8 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_9 } }
+    save_scope_as = iaf_office_result_voter_9
+    save_scope_value_as = { name = iaf_office_result_status_9 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_9 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_9 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_10 } }
+    save_scope_as = iaf_office_result_voter_10
+    save_scope_value_as = { name = iaf_office_result_status_10 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_10 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_10 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_11 } }
+    save_scope_as = iaf_office_result_voter_11
+    save_scope_value_as = { name = iaf_office_result_status_11 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_11 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_11 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_12 } }
+    save_scope_as = iaf_office_result_voter_12
+    save_scope_value_as = { name = iaf_office_result_status_12 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_12 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_12 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_13 } }
+    save_scope_as = iaf_office_result_voter_13
+    save_scope_value_as = { name = iaf_office_result_status_13 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_13 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_13 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_14 } }
+    save_scope_as = iaf_office_result_voter_14
+    save_scope_value_as = { name = iaf_office_result_status_14 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_14 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_14 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_15 } }
+    save_scope_as = iaf_office_result_voter_15
+    save_scope_value_as = { name = iaf_office_result_status_15 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_15 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_15 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_16 } }
+    save_scope_as = iaf_office_result_voter_16
+    save_scope_value_as = { name = iaf_office_result_status_16 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_16 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_16 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_17 } }
+    save_scope_as = iaf_office_result_voter_17
+    save_scope_value_as = { name = iaf_office_result_status_17 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_17 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_17 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_18 } }
+    save_scope_as = iaf_office_result_voter_18
+    save_scope_value_as = { name = iaf_office_result_status_18 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_18 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_18 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_19 } }
+    save_scope_as = iaf_office_result_voter_19
+    save_scope_value_as = { name = iaf_office_result_status_19 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_19 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_19 }
+   }
+   else_if = {
+    limit = { NOT = { exists = scope:iaf_office_result_voter_20 } }
+    save_scope_as = iaf_office_result_voter_20
+    save_scope_value_as = { name = iaf_office_result_status_20 value = 0 }
+    if = { limit = { has_character_flag = iaf_pact_office_voted } save_scope_value_as = { name = iaf_office_result_status_20 value = 1 } }
+    var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_20 }
+   }
   }
   every_ruler = { limit = { segrellion_pact_member_trigger = yes is_ai = no } trigger_event = iaf_pact_office_election.0002 }
   remove_global_variable = iaf_pact_office_election_open
