@@ -95,6 +95,8 @@ iaf_driftmark_resolve_joust_effect = {
   }
  }
 }
+# NPCs follow their roles regardless of player POV. The sword only changes
+# the final outcome, not the assembly or the opening of the melee.
 iaf_driftmark_resolve_melee_effect = {
  if = {
   limit = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney NOT = { has_variable = iaf_driftmark_melee_resolved } } }
@@ -103,32 +105,38 @@ iaf_driftmark_resolve_melee_effect = {
    limit = { iaf_driftmark_melee_ready_trigger = yes }
    scope:activity = { set_variable = { name = iaf_driftmark_melee_fought value = yes } }
    scope:activity = { set_variable = { name = iaf_driftmark_joffrey_changed_side value = yes } }
-   scope:activity = { set_variable = { name = iaf_driftmark_icebringer_turning_point value = yes } }
-   scope:activity = { set_variable = { name = iaf_driftmark_blacks_won value = yes } }
-   character:Vladwyn_1 = { add_prestige = 250 }
-   character:Targaryen_61 = { add_prestige = 60 }
-   character:Arryn_90 = { add_prestige = 100 }
-   character:Baratheon_38 = { add_prestige = 100 }
-   character:Cole_11 = { add_prestige = -50 }
-   character:Arryn_90 = {
- if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } }
-}
-   character:Velaryon_37 = {
- if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { has_trait = wounded_1 } remove_trait = wounded_1 } add_trait = wounded_2 }
-}
-   character:Vladwyn_1 = { if = { limit = { can_set_relation_rival_if_adult_trigger = { CHARACTER = character:Velaryon_37 } } set_relation_rival = { target = character:Velaryon_37 reason = rival_house_feud_start_of_feud } } }
-   if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Tower_1 is_alive = yes is_imprisoned = no  } } } character:IAF_Tower_1 = {
- if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } }
-} character:IAF_Tower_1 = { add_prestige = 40 } }
-   if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Sunglass_1 is_alive = yes is_imprisoned = no  } } } character:IAF_Sunglass_1 = {
- if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } }
-} character:IAF_Sunglass_1 = { add_prestige = 40 } }
-   # Icebringer remains Alex's actual artifact. Temporary narrative use does not
-   # alter ownership, claims, inheritance or the supernatural bond system.
-   character:Vladwyn_1 = { give_nickname = nick_vladwyn_the_black_sentinel }
-   # Political understanding is not proof of a secret conspiracy.
+   character:Arryn_90 = { add_prestige = 60 }
+   character:Baratheon_38 = { add_prestige = 60 }
+   character:Targaryen_61 = { add_prestige = 40 }
+   character:Arryn_90 = { if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } } }
+   if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Tower_1 is_alive = yes is_imprisoned = no } } } character:IAF_Tower_1 = { if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } } } character:IAF_Tower_1 = { add_prestige = 20 } }
+   if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Sunglass_1 is_alive = yes is_imprisoned = no } } } character:IAF_Sunglass_1 = { if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } } } character:IAF_Sunglass_1 = { add_prestige = 20 } }
+   # The three knights become friends after fighting, whichever side wins.
    character:Vladwyn_1 = { set_relation_friend = character:Arryn_90 set_relation_friend = character:IAF_Tully_Edmure_1 }
    character:Arryn_90 = { set_relation_friend = character:IAF_Tully_Edmure_1 }
+   if = {
+    limit = { iaf_driftmark_icebringer_ready_trigger = yes }
+    scope:activity = { set_variable = { name = iaf_driftmark_icebringer_turning_point value = yes } }
+    scope:activity = { set_variable = { name = iaf_driftmark_blacks_won value = yes } }
+    character:Vladwyn_1 = { add_prestige = 250 }
+    character:Targaryen_61 = { add_prestige = 20 }
+    character:Arryn_90 = { add_prestige = 40 }
+    character:Baratheon_38 = { add_prestige = 40 }
+    character:Cole_11 = { add_prestige = -50 }
+    character:Velaryon_37 = { if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { has_trait = wounded_1 } remove_trait = wounded_1 } add_trait = wounded_2 } }
+    character:Vladwyn_1 = { if = { limit = { can_set_relation_rival_if_adult_trigger = { CHARACTER = character:Velaryon_37 } } set_relation_rival = { target = character:Velaryon_37 reason = rival_house_feud_start_of_feud } } }
+    character:Vladwyn_1 = { give_nickname = nick_vladwyn_the_black_sentinel }
+    if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Tower_1 is_alive = yes is_imprisoned = no } } } character:IAF_Tower_1 = { add_prestige = 20 } }
+    if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Sunglass_1 is_alive = yes is_imprisoned = no } } } character:IAF_Sunglass_1 = { add_prestige = 20 } }
+   }
+   else = {
+    # Alternate history: Tristan is disarmed and judged defeated. No death,
+    # dismissal or fabricated use of Icebringer.
+    scope:activity = { set_variable = { name = iaf_driftmark_greens_won value = yes } }
+    character:Vladwyn_1 = { add_prestige = 75 }
+    character:Cole_11 = { add_prestige = 100 }
+    character:Velaryon_37 = { add_prestige = 50 }
+   }
   }
  }
 }
