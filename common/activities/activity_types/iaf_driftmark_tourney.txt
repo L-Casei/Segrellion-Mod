@@ -17,18 +17,18 @@ activity_iaf_driftmark_tourney = {
  max_province_icons = 1
  province_score = { value = 0 if = { limit = { this = scope:host.capital_province } add = 1000 } }
  ai_will_select_province = { value = 0 if = { limit = { this = scope:host.capital_province } add = 10000 } }
- wait_time_before_start = { days = 60 }
+ wait_time_before_start = { days = 30 }
  max_guest_arrival_delay_time = { days = 60 }
  host_intents = { intents = { iaf_driftmark_intent } default = iaf_driftmark_intent player_defaults = { iaf_driftmark_intent } }
  guest_intents = { intents = { iaf_driftmark_intent } default = iaf_driftmark_intent player_defaults = { iaf_driftmark_intent } }
- max_guests = 40
- reserved_guest_slots = 14
+ max_guests = 48
+ reserved_guest_slots = 24
  allow_zero_guest_invites = yes
  guest_invite_rules = {
   defaults = { 1 = activity_invite_rule_iaf_driftmark_historical_guests }
   rules = { 2 = activity_invite_rule_friends 3 = activity_invite_rule_vassals }
  }
- can_be_activity_guest = { is_alive = yes is_adult = yes is_imprisoned = no in_diplomatic_range = scope:host is_pool_guest = no }
+ can_be_activity_guest = { is_alive = yes OR = { is_adult = yes this = character:Segrellion_9 this = character:Segrellion_10 this = character:Segrellion_11 this = character:Targaryen_67 } is_imprisoned = no in_diplomatic_range = scope:host is_pool_guest = no }
  guest_join_chance = { base = 85 }
  on_start = {
   scope:host = {
@@ -51,8 +51,11 @@ activity_iaf_driftmark_tourney = {
    can_pick = { scope:province = scope:host.capital_province }
    is_valid = { scope:province = scope:host.capital_province }
    on_phase_active = {
-    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 7 } } }
-    if = { limit = { is_ai = no } trigger_event = iaf_driftmark.100 }
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 4 } } }
+    if = {
+     limit = { is_ai = no }
+     trigger_event = iaf_driftmark.100
+    }
    }
   }
   iaf_driftmark_opening_phase = {
@@ -61,25 +64,58 @@ activity_iaf_driftmark_tourney = {
    location_source = pickable
    can_pick = { scope:province = scope:host.capital_province }
    is_valid = { scope:province = scope:host.capital_province }
-   on_enter_phase = {
-    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } }
-   }
+   on_enter_phase = { if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } } }
    on_phase_active = {
-    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 7 } } }
-    if = { limit = { is_ai = no } trigger_event = iaf_driftmark.101 }
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 3 } } }
+    if = {
+     limit = { is_ai = no }
+     trigger_event = iaf_driftmark.101
+    }
    }
   }
-  iaf_driftmark_joust_phase = {
+  iaf_driftmark_decreed_phase = {
    is_predefined = yes
    order = 3
    location_source = pickable
    can_pick = { scope:province = scope:host.capital_province }
    is_valid = { scope:province = scope:host.capital_province }
-   on_enter_phase = {
-    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } }
-   }
+   on_enter_phase = { if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } } }
    on_phase_active = {
-    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 5 } } }
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 2 } } }
+    iaf_driftmark_resolve_decreed_effect = yes
+    if = {
+     limit = { is_ai = no }
+     if = { limit = { scope:activity = { has_variable = iaf_driftmark_decreed_fought } } trigger_event = iaf_driftmark.120 }
+     else = { trigger_event = iaf_driftmark.102 }
+    }
+   }
+  }
+  iaf_driftmark_lesser_phase = {
+   is_predefined = yes
+   order = 4
+   location_source = pickable
+   can_pick = { scope:province = scope:host.capital_province }
+   is_valid = { scope:province = scope:host.capital_province }
+   on_enter_phase = { if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } } }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 2 } } }
+    iaf_driftmark_resolve_lesser_effect = yes
+    if = {
+     limit = { is_ai = no }
+     if = { limit = { scope:activity = { has_variable = iaf_driftmark_lesser_fought } } trigger_event = iaf_driftmark.130 }
+     else = { trigger_event = iaf_driftmark.102 }
+    }
+   }
+  }
+  iaf_driftmark_joust_phase = {
+   is_predefined = yes
+   order = 5
+   location_source = pickable
+   can_pick = { scope:province = scope:host.capital_province }
+   is_valid = { scope:province = scope:host.capital_province }
+   on_enter_phase = { if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } } }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 3 } } }
     iaf_driftmark_resolve_joust_effect = yes
     if = {
      limit = { is_ai = no }
@@ -88,32 +124,53 @@ activity_iaf_driftmark_tourney = {
     }
    }
   }
-  iaf_driftmark_melee_phase = {
+  iaf_driftmark_judgment_phase = {
    is_predefined = yes
-   order = 4
+   order = 6
    location_source = pickable
    can_pick = { scope:province = scope:host.capital_province }
    is_valid = { scope:province = scope:host.capital_province }
-   on_enter_phase = {
-    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } }
-   }
+   on_enter_phase = { if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } } }
    on_phase_active = {
-    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 5 } } }
-    if = { limit = { is_ai = no } trigger_event = iaf_driftmark.103 }
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 3 } } }
+    if = {
+     limit = { is_ai = no }
+     if = { limit = { scope:activity = { has_variable = iaf_driftmark_betrayal } } trigger_event = iaf_driftmark.140 }
+     else = { trigger_event = iaf_driftmark.141 }
+    }
+   }
+  }
+  iaf_driftmark_melee_phase = {
+   is_predefined = yes
+   order = 7
+   location_source = pickable
+   can_pick = { scope:province = scope:host.capital_province }
+   is_valid = { scope:province = scope:host.capital_province }
+   on_enter_phase = { if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } } }
+   on_phase_active = {
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 3 } } }
+    iaf_driftmark_resolve_melee_effect = yes
+    if = {
+     limit = { is_ai = no }
+     if = { limit = { scope:activity = { has_variable = iaf_driftmark_blacks_won } } trigger_event = iaf_driftmark.150 }
+     else = { trigger_event = iaf_driftmark.103 }
+    }
    }
   }
   iaf_driftmark_closing_phase = {
    is_predefined = yes
-   order = 5
+   order = 8
    location_source = pickable
    can_pick = { scope:province = scope:host.capital_province }
    is_valid = { scope:province = scope:host.capital_province }
-   on_enter_phase = {
-    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } }
-   }
+   on_enter_phase = { if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 1 } } } }
    on_phase_active = {
-    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 3 } } }
-    if = { limit = { is_ai = no } trigger_event = iaf_driftmark.104 }
+    if = { limit = { this = scope:host } scope:activity = { progress_activity_phase_after = { days = 2 } } }
+    if = {
+     limit = { is_ai = no }
+     if = { limit = { scope:activity = { has_variable = iaf_driftmark_blacks_won } } trigger_event = iaf_driftmark.160 }
+     else = { trigger_event = iaf_driftmark.104 }
+    }
    }
   }
  }

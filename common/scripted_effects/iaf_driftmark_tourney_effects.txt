@@ -1,12 +1,11 @@
-# Explicit historical cast only; no global character scans.
-# Call in character scope with the activity and saved host scopes available.
+# Final Edition. Fixed cast: no global scans. Laena and Laenor are already dead in canon.
 iaf_driftmark_invite_one_effect = {
  if = {
   limit = {
    this != scope:iaf_driftmark_host
    is_alive = yes
-   is_adult = yes
    is_imprisoned = no
+   OR = { is_adult = yes this = character:Segrellion_9 this = character:Segrellion_10 this = character:Segrellion_11 this = character:Targaryen_67 }
    in_diplomatic_range = scope:iaf_driftmark_host
    NOT = { is_participant_in_activity = scope:activity }
    can_join_activity = scope:activity
@@ -15,7 +14,6 @@ iaf_driftmark_invite_one_effect = {
   if = { limit = { is_ai = yes } accept_activity_invite = scope:activity }
  }
 }
-
 iaf_driftmark_invite_core_effect = {
  save_scope_as = iaf_driftmark_host
  if = {
@@ -29,48 +27,108 @@ iaf_driftmark_invite_core_effect = {
   character:Targaryen_59 ?= { iaf_driftmark_invite_one_effect = yes }
   character:Targaryen_61 ?= { iaf_driftmark_invite_one_effect = yes }
   character:Hightower_97 ?= { iaf_driftmark_invite_one_effect = yes }
-  character:Velaryon_34 ?= { iaf_driftmark_invite_one_effect = yes }
-  character:Velaryon_35 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Segrellion_2 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Segrellion_9 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Segrellion_10 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Segrellion_11 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Targaryen_67 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Targaryen_65 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Arryn_90 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:IAF_Tully_Edmure_1 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Baratheon_38 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:IAF_Tower_1 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:IAF_Sunglass_1 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Velaryon_37 ?= { iaf_driftmark_invite_one_effect = yes }
  }
 }
 
-# Common resolver for both DLC paths. Called before the participant's
-# presentation event, with a guard shared by all participants.
+# Each contest is resolved once per activity, independent of presentation and DLC.
+iaf_driftmark_resolve_decreed_effect = {
+ if = {
+  limit = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney NOT = { has_variable = iaf_driftmark_decreed_resolved } } }
+  scope:activity = { set_variable = { name = iaf_driftmark_decreed_resolved value = yes } }
+  if = {
+   limit = { iaf_driftmark_decreed_ready_trigger = yes }
+   scope:activity = { set_variable = { name = iaf_driftmark_decreed_fought value = yes } }
+   character:Segrellion_1 = { add_prestige = 45 }
+   character:Arryn_90 = { add_prestige = 100 }
+   if = { limit = { scope:activity = { any_attending_character = { this = character:Targaryen_67 is_alive = yes is_imprisoned = no  } } } scope:activity = { set_variable = { name = iaf_driftmark_aemond_defeated value = yes } } }
+   if = { limit = { scope:activity = { any_attending_character = { this = character:Targaryen_67 is_alive = yes is_imprisoned = no  } } scope:activity = { any_attending_character = { this = character:Segrellion_9 is_alive = yes is_imprisoned = no  } } } scope:activity = { set_variable = { name = iaf_driftmark_alyssa_favour value = yes } } }
+  }
+ }
+}
+iaf_driftmark_resolve_lesser_effect = {
+ if = {
+  limit = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney NOT = { has_variable = iaf_driftmark_lesser_resolved } } }
+  scope:activity = { set_variable = { name = iaf_driftmark_lesser_resolved value = yes } }
+  if = {
+   limit = { scope:activity = { any_attending_character = { this = character:Vladwyn_1 is_alive = yes is_imprisoned = no  } } }
+   scope:activity = { set_variable = { name = iaf_driftmark_lesser_fought value = yes } }
+   character:Vladwyn_1 = { add_prestige = 40 }
+  }
+ }
+}
 iaf_driftmark_resolve_joust_effect = {
  if = {
   limit = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney NOT = { has_variable = iaf_driftmark_joust_resolved } } }
   scope:activity = { set_variable = { name = iaf_driftmark_joust_resolved value = yes } }
   if = {
    limit = { iaf_driftmark_joust_ready_trigger = yes }
-   scope:activity = {
-    set_variable = { name = iaf_driftmark_joust_fought value = yes }
-    set_variable = { name = iaf_driftmark_foot_duel_fought value = yes }
-   }
+   scope:activity = { set_variable = { name = iaf_driftmark_joust_fought value = yes } }
+   scope:activity = { set_variable = { name = iaf_driftmark_foot_duel_fought value = yes } }
    character:Segrellion_1 = { add_prestige = 75 }
    if = {
-    limit = {
-     character:Cole_11 = {
-      OR = { is_ai = yes scope:activity = { has_variable = iaf_driftmark_cole_canon } }
-     }
-     scope:activity = { any_attending_character = { this = character:Vladwyn_1 is_alive = yes is_imprisoned = no } }
-    }
-    scope:activity = {
-     set_variable = { name = iaf_driftmark_betrayal value = yes }
-     set_variable = { name = iaf_driftmark_melee_proposed value = yes }
-    }
+    limit = { scope:activity = { any_attending_character = { this = character:Vladwyn_1 is_alive = yes is_imprisoned = no  } } }
+    scope:activity = { set_variable = { name = iaf_driftmark_betrayal value = yes } }
+    scope:activity = { set_variable = { name = iaf_driftmark_melee_proposed value = yes } }
     character:Segrellion_1 = {
-     if = {
-      limit = { NOT = { OR = { has_trait = wounded_1 has_trait = wounded_2 has_trait = wounded_3 } } }
-      add_trait = wounded_1
-     }
-     if = {
-      limit = { can_set_relation_rival_if_adult_trigger = { CHARACTER = character:Cole_11 } }
-      set_relation_rival = { target = character:Cole_11 reason = rival_house_feud_start_of_feud }
-     }
-    }
+ if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { has_trait = wounded_1 } remove_trait = wounded_1 } add_trait = wounded_2 }
+}
+    character:Cole_11 = {
+ if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } }
+}
+    character:Segrellion_1 = { if = { limit = { can_set_relation_rival_if_adult_trigger = { CHARACTER = character:Cole_11 } } set_relation_rival = { target = character:Cole_11 reason = rival_house_feud_start_of_feud } } }
+    character:Vladwyn_1 = { if = { limit = { can_set_relation_rival_if_adult_trigger = { CHARACTER = character:Cole_11 } } set_relation_rival = { target = character:Cole_11 reason = rival_house_feud_start_of_feud } } }
     character:Vladwyn_1 = { add_prestige = 40 }
-    character:Cole_11 = { add_prestige = -50 }
+    character:Cole_11 = { add_prestige = -75 }
    }
+  }
+ }
+}
+iaf_driftmark_resolve_melee_effect = {
+ if = {
+  limit = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney NOT = { has_variable = iaf_driftmark_melee_resolved } } }
+  scope:activity = { set_variable = { name = iaf_driftmark_melee_resolved value = yes } }
+  if = {
+   limit = { iaf_driftmark_melee_ready_trigger = yes }
+   scope:activity = { set_variable = { name = iaf_driftmark_melee_fought value = yes } }
+   scope:activity = { set_variable = { name = iaf_driftmark_joffrey_changed_side value = yes } }
+   scope:activity = { set_variable = { name = iaf_driftmark_icebringer_turning_point value = yes } }
+   scope:activity = { set_variable = { name = iaf_driftmark_blacks_won value = yes } }
+   character:Vladwyn_1 = { add_prestige = 250 }
+   character:Targaryen_61 = { add_prestige = 60 }
+   character:Arryn_90 = { add_prestige = 100 }
+   character:Baratheon_38 = { add_prestige = 100 }
+   character:Cole_11 = { add_prestige = -50 }
+   character:Arryn_90 = {
+ if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } }
+}
+   character:Velaryon_37 = {
+ if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { has_trait = wounded_1 } remove_trait = wounded_1 } add_trait = wounded_2 }
+}
+   character:Vladwyn_1 = { if = { limit = { can_set_relation_rival_if_adult_trigger = { CHARACTER = character:Velaryon_37 } } set_relation_rival = { target = character:Velaryon_37 reason = rival_house_feud_start_of_feud } } }
+   if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Tower_1 is_alive = yes is_imprisoned = no  } } } character:IAF_Tower_1 = {
+ if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } }
+} character:IAF_Tower_1 = { add_prestige = 40 } }
+   if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Sunglass_1 is_alive = yes is_imprisoned = no  } } } character:IAF_Sunglass_1 = {
+ if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { NOT = { has_trait = wounded_1 } } add_trait = wounded_1 } }
+} character:IAF_Sunglass_1 = { add_prestige = 40 } }
+   # Icebringer remains Alex's actual artifact. Temporary narrative use does not
+   # alter ownership, claims, inheritance or the supernatural bond system.
+   character:Vladwyn_1 = { give_nickname = nick_vladwyn_the_black_sentinel }
+   # Political understanding is not proof of a secret conspiracy.
+   character:Vladwyn_1 = { set_relation_friend = character:Arryn_90 set_relation_friend = character:IAF_Tully_Edmure_1 }
+   character:Arryn_90 = { set_relation_friend = character:IAF_Tully_Edmure_1 }
   }
  }
 }

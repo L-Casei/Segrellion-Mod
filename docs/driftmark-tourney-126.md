@@ -1,21 +1,34 @@
-# Tourney of Driftmark (126 AC) – Part I / test branch
+# The Great Tourney of Driftmark — 126 AC (Final Edition)
 
-Status: infrastructure preview only; not release-ready. No DLC gate on custom activity. Advanced contests capability recorded, but no native contest integration yet. No scripted canonical injuries/deaths or tournament winners yet.
+Replaces the obsolete Book I tournament draft. Laena and Laenor died years earlier; Aemond already has Vhagar and lost his eye. No funeral, resurrection, new Laena/Laenor death or Aemond eye-loss chain belongs here. Criston is an unplayable Kingsguard NPC; no player options for him.
 
-Host Corlys (Velaryon_31), holder of d_driftmark; temporary location host capital (confirm High Tide province in installed AGOT). Availability 8126.1.1–8126.12.31; once started it cannot be relaunched. AI normal monthly planner; no worldwide pulse. Five phases with per-player introductory events. Core invited IDs confirmed in this repository; remaining canon characters must be resolved from installed AGOT.
+## Activity design
 
-Canon from Book I, chapter IV: Alex unhorses Criston; Cole demands combat on foot; Alex wins; Cole stabs him from behind; Tristan intervenes; Corlys proposes ten versus ten; Tristan's side wins with Icebringer; Cole attempts to kill Tristan, Laenor intervenes and dies; Laena dies during crowd panic. Follow-up funerals / Aemond / Vhagar separate module. Current bookmark is 8126.1.1; reconcile history dates (older lore recaps differ) before lethal effects.
+Eight phases: arrivals, champion/opening, Decreed Duels, lesser lists, greater lists, judgement, Grand Melee, closing. The source's seven competition days are represented through compressed narrative; CK3 travel and phase-transition days mean this is not a literal seven-day calendar. Only selected scenes appear; archery, races and feasting remain flavour. 20 fixed historical invitees with verified IDs; named youths may join if the engine allows. Host is Corlys, Velaryon_31. Ordinary competition fallback if required characters absent, player declines, or Alex lacks Icebringer. AI follows the scripted canon; human Alex may refuse entry and human Daemon/Joffrey/Orys/Edmure must opt into their roles in the melee. No choices for Cole. Activity outcome resolution occurs once before presentation. Both DLC paths currently use the scripted competition fallback; native DLC contests not integrated.
 
-Next: resolve base AGOT IDs, verify participants are alive in 126 and attending, implement conditional canon outcomes and branching player agency; use shared effects for fallback and native DLC route. Verify actual phase hooks and planner, invitations, cancellation, save reload, AI launch and no DLC in game. Do not merge this preview to main before testing.
+## Final Edition chronology
 
-Art requested: activity header, lists, melee grounds, High Tide hall, pavilion, activity icon. Existing Winterfell header is temporary and will be replaced; event backgrounds not yet customized.
+Decreed Duels: Alex reaches final, defeats Aemond if present; Arryn_90 wins. Lesser lists: Tristan wins. Greater lists: Alex beats Cole twice, then Cole wounds him; Tristan intervenes, Alex stops him. No death here. Judgement: Viserys and Corlys settle public honour, not legal guilt; no Kingsguard stripping. Melee: Joffrey changes sides, Orys joins last, Edmure yields under suspicious circumstances, Tristan uses Icebringer only at the turning point, defeats Cole and returns the blade. No actual artifact ownership transfer. Closing: friendship between Tristan, Joffrey, Edmure. Outcomes are canonical abstractions, not simulated native brackets.
 
-## Part II / scripted jousts
+## Canonical final companies (reference, NOT all implemented as live characters)
 
-Verified repository identities: Segrellion_1 (Alex, born 8089, dies 8139); Vladwyn_1 (Tristan, born 8090, dies 8154); Cole_11 (Criston); Targaryen_60 (Viserys), _59 (Rhaenys), _61 (Daemon), _63 (Rhaenyra); Hightower_97 (Alicent); Velaryon_34 (Laena), _35 (Laenor). Sources: character history, Dance events and Dragonstone ancestors history. Corlys is Velaryon_31. The fixed ten-guest cast excludes the host, minors, dead and unavailable characters; it does not assert that every person is alive in 126.
+| Blacks | Greens |
+| --- | --- |
+| Tristan Vladwyn | Criston Cole |
+| Daemon Targaryen | Quentyn Martell |
+| Joffrey Arryn | Vaemond Velaryon |
+| Orys Baratheon | Jon Roxton |
+| Enfren Bar Emmon | Edmure Tully |
+| Erwyn Errol | Gwayne Hightower |
+| Garlan Tower | Desmond Mallister |
+| Kennos Wickling | Arryk Cargyll |
+| Harlan Sunglass | Steffon Darklyn |
+| Tommard Hale | Alan Beesbury |
 
-Opening: human Alex explicitly opts into both contests, human Cole may withdraw, fight honourably, or choose the canon escalation. AI defaults to the canon route. A shared, activity-scoped resolver checks actual attendance, not invitations, and awards prestige/injury/rivalry once. Tristan must attend for betrayal and the melee proposal. Narrative events 110–114 never mutate shared outcomes. If Alex or Cole is absent or a human does not opt in, ordinary jousts continue. If Tristan is missing, the attack does not fire. No native DLC contests yet; no deaths, artifact transfer or team combat yet.
+Verified core IDs: Segrellion_1 Alex, Segrellion_2 Alysanne, Segrellion_9 Alyssa, Segrellion_10 Maenar, Segrellion_11 Daenerys; Vladwyn_1 Tristan; Cole_11; Targaryen_60 Viserys, _59 Rhaenys, _61 Daemon, _63 Rhaenyra, _65 Aegon, _67 Aemond; Hightower_97 Alicent; Arryn_90 Joffrey; IAF_Tully_Edmure_1; Baratheon_38 Orys; IAF_Tower_1 Garlan; IAF_Sunglass_1 Harlan; Velaryon_37 Vaemond. Other character IDs require installed AGOT/history verification. The melee is a scripted reconstruction around the verified core, not twenty actual combatants. The remaining pairings and incidental outcomes can be omitted or integrated later without inventing characters.
 
-Chronology blocker: 00_agot_char_dragonstone_ancestors.txt has Laenor's funeral at 8120.2.20 and Rhaenyra's marriage to Daemon at 8120.5.1; Laena is Daemon's spouse from 8115.4.1. Exact Velaryon death records are not in this repository. A 126 AC bookmark requires a coordinated review of the upstream Velaryon history, Rhaenyra/Daemon marriages, Aemond/Vhagar and related children before implementing the tragedy. Do not resurrect dead characters at runtime or force historical family changes in ordinary games.
+## Deferred / history conflicts
 
-Testing pending in CK3: actual activity planning without DLC, phase hooks, activity scope propagation through presentation event options, actual arrival checks, wounded trait and rival effect, human opt-in/timeout, missing guests, saved games, and multiplayer (one mechanical resolution only). The original preview branch is not ready to merge.
+- Maenar is already married to Alyssa on 8126.1.1 in the repository and born 8109.8.18 (age 16), vs the source's intended future marriage and age 12–13. Maenar's mother is Segrellion_3 rather than Alysanne. Orys Baratheon is born 8098 and married to Fell_31 rather than the source's 21-year-old with Osmera Selmy. Do not silently rewrite history or unmake marriages in an activity. Elyse Sunglass death 8122 agrees with source. Tristan currently receives Black Sentinel nickname in 8129 history; runtime melee awards existing nickname if he wins. No genealogy modifications in this commit.
+- Alyssa favour, marriage proposal, children's quarrel, Serwyn Errol accidental death, Quentyn Martell death, Vaemond hand loss, specific other combatants, actual 1000-gold prize and Maenar fostering: not mechanically implemented. No fake deaths, guardianship, betrothal, invented IDs or gold creation. Vaemond receives a wound and rivalry, not an amputation. No permanent modifiers yet; prestige/injuries/rivalries/friendships are the current rewards. Existing global history dates are untouched.
+- Native Tours and Tournaments integration, game rules, DDS and CK3 validation remain pending. Header uses Winterfell placeholder; no new art required beyond previous list. Phase hooks, attendance (especially children and unlanded knights), scope propagation through events, artifact variable, relationship effects, cancellation and multiplayer need in-game testing. Keep preview separate until verified.
