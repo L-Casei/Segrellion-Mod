@@ -19,17 +19,22 @@ iaf_starfort_adopt_house_effect = {
   list = iaf_starfort_family
   limit = { iaf_starfort_transfer_candidate_trigger = yes }
   set_house = house:house_Starborn
+  add_character_flag = iaf_starborn_bloodline
  }
- # Children without an assigned Segrellion house still follow this founder
- # if they are unlanded, not members of another established dynasty.
+ # The decision explicitly includes all the founder's living children,
+ # even if they had previously been assigned another house.
  every_child = {
-  limit = {
-   is_alive = yes
-   is_landed = no
-   NOT = { has_dynasty = yes }
-  }
+  limit = { is_alive = yes }
   set_house = house:house_Starborn
+  add_character_flag = iaf_starborn_bloodline
  }
+ # Include living close relatives of Hugh's bloodline lacking a dynasty.
+ every_close_family_member = {
+  limit = { is_alive = yes iaf_starfort_hugh_line_trigger = yes NOT = { has_dynasty = yes } }
+  set_house = house:house_Starborn
+  add_character_flag = iaf_starborn_bloodline
+ }
+ add_character_flag = iaf_starborn_bloodline
  add_character_flag = segrellion_hugh_founded_house_starborn
  # The historical milestone must not re-found Hugh's branch after this act.
  add_character_flag = iaf_lineage_house_founded
@@ -74,7 +79,17 @@ iaf_starfort_historical_start_effect = {
   }
   else_if = {
    limit = { iaf_starfort_unfounded_trigger = yes iaf_starfort_site_available_trigger = yes }
-   title:c_noblewood.holder = { iaf_starfort_found_effect = yes }
+   # Historical characters already belong to the correct house; do not
+   # retroactively change the houses of their children in later bookmarks.
+   province:4385 = {
+    add_special_building_slot = iaf_starfort_01
+    add_special_building = iaf_starfort_01
+   }
+   if = {
+    limit = { province:4385 = { has_building_or_higher = iaf_starfort_01 } }
+    iaf_starfort_rename_effect = yes
+    set_global_variable = { name = iaf_starfort_founded value = yes }
+   }
   }
  }
 }

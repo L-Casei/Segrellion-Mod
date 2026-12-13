@@ -1,2 +1,17 @@
 on_game_start_after_lobby = { on_actions = { iaf_starfort_historical_start } }
 iaf_starfort_historical_start = { effect = { iaf_starfort_historical_start_effect = yes } }
+
+# Preserve bloodline recognition beyond the native five-generation ancestor query.
+# This flag alone never changes a child's house or parentage.
+on_birth_child = { on_actions = { iaf_starfort_mark_descendant_birth } }
+iaf_starfort_mark_descendant_birth = {
+ trigger = {
+  scope:child ?= {
+   OR = {
+    father ?= { iaf_starfort_hugh_line_trigger = yes }
+    mother ?= { iaf_starfort_hugh_line_trigger = yes }
+   }
+  }
+ }
+ effect = { scope:child = { add_character_flag = iaf_starborn_bloodline } }
+}
