@@ -1,0 +1,86 @@
+# Resolve the collision at the opening of the civil war, before armies meet.
+# Never kill a substitute rider or invent a duel after one participant died.
+iaf_dance_early_collision_effect = {
+ if = {
+  limit = {
+   has_global_variable = iaf_dance_active
+   NOT = { has_global_variable = iaf_dance_collision_done }
+   NOT = { has_global_variable = iaf_dance_collision_resolved }
+   NOT = { has_game_rule = iaf_dance_off }
+   character:dragon_silverwing ?= { is_alive = yes }
+   character:dragon_stormcloud ?= { is_alive = yes }
+  }
+  clear_saved_scope = iaf_collision_rhaenys
+  clear_saved_scope = iaf_collision_elaena
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_17 ID = Segrellion_17 SCOPE = iaf_collision_rhaenys }
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_collision_elaena }
+  if = {
+   limit = {
+    scope:iaf_collision_rhaenys ?= { is_alive = yes var:current_dragon ?= character:dragon_silverwing }
+    scope:iaf_collision_elaena ?= { is_alive = yes var:current_dragon ?= character:dragon_stormcloud }
+   }
+   set_global_variable = { name = iaf_dance_collision_done value = yes }
+   set_global_variable = { name = iaf_dance_collision_resolved value = yes }
+   remove_global_variable = iaf_dance_collision_timer_started
+   character:Segrellion_18 ?= { remove_character_flag = iaf_dance_collision_wait }
+   character:dragon_silverwing = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
+   character:dragon_stormcloud = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
+   scope:iaf_collision_rhaenys ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_rider } } }
+   scope:iaf_collision_elaena ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_rider } } }
+   character:Segrellion_18 ?= { if = { limit = { is_alive = yes } trigger_event = { id = iaf_canon_dragon_tragedies.0001 days = 1 } } }
+   character:Segrellion_19 ?= { if = { limit = { is_alive = yes } trigger_event = { id = iaf_canon_dragon_tragedies.0001 days = 1 } } }
+  }
+ }
+}
+
+# The existing monthly dragon controller calls this during 170–172 AC.
+# Historical starts after the duel already contain its deaths in character history.
+iaf_benjen_final_duel_effect = {
+ if = {
+  limit = {
+   current_date >= 8170.1.1 current_date < 8173.1.1
+   game_start_date < 8170.1.1
+   NOT = { has_global_variable = iaf_benjen_final_duel_completed }
+   global_var:segrellion_historical_vhalyrax ?= { is_alive = yes }
+   character:dragon_cannibal ?= { is_alive = yes }
+  }
+  clear_saved_scope = iaf_duel_benjen
+  global_var:segrellion_historical_vhalyrax = {
+   save_scope_as = iaf_duel_vhalyrax
+   var:current_rider ?= {
+    if = {
+     limit = {
+      is_alive = yes
+      OR = {
+       this = character:Segrellion_Benjen_Snow
+       has_character_flag = is_Segrellion_Benjen_Snow
+       this = global_var:segrellion_runtime_benjen
+      }
+     }
+     save_scope_as = iaf_duel_benjen
+    }
+   }
+  }
+  if = {
+   limit = {
+    exists = scope:iaf_duel_benjen
+    character:dragon_cannibal = { NOT = { var:current_rider ?= { is_alive = yes } } }
+   }
+   set_global_variable = { name = iaf_benjen_final_duel_completed value = yes }
+   character:dragon_cannibal = { save_scope_as = iaf_duel_cannibal }
+   segrellion_vhalyrax_late_canon_size_effect = yes
+   scope:iaf_duel_cannibal = { death = { death_reason = death_segrellion_dragon_duel killer = scope:iaf_duel_vhalyrax } }
+   scope:iaf_duel_vhalyrax ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_duel killer = scope:iaf_duel_cannibal } } }
+   scope:iaf_duel_benjen ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_duel killer = scope:iaf_duel_cannibal } } }
+   every_ruler = {
+    limit = {
+     is_alive = yes
+     is_landed = yes
+     highest_held_title_tier >= tier_county
+     capital_province ?= { geographical_region = world_westeros }
+    }
+    trigger_event = { id = iaf_canon_dragon_tragedies.0002 days = 3 }
+   }
+  }
+ }
+}
