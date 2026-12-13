@@ -111,3 +111,6 @@ User-directed revision: earlier design intentionally deferred bonuses, resulting
 3. domicile_monthly_gold_add 0.8, domicile_build_speed -0.05
 4. domicile_monthly_gold_add 1, stress_gain_mult -0.02
 5. domicile_monthly_gold_add 1.2, domicile_build_speed -0.05
+
+## UI and descriptions
+47 distinct bilingual interior descriptions now explain physical use rather than repeating an upkeep sentence. Five sidebars receive explicit domicile context (native resource strings/tooltips), narrower content/labels, removal of expanding row spacers and the native background click shield. These are targeted layout fixes for screenshot clipping, not tested in-engine.
