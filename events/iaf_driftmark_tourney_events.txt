@@ -62,7 +62,7 @@ iaf_driftmark.122 = {
  title = iaf_driftmark.122.t
  desc = iaf_driftmark.122.desc
  trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney has_variable = iaf_driftmark_decreed_fought } }
- option = { name = iaf_driftmark.122.a  }
+ option = { name = iaf_driftmark.122.a if = { limit = { this = character:Segrellion_1 iaf_driftmark_royal_offer_ready_trigger = yes scope:activity = { NOT = { has_variable = iaf_driftmark_royal_offer_resolved } } } trigger_event = iaf_driftmark.124 } }
 }
 
 iaf_driftmark.130 = {
@@ -216,7 +216,7 @@ iaf_driftmark.160 = {
   }
  }
  trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney has_variable = iaf_driftmark_melee_fought } }
- option = { name = iaf_driftmark.160.a  }
+ option = { name = iaf_driftmark.160.a if = { limit = { OR = { this = character:Segrellion_1 this = character:Velaryon_31 } iaf_driftmark_mentoring_ready_trigger = yes scope:activity = { NOT = { has_variable = iaf_driftmark_mentoring_resolved } } } trigger_event = iaf_driftmark.161 } else_if = { limit = { this = character:Segrellion_1 scope:activity = { has_variable = iaf_driftmark_blacks_won } scope:activity = { any_attending_character = { this = character:Segrellion_2 is_alive = yes is_imprisoned = no } } } trigger_event = iaf_driftmark.162 } }
 }
 
 iaf_driftmark.104 = {
@@ -249,4 +249,35 @@ iaf_driftmark.154 = {
  }
  trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney has_variable = iaf_driftmark_greens_won } }
  option = { name = iaf_driftmark.154.a }
+}
+
+iaf_driftmark.124 = {
+ type = activity_event
+ theme = realm
+ title = iaf_driftmark.124.t
+ desc = iaf_driftmark.124.desc
+ trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney } this = character:Segrellion_1 iaf_driftmark_royal_offer_ready_trigger = yes scope:activity = { NOT = { has_variable = iaf_driftmark_royal_offer_resolved } } }
+ option = { name = iaf_driftmark.124.a iaf_driftmark_refuse_royal_offer_effect = yes }
+ option = { name = iaf_driftmark.124.b if = { limit = { iaf_driftmark_royal_offer_ready_trigger = yes scope:activity = { NOT = { has_variable = iaf_driftmark_royal_offer_resolved } } } scope:activity = { set_variable = { name = iaf_driftmark_courteous_refusal value = yes } } iaf_driftmark_refuse_royal_offer_effect = yes } }
+}
+
+iaf_driftmark.161 = {
+ type = activity_event
+ theme = realm
+ title = iaf_driftmark.161.t
+ desc = iaf_driftmark.161.desc
+ trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney } OR = { this = character:Segrellion_1 this = character:Velaryon_31 } iaf_driftmark_mentoring_ready_trigger = yes scope:activity = { NOT = { has_variable = iaf_driftmark_mentoring_resolved } } }
+ option = { name = iaf_driftmark.161.a trigger = { this = character:Segrellion_1 } scope:activity = { set_variable = { name = iaf_driftmark_alex_requests_mentoring value = yes } } iaf_driftmark_finish_mentoring_effect = yes if = { limit = { this = character:Segrellion_1 scope:activity = { has_variable = iaf_driftmark_blacks_won } scope:activity = { any_attending_character = { this = character:Segrellion_2 is_alive = yes is_imprisoned = no } } } trigger_event = iaf_driftmark.162 } }
+ option = { name = iaf_driftmark.161.b trigger = { this = character:Velaryon_31 } scope:activity = { set_variable = { name = iaf_driftmark_corlys_accepts_mentoring value = yes } } iaf_driftmark_finish_mentoring_effect = yes }
+ option = { name = iaf_driftmark.161.c if = { limit = { this = character:Segrellion_1 scope:activity = { has_variable = iaf_driftmark_blacks_won } scope:activity = { any_attending_character = { this = character:Segrellion_2 is_alive = yes is_imprisoned = no } } } trigger_event = iaf_driftmark.162 } }
+}
+
+iaf_driftmark.162 = {
+ type = activity_event
+ theme = realm
+ title = iaf_driftmark.162.t
+ desc = iaf_driftmark.162.desc
+ trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney } this = character:Segrellion_1 scope:activity = { has_variable = iaf_driftmark_blacks_won } scope:activity = { any_attending_character = { this = character:Segrellion_2 is_alive = yes is_imprisoned = no } } }
+ option = { name = iaf_driftmark.162.a  }
+ option = { name = iaf_driftmark.162.b  }
 }

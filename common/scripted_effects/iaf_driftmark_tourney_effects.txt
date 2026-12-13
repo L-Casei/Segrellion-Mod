@@ -52,6 +52,7 @@ iaf_driftmark_resolve_decreed_effect = {
    scope:activity = { set_variable = { name = iaf_driftmark_decreed_fought value = yes } }
    character:Segrellion_1 = { add_prestige = 45 }
    character:Arryn_90 = { add_prestige = 100 }
+   character:Targaryen_63 = { add_opinion = { target = character:Segrellion_1 modifier = iaf_driftmark_champion_gratitude_opinion } }
    if = { limit = { scope:activity = { any_attending_character = { this = character:Targaryen_67 is_alive = yes is_imprisoned = no  } } } scope:activity = { set_variable = { name = iaf_driftmark_aemond_defeated value = yes } } }
    if = { limit = { scope:activity = { any_attending_character = { this = character:Targaryen_67 is_alive = yes is_imprisoned = no  } } scope:activity = { any_attending_character = { this = character:Segrellion_9 is_alive = yes is_imprisoned = no  } } } scope:activity = { set_variable = { name = iaf_driftmark_alyssa_favour value = yes } } }
   }
@@ -91,6 +92,8 @@ iaf_driftmark_resolve_joust_effect = {
     character:Vladwyn_1 = { if = { limit = { can_set_relation_rival_if_adult_trigger = { CHARACTER = character:Cole_11 } } set_relation_rival = { target = character:Cole_11 reason = rival_house_feud_start_of_feud } } }
     character:Vladwyn_1 = { add_prestige = 40 }
     character:Cole_11 = { add_prestige = -75 }
+    if = { limit = { scope:activity = { any_attending_character = { this = character:Targaryen_63 is_alive = yes is_imprisoned = no } } } character:Targaryen_63 = { add_opinion = { target = character:Vladwyn_1 modifier = iaf_driftmark_defended_champion_opinion } } }
+    if = { limit = { scope:activity = { any_attending_character = { this = character:Targaryen_60 is_alive = yes is_imprisoned = no } } } character:Targaryen_60 = { add_opinion = { target = character:Segrellion_1 modifier = iaf_driftmark_royal_compromise_opinion } } }
    }
   }
  }
@@ -126,6 +129,8 @@ iaf_driftmark_resolve_melee_effect = {
     character:Velaryon_37 = { if = { limit = { NOT = { OR = { has_trait = wounded_2 has_trait = wounded_3 } } } if = { limit = { has_trait = wounded_1 } remove_trait = wounded_1 } add_trait = wounded_2 } }
     character:Vladwyn_1 = { if = { limit = { can_set_relation_rival_if_adult_trigger = { CHARACTER = character:Velaryon_37 } } set_relation_rival = { target = character:Velaryon_37 reason = rival_house_feud_start_of_feud } } }
     character:Vladwyn_1 = { give_nickname = nick_vladwyn_the_black_sentinel }
+    character:Velaryon_31 = { add_opinion = { target = character:Vladwyn_1 modifier = iaf_driftmark_honour_of_the_lists_opinion } }
+    if = { limit = { scope:activity = { any_attending_character = { this = character:Targaryen_63 is_alive = yes is_imprisoned = no } } } character:Targaryen_63 = { add_opinion = { target = character:Vladwyn_1 modifier = iaf_driftmark_honour_of_the_lists_opinion } } }
     if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Tower_1 is_alive = yes is_imprisoned = no } } } character:IAF_Tower_1 = { add_prestige = 20 } }
     if = { limit = { scope:activity = { any_attending_character = { this = character:IAF_Sunglass_1 is_alive = yes is_imprisoned = no } } } character:IAF_Sunglass_1 = { add_prestige = 20 } }
    }
@@ -138,5 +143,32 @@ iaf_driftmark_resolve_melee_effect = {
     character:Velaryon_37 = { add_prestige = 50 }
    }
   }
+ }
+}
+
+# Shared political outcome. Human Alex chooses the tone; AI Alex follows canon.
+iaf_driftmark_refuse_royal_offer_effect = {
+ if = {
+  limit = { iaf_driftmark_royal_offer_ready_trigger = yes scope:activity = { NOT = { has_variable = iaf_driftmark_royal_offer_resolved } } }
+  scope:activity = { set_variable = { name = iaf_driftmark_royal_offer_resolved value = yes } }
+  if = { limit = { scope:activity = { has_variable = iaf_driftmark_courteous_refusal } } character:Hightower_97 = { add_opinion = { target = character:Segrellion_1 modifier = iaf_driftmark_courteous_refusal_opinion } } }
+  else = { character:Hightower_97 = { add_opinion = { target = character:Segrellion_1 modifier = iaf_driftmark_refused_alliance_opinion } } }
+ }
+}
+
+# Mentoring requires both principals' consent. Current adult history uses
+# mentorship, not an invalid ward or a forced court transfer.
+iaf_driftmark_finish_mentoring_effect = {
+ if = {
+  limit = {
+   iaf_driftmark_mentoring_ready_trigger = yes
+   scope:activity = { NOT = { has_variable = iaf_driftmark_mentoring_resolved } }
+   character:Segrellion_1 = { OR = { is_ai = yes scope:activity = { has_variable = iaf_driftmark_alex_requests_mentoring } } }
+   character:Velaryon_31 = { OR = { is_ai = yes scope:activity = { has_variable = iaf_driftmark_corlys_accepts_mentoring } } }
+  }
+  scope:activity = { set_variable = { name = iaf_driftmark_mentoring_resolved value = yes } }
+  character:Velaryon_31 = { add_opinion = { target = character:Segrellion_1 modifier = iaf_driftmark_sea_snake_mentor_opinion } }
+  character:Segrellion_10 = { add_opinion = { target = character:Velaryon_31 modifier = iaf_driftmark_sea_snake_mentor_opinion } }
+  character:Segrellion_10 = { add_character_flag = iaf_driftmark_maenar_mentored }
  }
 }
