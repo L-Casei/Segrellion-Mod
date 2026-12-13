@@ -1,6 +1,6 @@
 namespace = iaf_driftmark
-# Part I: introductory activity events only. Historical outcome effects
-# are deliberately not wired until the history IDs and 126 AC deaths are reconciled.
+# Parts I-II: shared joust outcome and participant presentations.
+# No deaths or melee winner are applied here.
 iaf_driftmark.100 = {
  type = activity_event
  title = iaf_driftmark.100.t
@@ -17,7 +17,26 @@ iaf_driftmark.101 = {
  desc = iaf_driftmark.101.desc
  theme = realm
  trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney } }
- option = { name = iaf_driftmark.101.a add_prestige = 10 }
+ option = {
+  name = iaf_driftmark.101.c
+  trigger = { this = character:Segrellion_1 scope:activity = { NOT = { has_variable = iaf_driftmark_joust_resolved } } }
+  scope:activity = { set_variable = { name = iaf_driftmark_alex_agrees value = yes } }
+ }
+ option = {
+  name = iaf_driftmark.101.d
+  trigger = { this = character:Cole_11 scope:activity = { NOT = { has_variable = iaf_driftmark_joust_resolved } } }
+  scope:activity = { set_variable = { name = iaf_driftmark_cole_honour value = yes } }
+ }
+ option = {
+  name = iaf_driftmark.101.e
+  trigger = { this = character:Cole_11 scope:activity = { NOT = { has_variable = iaf_driftmark_joust_resolved } } }
+  scope:activity = { set_variable = { name = iaf_driftmark_cole_canon value = yes } }
+ }
+ option = {
+  name = iaf_driftmark.101.f
+  trigger = { OR = { this = character:Segrellion_1 this = character:Cole_11 } }
+ }
+ option = { name = iaf_driftmark.101.a trigger = { NOT = { OR = { this = character:Segrellion_1 this = character:Cole_11 } } } add_prestige = 10 }
  option = { name = iaf_driftmark.101.b }
 }
 
@@ -49,4 +68,54 @@ iaf_driftmark.104 = {
  trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney } }
  option = { name = iaf_driftmark.104.a add_prestige = 10 }
  option = { name = iaf_driftmark.104.b }
+}
+
+# Presentation only: the shared resolver already applied all mechanical effects.
+iaf_driftmark.110 = {
+ type = activity_event
+ theme = realm
+ title = iaf_driftmark.110.t
+ desc = iaf_driftmark.110.desc
+ trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney has_variable = iaf_driftmark_joust_fought } }
+ option = { name = iaf_driftmark.110.a trigger_event = iaf_driftmark.111 }
+}
+
+iaf_driftmark.111 = {
+ type = activity_event
+ theme = realm
+ title = iaf_driftmark.111.t
+ desc = iaf_driftmark.111.desc
+ trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney has_variable = iaf_driftmark_foot_duel_fought } }
+ option = {
+  name = iaf_driftmark.111.a
+  if = { limit = { scope:activity = { has_variable = iaf_driftmark_betrayal } } trigger_event = iaf_driftmark.112 }
+  else = { trigger_event = iaf_driftmark.114 }
+ }
+}
+
+iaf_driftmark.112 = {
+ type = activity_event
+ theme = realm
+ title = iaf_driftmark.112.t
+ desc = iaf_driftmark.112.desc
+ trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney has_variable = iaf_driftmark_betrayal } }
+ option = { name = iaf_driftmark.112.a trigger_event = iaf_driftmark.113 }
+}
+
+iaf_driftmark.113 = {
+ type = activity_event
+ theme = realm
+ title = iaf_driftmark.113.t
+ desc = iaf_driftmark.113.desc
+ trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney has_variable = iaf_driftmark_melee_proposed } }
+ option = { name = iaf_driftmark.113.a }
+}
+
+iaf_driftmark.114 = {
+ type = activity_event
+ theme = realm
+ title = iaf_driftmark.114.t
+ desc = iaf_driftmark.114.desc
+ trigger = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney has_variable = iaf_driftmark_foot_duel_fought NOT = { has_variable = iaf_driftmark_betrayal } } }
+ option = { name = iaf_driftmark.114.a }
 }

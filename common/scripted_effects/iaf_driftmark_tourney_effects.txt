@@ -1,82 +1,75 @@
-# Explicit historical cast only; no every_ruler / every_living_character scans.
+# Explicit historical cast only; no global character scans.
+# Call in character scope with the activity and saved host scopes available.
+iaf_driftmark_invite_one_effect = {
+ if = {
+  limit = {
+   this != scope:iaf_driftmark_host
+   is_alive = yes
+   is_adult = yes
+   is_imprisoned = no
+   in_diplomatic_range = scope:iaf_driftmark_host
+   NOT = { is_participant_in_activity = scope:activity }
+   can_join_activity = scope:activity
+  }
+  invite_to_activity = scope:activity
+  if = { limit = { is_ai = yes } accept_activity_invite = scope:activity }
+ }
+}
+
 iaf_driftmark_invite_core_effect = {
  save_scope_as = iaf_driftmark_host
  if = {
   limit = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney NOT = { has_variable = iaf_driftmark_invites_sent } } }
   scope:activity = { set_variable = { name = iaf_driftmark_invites_sent value = yes } }
-  character:Segrellion_1 ?= {
-   if = {
-    limit = {
-     this != scope:iaf_driftmark_host
-     is_alive = yes
-     is_adult = yes
-     is_imprisoned = no
-     in_diplomatic_range = scope:iaf_driftmark_host
-     NOT = { is_participant_in_activity = scope:activity }
-     can_join_activity = scope:activity
-    }
-    invite_to_activity = scope:activity
-    if = { limit = { is_ai = yes } accept_activity_invite = scope:activity }
+  character:Segrellion_1 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Vladwyn_1 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Cole_11 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Targaryen_60 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Targaryen_63 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Targaryen_59 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Targaryen_61 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Hightower_97 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Velaryon_34 ?= { iaf_driftmark_invite_one_effect = yes }
+  character:Velaryon_35 ?= { iaf_driftmark_invite_one_effect = yes }
+ }
+}
+
+# Common resolver for both DLC paths. Called before the participant's
+# presentation event, with a guard shared by all participants.
+iaf_driftmark_resolve_joust_effect = {
+ if = {
+  limit = { scope:activity ?= { has_activity_type = activity_iaf_driftmark_tourney NOT = { has_variable = iaf_driftmark_joust_resolved } } }
+  scope:activity = { set_variable = { name = iaf_driftmark_joust_resolved value = yes } }
+  if = {
+   limit = { iaf_driftmark_joust_ready_trigger = yes }
+   scope:activity = {
+    set_variable = { name = iaf_driftmark_joust_fought value = yes }
+    set_variable = { name = iaf_driftmark_foot_duel_fought value = yes }
    }
-  }
-  character:Vladwyn_1 ?= {
+   character:Segrellion_1 = { add_prestige = 75 }
    if = {
     limit = {
-     this != scope:iaf_driftmark_host
-     is_alive = yes
-     is_adult = yes
-     is_imprisoned = no
-     in_diplomatic_range = scope:iaf_driftmark_host
-     NOT = { is_participant_in_activity = scope:activity }
-     can_join_activity = scope:activity
+     character:Cole_11 = {
+      OR = { is_ai = yes scope:activity = { has_variable = iaf_driftmark_cole_canon } }
+     }
+     scope:activity = { any_attending_character = { this = character:Vladwyn_1 is_alive = yes is_imprisoned = no } }
     }
-    invite_to_activity = scope:activity
-    if = { limit = { is_ai = yes } accept_activity_invite = scope:activity }
-   }
-  }
-  character:Targaryen_60 ?= {
-   if = {
-    limit = {
-     this != scope:iaf_driftmark_host
-     is_alive = yes
-     is_adult = yes
-     is_imprisoned = no
-     in_diplomatic_range = scope:iaf_driftmark_host
-     NOT = { is_participant_in_activity = scope:activity }
-     can_join_activity = scope:activity
+    scope:activity = {
+     set_variable = { name = iaf_driftmark_betrayal value = yes }
+     set_variable = { name = iaf_driftmark_melee_proposed value = yes }
     }
-    invite_to_activity = scope:activity
-    if = { limit = { is_ai = yes } accept_activity_invite = scope:activity }
-   }
-  }
-  character:Targaryen_63 ?= {
-   if = {
-    limit = {
-     this != scope:iaf_driftmark_host
-     is_alive = yes
-     is_adult = yes
-     is_imprisoned = no
-     in_diplomatic_range = scope:iaf_driftmark_host
-     NOT = { is_participant_in_activity = scope:activity }
-     can_join_activity = scope:activity
+    character:Segrellion_1 = {
+     if = {
+      limit = { NOT = { OR = { has_trait = wounded_1 has_trait = wounded_2 has_trait = wounded_3 } } }
+      add_trait = wounded_1
+     }
+     if = {
+      limit = { can_set_relation_rival_if_adult_trigger = { CHARACTER = character:Cole_11 } }
+      set_relation_rival = { target = character:Cole_11 reason = rival_house_feud_start_of_feud }
+     }
     }
-    invite_to_activity = scope:activity
-    if = { limit = { is_ai = yes } accept_activity_invite = scope:activity }
-   }
-  }
-  character:Targaryen_59 ?= {
-   if = {
-    limit = {
-     this != scope:iaf_driftmark_host
-     is_alive = yes
-     is_adult = yes
-     is_imprisoned = no
-     in_diplomatic_range = scope:iaf_driftmark_host
-     NOT = { is_participant_in_activity = scope:activity }
-     can_join_activity = scope:activity
-    }
-    invite_to_activity = scope:activity
-    if = { limit = { is_ai = yes } accept_activity_invite = scope:activity }
+    character:Vladwyn_1 = { add_prestige = 40 }
+    character:Cole_11 = { add_prestige = -50 }
    }
   }
  }
