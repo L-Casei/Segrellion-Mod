@@ -2632,7 +2632,7 @@ types DomicileWindowTypes {
 		}
 
 		domicile_building_banner_button = {
-			visible = "[And( Not( GetVariableSystem.Exists( 'hide_ui' ) ), Not(Or(GetPlayer.GetGovernment.IsType( 'celestial_government'), Or(GetPlayer.GetGovernment.IsType( 'meritocratic_government'), Or(GetPlayer.GetGovernment.IsType( 'nomad_government' ), Or(GetPlayer.GetGovernment.IsType( 'japan_administrative_government' ), GetPlayer.GetGovernment.IsType( 'japan_feudal_government' )))))))]"
+			visible = "[And( Not( And( Or( DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_lp_feudal_government' ), DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_feudal_government' ) ), Not( DomicileWindow.IsEditMode ) ) ), And( Not( GetVariableSystem.Exists( 'hide_ui' ) ), Not(Or(GetPlayer.GetGovernment.IsType( 'celestial_government'), Or(GetPlayer.GetGovernment.IsType( 'meritocratic_government'), Or(GetPlayer.GetGovernment.IsType( 'nomad_government' ), Or(GetPlayer.GetGovernment.IsType( 'japan_administrative_government' ), GetPlayer.GetGovernment.IsType( 'japan_feudal_government' ))))))) )]"
 
 			parentanchor = top|hcenter
 
@@ -2640,11 +2640,19 @@ types DomicileWindowTypes {
 		}
 
 		domicile_building_banner_asia_button = {
-			visible = "[And( Not( GetVariableSystem.Exists( 'hide_ui' )), Or(GetPlayer.GetGovernment.IsType( 'celestial_government'), Or(GetPlayer.GetGovernment.IsType( 'meritocratic_government'), Or(GetPlayer.GetGovernment.IsType( 'nomad_government' ), Or(GetPlayer.GetGovernment.IsType( 'japan_administrative_government' ), GetPlayer.GetGovernment.IsType( 'japan_feudal_government' ))))))]"
+			visible = "[And( Not( And( Or( DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_lp_feudal_government' ), DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_feudal_government' ) ), Not( DomicileWindow.IsEditMode ) ) ), And( Not( GetVariableSystem.Exists( 'hide_ui' )), Or(GetPlayer.GetGovernment.IsType( 'celestial_government'), Or(GetPlayer.GetGovernment.IsType( 'meritocratic_government'), Or(GetPlayer.GetGovernment.IsType( 'nomad_government' ), Or(GetPlayer.GetGovernment.IsType( 'japan_administrative_government' ), GetPlayer.GetGovernment.IsType( 'japan_feudal_government' )))))) )]"
 			parentanchor = top|hcenter
 
 			allow_outside = yes
 		}
+
+		# Compact markers only for Beacon outside edit mode.
+		iaf_beacon_building_banner_button = {
+			visible = "[And( And( Or( DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_lp_feudal_government' ), DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_feudal_government' ) ), Not( DomicileWindow.IsEditMode ) ), And( Not( GetVariableSystem.Exists( 'hide_ui' ) ), Or( DomicileBuildingSlot.IsUnderConstruction, Not( DomicileBuildingSlot.IsFree ) ) ) )]"
+			parentanchor = top|hcenter
+			allow_outside = yes
+		}
+
 	}
 
 	type domicile_building_banner_button = button {
@@ -2796,6 +2804,149 @@ types DomicileWindowTypes {
 
 				text = "[DomicileBuildingSlot.GetLevelText]"
 				max_width = 70
+				alpha = 0.8
+				default_format = "#light_background"
+				using = Font_Size_Tiny
+				margin_bottom = 3
+			}
+		}
+	}
+
+	type iaf_beacon_building_banner_button = button {
+		name = "building_banner"
+		tooltip = "[DomicileBuildingSlot.GetName]"
+		using = tooltip_ne
+		onclick = "[GetVariableSystem.Set( 'show_building_panel', 'true' )]"
+		onclick = "[GetVariableSystem.Clear( 'iaf_beacon_panel_history' )]"
+		onclick = "[GetVariableSystem.Clear( 'iaf_beacon_panel_accounts' )]"
+		onclick = "[GetVariableSystem.Clear( 'iaf_beacon_panel_household' )]"
+		onclick = "[GetVariableSystem.Clear( 'iaf_beacon_panel_relics' )]"
+		onclick = "[GetVariableSystem.Clear( 'iaf_beacon_panel_defence' )]"
+		onclick = "[DomicileWindow.SelectBuildingSlot( DomicileBuildingSlot.Self )]"
+		onclick = "[DomicileWindow.ClearNewBuildingEffectFor( DomicileBuildingSlot.Self )]"
+		alwaystransparent = "[And( And( Not( DomicileBuildingSlot.CanBuild ), DomicileBuildingSlot.IsFree), Not( DomicileBuildingSlot.IsUnderConstruction ) )]"
+
+		allow_outside = yes
+
+		### Hover animation - used when hovering banner texture
+		state = {
+			name = _mouse_enter
+			using = Animation_Curve_Default
+			duration = 0.05
+			position = { 0 -5 }
+			scale = 1.08
+		}
+
+		state = {
+			name = _mouse_leave
+			using = Animation_Curve_Default
+			duration = 0.05
+			position = { 0 0 }
+			scale = 1
+		}
+
+		### Hover animation - used when hovering building texture
+		state = {
+			name = "mouse_enter_domicile"
+			using = Animation_Curve_Default
+			duration = 0.05
+			position = { 0 -5 }
+			scale = 1.08
+		}
+
+		state = {
+			name = "mouse_leave_domicile"
+			using = Animation_Curve_Default
+			duration = 0.05
+			position = { 0 0 }
+			scale = 1
+		}
+
+		### Construction progress bar
+		widget = {
+			visible = "[DomicileBuildingSlot.IsUnderConstruction]"
+			parentanchor = bottom|hcenter
+			size = { 160 30 }
+			position = { 0 16 }
+
+			allow_outside = yes
+
+			background = {
+				texture = "gfx/interface/window_domiciles/domicile_progress_bar_bg.dds"
+			}
+
+			domicile_progress_bar = {
+				parentanchor = center
+				size = { 70% 13 }
+				position = { 4 -3 }
+			}
+		}
+
+		hbox = {
+			set_parent_size_to_minimum = yes
+			minimumsize = { 92 0 }
+			margin_right = 8
+
+			background = {
+				texture = "gfx/interface/window_domiciles/domicile_banner.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 72 0 }
+				texture_density = 4
+
+				margin = { 0 -8 }
+				margin_left = -10
+			}
+
+			widget = {
+				visible = "[Or( DomicileBuildingSlot.IsUnderConstruction, Not( DomicileBuildingSlot.IsFree ) )]"
+				size = { 44 44 }
+
+				### Icon background tier 1
+				icon = {
+					visible = "[LessThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)2' )]"
+					parentanchor = center
+					size = { 44 44 }
+					texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_01.dds"
+				}
+
+				### Icon background tier 2
+				icon = {
+					visible = "[And( GreaterThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)3' ), Not( EqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)5' ) ) )]"
+					parentanchor = center
+					size = { 44 44 }
+					texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_02.dds"
+				}
+
+				### Icon background tier 3
+				icon = {
+					visible = "[GreaterThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)5' )]"
+					parentanchor = center
+					size = { 44 44 }
+					texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_03.dds"
+				}
+
+				### Can upgrade color
+				button_domicile_building_can_upgrade = {
+					datacontext = "[DomicileBuildingSlot.GetBuilding]"
+					datacontext = "[DomicileBuilding.GetAsset( DomicileWindow.GetDomicile.Self )]"
+					visible = "[DomicileBuildingSlot.CanBuild]"
+					size = { 25 25 }
+				}
+				button_domicile_building_cannot_upgrade = {
+					datacontext = "[DomicileBuildingSlot.GetBuilding]"
+					datacontext = "[DomicileBuilding.GetAsset( DomicileWindow.GetDomicile.Self )]"
+					visible = "[Not( DomicileBuildingSlot.CanBuild )]"
+					size = { 25 25 }
+				}
+			}
+
+			### Banner level
+			text_single = {
+				visible = "[Not( DomicileBuildingSlot.IsFree )]"
+				layoutpolicy_vertical = expanding
+
+				text = "[DomicileBuildingSlot.GetLevelText]"
+				max_width = 55
 				alpha = 0.8
 				default_format = "#light_background"
 				using = Font_Size_Tiny
