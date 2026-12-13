@@ -1,0 +1,80 @@
+# Rename the existing titles, never create new title IDs or alter de jure.
+iaf_starfort_rename_effect = {
+ title:c_noblewood = { set_title_name = iaf_starfort_title_name }
+ title:b_noblewood = { set_title_name = iaf_starfort_title_name }
+}
+# Character scope. Use the fixed authored house to preserve genealogy, arms,
+# motto and the shared Segrellion dynasty. Never move an unrelated spouse.
+iaf_starfort_adopt_house_effect = {
+ save_scope_as = iaf_starfort_founder
+ # Gather before changing house membership to avoid modifying a live iterator.
+ dynasty:dynn_Segrellion = {
+  every_dynasty_member = {
+   limit = { iaf_starfort_transfer_candidate_trigger = yes }
+   add_to_list = iaf_starfort_family
+  }
+ }
+ set_house = house:house_Starborn
+ every_in_list = {
+  list = iaf_starfort_family
+  limit = { iaf_starfort_transfer_candidate_trigger = yes }
+  set_house = house:house_Starborn
+ }
+ # Children without an assigned Segrellion house still follow this founder
+ # if they are unlanded, not members of another established dynasty.
+ every_child = {
+  limit = {
+   is_alive = yes
+   is_landed = no
+   NOT = { has_dynasty = yes }
+  }
+  set_house = house:house_Starborn
+ }
+ add_character_flag = segrellion_hugh_founded_house_starborn
+ # The historical milestone must not re-found Hugh's branch after this act.
+ add_character_flag = iaf_lineage_house_founded
+}
+# Character scope. One transaction; the decision pays via its native cost.
+iaf_starfort_found_effect = {
+ if = {
+  limit = {
+   iaf_starfort_hugh_line_trigger = yes
+   iaf_starfort_holds_seat_trigger = yes
+   iaf_starfort_unfounded_trigger = yes
+   iaf_starfort_site_available_trigger = yes
+  }
+  province:4385 = {
+   add_special_building_slot = iaf_starfort_01
+   add_special_building = iaf_starfort_01
+  }
+  if = {
+   limit = { province:4385 = { has_building_or_higher = iaf_starfort_01 } }
+   iaf_starfort_rename_effect = yes
+   iaf_starfort_adopt_house_effect = yes
+   set_global_variable = { name = iaf_starfort_founded value = yes }
+  }
+ }
+}
+# Only late historical starts receive the already-established castle for free.
+# An earlier campaign must use the paid decision, including for AI rulers.
+iaf_starfort_historical_start_effect = {
+ if = {
+  limit = {
+   game_start_date >= 8172.11.7
+   NOT = { has_global_variable = iaf_starfort_founded }
+   title:c_noblewood.holder ?= {
+    house = house:house_Starborn
+    iaf_starfort_holds_seat_trigger = yes
+   }
+  }
+  if = {
+   limit = { province:4385 = { has_building_or_higher = iaf_starfort_01 } }
+   iaf_starfort_rename_effect = yes
+   set_global_variable = { name = iaf_starfort_founded value = yes }
+  }
+  else_if = {
+   limit = { iaf_starfort_unfounded_trigger = yes iaf_starfort_site_available_trigger = yes }
+   title:c_noblewood.holder = { iaf_starfort_found_effect = yes }
+  }
+ }
+}
