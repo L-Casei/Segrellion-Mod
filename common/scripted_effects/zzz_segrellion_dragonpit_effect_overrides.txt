@@ -104,10 +104,23 @@ agot_change_dragonpit_status_ai = {
 				has_character_flag = in_dragonpit
 			}
 
-			agot_remove_from_dragonpit_effect = {
-				DRAGON = $DRAGON_REC$
-				DRAGONPIT_HOLDER = $OWNER$
-				DRAGONPIT_COUNTY = var:pitted_dragon_location
+			# Keep the canonical residents from being released by AI housekeeping.
+			if = {
+				limit = {
+					NOT = {
+						AND = {
+							$OWNER$ = { is_ai = yes }
+							var:pitted_dragon_location ?= title:c_farring_cross
+							iaf_beacon_canon_dragon_should_be_housed_trigger = yes
+						}
+					}
+				}
+				if = { limit = { $OWNER$ = { is_ai = no } } add_character_flag = iaf_dragonpit_manual_choice }
+				agot_remove_from_dragonpit_effect = {
+					DRAGON = $DRAGON_REC$
+					DRAGONPIT_HOLDER = $OWNER$
+					DRAGONPIT_COUNTY = var:pitted_dragon_location
+				}
 			}
 		}
 
