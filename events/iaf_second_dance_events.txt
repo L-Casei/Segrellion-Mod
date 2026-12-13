@@ -605,35 +605,27 @@ iaf_second_dance.0117 = {
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  override_background = { reference = segrellion_the_beacon_throne_room }
  left_portrait = root
+ right_portrait = { character = character:Segrellion_18 trigger = { character:Segrellion_18 ?= { is_alive = yes } } }
  trigger = { is_alive = yes global_var:iaf_dance_result = 2 NOT = { has_character_flag = iaf_dance_seen_0117 } }
  immediate = { add_character_flag = iaf_dance_seen_0117  }
  option = {
   name = iaf_second_dance.0117.a
-  trigger = { character:Segrellion_18 ?= { is_alive = yes } }
-  iaf_dance_exile_rhaegar_effect = yes
-  hidden_effect = { add_character_flag = iaf_dance_choice_0117_1 }
-  ai_chance = { base = 90 modifier = { factor = 20 has_game_rule = iaf_dance_historical } }
- }
- option = {
-  name = iaf_second_dance.0117.b
-  
-  if = { limit = { character:Segrellion_18 ?= { is_alive = yes is_imprisoned = yes } } character:Segrellion_18 = { release_from_prison = yes } } if = { limit = { character:Segrellion_18 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_18 modifier = iaf_sons_family_good_opinion years = 5 } }
-  hidden_effect = { add_character_flag = iaf_dance_choice_0117_2 }
-  ai_chance = { base = 15 }
- }
- option = {
-  name = iaf_second_dance.0117.c
-  trigger = { character:Segrellion_18 ?= { is_alive = yes } }
-  iaf_dance_revoke_white_hall_effect = { RECIPIENT = character:Segrellion_19 } if = { limit = { character:Segrellion_18 ?= { is_alive = yes } } imprison = { target = character:Segrellion_18 } }
-  hidden_effect = { add_character_flag = iaf_dance_choice_0117_3 }
-  ai_chance = { base = 5 modifier = { factor = 0 has_game_rule = iaf_dance_historical } }
+  trigger = { character:Segrellion_18 ?= { is_alive = yes } title:k_the_wall.holder ?= { is_alive = yes } }
+  custom_tooltip = iaf_dance_sentence_wall_tt
+  hidden_effect = { iaf_dance_exile_rhaegar_effect = yes add_character_flag = iaf_dance_choice_0117_1 }
+  ai_chance = { base = 95 modifier = { factor = 20 has_game_rule = iaf_dance_historical } }
  }
  option = {
   name = iaf_second_dance.0117.d
   trigger = { character:Segrellion_18 ?= { is_alive = yes } }
-  character:Segrellion_18 ?= { if = { limit = { is_alive = yes } death = { death_reason = death_execution killer = character:Segrellion_19 } } } add_tyranny = 15
-  hidden_effect = { add_character_flag = iaf_dance_choice_0117_4 }
-  ai_chance = { base = 2 modifier = { factor = 0 has_game_rule = iaf_dance_historical } }
+  custom_tooltip = iaf_dance_sentence_execute_tt
+  hidden_effect = { iaf_dance_execute_rhaegar_effect = yes add_character_flag = iaf_dance_choice_0117_4 }
+  ai_chance = { base = 5 modifier = { factor = 0 has_game_rule = iaf_dance_historical title:k_the_wall.holder ?= { is_alive = yes } } }
+ }
+ option = {
+  name = iaf_second_dance.0117.e
+  trigger = { NOT = { character:Segrellion_18 ?= { is_alive = yes } } }
+  add_prestige = 25
  }
 }
 
@@ -961,8 +953,11 @@ iaf_second_dance.0331 = {
  option = {
   name = iaf_second_dance.0331.a
   
-  iaf_dance_complete_exile_effect = yes
-  hidden_effect = { add_character_flag = iaf_dance_choice_0331_1 }
+  hidden_effect = {
+   add_character_flag = iaf_dance_choice_0331_1
+   # Also recover old saves that already had this sentence event open.
+   character:Segrellion_19 ?= { if = { limit = { is_alive = yes NOT = { has_global_variable = iaf_dance_sentence_confiscated } } trigger_event = { id = iaf_second_dance.0339 days = 2 } } }
+  }
   ai_chance = { base = 75 modifier = { factor = 20 has_game_rule = iaf_dance_historical } }
  }
 }
@@ -1058,4 +1053,25 @@ iaf_second_dance.0338 = {
  immediate = { add_character_flag = iaf_dance_external_answered }
  option = { name = iaf_second_dance.0338.a custom_tooltip = iaf_dance_pledge_defender_tt hidden_effect = { iaf_dance_external_join_defender_effect = yes } ai_chance = { base = 15 modifier = { add = 40 opinion = { target = character:Segrellion_19 value >= 60 } } modifier = { factor = 0 has_game_rule = iaf_dance_historical has_global_variable = iaf_dance_crown_neutrality } } }
  option = { name = iaf_second_dance.0338.b ai_chance = { base = 85 } }
+}
+
+# Phase one runs from the victor, not from a character about to lose his last county.
+iaf_second_dance.0339 = {
+ type = character_event
+ hidden = yes
+ trigger = { this = character:Segrellion_19 is_alive = yes is_landed = yes global_var:iaf_dance_result = 2 has_global_variable = iaf_dance_exile_ordered NOT = { has_global_variable = iaf_dance_sentence_confiscated } }
+ immediate = {
+  if = {
+   limit = { character:Segrellion_18 ?= { is_alive = yes } title:k_the_wall.holder ?= { is_alive = yes } }
+   iaf_dance_confiscate_and_wards_effect = yes
+   trigger_event = { id = iaf_second_dance.0340 days = 2 }
+  }
+ }
+}
+# The title transaction has already resolved before the court transfer.
+iaf_second_dance.0340 = {
+ type = character_event
+ hidden = yes
+ trigger = { this = character:Segrellion_19 is_alive = yes has_global_variable = iaf_dance_sentence_confiscated has_global_variable = iaf_dance_exile_ordered NOT = { has_global_variable = iaf_dance_exile_completed } }
+ immediate = { iaf_dance_complete_exile_effect = yes }
 }
