@@ -32,13 +32,28 @@ iaf_bond_oath_pair_trigger = {
  scope:iaf_bond_requester ?= { var:iaf_bond_oath_stage >= 2 vladwyn_sword_at_beacon_trigger = yes }
  scope:iaf_bond_host ?= { location.county = title:c_farring_cross NOT = { exists = current_travel_plan } }
 }
+# Candidate scope. House membership and marriage authority are separate checks.
+# Court residents and children under the head's authority are native marriage
+# candidates even when the matchmaker link is temporarily different or absent.
 iaf_bond_marriage_candidate_trigger = {
- is_alive = yes is_imprisoned = no
- house.house_head = $HEAD$
- OR = { this = $HEAD$ matchmaker = $HEAD$ }
- is_married = no is_betrothed = no
+ is_alive = yes
+ is_human = yes
+ is_imprisoned = no
+ house ?= $HEAD$.house
+ OR = {
+  this = $HEAD$
+  matchmaker ?= $HEAD$
+  AND = { is_landed = no is_courtier_of = $HEAD$ }
+  AND = { is_landed = no is_child_of = $HEAD$ target_is_liege_or_above = $HEAD$ }
+ }
+ is_married = no
+ is_betrothed = no
  can_marry_trigger = yes
- NOT = { has_trait = refusing_marriage }
+ marriage_interaction_can_be_picked_trigger = yes
+ NOR = { has_trait = refusing_marriage has_trait = nightswatch has_been_promised_grand_wedding = yes }
+ # Never override a living player or independent ruler's marriage authority.
+ trigger_if = { limit = { is_ruler = yes } OR = { this = $HEAD$ matchmaker ?= $HEAD$ } }
+ trigger_if = { limit = { is_pool_guest = yes host ?= { is_ai = no this != $HEAD$ } } always = no }
 }
 # War scope, only actual wars led by the petitioner. No joining against the
 # other house, no duplicate participation, no great holy wars.
@@ -66,7 +81,7 @@ iaf_bond_request_current_trigger = {
  }
 }
 
-# Only candidates whose marriage can actually be arranged by the heads.
+# The preflight uses the same candidate rules as both native UI lists.
 iaf_bond_possible_marriage_trigger = {
  scope:iaf_bond_requester.dynasty ?= {
   any_dynasty_member = {
