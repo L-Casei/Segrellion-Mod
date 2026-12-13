@@ -3402,13 +3402,14 @@ iaf_lineage_historical_milestones_effect = {
 }
 
 iaf_lineage_monthly_effect = {
+	# Reset before every family controller, not after Tully/Harlan have reserved their partners.
+	every_in_global_list = { variable = iaf_lineage_reserved_scopes remove_character_flag = iaf_lineage_reservation_active }
 	iaf_tully_family_monthly_effect = yes
 	iaf_heartsmere_canon_heirs_effect = yes
 	iaf_confirmed_starborn_family_monthly_effect = yes
 	iaf_harlan_ceryse_union_effect = yes
 	iaf_vera_arryn_init_effect = yes
 	if = { limit = { has_game_rule = segrellion_canon_children_enabled } iaf_vera_arryn_support_effect = yes }
-	every_in_global_list = { variable = iaf_lineage_reserved_scopes remove_character_flag = iaf_lineage_reservation_active }
 	if = {
 		limit = { has_game_rule = segrellion_canon_children_enabled current_date < 8302.1.1 }
 		iaf_lineage_init_effect = yes
@@ -3418,7 +3419,7 @@ iaf_lineage_monthly_effect = {
 	}
 	# The marriage rule is independent of Canon Children. Resolve history
 	# characters even when native canonical pregnancies are disabled.
-	if = { limit = { current_date < 8302.1.1 } iaf_lineage_arranged_marriages_effect = yes }
+	if = { limit = { current_date < 8302.1.1 has_game_rule = segrellion_forced_canon_marriages_enabled } iaf_lineage_arranged_marriages_effect = yes }
 	if = {
 		limit = { has_game_rule = segrellion_canon_children_enabled current_date < 8302.1.1 }
 		iaf_lineage_start_stories_effect = yes
@@ -3442,7 +3443,7 @@ iaf_lineage_monthly_effect = {
 	# Release only the refusal trait this system added. A divergent marriage is never dissolved.
 	every_in_global_list = {
 		variable = iaf_lineage_reserved_scopes
-		limit = { OR = { NOT = { has_character_flag = iaf_lineage_reservation_active } is_married = yes is_ai = no } }
+		limit = { OR = { NOT = { has_character_flag = iaf_lineage_reservation_active } is_married = yes is_ai = no NOT = { has_game_rule = segrellion_forced_canon_marriages_enabled } } }
 		iaf_canon_union_unlock_effect = yes
 	}
 }
@@ -3558,6 +3559,10 @@ iaf_lineage_reserve_partner_effect = {
 			has_game_rule = segrellion_forced_canon_marriages_enabled
 		}
 		add_character_flag = iaf_lineage_reservation_active
+		if = {
+			limit = { has_character_flag = segrellion_targeted_union_lock }
+			add_to_global_variable_list = { name = iaf_lineage_reserved_scopes target = this }
+		}
 		if = {
 			limit = { NOT = { has_trait = refusing_marriage } }
 			add_trait = refusing_marriage
