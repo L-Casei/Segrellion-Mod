@@ -1,17 +1,20 @@
-# Current scope is the proposed dragon. The proposed rider is explicit.
+# Current scope is the proposed dragon. Preserve both character scopes
+# before entering native scripted triggers which may change the current scope.
 iaf_suggest_bond_candidate_trigger = {
  is_alive = yes
  has_trait = dragon
  NOT = { has_variable = current_rider }
  NOT = { has_character_flag = in_dragon_combat }
+ save_temporary_scope_as = iaf_suggest_candidate_dragon
  $RIDER$ = {
+  save_temporary_scope_as = iaf_suggest_candidate_rider
   is_alive = yes
-  can_use_bond_with_dragon_scheme = { TARGET = prev }
-  can_start_scheme = { type = bond_with_dragon_scheme target_character = prev }
+  can_use_bond_with_dragon_scheme = { TARGET = scope:iaf_suggest_candidate_dragon }
+  can_start_scheme = { type = bond_with_dragon_scheme target_character = scope:iaf_suggest_candidate_dragon }
  }
- agot_can_tame_or_bond_or_etc_with_pitted_dragons = { DRAGON = this ACTOR = $RIDER$ }
+ agot_can_tame_or_bond_or_etc_with_pitted_dragons = { DRAGON = scope:iaf_suggest_candidate_dragon ACTOR = scope:iaf_suggest_candidate_rider }
  trigger_if = {
   limit = { has_game_rule = iaf_dragon_taming_exclusive iaf_canon_reserved_dragon_trigger = yes }
-  iaf_canon_preferred_dragon_pair_trigger = { RIDER = $RIDER$ DRAGON = this }
+  iaf_canon_preferred_dragon_pair_trigger = { RIDER = scope:iaf_suggest_candidate_rider DRAGON = scope:iaf_suggest_candidate_dragon }
  }
 }
