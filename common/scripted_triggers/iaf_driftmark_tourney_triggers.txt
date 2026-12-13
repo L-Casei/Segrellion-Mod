@@ -1,0 +1,88 @@
+# Only the historical host while the 126 AC tournament is still possible.
+iaf_driftmark_host_available_trigger = {
+ this = character:Velaryon_31
+ NOT = { has_game_rule = iaf_driftmark_tourney_disabled }
+ is_alive = yes
+ is_landed = yes
+ is_adult = yes
+ is_imprisoned = no
+ has_title = title:d_driftmark
+ current_date >= 8126.1.1
+ current_date < 8127.1.1
+ NOT = { has_global_variable = iaf_driftmark_tourney_started }
+ character:Segrellion_1 ?= { is_alive = yes }
+ character:Vladwyn_1 ?= { is_alive = yes }
+}
+iaf_driftmark_advanced_contests_available_trigger = {
+ has_dlc_feature = tours_and_tournaments
+ has_dlc_feature = advanced_activities
+}
+
+
+# Final Edition: only actual attendees, never deceased historical characters.
+iaf_driftmark_decreed_ready_trigger = {
+ scope:activity = {
+  any_attending_character = { this = character:Segrellion_1 is_alive = yes is_imprisoned = no OR = { is_ai = yes scope:activity = { has_variable = iaf_driftmark_alex_agrees } } }
+  any_attending_character = { this = character:Arryn_90 is_alive = yes is_imprisoned = no  }
+  any_attending_character = { this = character:Targaryen_63 is_alive = yes is_imprisoned = no  }
+ }
+}
+iaf_driftmark_joust_ready_trigger = {
+ scope:activity = {
+  any_attending_character = { this = character:Segrellion_1 is_alive = yes is_imprisoned = no OR = { is_ai = yes scope:activity = { has_variable = iaf_driftmark_alex_agrees } } }
+  any_attending_character = { this = character:Cole_11 is_alive = yes is_imprisoned = no  }
+  any_attending_character = { this = character:Targaryen_60 is_alive = yes is_imprisoned = no  }
+ }
+}
+iaf_driftmark_melee_ready_trigger = {
+ scope:activity = { has_variable = iaf_driftmark_melee_proposed }
+ scope:activity = {
+  any_attending_character = { this = character:Vladwyn_1 is_alive = yes is_imprisoned = no  }
+  any_attending_character = { this = character:Cole_11 is_alive = yes is_imprisoned = no  }
+  any_attending_character = { this = character:Targaryen_61 is_alive = yes is_imprisoned = no OR = { is_ai = yes scope:activity = { has_variable = iaf_driftmark_daemon_joins } } }
+  any_attending_character = { this = character:Arryn_90 is_alive = yes is_imprisoned = no }
+  any_attending_character = { this = character:Baratheon_38 is_alive = yes is_imprisoned = no }
+  any_attending_character = { this = character:IAF_Tully_Edmure_1 is_alive = yes is_imprisoned = no }
+  any_attending_character = { this = character:Velaryon_37 is_alive = yes is_imprisoned = no  }
+  any_attending_character = { this = character:Segrellion_1 is_alive = yes is_imprisoned = no }
+ }
+}
+
+# Separate availability of the sword from the ability to stage the melee.
+iaf_driftmark_icebringer_ready_trigger = {
+ scope:activity = {
+  any_attending_character = {
+   this = character:Segrellion_1
+   is_alive = yes
+   is_imprisoned = no
+   any_character_artifact = { has_variable = segrellion_icebringer_artifact }
+   OR = { is_ai = yes scope:activity = { has_variable = iaf_driftmark_alex_places_icebringer } }
+  }
+ }
+}
+
+# Player-facing POV: only human attendees. Named non-playable historical
+# knights and heirs are controlled by the shared story, never by UI choices.
+iaf_driftmark_player_pov_trigger = {
+ is_ai = no
+ is_playable_character = yes
+ NOT = { OR = { this = character:Vladwyn_1 this = character:Cole_11 this = character:Arryn_90 this = character:IAF_Tully_Edmure_1 this = character:Baratheon_38 } }
+}
+
+# Optional political conversation: no marriage or romance is created.
+iaf_driftmark_royal_offer_ready_trigger = {
+ scope:activity = { has_variable = iaf_driftmark_alyssa_favour }
+ scope:activity = { any_attending_character = { this = character:Segrellion_1 is_alive = yes is_imprisoned = no } }
+ scope:activity = { any_attending_character = { this = character:Segrellion_9 is_alive = yes is_imprisoned = no } }
+ scope:activity = { any_attending_character = { this = character:Segrellion_2 is_alive = yes is_imprisoned = no } }
+ scope:activity = { any_attending_character = { this = character:Targaryen_67 is_alive = yes is_imprisoned = no } }
+ scope:activity = { any_attending_character = { this = character:Hightower_97 is_alive = yes is_imprisoned = no } }
+}
+
+# Maenar is an adult in current history, so mentoring is not forced child guardianship.
+iaf_driftmark_mentoring_ready_trigger = {
+ scope:activity = { has_variable = iaf_driftmark_melee_fought }
+ scope:activity = { any_attending_character = { this = character:Segrellion_1 is_alive = yes is_imprisoned = no } }
+ scope:activity = { any_attending_character = { this = character:Segrellion_10 is_alive = yes is_imprisoned = no } }
+ scope:host = { this = character:Velaryon_31 is_alive = yes is_imprisoned = no }
+}
