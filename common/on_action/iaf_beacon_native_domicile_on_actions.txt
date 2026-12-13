@@ -1,5 +1,6 @@
 # All hooks converge on the same guarded reconciliation effect.
-on_game_start_after_lobby = { on_actions = { iaf_beacon_native_startup } }
+on_game_start = { on_actions = { iaf_beacon_native_startup } }
+on_game_start_after_lobby = { on_actions = { iaf_beacon_native_startup iaf_beacon_native_startup_retry } }
 monthly_global_pulse = { on_actions = { iaf_beacon_native_monthly } }
 on_building_completed = { on_actions = { iaf_beacon_native_building_completed } }
 on_title_gain = { on_actions = { iaf_beacon_native_title_gain } }
@@ -7,6 +8,16 @@ on_title_lost = { on_actions = { iaf_beacon_native_title_lost } }
 
 iaf_beacon_native_startup = {
  effect = { iaf_beacon_native_reconcile_effect = yes }
+}
+iaf_beacon_native_startup_retry = {
+ effect = {
+  title:b_castle_farring.holder ?= {
+   if = {
+    limit = { iaf_beacon_domicile_owner_trigger = yes }
+    trigger_event = { id = iaf_beacon_native.0001 days = 1 }
+   }
+  }
+ }
 }
 iaf_beacon_native_monthly = {
  effect = { iaf_beacon_native_reconcile_effect = yes }
