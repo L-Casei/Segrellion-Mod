@@ -1,0 +1,98 @@
+# Character scope: the thief. AMOUNT is 40 or 80.
+iaf_beacon_embezzle_funds_effect = {
+ add_gold = $AMOUNT$
+ set_variable = { name = iaf_beacon_stolen_gold value = $AMOUNT$ }
+ set_variable = { name = iaf_beacon_embezzle_cooldown value = yes years = 3 }
+ save_scope_as = iaf_beacon_thief
+ title:b_castle_farring = {
+  add_to_variable_list = { name = iaf_beacon_unresolved_thefts target = scope:iaf_beacon_thief }
+  set_variable = { name = iaf_beacon_embezzle_reserve_cooldown value = yes days = 120 }
+ }
+}
+# Character scope: the investigator. Work on one case at a time; no world scan.
+iaf_beacon_audit_next_effect = {
+ if = {
+  limit = {
+   iaf_beacon_audit_active_trigger = yes
+   title:b_castle_farring = {
+    var:iaf_beacon_audit_count < 3
+    any_in_list = {
+     variable = iaf_beacon_unresolved_thefts
+     iaf_beacon_corruption_subject_trigger = yes
+     has_variable = iaf_beacon_stolen_gold
+     NOT = { has_variable = iaf_beacon_audit_examined }
+    }
+   }
+  }
+  title:b_castle_farring = {
+   remove_variable = iaf_beacon_audit_cover_answered
+   change_variable = { name = iaf_beacon_audit_count add = 1 }
+   random_in_list = {
+    variable = iaf_beacon_unresolved_thefts
+    limit = {
+     iaf_beacon_corruption_subject_trigger = yes
+     has_variable = iaf_beacon_stolen_gold
+     NOT = { has_variable = iaf_beacon_audit_examined }
+    }
+    save_scope_as = iaf_beacon_suspect
+    set_variable = { name = iaf_beacon_audit_examined value = yes days = 180 }
+    set_variable = { name = iaf_beacon_cover_strength value = 0 days = 180 }
+   }
+   set_variable = { name = iaf_beacon_audit_suspect value = scope:iaf_beacon_suspect days = 180 }
+  }
+  scope:iaf_beacon_suspect = { trigger_event = iaf_beacon_corruption.1200 }
+  # Timeout path in case the suspect dies or never answers.
+  trigger_event = { id = iaf_beacon_corruption.1190 days = 30 }
+ }
+ else = {
+  trigger_event = iaf_beacon_corruption.1103
+ }
+}
+iaf_beacon_audit_finish_effect = {
+ title:b_castle_farring = {
+  remove_variable = iaf_beacon_audit_active
+  remove_variable = iaf_beacon_audit_investigator
+  remove_variable = iaf_beacon_audit_suspect
+  remove_variable = iaf_beacon_audit_cover_answered
+  remove_variable = iaf_beacon_audit_count
+  remove_variable = iaf_beacon_audit_bonus
+ }
+}
+# Character scope: thief. The title-scoped ledger entry is removed only on settlement.
+iaf_beacon_close_theft_effect = {
+ save_scope_as = iaf_beacon_closed_thief
+ remove_variable = iaf_beacon_stolen_gold
+ title:b_castle_farring = {
+  remove_list_variable = { name = iaf_beacon_unresolved_thefts target = scope:iaf_beacon_closed_thief }
+ }
+}
+# Character scope: suspect. Transfer landed holdings to existing heir, not the investigator.
+iaf_beacon_corruption_surrender_lands_effect = {
+ if = {
+  limit = { is_landed = yes primary_heir ?= { is_alive = yes } }
+  save_scope_as = iaf_beacon_condemned
+  primary_heir = { save_scope_as = iaf_beacon_condemned_heir }
+  primary_title = { save_scope_as = iaf_beacon_condemned_title }
+  create_title_and_vassal_change = {
+   type = granted
+   save_scope_as = iaf_beacon_condemned_change
+   add_claim_on_loss = no
+  }
+  scope:iaf_beacon_condemned_title = {
+   change_title_holder_include_vassals = {
+    holder = scope:iaf_beacon_condemned_heir
+    change = scope:iaf_beacon_condemned_change
+    government_base = scope:iaf_beacon_condemned
+   }
+  }
+  every_held_title = {
+   limit = {
+    this != scope:iaf_beacon_condemned_title
+    is_landless_type_title = no
+    is_noble_family_title = no
+   }
+   change_title_holder = { holder = scope:iaf_beacon_condemned_heir change = scope:iaf_beacon_condemned_change }
+  }
+  resolve_title_and_vassal_change = scope:iaf_beacon_condemned_change
+ }
+}
