@@ -1,19 +1,28 @@
-iaf_manage_dragonpit_candidate_trigger = {
+# Native AGOT stores a Dragonpit by county, and its roster in dragons_in_pit.
+iaf_ledger_owned_pit_trigger = { holder = $OWNER$ iaf_dragonpit_county_active_trigger = yes }
+iaf_ledger_resident_trigger = {
  is_alive = yes
  has_trait = dragon
- OR = {
-  var:current_rider ?= { OR = { this = $OWNER$ is_courtier_of = $OWNER$ } }
-  AND = { NOT = { var:current_rider ?= { is_alive = yes } } OR = { employer ?= { this = $OWNER$ } var:pitted_dragon_location ?= { holder = $OWNER$ } } }
- }
+ has_character_flag = in_dragonpit
+ var:pitted_dragon_location ?= { this = $PIT$ }
+}
+iaf_ledger_movable_trigger = {
+ iaf_ledger_resident_trigger = { PIT = $PIT$ }
  NOT = { owns_story_of_type = story_dragon_at_war }
  NOT = { exists = current_travel_plan }
  NOT = { var:current_rider ?= { exists = current_travel_plan } }
- trigger_if = { limit = { has_character_flag = in_dragonpit exists = var:pitted_dragon_location } var:pitted_dragon_location ?= { holder = $OWNER$ } }
 }
-iaf_manage_dragonpit_destination_trigger = {
- $COUNTY$ ?= { holder = root iaf_dragonpit_county_active_trigger = yes }
- scope:dragon ?= {
-  iaf_manage_dragonpit_candidate_trigger = { OWNER = root }
-  NOT = { AND = { has_character_flag = in_dragonpit var:pitted_dragon_location ?= { this = $COUNTY$ } } }
- }
+iaf_ledger_occupied_pit_trigger = {
+ save_temporary_scope_as = iaf_ledger_check_pit
+ any_in_list = { variable = dragons_in_pit iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_check_pit } }
+}
+iaf_ledger_source_valid_trigger = { var:iaf_ledger_source ?= { iaf_ledger_owned_pit_trigger = { OWNER = root } } }
+iaf_ledger_dragon_valid_trigger = {
+ iaf_ledger_source_valid_trigger = yes
+ var:iaf_ledger_source ?= { is_target_in_variable_list = { name = dragons_in_pit target = root.var:iaf_ledger_dragon } }
+ var:iaf_ledger_dragon ?= { iaf_ledger_movable_trigger = { PIT = root.var:iaf_ledger_source } }
+}
+iaf_ledger_destination_valid_trigger = {
+ iaf_ledger_dragon_valid_trigger = yes
+ var:iaf_ledger_destination ?= { iaf_ledger_owned_pit_trigger = { OWNER = root } NOT = { this = root.var:iaf_ledger_source } }
 }

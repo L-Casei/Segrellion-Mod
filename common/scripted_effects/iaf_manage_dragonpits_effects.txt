@@ -1,21 +1,165 @@
-# Revalidate the chosen dragon and destination at confirmation.
-iaf_relocate_managed_dragon_effect = {
+# 1=inspection, 2=move, 3=release, 4=destination.
+# Ruler-owned variables persist between event screens; the same slots drive UI and effects.
+iaf_ledger_reset_effect = {
+ clear_variable_list = iaf_ledger_seen
+ clear_variable_list = iaf_dragonpit_candidates_seen
+ remove_variable = iaf_pit_more_candidates
  remove_character_flag = iaf_pit_move_success
- save_scope_as = iaf_pit_move_owner
+ remove_variable = iaf_ledger_mode
+ remove_variable = iaf_ledger_source
+ remove_variable = iaf_ledger_dragon
+ remove_variable = iaf_ledger_destination
+ remove_variable = iaf_ledger_more
+ remove_variable = iaf_ledger_success
+ remove_variable = iaf_ledger_pits_total
+ remove_variable = iaf_ledger_dragons_total
+ remove_variable = iaf_ledger_source_count
+ remove_variable = iaf_ledger_size
+ remove_variable = iaf_ledger_dread
+ remove_variable = iaf_ledger_rider
+ remove_variable = iaf_ledger_slot_1
+ remove_variable = iaf_ledger_count_1
+ remove_variable = iaf_ledger_slot_2
+ remove_variable = iaf_ledger_count_2
+ remove_variable = iaf_ledger_slot_3
+ remove_variable = iaf_ledger_count_3
+}
+iaf_ledger_clear_page_effect = {
+ remove_variable = iaf_ledger_more
+ remove_variable = iaf_ledger_slot_1
+ remove_variable = iaf_ledger_count_1
+ remove_variable = iaf_ledger_slot_2
+ remove_variable = iaf_ledger_count_2
+ remove_variable = iaf_ledger_slot_3
+ remove_variable = iaf_ledger_count_3
+}
+iaf_ledger_totals_effect = {
+ save_scope_as = iaf_ledger_owner
+ set_variable = { name = iaf_ledger_pits_total value = 0 }
+ set_variable = { name = iaf_ledger_dragons_total value = 0 }
+ every_held_county = {
+  limit = { iaf_dragonpit_county_active_trigger = yes }
+  save_scope_as = iaf_ledger_count_pit
+  scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_pits_total add = 1 } }
+  every_in_list = {
+   variable = dragons_in_pit
+   limit = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_count_pit } }
+   scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_dragons_total add = 1 } }
+  }
+ }
+}
+iaf_ledger_store_pit_effect = {
+ save_scope_as = iaf_ledger_count_pit
+ scope:iaf_ledger_owner = {
+  set_variable = { name = iaf_ledger_slot_$INDEX$ value = scope:iaf_ledger_count_pit }
+  set_variable = { name = iaf_ledger_count_$INDEX$ value = 0 }
+  add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_count_pit }
+ }
+ every_in_list = {
+  variable = dragons_in_pit
+  limit = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_count_pit } }
+  scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_count_$INDEX$ add = 1 } }
+ }
+}
+iaf_ledger_prepare_pits_effect = {
+ save_scope_as = iaf_ledger_owner
+ iaf_ledger_clear_page_effect = yes
+ every_held_county = {
+  limit = {
+   iaf_dragonpit_county_active_trigger = yes
+   trigger_if = { limit = { scope:iaf_ledger_owner = { var:iaf_ledger_mode = 4 } } NOT = { this = scope:iaf_ledger_owner.var:iaf_ledger_source } }
+   trigger_else_if = { limit = { scope:iaf_ledger_owner = { OR = { var:iaf_ledger_mode = 2 var:iaf_ledger_mode = 3 } } } iaf_ledger_occupied_pit_trigger = yes }
+  }
+  save_scope_as = iaf_ledger_scan
+  if = {
+   limit = { scope:iaf_ledger_owner = { NOT = { is_target_in_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } } }
+   if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_1 } } } iaf_ledger_store_pit_effect = { INDEX = 1 } }
+   else_if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_2 } } } iaf_ledger_store_pit_effect = { INDEX = 2 } }
+   else_if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_3 } } } iaf_ledger_store_pit_effect = { INDEX = 3 } }
+   else = { scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_more value = yes } } }
+  }
+ }
+}
+iaf_ledger_prepare_dragons_effect = {
+ save_scope_as = iaf_ledger_owner
+ iaf_ledger_clear_page_effect = yes
+ set_variable = { name = iaf_ledger_source_count value = 0 }
  if = {
-  limit = { iaf_manage_dragonpit_destination_trigger = { COUNTY = $COUNTY$ } }
-  scope:dragon = {
-   if = {
-    limit = { has_character_flag = in_dragonpit exists = var:pitted_dragon_location }
-    var:pitted_dragon_location = { save_scope_as = iaf_managed_previous_pit }
-    agot_remove_from_dragonpit_no_event = { DRAGON = scope:dragon DRAGONPIT_COUNTY = scope:iaf_managed_previous_pit }
+  limit = { iaf_ledger_source_valid_trigger = yes }
+  var:iaf_ledger_source = {
+   save_scope_as = iaf_ledger_count_pit
+   every_in_list = {
+    variable = dragons_in_pit
+    limit = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_count_pit } }
+    scope:iaf_ledger_owner = { change_variable = { name = iaf_ledger_source_count add = 1 } }
+    save_scope_as = iaf_ledger_scan
+    if = {
+     limit = {
+      OR = { scope:iaf_ledger_owner = { var:iaf_ledger_mode = 1 } iaf_ledger_movable_trigger = { PIT = scope:iaf_ledger_count_pit } }
+      scope:iaf_ledger_owner = { NOT = { is_target_in_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
+     }
+     if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_1 } } } scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_slot_1 value = scope:iaf_ledger_scan } add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
+   else_if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_2 } } } scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_slot_2 value = scope:iaf_ledger_scan } add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
+   else_if = { limit = { scope:iaf_ledger_owner = { NOT = { has_variable = iaf_ledger_slot_3 } } } scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_slot_3 value = scope:iaf_ledger_scan } add_to_variable_list = { name = iaf_ledger_seen target = scope:iaf_ledger_scan } } }
+     else = { scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_more value = yes } } }
+    }
    }
-   if = { limit = { has_character_flag = in_dragonpit NOT = { exists = var:pitted_dragon_location } } remove_character_flag = in_dragonpit }
-   if = {
-    limit = { NOT = { has_character_flag = in_dragonpit } }
-    agot_send_to_dragonpit_no_event = { DRAGON = scope:dragon DRAGONPIT_COUNTY = $COUNTY$ }
-    if = { limit = { var:pitted_dragon_location ?= { this = $COUNTY$ } } add_character_flag = iaf_dragonpit_manual_choice add_character_flag = iaf_dragonpit_manual_choice_v2 scope:iaf_pit_move_owner = { add_character_flag = iaf_pit_move_success } }
+  }
+ }
+}
+iaf_ledger_prepare_detail_effect = {
+ save_scope_as = iaf_ledger_owner
+ remove_variable = iaf_ledger_rider
+ set_variable = { name = iaf_ledger_size value = 0 }
+ set_variable = { name = iaf_ledger_dread value = 0 }
+ var:iaf_ledger_dragon ?= {
+  save_scope_value_as = { name = iaf_ledger_size_value value = dragon_size }
+  save_scope_value_as = { name = iaf_ledger_dread_value value = draconic_dread }
+  scope:iaf_ledger_owner = {
+   set_variable = { name = iaf_ledger_size value = scope:iaf_ledger_size_value }
+   set_variable = { name = iaf_ledger_dread value = scope:iaf_ledger_dread_value }
+  }
+  var:current_rider ?= { if = { limit = { is_alive = yes } save_scope_as = iaf_ledger_detail_rider scope:iaf_ledger_owner = { set_variable = { name = iaf_ledger_rider value = scope:iaf_ledger_detail_rider } } } }
+ }
+}
+iaf_ledger_relocate_effect = {
+ remove_variable = iaf_ledger_success
+ if = {
+  limit = { iaf_ledger_destination_valid_trigger = yes }
+  save_scope_as = iaf_ledger_owner
+  var:iaf_ledger_dragon = { save_scope_as = iaf_ledger_moving_dragon }
+  var:iaf_ledger_source = { save_scope_as = iaf_ledger_old_pit }
+  var:iaf_ledger_destination = { save_scope_as = iaf_ledger_new_pit }
+  agot_remove_from_dragonpit_no_event = { DRAGON = scope:iaf_ledger_moving_dragon DRAGONPIT_COUNTY = scope:iaf_ledger_old_pit }
+  agot_send_to_dragonpit_no_event = { DRAGON = scope:iaf_ledger_moving_dragon DRAGONPIT_COUNTY = scope:iaf_ledger_new_pit }
+  if = {
+   limit = {
+    scope:iaf_ledger_moving_dragon = { iaf_ledger_resident_trigger = { PIT = scope:iaf_ledger_new_pit } }
+    scope:iaf_ledger_new_pit = { is_target_in_variable_list = { name = dragons_in_pit target = scope:iaf_ledger_moving_dragon } }
    }
+   scope:iaf_ledger_moving_dragon = {
+    add_character_flag = iaf_dragonpit_manual_choice
+    add_character_flag = iaf_dragonpit_manual_choice_v2
+    if = { limit = { NOT = { scope:iaf_ledger_new_pit = scope:iaf_ledger_owner.capital_county } } add_character_flag = dragon_put_in_different_pit }
+   }
+   set_variable = { name = iaf_ledger_success value = yes }
+  }
+ }
+}
+iaf_ledger_release_effect = {
+ remove_variable = iaf_ledger_success
+ if = {
+  limit = { iaf_ledger_dragon_valid_trigger = yes }
+  var:iaf_ledger_dragon = { save_scope_as = iaf_ledger_moving_dragon }
+  var:iaf_ledger_source = { save_scope_as = iaf_ledger_old_pit }
+  agot_remove_from_dragonpit_no_event = { DRAGON = scope:iaf_ledger_moving_dragon DRAGONPIT_COUNTY = scope:iaf_ledger_old_pit }
+  if = {
+   limit = {
+    scope:iaf_ledger_moving_dragon = { NOT = { has_character_flag = in_dragonpit } NOT = { exists = var:pitted_dragon_location } }
+    scope:iaf_ledger_old_pit = { NOT = { is_target_in_variable_list = { name = dragons_in_pit target = scope:iaf_ledger_moving_dragon } } }
+   }
+   scope:iaf_ledger_moving_dragon = { add_character_flag = iaf_dragonpit_manual_choice add_character_flag = iaf_dragonpit_manual_choice_v2 }
+   set_variable = { name = iaf_ledger_success value = yes }
   }
  }
 }

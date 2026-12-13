@@ -1,57 +1,103 @@
 namespace = iaf_manage_dragonpits
+
 iaf_manage_dragonpits.0001 = {
  type = character_event
- title = iaf_manage_dragonpits_event_t
- desc = {
-  first_valid = {
-   triggered_desc = { trigger = { scope:iaf_pit_current ?= { has_character_flag = in_dragonpit var:pitted_dragon_location ?= title:c_farring_cross } } desc = iaf_pit_current_beacon_desc }
-   triggered_desc = { trigger = { scope:iaf_pit_current ?= { has_character_flag = in_dragonpit var:pitted_dragon_location ?= title:c_blackmark } } desc = iaf_pit_current_vhal_desc }
-   triggered_desc = { trigger = { exists = scope:iaf_pit_current } desc = iaf_pit_current_desc }
-   desc = iaf_pit_empty_desc
-  }
- }
+ title = iaf_ledger_main_t
+ desc = iaf_ledger_main_desc
  theme = dragon
  override_background = { reference = segrellion_choose_dragonpit_event_background }
- immediate = {
-  save_scope_as = iaf_pit_owner
-  clear_saved_scope = iaf_pit_current
-  remove_variable = iaf_pit_more_candidates
-  every_in_global_list = {
-   variable = living_dragons
-   limit = { iaf_manage_dragonpit_candidate_trigger = { OWNER = scope:iaf_pit_owner } }
-   save_scope_as = iaf_pit_scan
-   if = {
-    limit = { scope:iaf_pit_owner = { NOT = { is_target_in_variable_list = { name = iaf_dragonpit_candidates_seen target = scope:iaf_pit_scan } } } }
-    if = {
-     limit = { NOT = { exists = scope:iaf_pit_current } }
-     save_scope_as = iaf_pit_current
-     scope:iaf_pit_owner = { add_to_variable_list = { name = iaf_dragonpit_candidates_seen target = scope:iaf_pit_scan } }
-    }
-    else = { scope:iaf_pit_owner = { set_variable = { name = iaf_pit_more_candidates value = yes } } }
-   }
-  }
- }
- option = { name = iaf_manage_dragonpits.0001.a trigger = { exists = scope:iaf_pit_current } custom_tooltip = iaf_pit_select_tt hidden_effect = { scope:iaf_pit_current = { save_scope_as = dragon } trigger_event = iaf_manage_dragonpits.0002 } }
- option = { name = iaf_manage_dragonpits.0001.b trigger = { has_variable = iaf_pit_more_candidates } custom_tooltip = iaf_pit_next_tt hidden_effect = { trigger_event = iaf_manage_dragonpits.0001 } }
- option = { name = iaf_manage_dragonpits.0001.c custom_tooltip = iaf_pit_close_tt hidden_effect = { clear_variable_list = iaf_dragonpit_candidates_seen remove_variable = iaf_pit_more_candidates } }
+ option = { name = iaf_ledger_inspect custom_tooltip = iaf_ledger_inspect_tt hidden_effect = { set_variable = { name = iaf_ledger_mode value = 1 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0002 } }
+ option = { name = iaf_ledger_move show_as_unavailable = { OR = { var:iaf_ledger_pits_total < 2 var:iaf_ledger_dragons_total = 0 } } custom_tooltip = iaf_ledger_move_tt hidden_effect = { set_variable = { name = iaf_ledger_mode value = 2 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0002 } }
+ option = { name = iaf_ledger_release show_as_unavailable = { var:iaf_ledger_dragons_total = 0 } custom_tooltip = iaf_ledger_release_tt hidden_effect = { set_variable = { name = iaf_ledger_mode value = 3 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0002 } }
+ option = { name = iaf_ledger_close custom_tooltip = iaf_ledger_close_tt hidden_effect = { iaf_ledger_reset_effect = yes } }
 }
+
 iaf_manage_dragonpits.0002 = {
  type = character_event
- title = iaf_dragonpit_choose_site.t
- desc = iaf_manage_dragonpits_destination_desc
+ title = iaf_ledger_source_t
+ desc = { first_valid = { triggered_desc = { trigger = { NOT = { has_variable = iaf_ledger_slot_1 } } desc = iaf_ledger_no_source_desc } triggered_desc = { trigger = { var:iaf_ledger_mode = 1 } desc = iaf_ledger_inspect_pits_desc } desc = iaf_ledger_source_desc } }
  theme = dragon
  override_background = { reference = segrellion_choose_dragonpit_event_background }
- option = { name = iaf_manage_dragonpits.0002.a trigger = { iaf_manage_dragonpit_destination_trigger = { COUNTY = title:c_farring_cross } } custom_tooltip = iaf_manage_dragonpits_move_tt hidden_effect = { iaf_relocate_managed_dragon_effect = { COUNTY = title:c_farring_cross } trigger_event = iaf_manage_dragonpits.0003 } }
- option = { name = iaf_manage_dragonpits.0002.b trigger = { iaf_manage_dragonpit_destination_trigger = { COUNTY = title:c_blackmark } } custom_tooltip = iaf_manage_dragonpits_move_tt hidden_effect = { iaf_relocate_managed_dragon_effect = { COUNTY = title:c_blackmark } trigger_event = iaf_manage_dragonpits.0003 } }
- option = { name = iaf_manage_dragonpits.0002.c custom_tooltip = iaf_pit_restart_tt hidden_effect = { clear_variable_list = iaf_dragonpit_candidates_seen trigger_event = iaf_manage_dragonpits.0001 } }
- option = { name = iaf_manage_dragonpits.0001.c custom_tooltip = iaf_pit_close_tt hidden_effect = { clear_variable_list = iaf_dragonpit_candidates_seen remove_variable = iaf_pit_more_candidates } }
+ option = { name = iaf_ledger_pit_1 trigger = { var:iaf_ledger_slot_1 ?= { iaf_ledger_owned_pit_trigger = { OWNER = root } trigger_if = { limit = { root = { var:iaf_ledger_mode != 1 } } iaf_ledger_occupied_pit_trigger = yes } } } custom_tooltip = iaf_ledger_open_pit_tt hidden_effect = { set_variable = { name = iaf_ledger_source value = var:iaf_ledger_slot_1 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_dragons_effect = yes trigger_event = iaf_manage_dragonpits.0003 } }
+ option = { name = iaf_ledger_pit_2 trigger = { var:iaf_ledger_slot_2 ?= { iaf_ledger_owned_pit_trigger = { OWNER = root } trigger_if = { limit = { root = { var:iaf_ledger_mode != 1 } } iaf_ledger_occupied_pit_trigger = yes } } } custom_tooltip = iaf_ledger_open_pit_tt hidden_effect = { set_variable = { name = iaf_ledger_source value = var:iaf_ledger_slot_2 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_dragons_effect = yes trigger_event = iaf_manage_dragonpits.0003 } }
+ option = { name = iaf_ledger_pit_3 trigger = { var:iaf_ledger_slot_3 ?= { iaf_ledger_owned_pit_trigger = { OWNER = root } trigger_if = { limit = { root = { var:iaf_ledger_mode != 1 } } iaf_ledger_occupied_pit_trigger = yes } } } custom_tooltip = iaf_ledger_open_pit_tt hidden_effect = { set_variable = { name = iaf_ledger_source value = var:iaf_ledger_slot_3 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_dragons_effect = yes trigger_event = iaf_manage_dragonpits.0003 } }
+ option = { name = iaf_ledger_next trigger = { has_variable = iaf_ledger_more } custom_tooltip = iaf_ledger_next_tt hidden_effect = { iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0002 } }
+ option = { name = iaf_ledger_back custom_tooltip = iaf_ledger_back_tt hidden_effect = { iaf_ledger_reset_effect = yes iaf_ledger_totals_effect = yes trigger_event = iaf_manage_dragonpits.0001 } }
+ option = { name = iaf_ledger_close custom_tooltip = iaf_ledger_close_tt hidden_effect = { iaf_ledger_reset_effect = yes } }
 }
+
 iaf_manage_dragonpits.0003 = {
  type = character_event
- title = iaf_pit_result_t
- desc = { first_valid = { triggered_desc = { trigger = { has_character_flag = iaf_pit_move_success } desc = iaf_pit_success_desc } desc = iaf_pit_failure_desc } }
+ title = iaf_ledger_residents_t
+ desc = { first_valid = { triggered_desc = { trigger = { NOT = { has_variable = iaf_ledger_slot_1 } } desc = iaf_ledger_no_dragons_desc } desc = iaf_ledger_residents_desc } }
  theme = dragon
  override_background = { reference = segrellion_choose_dragonpit_event_background }
- option = { name = iaf_manage_dragonpits.0002.c custom_tooltip = iaf_pit_restart_tt hidden_effect = { remove_character_flag = iaf_pit_move_success clear_variable_list = iaf_dragonpit_candidates_seen trigger_event = iaf_manage_dragonpits.0001 } }
- option = { name = iaf_manage_dragonpits.0001.c custom_tooltip = iaf_pit_close_tt hidden_effect = { remove_character_flag = iaf_pit_move_success clear_variable_list = iaf_dragonpit_candidates_seen remove_variable = iaf_pit_more_candidates } }
+ option = { name = iaf_ledger_dragon_1 trigger = { var:iaf_ledger_slot_1 ?= { iaf_ledger_resident_trigger = { PIT = root.var:iaf_ledger_source } trigger_if = { limit = { root = { var:iaf_ledger_mode != 1 } } iaf_ledger_movable_trigger = { PIT = root.var:iaf_ledger_source } } } } custom_tooltip = iaf_ledger_select_dragon_tt hidden_effect = { set_variable = { name = iaf_ledger_dragon value = var:iaf_ledger_slot_1 } if = { limit = { var:iaf_ledger_mode = 1 } iaf_ledger_prepare_detail_effect = yes trigger_event = iaf_manage_dragonpits.0004 } else_if = { limit = { var:iaf_ledger_mode = 2 } set_variable = { name = iaf_ledger_mode value = 4 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0005 } else = { trigger_event = iaf_manage_dragonpits.0006 } } }
+ option = { name = iaf_ledger_dragon_2 trigger = { var:iaf_ledger_slot_2 ?= { iaf_ledger_resident_trigger = { PIT = root.var:iaf_ledger_source } trigger_if = { limit = { root = { var:iaf_ledger_mode != 1 } } iaf_ledger_movable_trigger = { PIT = root.var:iaf_ledger_source } } } } custom_tooltip = iaf_ledger_select_dragon_tt hidden_effect = { set_variable = { name = iaf_ledger_dragon value = var:iaf_ledger_slot_2 } if = { limit = { var:iaf_ledger_mode = 1 } iaf_ledger_prepare_detail_effect = yes trigger_event = iaf_manage_dragonpits.0004 } else_if = { limit = { var:iaf_ledger_mode = 2 } set_variable = { name = iaf_ledger_mode value = 4 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0005 } else = { trigger_event = iaf_manage_dragonpits.0006 } } }
+ option = { name = iaf_ledger_dragon_3 trigger = { var:iaf_ledger_slot_3 ?= { iaf_ledger_resident_trigger = { PIT = root.var:iaf_ledger_source } trigger_if = { limit = { root = { var:iaf_ledger_mode != 1 } } iaf_ledger_movable_trigger = { PIT = root.var:iaf_ledger_source } } } } custom_tooltip = iaf_ledger_select_dragon_tt hidden_effect = { set_variable = { name = iaf_ledger_dragon value = var:iaf_ledger_slot_3 } if = { limit = { var:iaf_ledger_mode = 1 } iaf_ledger_prepare_detail_effect = yes trigger_event = iaf_manage_dragonpits.0004 } else_if = { limit = { var:iaf_ledger_mode = 2 } set_variable = { name = iaf_ledger_mode value = 4 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0005 } else = { trigger_event = iaf_manage_dragonpits.0006 } } }
+ option = { name = iaf_ledger_next trigger = { has_variable = iaf_ledger_more } custom_tooltip = iaf_ledger_next_tt hidden_effect = { iaf_ledger_prepare_dragons_effect = yes trigger_event = iaf_manage_dragonpits.0003 } }
+ option = { name = iaf_ledger_back_pits custom_tooltip = iaf_ledger_back_pits_tt hidden_effect = { clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0002 } }
+ option = { name = iaf_ledger_back custom_tooltip = iaf_ledger_back_tt hidden_effect = { iaf_ledger_reset_effect = yes iaf_ledger_totals_effect = yes trigger_event = iaf_manage_dragonpits.0001 } }
+ option = { name = iaf_ledger_close custom_tooltip = iaf_ledger_close_tt hidden_effect = { iaf_ledger_reset_effect = yes } }
 }
+
+iaf_manage_dragonpits.0004 = {
+ type = character_event
+ title = iaf_ledger_detail_t
+ desc = { first_valid = { triggered_desc = { trigger = { has_variable = iaf_ledger_rider } desc = iaf_ledger_detail_ridden_desc } desc = iaf_ledger_detail_unridden_desc } }
+ theme = dragon
+ override_background = { reference = segrellion_choose_dragonpit_event_background }
+ option = { name = iaf_ledger_back_dragons custom_tooltip = iaf_ledger_back_dragons_tt hidden_effect = { clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_dragons_effect = yes trigger_event = iaf_manage_dragonpits.0003 } }
+ option = { name = iaf_ledger_back custom_tooltip = iaf_ledger_back_tt hidden_effect = { iaf_ledger_reset_effect = yes iaf_ledger_totals_effect = yes trigger_event = iaf_manage_dragonpits.0001 } }
+ option = { name = iaf_ledger_close custom_tooltip = iaf_ledger_close_tt hidden_effect = { iaf_ledger_reset_effect = yes } }
+}
+
+iaf_manage_dragonpits.0005 = {
+ type = character_event
+ title = iaf_ledger_destination_t
+ desc = { first_valid = { triggered_desc = { trigger = { NOT = { has_variable = iaf_ledger_slot_1 } } desc = iaf_ledger_no_destination_desc } desc = iaf_ledger_destination_desc } }
+ theme = dragon
+ override_background = { reference = segrellion_choose_dragonpit_event_background }
+ option = { name = iaf_ledger_destination_1 trigger = { var:iaf_ledger_slot_1 ?= { iaf_ledger_owned_pit_trigger = { OWNER = root } NOT = { this = root.var:iaf_ledger_source } } } custom_tooltip = iaf_ledger_destination_tt hidden_effect = { set_variable = { name = iaf_ledger_destination value = var:iaf_ledger_slot_1 } trigger_event = iaf_manage_dragonpits.0007 } }
+ option = { name = iaf_ledger_destination_2 trigger = { var:iaf_ledger_slot_2 ?= { iaf_ledger_owned_pit_trigger = { OWNER = root } NOT = { this = root.var:iaf_ledger_source } } } custom_tooltip = iaf_ledger_destination_tt hidden_effect = { set_variable = { name = iaf_ledger_destination value = var:iaf_ledger_slot_2 } trigger_event = iaf_manage_dragonpits.0007 } }
+ option = { name = iaf_ledger_destination_3 trigger = { var:iaf_ledger_slot_3 ?= { iaf_ledger_owned_pit_trigger = { OWNER = root } NOT = { this = root.var:iaf_ledger_source } } } custom_tooltip = iaf_ledger_destination_tt hidden_effect = { set_variable = { name = iaf_ledger_destination value = var:iaf_ledger_slot_3 } trigger_event = iaf_manage_dragonpits.0007 } }
+ option = { name = iaf_ledger_next trigger = { has_variable = iaf_ledger_more } custom_tooltip = iaf_ledger_next_tt hidden_effect = { iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0005 } }
+ option = { name = iaf_ledger_back_dragons custom_tooltip = iaf_ledger_back_dragons_tt hidden_effect = { set_variable = { name = iaf_ledger_mode value = 2 } clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_dragons_effect = yes trigger_event = iaf_manage_dragonpits.0003 } }
+ option = { name = iaf_ledger_back custom_tooltip = iaf_ledger_back_tt hidden_effect = { iaf_ledger_reset_effect = yes iaf_ledger_totals_effect = yes trigger_event = iaf_manage_dragonpits.0001 } }
+ option = { name = iaf_ledger_close custom_tooltip = iaf_ledger_close_tt hidden_effect = { iaf_ledger_reset_effect = yes } }
+}
+
+iaf_manage_dragonpits.0006 = {
+ type = character_event
+ title = iaf_ledger_confirm_release_t
+ desc = iaf_ledger_confirm_release_desc
+ theme = dragon
+ override_background = { reference = segrellion_choose_dragonpit_event_background }
+ option = { name = iaf_ledger_confirm_release trigger = { iaf_ledger_dragon_valid_trigger = yes } custom_tooltip = iaf_ledger_confirm_release_tt hidden_effect = { iaf_ledger_release_effect = yes trigger_event = iaf_manage_dragonpits.0008 } }
+ option = { name = iaf_ledger_back_dragons custom_tooltip = iaf_ledger_back_dragons_tt hidden_effect = { clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_dragons_effect = yes trigger_event = iaf_manage_dragonpits.0003 } }
+ option = { name = iaf_ledger_back custom_tooltip = iaf_ledger_back_tt hidden_effect = { iaf_ledger_reset_effect = yes iaf_ledger_totals_effect = yes trigger_event = iaf_manage_dragonpits.0001 } }
+ option = { name = iaf_ledger_close custom_tooltip = iaf_ledger_close_tt hidden_effect = { iaf_ledger_reset_effect = yes } }
+}
+
+iaf_manage_dragonpits.0007 = {
+ type = character_event
+ title = iaf_ledger_confirm_move_t
+ desc = iaf_ledger_confirm_move_desc
+ theme = dragon
+ override_background = { reference = segrellion_choose_dragonpit_event_background }
+ option = { name = iaf_ledger_confirm_move trigger = { iaf_ledger_destination_valid_trigger = yes } custom_tooltip = iaf_ledger_confirm_move_tt hidden_effect = { iaf_ledger_relocate_effect = yes trigger_event = iaf_manage_dragonpits.0008 } }
+ option = { name = iaf_ledger_back_destinations custom_tooltip = iaf_ledger_back_destinations_tt hidden_effect = { clear_variable_list = iaf_ledger_seen iaf_ledger_prepare_pits_effect = yes trigger_event = iaf_manage_dragonpits.0005 } }
+ option = { name = iaf_ledger_back custom_tooltip = iaf_ledger_back_tt hidden_effect = { iaf_ledger_reset_effect = yes iaf_ledger_totals_effect = yes trigger_event = iaf_manage_dragonpits.0001 } }
+ option = { name = iaf_ledger_close custom_tooltip = iaf_ledger_close_tt hidden_effect = { iaf_ledger_reset_effect = yes } }
+}
+
+iaf_manage_dragonpits.0008 = {
+ type = character_event
+ title = iaf_ledger_result_t
+ desc = { first_valid = { triggered_desc = { trigger = { has_variable = iaf_ledger_success var:iaf_ledger_mode = 4 } desc = iaf_ledger_moved_desc } triggered_desc = { trigger = { has_variable = iaf_ledger_success var:iaf_ledger_mode = 3 } desc = iaf_ledger_released_desc } desc = iaf_ledger_failed_desc } }
+ theme = dragon
+ override_background = { reference = segrellion_choose_dragonpit_event_background }
+ option = { name = iaf_ledger_back custom_tooltip = iaf_ledger_back_tt hidden_effect = { iaf_ledger_reset_effect = yes iaf_ledger_totals_effect = yes trigger_event = iaf_manage_dragonpits.0001 } }
+ option = { name = iaf_ledger_close custom_tooltip = iaf_ledger_close_tt hidden_effect = { iaf_ledger_reset_effect = yes } }
+}
+
