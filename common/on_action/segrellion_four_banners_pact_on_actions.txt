@@ -171,22 +171,9 @@ segrellion_pact_original_signatory_repair = {
  effect = { segrellion_pact_mark_original_signatories_effect = yes }
 }
 
-# Finalize expired ballots independently of the founder's playable status.
+# Finalize expired transactions independently of the founder's playable status.
 monthly_global_pulse = { on_actions = { iaf_pact_global_election_watchdog } }
 iaf_pact_global_election_watchdog = {
- trigger = { OR = { has_global_variable = iaf_pact_office_election_open has_global_variable = iaf_pact_election_stage has_global_variable = segrellion_pact_vote_open } }
- effect = {
-  iaf_pact_office_election_recover_effect = yes
-  if = {
-   limit = { has_global_variable = segrellion_pact_vote_open NOT = { global_var:segrellion_pact_vote_proposer ?= { has_character_flag = segrellion_pact_vote_timer } } }
-   if = { limit = { exists = global_var:segrellion_pact_vote_proposer } global_var:segrellion_pact_vote_proposer = { segrellion_pact_recover_transactions_effect = yes } }
-   else = { global_var:segrellion_pact_founder ?= { segrellion_pact_recover_transactions_effect = yes } }
-  }
-  if = {
-   limit = { has_global_variable = iaf_pact_election_stage NOT = { has_global_variable = segrellion_pact_vote_open } NOT = { has_global_variable = iaf_pact_office_election_open } }
-   if = { limit = { has_global_variable = iaf_pact_orphan_election_observed } remove_global_variable = iaf_pact_election_stage remove_global_variable = iaf_pact_orphan_election_observed }
-   else = { set_global_variable = { name = iaf_pact_orphan_election_observed value = yes } }
-  }
-  else = { remove_global_variable = iaf_pact_orphan_election_observed }
- }
+ trigger = { OR = { has_global_variable = iaf_pact_office_election_open has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open has_global_variable = segrellion_pact_founding_open } }
+ effect = { iaf_pact_recover_election_transactions_effect = yes }
 }

@@ -6,8 +6,17 @@ iaf_pact_seed_historical_offices_effect = {
  else = { remove_global_variable = iaf_pact_treasurer }
 }
 iaf_pact_start_office_election_effect = {
+ iaf_pact_recover_election_transactions_effect = yes
+ save_scope_value_as = { name = iaf_office_requested_type value = $TYPE$ }
  if = {
-  limit = { iaf_pact_office_election_available_trigger = yes }
+  limit = {
+   iaf_pact_office_election_available_trigger = yes
+   segrellion_pact_council_idle_trigger = yes
+   OR = {
+    AND = { scope:iaf_office_requested_type = 1 iaf_pact_leader_election_candidates_trigger = yes }
+    AND = { scope:iaf_office_requested_type = 2 iaf_pact_treasurer_election_candidates_trigger = yes }
+   }
+  }
   set_global_variable = { name = iaf_pact_office_type value = $TYPE$ }
   remove_global_variable = iaf_pact_office_retiring
   if = { limit = { global_var:iaf_pact_office_type = 1 segrellion_pact_leader_trigger = yes } set_global_variable = { name = iaf_pact_office_retiring value = this } }
@@ -16,6 +25,15 @@ iaf_pact_start_office_election_effect = {
    if = { limit = { NOT = { has_global_variable = iaf_pact_office_serial } } set_global_variable = { name = iaf_pact_office_serial value = 0 } }
    change_global_variable = { name = iaf_pact_office_serial add = 1 }
    save_scope_value_as = { name = iaf_office_ballot_ticket value = global_var:iaf_pact_office_serial }
+   # A legacy renewal queue is not an active ballot. Consume the matching office only.
+   if = {
+    limit = { global_var:iaf_pact_office_type = 1 has_global_variable = iaf_pact_election_stage }
+    if = { limit = { iaf_pact_financial_support_trigger = yes } set_global_variable = { name = iaf_pact_election_stage value = 2 } }
+    else = { remove_global_variable = iaf_pact_election_stage }
+   }
+   else_if = { limit = { global_var:iaf_pact_office_type = 2 has_global_variable = iaf_pact_election_stage global_var:iaf_pact_election_stage != 1 global_var:iaf_pact_election_stage != 4 } remove_global_variable = iaf_pact_election_stage }
+   remove_global_variable = iaf_pact_rejected_leader
+   remove_global_variable = iaf_pact_rejected_treasurer
    set_global_variable = { name = iaf_pact_office_election_open value = yes }
    set_global_variable = { name = iaf_pact_office_election_timer value = yes days = 30 }
    trigger_event = { id = iaf_pact_office_election.0003 days = 30 }
@@ -31,7 +49,8 @@ iaf_pact_start_office_election_effect = {
     if = { limit = { iaf_pact_office_candidate_trigger = yes } set_variable = { name = iaf_pact_office_candidate_ticket value = global_var:iaf_pact_office_serial } set_variable = { name = iaf_pact_office_votes value = 0 } }
    }
    every_ruler = {
-    limit = { iaf_pact_office_voter_trigger = yes }
+    limit = { iaf_pact_office_registered_voter_trigger = yes }
+    save_scope_value_as = { name = iaf_office_ballot_ticket value = global_var:iaf_pact_office_serial }
     # Each elector receives their own raven; even AI votes are delayed.
     random_list = {
      1 = { trigger_event = { id = iaf_pact_office_election.0004 days = 5 } }
@@ -77,6 +96,7 @@ iaf_pact_office_ai_vote_effect = {
  clear_saved_scope = iaf_office_ai_choice
  ordered_ruler = { limit = { iaf_pact_office_ballot_candidate_trigger = yes } order_by = iaf_pact_office_ai_score position = 0 check_range_bounds = no save_scope_as = iaf_office_ai_choice }
  if = { limit = { exists = scope:iaf_office_ai_choice } iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_ai_choice } }
+ else = { iaf_pact_office_abstain_effect = yes }
 }
 iaf_pact_office_cast_vote_effect = {
  if = {
@@ -88,9 +108,18 @@ iaf_pact_office_cast_vote_effect = {
   if = { limit = { global_var:iaf_pact_office_received >= global_var:iaf_pact_office_total } iaf_pact_finish_office_election_effect = yes }
  }
 }
+iaf_pact_office_abstain_effect = {
+ if = {
+  limit = { iaf_pact_office_voter_trigger = yes }
+  add_character_flag = iaf_pact_office_voted
+  remove_variable = iaf_pact_office_choice
+  change_global_variable = { name = iaf_pact_office_received add = 1 }
+  if = { limit = { global_var:iaf_pact_office_received >= global_var:iaf_pact_office_total } iaf_pact_finish_office_election_effect = yes }
+ }
+}
 iaf_pact_finish_office_election_effect = {
  if = {
-  limit = { has_global_variable = iaf_pact_office_election_open }
+  limit = { iaf_pact_office_state_valid_trigger = yes has_global_variable = segrellion_pact_established }
   save_scope_value_as = { name = iaf_office_best_votes value = 0 }
   clear_saved_scope = iaf_office_winner
   every_ruler = {
@@ -290,13 +319,43 @@ iaf_pact_finish_office_election_effect = {
     var:iaf_pact_office_choice ?= { save_scope_as = iaf_office_result_choice_20 }
    }
   }
+  # Release the lock before showing the immutable result.
+  if = { limit = { scope:iaf_office_result_type = 1 NOT = { exists = scope:iaf_office_winner } NOT = { exists = global_var:segrellion_pact_leader } } global_var:segrellion_pact_founder ?= { add_character_flag = { flag = iaf_pact_leader_election_retry months = 6 } } }
+  iaf_pact_clear_office_election_effect = yes
   every_ruler = { limit = { segrellion_pact_member_trigger = yes is_ai = no } trigger_event = iaf_pact_office_election.0002 }
-  remove_global_variable = iaf_pact_office_election_open
-  remove_global_variable = iaf_pact_office_election_timer
-  remove_global_variable = iaf_pact_office_retiring
-  remove_global_variable = iaf_pact_office_type
  }
 }
+iaf_pact_clear_office_election_effect = {
+ # Keep the serial monotonic: already-sent ravens can never affect another election.
+ remove_global_variable = iaf_pact_office_election_open
+ remove_global_variable = iaf_pact_office_election_timer
+ remove_global_variable = iaf_pact_office_retiring
+ remove_global_variable = iaf_pact_office_type
+ remove_global_variable = iaf_pact_office_total
+ remove_global_variable = iaf_pact_office_received
+}
 iaf_pact_office_election_recover_effect = {
- if = { limit = { has_global_variable = iaf_pact_office_election_open NOT = { has_global_variable = iaf_pact_office_election_timer } } iaf_pact_finish_office_election_effect = yes }
+ if = {
+  limit = { has_global_variable = iaf_pact_office_election_open }
+  if = { limit = { OR = { NOT = { iaf_pact_office_state_valid_trigger = yes } NOT = { has_global_variable = segrellion_pact_established } } } iaf_pact_clear_office_election_effect = yes }
+  else_if = { limit = { OR = { NOT = { has_global_variable = iaf_pact_office_election_timer } global_var:iaf_pact_office_received >= global_var:iaf_pact_office_total } } iaf_pact_finish_office_election_effect = yes }
+ }
+}
+iaf_pact_recover_election_transactions_effect = {
+ iaf_pact_office_election_recover_effect = yes
+ # The timers belong to the administrative founder, not the motion proposer.
+ if = {
+  limit = { exists = global_var:segrellion_pact_founder }
+  global_var:segrellion_pact_founder = { segrellion_pact_recover_transactions_effect = yes }
+ }
+ else_if = {
+  limit = { OR = { has_global_variable = segrellion_pact_vote_open has_global_variable = segrellion_pact_call_open } }
+  segrellion_pact_recover_transactions_effect = yes
+ }
+ # An established pact cannot simultaneously be awaiting its original foundation.
+ if = {
+  limit = { has_global_variable = segrellion_pact_established has_global_variable = segrellion_pact_founding_open }
+  if = { limit = { exists = global_var:segrellion_pact_founder } global_var:segrellion_pact_founder = { segrellion_pact_initial_cleanup_effect = yes } }
+  else = { remove_global_variable = segrellion_pact_founding_open remove_global_variable = segrellion_pact_founding_v4 remove_global_variable = segrellion_pact_founding_replies }
+ }
 }

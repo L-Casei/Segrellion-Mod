@@ -1,4 +1,4 @@
-# Election stages: 1/2 leader and treasurer nomination; 3 treasurer ballot; 4/5 alternate leader; 6/7 alternate treasurer.
+# Renewal queue: 1/4 leader, other legacy stages treasurer. All new ballots use the office election system.
 # Called only by the founder's existing monthly pulse; never overlap roll calls.
 iaf_pact_bank_maintenance_effect = {
  if = {
@@ -7,92 +7,40 @@ iaf_pact_bank_maintenance_effect = {
    limit = { exists = global_var:iaf_pact_treasurer NOT = { global_var:iaf_pact_treasurer ?= { iaf_pact_treasurer_holds_office_trigger = yes } } }
    remove_global_variable = iaf_pact_treasurer
   }
-  # Recover an empty leadership only after the retry window; do not appoint anyone without a vote.
+  # Legacy stages are a renewal queue, not a transaction lock.
+  # Use the same candidate ballots as the management menu.
   if = {
-   limit = {
-    NOT = { exists = global_var:segrellion_pact_leader }
-    NOT = { has_global_variable = iaf_pact_election_stage }
-    NOT = { has_character_flag = iaf_pact_leader_election_retry }
-    segrellion_pact_council_idle_trigger = yes
-    any_ruler = { iaf_pact_available_member_trigger = yes }
-   }
-   set_global_variable = { name = iaf_pact_election_stage value = 1 }
-  }
-  # Ordinary vacancies are filled by a member-initiated election.
-  if = {
-   limit = { segrellion_pact_council_idle_trigger = yes global_var:iaf_pact_election_stage = 1 }
-   set_global_variable = { name = iaf_pact_election_stage value = 2 }
+   limit = { segrellion_pact_council_idle_trigger = yes }
    if = {
-    limit = { global_var:segrellion_pact_leader ?= { iaf_pact_available_member_trigger = yes } }
-    global_var:segrellion_pact_leader = { segrellion_pact_start_vote_effect = { TYPE = 1 } }
+    limit = {
+     OR = {
+      global_var:iaf_pact_election_stage = 1
+      global_var:iaf_pact_election_stage = 4
+      AND = { NOT = { exists = global_var:segrellion_pact_leader } NOT = { has_character_flag = iaf_pact_leader_election_retry } }
+     }
+    }
+    if = {
+     limit = { any_ruler = { iaf_pact_available_member_trigger = yes NOT = { segrellion_pact_leader_trigger = yes } } }
+     ordered_ruler = {
+      limit = { iaf_pact_available_member_trigger = yes NOT = { segrellion_pact_leader_trigger = yes } }
+      order_by = diplomacy position = 0 check_range_bounds = no
+      iaf_pact_start_office_election_effect = { TYPE = 1 }
+     }
+    }
+    else = { remove_global_variable = iaf_pact_election_stage add_character_flag = { flag = iaf_pact_leader_election_retry months = 6 } }
    }
    else_if = {
-    limit = { any_ruler = { iaf_pact_available_member_trigger = yes } }
-    ordered_ruler = {
-     limit = { iaf_pact_available_member_trigger = yes }
-     order_by = diplomacy position = 0 check_range_bounds = no
-     segrellion_pact_start_vote_effect = { TYPE = 1 }
+    limit = { has_global_variable = iaf_pact_election_stage }
+    if = {
+     limit = { iaf_pact_financial_support_trigger = yes any_ruler = { iaf_pact_treasurer_candidate_trigger = yes } }
+     ordered_ruler = {
+      limit = { iaf_pact_treasurer_candidate_trigger = yes }
+      order_by = stewardship position = 0 check_range_bounds = no
+      iaf_pact_start_office_election_effect = { TYPE = 2 }
+     }
     }
+    else = { remove_global_variable = iaf_pact_election_stage }
    }
-   else = { set_global_variable = { name = iaf_pact_election_stage value = 1 } }
-  }
-  else_if = {
-   limit = { segrellion_pact_council_idle_trigger = yes NOT = { iaf_pact_financial_support_trigger = yes } OR = { global_var:iaf_pact_election_stage = 2 global_var:iaf_pact_election_stage = 3 global_var:iaf_pact_election_stage = 6 global_var:iaf_pact_election_stage = 7 } }
-   remove_global_variable = iaf_pact_election_stage
-   remove_global_variable = iaf_pact_rejected_treasurer
-  }
-  else_if = {
-   limit = { segrellion_pact_council_idle_trigger = yes global_var:iaf_pact_election_stage = 2 }
-   set_global_variable = { name = iaf_pact_election_stage value = 3 }
-   if = {
-    limit = { global_var:iaf_pact_treasurer ?= { iaf_pact_treasurer_candidate_trigger = yes } }
-    global_var:iaf_pact_treasurer = { segrellion_pact_start_vote_effect = { TYPE = 10 } }
-   }
-   else_if = {
-    limit = { any_ruler = { iaf_pact_treasurer_candidate_trigger = yes } }
-    ordered_ruler = {
-     limit = { iaf_pact_treasurer_candidate_trigger = yes }
-     order_by = stewardship position = 0 check_range_bounds = no
-     segrellion_pact_start_vote_effect = { TYPE = 10 }
-    }
-   }
-   else = { remove_global_variable = iaf_pact_election_stage add_character_flag = { flag = iaf_pact_treasurer_election_retry months = 6 } }
-  }
-  else_if = {
-   limit = { segrellion_pact_council_idle_trigger = yes global_var:iaf_pact_election_stage = 4 }
-   if = {
-    limit = { any_ruler = { iaf_pact_available_member_trigger = yes NOT = { this = global_var:iaf_pact_rejected_leader } } }
-    set_global_variable = { name = iaf_pact_election_stage value = 5 }
-    ordered_ruler = {
-     limit = { iaf_pact_available_member_trigger = yes NOT = { this = global_var:iaf_pact_rejected_leader } }
-     order_by = diplomacy position = 0 check_range_bounds = no
-     segrellion_pact_start_vote_effect = { TYPE = 1 }
-    }
-   }
-   else = { set_global_variable = { name = iaf_pact_election_stage value = 2 } remove_global_variable = iaf_pact_rejected_leader add_character_flag = { flag = iaf_pact_leader_election_retry months = 6 } }
-  }
-  else_if = {
-   limit = { segrellion_pact_council_idle_trigger = yes global_var:iaf_pact_election_stage = 6 }
-   if = {
-    limit = { any_ruler = { iaf_pact_treasurer_candidate_trigger = yes NOT = { this = global_var:iaf_pact_rejected_treasurer } } }
-    set_global_variable = { name = iaf_pact_election_stage value = 7 }
-    ordered_ruler = {
-     limit = { iaf_pact_treasurer_candidate_trigger = yes NOT = { this = global_var:iaf_pact_rejected_treasurer } }
-     order_by = stewardship position = 0 check_range_bounds = no
-     segrellion_pact_start_vote_effect = { TYPE = 10 }
-    }
-   }
-   else = { remove_global_variable = iaf_pact_election_stage remove_global_variable = iaf_pact_rejected_treasurer add_character_flag = { flag = iaf_pact_treasurer_election_retry months = 6 } }
-  }
-  else_if = {
-   limit = { segrellion_pact_council_idle_trigger = yes OR = { global_var:iaf_pact_election_stage = 3 global_var:iaf_pact_election_stage = 7 } }
-   remove_global_variable = iaf_pact_election_stage
-   remove_global_variable = iaf_pact_rejected_treasurer
-  }
-  else_if = {
-   limit = { segrellion_pact_council_idle_trigger = yes global_var:iaf_pact_election_stage = 5 }
-   set_global_variable = { name = iaf_pact_election_stage value = 2 }
-   remove_global_variable = iaf_pact_rejected_leader
   }
   # Mature existing investments even if the assembly has suspended new banking.
   if = {

@@ -1,7 +1,45 @@
+# Only an actual, timed transaction blocks a new office election.
+iaf_pact_office_state_valid_trigger = {
+ has_global_variable = iaf_pact_office_election_open
+ has_global_variable = iaf_pact_office_serial
+ has_global_variable = iaf_pact_office_total
+ has_global_variable = iaf_pact_office_received
+ has_global_variable = iaf_pact_office_type
+ global_var:iaf_pact_office_total > 0
+ OR = { global_var:iaf_pact_office_type = 1 global_var:iaf_pact_office_type = 2 }
+}
+iaf_pact_office_election_active_trigger = {
+ iaf_pact_office_state_valid_trigger = yes
+ has_global_variable = iaf_pact_office_election_timer
+}
+iaf_pact_charter_vote_active_trigger = {
+ has_global_variable = segrellion_pact_vote_open
+ global_var:segrellion_pact_founder ?= { is_alive = yes has_character_flag = segrellion_pact_vote_timer }
+}
+iaf_pact_military_call_active_trigger = {
+ has_global_variable = segrellion_pact_call_open
+ exists = global_var:segrellion_pact_current_war
+ global_var:segrellion_pact_founder ?= { is_alive = yes has_character_flag = segrellion_pact_call_timer }
+}
 iaf_pact_office_election_available_trigger = {
  iaf_pact_available_member_trigger = yes
- segrellion_pact_council_idle_trigger = yes
- NOT = { has_global_variable = iaf_pact_election_stage }
+ NOR = {
+  iaf_pact_office_election_active_trigger = yes
+  iaf_pact_charter_vote_active_trigger = yes
+  iaf_pact_military_call_active_trigger = yes
+  has_global_variable = iaf_pact_after_aeryn_pending
+ }
+}
+iaf_pact_leader_election_candidates_trigger = {
+ save_temporary_scope_as = iaf_office_initiator
+ OR = {
+  AND = { segrellion_pact_leader_trigger = yes any_ruler = { iaf_pact_available_member_trigger = yes this != scope:iaf_office_initiator } }
+  AND = { NOT = { segrellion_pact_leader_trigger = yes } any_ruler = { iaf_pact_available_member_trigger = yes } }
+ }
+}
+iaf_pact_treasurer_election_candidates_trigger = {
+ iaf_pact_financial_support_trigger = yes
+ any_ruler = { iaf_pact_treasurer_candidate_trigger = yes }
 }
 iaf_pact_office_candidate_trigger = {
  iaf_pact_available_member_trigger = yes
@@ -10,13 +48,18 @@ iaf_pact_office_candidate_trigger = {
   AND = { global_var:iaf_pact_office_type = 2 iaf_pact_treasurer_candidate_trigger = yes }
  }
 }
-iaf_pact_office_voter_trigger = {
- has_global_variable = iaf_pact_office_election_open
+# Registration is independent of the event's saved scope. Delayed ballots additionally check their serial.
+iaf_pact_office_registered_voter_trigger = {
+ iaf_pact_office_election_active_trigger = yes
  iaf_pact_available_member_trigger = yes
  has_variable = iaf_pact_office_ticket
  var:iaf_pact_office_ticket = global_var:iaf_pact_office_serial
- scope:iaf_office_ballot_ticket = global_var:iaf_pact_office_serial
  NOT = { has_character_flag = iaf_pact_office_voted }
+}
+iaf_pact_office_voter_trigger = {
+ iaf_pact_office_registered_voter_trigger = yes
+ exists = scope:iaf_office_ballot_ticket
+ scope:iaf_office_ballot_ticket = global_var:iaf_pact_office_serial
 }
 iaf_pact_office_ballot_candidate_trigger = {
  iaf_pact_office_candidate_trigger = yes
