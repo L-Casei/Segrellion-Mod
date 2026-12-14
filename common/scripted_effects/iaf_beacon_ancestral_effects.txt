@@ -10,6 +10,12 @@ iaf_beacon_add_remembered_effect = {
 }
 iaf_beacon_register_lord_effect = {
  set_variable = { name = iaf_beacon_was_lord value = yes }
+ save_scope_as = iaf_beacon_recorded_lord
+ title:b_castle_farring = {
+  if = { limit = { NOT = { is_target_in_variable_list = { name = iaf_beacon_recorded_lords target = scope:iaf_beacon_recorded_lord } } }
+   add_to_variable_list = { name = iaf_beacon_recorded_lords target = scope:iaf_beacon_recorded_lord }
+  }
+ }
  if = { limit = { this = character:Segrellion_1 } set_variable = { name = iaf_beacon_legacy value = 1 } }
  else_if = { limit = { this = character:Segrellion_12 } set_variable = { name = iaf_beacon_legacy value = 2 } }
  else_if = { limit = { this = character:Segrellion_19 } set_variable = { name = iaf_beacon_legacy value = 3 } }
@@ -18,6 +24,7 @@ iaf_beacon_register_lord_effect = {
  else_if = { limit = { this = character:Segrellion_25 } set_variable = { name = iaf_beacon_legacy value = 6 } }
  else_if = { limit = { this = character:Segrellion_30 } set_variable = { name = iaf_beacon_legacy value = 7 } }
  else_if = { limit = { this = character:Segrellion_39 } set_variable = { name = iaf_beacon_legacy value = 8 } }
+ else_if = { limit = { this = character:Stormflame_3 } set_variable = { name = iaf_beacon_legacy value = 13 } }
  iaf_beacon_add_remembered_effect = yes
 }
 # Once per campaign at bookmark load. Never seed future deaths on the monthly pulse.
@@ -38,8 +45,11 @@ iaf_beacon_ancestral_initialize_effect = {
    character:Segrellion_19 = { iaf_beacon_register_lord_effect = yes set_variable = { name = iaf_beacon_legacy value = 3 } }
   }
   if = {
-   limit = { current_date >= 8205.1.1 character:Segrellion_21 ?= { is_alive = no } }
-   character:Segrellion_21 = { iaf_beacon_register_lord_effect = yes set_variable = { name = iaf_beacon_legacy value = 4 } }
+   limit = { current_date >= 8205.1.1 character:Segrellion_21 ?= { this != title:b_castle_farring.holder } }
+   character:Segrellion_21 = {
+    iaf_beacon_register_lord_effect = yes
+    if = { limit = { is_alive = yes } set_variable = { name = iaf_beacon_historical_missing value = yes } }
+   }
   }
   if = {
    limit = { current_date >= 8209.9.24 character:Segrellion_23 ?= { is_alive = no } }
@@ -59,15 +69,6 @@ iaf_beacon_ancestral_initialize_effect = {
   }
   character:Segrellion_2 ?= {
    if = { limit = { is_alive = no current_date >= 8144.4.18 current_date >= 8139.1.1 } iaf_beacon_add_remembered_effect = yes }
-  }
-  character:Segrellion_3 ?= {
-   if = { limit = { is_alive = no current_date >= 8109.8.18 current_date >= 8139.1.1 } iaf_beacon_add_remembered_effect = yes }
-  }
-  character:Segrellion_9 ?= {
-   if = { limit = { is_alive = no current_date >= 8127.4.15 current_date >= 8139.1.1 } iaf_beacon_add_remembered_effect = yes }
-  }
-  character:Segrellion_10 ?= {
-   if = { limit = { is_alive = no current_date >= 8128.5.1 current_date >= 8139.1.1 } iaf_beacon_add_remembered_effect = yes }
   }
   character:Segrellion_11 ?= {
    if = { limit = { is_alive = no current_date >= 8171.10.3 current_date >= 8139.1.1 } iaf_beacon_add_remembered_effect = yes }
@@ -159,6 +160,7 @@ iaf_beacon_track_current_lord_effect = {
  if = {
   limit = { province:4373 = { has_building_or_higher = segrellion_beacon_01 } }
   title:b_castle_farring.holder ?= {
+   if = { limit = { has_variable = iaf_beacon_historical_missing } remove_variable = iaf_beacon_historical_missing }
    if = { limit = { NOT = { has_variable = iaf_beacon_was_lord } } iaf_beacon_register_lord_effect = yes }
   }
  }
@@ -174,12 +176,12 @@ iaf_beacon_ancestor_next_effect = {
  if = {
   limit = {
    iaf_beacon_ancestral_ready_trigger = yes
-   title:b_castle_farring = { any_in_list = { variable = iaf_beacon_remembered_people is_alive = no NOT = { has_variable = iaf_beacon_ancestor_seen } } }
+   title:b_castle_farring = { any_in_list = { variable = iaf_beacon_remembered_people OR = { is_alive = no has_variable = iaf_beacon_historical_missing } NOT = { has_variable = iaf_beacon_ancestor_seen } } }
   }
   title:b_castle_farring = {
    random_in_list = {
     variable = iaf_beacon_remembered_people
-    limit = { is_alive = no NOT = { has_variable = iaf_beacon_ancestor_seen } }
+    limit = { OR = { is_alive = no has_variable = iaf_beacon_historical_missing } NOT = { has_variable = iaf_beacon_ancestor_seen } }
     save_scope_as = iaf_beacon_ancestor
     set_variable = { name = iaf_beacon_ancestor_seen value = yes }
    }
@@ -200,7 +202,7 @@ iaf_beacon_ancestor_honour_effect = {
 }
 iaf_beacon_ancestor_apply_effect = {
  if = {
-  limit = { iaf_beacon_ancestral_selected_trigger = yes }
+  limit = { iaf_beacon_ancestral_selected_trigger = yes title:b_castle_farring = { NOT = { has_variable = iaf_beacon_ancestor_cooldown } } }
   add_stress = -12
   add_piety = 15
   if = { limit = { scope:iaf_beacon_ancestor = { has_variable = iaf_beacon_legacy var:iaf_beacon_legacy = 1 } } add_character_modifier = { modifier = iaf_beacon_legacy_1_modifier years = 2 } }
@@ -215,6 +217,7 @@ iaf_beacon_ancestor_apply_effect = {
   else_if = { limit = { scope:iaf_beacon_ancestor = { has_variable = iaf_beacon_legacy var:iaf_beacon_legacy = 10 } } add_character_modifier = { modifier = iaf_beacon_legacy_10_modifier years = 2 } }
   else_if = { limit = { scope:iaf_beacon_ancestor = { has_variable = iaf_beacon_legacy var:iaf_beacon_legacy = 11 } } add_character_modifier = { modifier = iaf_beacon_legacy_11_modifier years = 2 } }
   else_if = { limit = { scope:iaf_beacon_ancestor = { has_variable = iaf_beacon_legacy var:iaf_beacon_legacy = 12 } } add_character_modifier = { modifier = iaf_beacon_legacy_12_modifier years = 2 } }
+  else_if = { limit = { scope:iaf_beacon_ancestor = { has_variable = iaf_beacon_legacy var:iaf_beacon_legacy = 13 } } add_character_modifier = { modifier = iaf_beacon_legacy_13_modifier years = 2 } }
   else = { add_character_modifier = { modifier = iaf_beacon_legacy_family_modifier years = 2 } }
   title:b_castle_farring = { set_variable = { name = iaf_beacon_ancestor_cooldown value = yes years = 2 } }
  }
