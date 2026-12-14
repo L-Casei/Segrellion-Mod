@@ -174,3 +174,46 @@ iaf_dance_external_join_defender_effect = {
  save_scope_as = iaf_dance_external_lord
  character:Segrellion_19 ?= { random_character_war = { limit = { using_cb = iaf_second_dance_cb NOT = { is_participant = scope:iaf_dance_external_lord } } add_defender = scope:iaf_dance_external_lord } }
 }
+
+# Character scope: Valerion. Never create or take a blade held by a third party.
+iaf_dance_recover_trueflame_effect = {
+ if = {
+  limit = {
+   this = character:Segrellion_19
+   is_alive = yes
+   global_var:iaf_dance_result = 2
+   NOT = { has_character_flag = iaf_dance_trueflame_queued }
+   NOT = { has_character_flag = iaf_dance_trueflame_distributed }
+  }
+  segrellion_find_trueflame_effect = yes
+  if = {
+   limit = { global_var:segrellion_trueflame ?= { artifact_owner = character:Segrellion_18 } }
+   global_var:segrellion_trueflame = {
+    set_owner = { target = character:Segrellion_19 generate_history = yes }
+   }
+   set_global_variable = { name = segrellion_trueflame_last_owner value = character:Segrellion_19 }
+   add_character_flag = iaf_dance_trueflame_confiscated
+  }
+  if = {
+   limit = { global_var:segrellion_trueflame ?= { artifact_owner = character:Segrellion_19 } }
+   add_character_flag = iaf_dance_trueflame_queued
+   trigger_event = { id = iaf_second_dance.0341 days = 1 }
+  }
+ }
+}
+
+# Transfer ownership without equipping the sword on a child or replacing Icebringer.
+iaf_dance_gift_trueflame_effect = {
+ if = {
+  limit = {
+   global_var:segrellion_trueflame ?= { artifact_owner = character:Segrellion_19 }
+   $RECIPIENT$ ?= { is_alive = yes }
+   NOT = { has_character_flag = iaf_dance_trueflame_distributed }
+  }
+  global_var:segrellion_trueflame = {
+   set_owner = { target = $RECIPIENT$ generate_history = yes }
+  }
+  set_global_variable = { name = segrellion_trueflame_last_owner value = $RECIPIENT$ }
+  add_character_flag = iaf_dance_trueflame_distributed
+ }
+}
