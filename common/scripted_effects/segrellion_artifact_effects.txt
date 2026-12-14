@@ -715,61 +715,71 @@ segrellion_create_artifact_sword_of_the_sentinel_effect = {
 }
 
 segrellion_create_artifact_dragonspear_lance_effect = {
-    $OWNER$ = { save_scope_as = owner }
-
-    set_artifact_rarity_masterwork = yes
-
-    create_artifact = {
-        name = segrellion_dragonspear_lance_name
-        visuals = segrellion_dragonspear_lance_visuals
-        description = segrellion_dragonspear_lance_desc
-
-        type = spear
-
-        wealth = scope:wealth
-        quality = scope:quality
-
-        template = segrellion_dragonspear_lance_template
-
-        history = {
-            type = created
-            date = 8176.2.15
-            recipient = character:Segrellion_21
+    if = {
+        limit = {
+            NOT = { exists = global_var:segrellion_dragonspear_lance }
+            NOT = { has_global_variable = iaf_dragonspear_lance_forged }
         }
 
-        modifier = segrellion_dragonspear_lance_modifier
+        $OWNER$ = { save_scope_as = owner }
 
-        save_scope_as = newly_created_artifact
+        set_artifact_rarity_masterwork = yes
 
-        decaying = no
-    }
+        create_artifact = {
+            name = segrellion_dragonspear_lance_name
+            visuals = segrellion_dragonspear_lance_visuals
+            description = segrellion_dragonspear_lance_desc
 
-    scope:newly_created_artifact ?= {
-        equip_artifact_to_owner_replace = yes
+            type = spear
 
-        set_global_variable = {
-            name = segrellion_dragonspear_lance
-            value = this
+            wealth = scope:wealth
+            quality = scope:quality
+
+            template = segrellion_dragonspear_lance_template
+
+            history = {
+                type = created
+                recipient = scope:owner
+            }
+
+            modifier = segrellion_dragonspear_lance_modifier
+
+            save_scope_as = newly_created_artifact
+
+            decaying = no
         }
 
-        set_variable = {
-            name = historical_unique_artifact
-            value = yes
-        }
+        scope:newly_created_artifact ?= {
+            if = { limit = { scope:owner = { is_adult = yes } } equip_artifact_to_owner_replace = yes }
+            set_global_variable = { name = iaf_dragonspear_lance_forged value = yes }
+            scope:owner = {
+                if = { limit = { iaf_canon_family_identity_trigger = { ID = Segrellion_21 } } give_nickname = nick_segrellion_dragonspear }
+            }
 
-        set_variable = {
-            name = traditional_house_owner
-            value = scope:owner.house
-        }
+            set_global_variable = {
+                name = segrellion_dragonspear_lance
+                value = this
+            }
 
-        set_variable = {
-            name = segrellion_dragonspear_lance_artifact
-            value = yes
-        }
+            set_variable = {
+                name = historical_unique_artifact
+                value = yes
+            }
 
-        set_variable = {
-            name = agot_artifact_cannot_gift
-            value = yes
+            set_variable = {
+                name = traditional_house_owner
+                value = scope:owner.house
+            }
+
+            set_variable = {
+                name = segrellion_dragonspear_lance_artifact
+                value = yes
+            }
+
+            set_variable = {
+                name = agot_artifact_cannot_gift
+                value = yes
+            }
         }
     }
 }
@@ -1198,18 +1208,25 @@ segrellion_setup_trueflame_history_effect = {
 
 segrellion_setup_dragonspear_lance_history_effect = {
 
-    # Aegon creates Dragonspear upon coming of age.
+    # Historical starts reconstruct the already-forged weapon. Earlier starts use the decision.
+    if = {
+        limit = { exists = global_var:segrellion_dragonspear_lance NOT = { has_global_variable = iaf_dragonspear_lance_forged } }
+        set_global_variable = { name = iaf_dragonspear_lance_forged value = yes }
+    }
     if = {
         limit = {
+            game_start_date >= 8176.2.15
             current_date >= 8176.2.15
             current_date < 8205.9.24
 
             NOT = {
                 exists = global_var:segrellion_dragonspear_lance
             }
+            NOT = { has_global_variable = iaf_dragonspear_lance_forged }
 
             character:Segrellion_21 ?= {
                 is_alive = yes
+                is_adult = yes
             }
         }
 

@@ -1,0 +1,40 @@
+# Resolve historical and runtime canon-born siblings without scanning all characters.
+iaf_sons_personal_relations_resolve_effect = {
+ clear_saved_scope = iaf_sons_rhaegar
+ clear_saved_scope = iaf_sons_valerion
+ clear_saved_scope = iaf_sons_aemma
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_18 ID = Segrellion_18 SCOPE = iaf_sons_rhaegar }
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_19 ID = Segrellion_19 SCOPE = iaf_sons_valerion }
+ agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_20 ID = Segrellion_20 SCOPE = iaf_sons_aemma }
+}
+iaf_sons_personal_relations_progress_effect = {
+ if = {
+  limit = { current_date >= 8164.1.1 current_date < 8179.1.1 }
+  iaf_sons_personal_relations_resolve_effect = yes
+  if = {
+   limit = {
+    scope:iaf_sons_rhaegar ?= { is_alive = yes is_adult = yes NOT = { has_character_flag = iaf_sons_nemesis_established } }
+    scope:iaf_sons_valerion ?= { is_alive = yes is_adult = yes }
+   }
+   scope:iaf_sons_rhaegar = {
+    if = { limit = { NOT = { has_relation_nemesis = scope:iaf_sons_valerion } } set_relation_nemesis = scope:iaf_sons_valerion }
+    add_character_flag = iaf_sons_nemesis_established
+   }
+  }
+  if = {
+   limit = {
+    current_date >= 8166.1.1 current_date < 8168.12.1
+    scope:iaf_sons_aemma ?= {
+     is_alive = yes is_adult = yes
+     NOT = { has_character_flag = iaf_sons_aemma_feelings_resolved }
+     NOT = { has_relation_lover = scope:iaf_sons_rhaegar }
+    }
+    scope:iaf_sons_rhaegar ?= { is_alive = yes is_adult = yes NOT = { has_trait = nightswatch_historical } }
+   }
+   scope:iaf_sons_aemma = {
+    add_character_flag = iaf_sons_aemma_feelings_resolved
+    trigger_event = { id = iaf_sons_personal.0001 days = 3 }
+   }
+  }
+ }
+}
