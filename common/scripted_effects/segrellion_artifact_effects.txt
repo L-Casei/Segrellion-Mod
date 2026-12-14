@@ -1211,13 +1211,17 @@ segrellion_setup_trueflame_history_effect = {
 
 segrellion_setup_dragonspear_lance_history_effect = {
 
-    # Repair old saves before the historical creation check.
+    # One-time migration, not a global artifact scan every month.
     if = {
-        limit = { NOT = { exists = global_var:segrellion_dragonspear_lance } NOT = { has_global_variable = iaf_dragonspear_lance_forged } }
-        every_artifact = {
-            limit = { has_variable = segrellion_dragonspear_lance_artifact }
-            set_global_variable = { name = segrellion_dragonspear_lance value = this }
+        limit = { NOT = { has_global_variable = iaf_dragonspear_reference_migration_done } }
+        if = {
+            limit = { NOT = { exists = global_var:segrellion_dragonspear_lance } }
+            every_artifact = {
+                limit = { has_variable = segrellion_dragonspear_lance_artifact }
+                set_global_variable = { name = segrellion_dragonspear_lance value = this }
+            }
         }
+        set_global_variable = { name = iaf_dragonspear_reference_migration_done value = yes }
     }
     # Historical starts reconstruct the already-forged weapon. Earlier starts use the decision.
     if = {
