@@ -31,6 +31,8 @@ segrellion_grant_exceptionalism_effect = {
 			}
 		}
 	}
+
+	iaf_sync_segrellion_exceptionalism_doctrine_effect = yes
 }
 
 
@@ -54,5 +56,37 @@ segrellion_exceptionalism_progression_effect = {
 		}
 
 		segrellion_grant_exceptionalism_effect = yes
+	}
+
+	# Also repairs older saves with an already recognised dynasty.
+	iaf_sync_segrellion_exceptionalism_doctrine_effect = yes
+}
+
+# Purely informational doctrine: native AGOT exemption remains the authority.
+# Sync in the existing progression pulse and immediately after a petition.
+iaf_sync_segrellion_exceptionalism_doctrine_effect = {
+	faith:fots_seven ?= {
+		if = {
+			limit = {
+				has_doctrine = agot_exceptionalism_doctrine
+				dynasty:dynn_Segrellion = {
+					has_variable = agot_doctrine_of_exceptionalism_incest_exemption
+				}
+				NOT = { has_doctrine = iaf_segrellion_exceptionalism_doctrine }
+			}
+			add_doctrine = iaf_segrellion_exceptionalism_doctrine
+		}
+		else_if = {
+			limit = {
+				has_doctrine = iaf_segrellion_exceptionalism_doctrine
+				OR = {
+					NOT = { has_doctrine = agot_exceptionalism_doctrine }
+					dynasty:dynn_Segrellion = {
+						NOT = { has_variable = agot_doctrine_of_exceptionalism_incest_exemption }
+					}
+				}
+			}
+			remove_doctrine = iaf_segrellion_exceptionalism_doctrine
+		}
 	}
 }
