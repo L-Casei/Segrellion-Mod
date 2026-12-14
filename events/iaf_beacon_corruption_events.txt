@@ -9,19 +9,23 @@ iaf_beacon_corruption.1000 = {
  
  option = {
   name = iaf_beacon_corruption.1000.small
-  
-  if = { limit = { iaf_beacon_corruption_access_trigger = yes NOT = { has_variable = iaf_beacon_stolen_gold } NOT = { has_variable = iaf_beacon_restitution_debt } NOT = { has_variable = iaf_beacon_embezzle_cooldown } title:b_castle_farring = { NOT = { has_variable = iaf_beacon_embezzle_reserve_cooldown } NOT = { has_variable = iaf_beacon_audit_active } } } iaf_beacon_embezzle_funds_effect = { AMOUNT = 40 } }
+  custom_tooltip = iaf_beacon_corruption.1000.small_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_corruption_access_trigger = yes NOT = { has_variable = iaf_beacon_stolen_gold } NOT = { has_variable = iaf_beacon_restitution_debt } NOT = { has_variable = iaf_beacon_embezzle_cooldown } title:b_castle_farring = { NOT = { has_variable = iaf_beacon_embezzle_reserve_cooldown } NOT = { has_variable = iaf_beacon_audit_active } } } iaf_beacon_embezzle_funds_effect = { AMOUNT = 40 } }
+  }
   ai_chance = { base = 45 }
  }
 option = {
   name = iaf_beacon_corruption.1000.large
-  
-  if = { limit = { iaf_beacon_corruption_access_trigger = yes NOT = { has_variable = iaf_beacon_stolen_gold } NOT = { has_variable = iaf_beacon_restitution_debt } NOT = { has_variable = iaf_beacon_embezzle_cooldown } title:b_castle_farring = { NOT = { has_variable = iaf_beacon_embezzle_reserve_cooldown } NOT = { has_variable = iaf_beacon_audit_active } } } iaf_beacon_embezzle_funds_effect = { AMOUNT = 80 } }
+  custom_tooltip = iaf_beacon_corruption.1000.large_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_corruption_access_trigger = yes NOT = { has_variable = iaf_beacon_stolen_gold } NOT = { has_variable = iaf_beacon_restitution_debt } NOT = { has_variable = iaf_beacon_embezzle_cooldown } title:b_castle_farring = { NOT = { has_variable = iaf_beacon_embezzle_reserve_cooldown } NOT = { has_variable = iaf_beacon_audit_active } } } iaf_beacon_embezzle_funds_effect = { AMOUNT = 80 } }
+  }
   ai_chance = { base = 20 modifier = { add = 30 has_trait = greedy } }
  }
 option = {
   name = iaf_beacon_corruption.1000.leave
-  
+  custom_tooltip = iaf_beacon_corruption.1000.leave_ui_tt
   ai_chance = { base = 5 modifier = { add = 100 has_trait = honest } }
  }
 }
@@ -35,23 +39,31 @@ iaf_beacon_corruption.1100 = {
  
  option = {
   name = iaf_beacon_corruption.1100.ordinary
-  
-  hidden_effect = { iaf_beacon_audit_next_effect = yes }
+  custom_tooltip = iaf_beacon_corruption.1100.ordinary_ui_tt
+  hidden_effect = {
+   hidden_effect = { iaf_beacon_audit_next_effect = yes }
+  }
   ai_chance = { base = 50 }
  }
 option = {
   name = iaf_beacon_corruption.1100.thorough
   trigger = { gold >= 35 }
-  remove_short_term_gold = 35
- custom_tooltip = iaf_beacon_audit_thorough_tt
- hidden_effect = { title:b_castle_farring = { set_variable = { name = iaf_beacon_audit_bonus value = 15 days = 180 } } }
- hidden_effect = { iaf_beacon_audit_next_effect = yes }
+  show_as_unavailable = { always = yes }
+  custom_tooltip = iaf_beacon_corruption.1100.thorough_ui_tt
+  hidden_effect = {
+   remove_short_term_gold = 35
+   
+    hidden_effect = { title:b_castle_farring = { set_variable = { name = iaf_beacon_audit_bonus value = 15 days = 180 } } }
+    hidden_effect = { iaf_beacon_audit_next_effect = yes }
+  }
   ai_chance = { base = 30 modifier = { add = 40 has_trait = diligent } }
  }
 option = {
   name = iaf_beacon_corruption.1100.cancel
-  
-  hidden_effect = { iaf_beacon_audit_finish_effect = yes }
+  custom_tooltip = iaf_beacon_corruption.1100.cancel_ui_tt
+  hidden_effect = {
+   hidden_effect = { iaf_beacon_audit_finish_effect = yes }
+  }
   ai_chance = { base = 0 }
  }
 }
@@ -65,44 +77,57 @@ iaf_beacon_corruption.1200 = {
  
  option = {
   name = iaf_beacon_corruption.1200.nothing
-  
-  if = { limit = { iaf_beacon_audit_cover_trigger = yes  }
- 
- custom_tooltip = iaf_beacon_cover_none_tt
- hidden_effect = { set_variable = { name = iaf_beacon_cover_strength value = 0 days = 180 } }
- hidden_effect = { title:b_castle_farring = {
-  set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 }
-  var:iaf_beacon_audit_investigator = { trigger_event = { id = iaf_beacon_corruption.1101 days = 1 } }
- } }
-}
+  custom_tooltip = iaf_beacon_corruption.1200.nothing_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_audit_cover_trigger = yes  }
+   
+   
+    hidden_effect = { set_variable = { name = iaf_beacon_cover_strength value = 0 days = 180 } }
+    hidden_effect = { title:b_castle_farring = {
+     set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 }
+     var:iaf_beacon_audit_suspect = { save_scope_as = iaf_beacon_suspect }
+     var:iaf_beacon_audit_investigator = { trigger_event = { id = iaf_beacon_corruption.1101 days = 1 } }
+    } }
+   }
+  }
   ai_chance = { base = 30 }
  }
 option = {
   name = iaf_beacon_corruption.1200.bribe
   trigger = { gold >= 20 }
-  if = { limit = { iaf_beacon_audit_cover_trigger = yes gold >= 20 }
- remove_short_term_gold = 20
- custom_tooltip = iaf_beacon_cover_bribe_tt
- hidden_effect = { set_variable = { name = iaf_beacon_cover_strength value = 20 days = 180 } }
- hidden_effect = { title:b_castle_farring = {
-  set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 }
-  var:iaf_beacon_audit_investigator = { trigger_event = { id = iaf_beacon_corruption.1101 days = 1 } }
- } }
-}
+  show_as_unavailable = { always = yes }
+  custom_tooltip = iaf_beacon_corruption.1200.bribe_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_audit_cover_trigger = yes gold >= 20 }
+    remove_short_term_gold = 20
+   
+    hidden_effect = { set_variable = { name = iaf_beacon_cover_strength value = 20 days = 180 } }
+    hidden_effect = { title:b_castle_farring = {
+     set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 }
+     var:iaf_beacon_audit_suspect = { save_scope_as = iaf_beacon_suspect }
+     var:iaf_beacon_audit_investigator = { trigger_event = { id = iaf_beacon_corruption.1101 days = 1 } }
+    } }
+   }
+  }
   ai_chance = { base = 40 }
  }
 option = {
   name = iaf_beacon_corruption.1200.extensive
   trigger = { gold >= 45 }
-  if = { limit = { iaf_beacon_audit_cover_trigger = yes gold >= 45 }
- remove_short_term_gold = 45
- custom_tooltip = iaf_beacon_cover_extensive_tt
- hidden_effect = { set_variable = { name = iaf_beacon_cover_strength value = 40 days = 180 } }
- hidden_effect = { title:b_castle_farring = {
-  set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 }
-  var:iaf_beacon_audit_investigator = { trigger_event = { id = iaf_beacon_corruption.1101 days = 1 } }
- } }
-}
+  show_as_unavailable = { always = yes }
+  custom_tooltip = iaf_beacon_corruption.1200.extensive_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_audit_cover_trigger = yes gold >= 45 }
+    remove_short_term_gold = 45
+   
+    hidden_effect = { set_variable = { name = iaf_beacon_cover_strength value = 40 days = 180 } }
+    hidden_effect = { title:b_castle_farring = {
+     set_variable = { name = iaf_beacon_audit_cover_answered value = yes days = 180 }
+     var:iaf_beacon_audit_suspect = { save_scope_as = iaf_beacon_suspect }
+     var:iaf_beacon_audit_investigator = { trigger_event = { id = iaf_beacon_corruption.1101 days = 1 } }
+    } }
+   }
+  }
   ai_chance = { base = 20 modifier = { add = 40 has_trait = deceitful } }
  }
 }
@@ -152,72 +177,87 @@ iaf_beacon_corruption.1102 = {
  
  option = {
   name = iaf_beacon_corruption.1102.repay
-  
-  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
- custom_tooltip = iaf_beacon_restitution_tt
- scope:iaf_beacon_suspect = { if = {
-  limit = { gold >= var:iaf_beacon_stolen_gold }
-  pay_short_term_gold = { target = root gold = var:iaf_beacon_stolen_gold }
- }
- else = {
-  hidden_effect = { set_variable = { name = iaf_beacon_restitution_debt value = var:iaf_beacon_stolen_gold } }
-  add_character_modifier = { modifier = iaf_beacon_restitution_modifier }
- }
- hidden_effect = { iaf_beacon_close_theft_effect = yes } }
- hidden_effect = { iaf_beacon_audit_next_effect = yes }
-}
+  custom_tooltip = iaf_beacon_corruption.1102.repay_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+   
+    scope:iaf_beacon_suspect = { if = {
+     limit = { gold >= var:iaf_beacon_stolen_gold }
+     pay_short_term_gold = { target = root gold = var:iaf_beacon_stolen_gold }
+    }
+    else = {
+     hidden_effect = { set_variable = { name = iaf_beacon_restitution_debt value = var:iaf_beacon_stolen_gold } }
+     add_character_modifier = { modifier = iaf_beacon_restitution_modifier }
+    }
+    hidden_effect = { iaf_beacon_close_theft_effect = yes } }
+    hidden_effect = { iaf_beacon_audit_next_effect = yes }
+   }
+  }
   ai_chance = { base = 60 modifier = { add = 30 has_trait = just } }
  }
 option = {
   name = iaf_beacon_corruption.1102.wall
   trigger = { scope:iaf_beacon_suspect = { is_male = yes NOT = { has_trait = nightswatch } OR = { is_ruler = no AND = { is_landed = yes primary_heir ?= { is_alive = yes this != title:b_castle_farring.holder } } } } title:k_the_wall.holder ?= { is_alive = yes } }
-  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
- scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes }
- iaf_beacon_corruption_surrender_lands_effect = yes
- if = {
-  limit = { is_ruler = no }
-  if = { limit = { is_imprisoned = yes } release_from_prison = yes }
-  add_trait = nightswatch
-  set_employer = title:k_the_wall.holder
-  set_location = title:k_the_wall.holder.capital_province
- } }
- hidden_effect = { iaf_beacon_audit_next_effect = yes }
-}
+  custom_tooltip = iaf_beacon_corruption.1102.wall_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+    scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes }
+    iaf_beacon_corruption_surrender_lands_effect = yes
+    if = {
+     limit = { is_ruler = no }
+     if = { limit = { is_imprisoned = yes } release_from_prison = yes }
+     add_trait = nightswatch
+     set_employer = title:k_the_wall.holder
+     set_location = title:k_the_wall.holder.capital_province
+    } }
+    hidden_effect = { iaf_beacon_audit_next_effect = yes }
+   }
+  }
   ai_chance = { base = 10 modifier = { add = 20 has_trait = wrathful } }
  }
 option = {
   name = iaf_beacon_corruption.1102.exile
   trigger = { scope:iaf_beacon_suspect = { is_female = yes OR = { is_ruler = no AND = { is_landed = yes primary_heir ?= { is_alive = yes this != title:b_castle_farring.holder } } } } }
-  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
- scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes }
- iaf_beacon_corruption_surrender_lands_effect = yes
- if = { limit = { is_ruler = no } if = { limit = { is_imprisoned = yes } release_from_prison = yes } banish = yes } }
- hidden_effect = { iaf_beacon_audit_next_effect = yes }
-}
+  custom_tooltip = iaf_beacon_corruption.1102.exile_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+    scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes }
+    iaf_beacon_corruption_surrender_lands_effect = yes
+    if = { limit = { is_ruler = no } if = { limit = { is_imprisoned = yes } release_from_prison = yes } banish = yes } }
+    hidden_effect = { iaf_beacon_audit_next_effect = yes }
+   }
+  }
   ai_chance = { base = 10 modifier = { add = 20 has_trait = callous } }
  }
 option = {
   name = iaf_beacon_corruption.1102.prison
   trigger = { scope:iaf_beacon_suspect = { is_imprisoned = no } }
-  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } scope:iaf_beacon_suspect = { is_imprisoned = no } } imprison = { target = scope:iaf_beacon_suspect type = house_arrest } scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes } } hidden_effect = { iaf_beacon_audit_next_effect = yes } }
+  custom_tooltip = iaf_beacon_corruption.1102.prison_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } scope:iaf_beacon_suspect = { is_imprisoned = no } } imprison = { target = scope:iaf_beacon_suspect type = house_arrest } scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes } } hidden_effect = { iaf_beacon_audit_next_effect = yes } }
+  }
   ai_chance = { base = 15 }
  }
 option = {
   name = iaf_beacon_corruption.1102.execute
-  
-  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
- scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes } death = { death_reason = death_execution killer = root } }
- hidden_effect = { iaf_beacon_audit_next_effect = yes }
-}
+  custom_tooltip = iaf_beacon_corruption.1102.execute_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+    scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes } death = { death_reason = death_execution killer = root } }
+    hidden_effect = { iaf_beacon_audit_next_effect = yes }
+   }
+  }
   ai_chance = { base = 1 modifier = { add = 25 has_trait = sadistic } modifier = { add = 10 has_trait = wrathful } }
  }
 option = {
   name = iaf_beacon_corruption.1102.mercy
-  
-  if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
- scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes } }
- hidden_effect = { iaf_beacon_audit_next_effect = yes }
-}
+  custom_tooltip = iaf_beacon_corruption.1102.mercy_ui_tt
+  hidden_effect = {
+   if = { limit = { iaf_beacon_audit_case_trigger = yes title:b_castle_farring = { var:iaf_beacon_audit_suspect = scope:iaf_beacon_suspect } }
+    scope:iaf_beacon_suspect = { hidden_effect = { iaf_beacon_close_theft_effect = yes } }
+    hidden_effect = { iaf_beacon_audit_next_effect = yes }
+   }
+  }
   ai_chance = { base = 5 modifier = { add = 40 has_trait = forgiving } }
  }
 }
@@ -231,8 +271,10 @@ iaf_beacon_corruption.1104 = {
  
  option = {
   name = iaf_beacon_corruption.1104.continue
-  
-  hidden_effect = { iaf_beacon_audit_next_effect = yes }
+  custom_tooltip = iaf_beacon_corruption.1104.continue_ui_tt
+  hidden_effect = {
+   hidden_effect = { iaf_beacon_audit_next_effect = yes }
+  }
   ai_chance = { base = 100 }
  }
 }
@@ -246,8 +288,10 @@ iaf_beacon_corruption.1103 = {
  
  option = {
   name = iaf_beacon_corruption.1103.close
-  
-  hidden_effect = { iaf_beacon_audit_finish_effect = yes }
+  custom_tooltip = iaf_beacon_corruption.1103.close_ui_tt
+  hidden_effect = {
+   hidden_effect = { iaf_beacon_audit_finish_effect = yes }
+  }
   ai_chance = { base = 100 }
  }
 }
