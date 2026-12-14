@@ -3,7 +3,8 @@
 
 Run from any directory:
   python tools/patch_barbershop_backgrounds.py "path/to/AGOT/barbershop.txt"
-Optional: --include-small (also include images below 1600x900), --force.
+Use --include-small to reproduce the shipped 59-background catalogue.
+Optional: --force to replace an existing override.
 Never edit the source catalogue in place. The generated override belongs in IAF.
 """
 import argparse
@@ -15,24 +16,24 @@ ROOT = Path(__file__).resolve().parents[1]
 REL = Path("gfx/interface/illustrations/scripted_illustrations")
 SCENES = ROOT / "gfx/interface/illustrations/event_scenes"
 BACKGROUNDS = [
-    ("segrellion_the_beacon_throne_room", "environment_frontend_west_main"),
+    ("segrellion_the_beacon_throne_room", "environment_cw_west"),
     ("segrellion_the_beacon_inside_event_background", "environment_event_study"),
     ("segrellion_the_beacon", "environment_event_courtyard"),
-    ("segrellion_vhalerion_throne_room", "environment_frontend_west_main"),
+    ("segrellion_vhalerion_throne_room", "environment_cw_west"),
     ("segrellion_vhalerion_bedchamber", "environment_event_bedchamber"),
     ("segrellion_vhal_inside_event_background", "environment_event_study"),
     ("segrellion_vhal_island", "environment_bp3_coast"),
-    ("segrellion_white_hall_inside_event_background", "environment_frontend_west_main"),
-    ("segrellion_starfort_inside_event_background", "environment_frontend_west_main"),
-    ("vladwyn_ironkeep_throne_hall_event_background", "environment_frontend_west_main"),
+    ("segrellion_white_hall_inside_event_background", "environment_cw_west"),
+    ("segrellion_starfort_inside_event_background", "environment_throneroom_iron_throne"),
+    ("vladwyn_ironkeep_throne_hall_event_background", "environment_throneroom_pyke"),
     ("vladwyn_ironkeep_common_room_event_background", "environment_event_study"),
-    ("tower_highwatch_hall_event_background", "environment_frontend_west_main"),
+    ("tower_highwatch_hall_event_background", "environment_cw_west"),
     ("tower_highwatch_courtyard_event_background", "environment_event_courtyard"),
-    ("iaf_driftmark_jousting_arena", "environment_event_bp1_plains"),
-    ("iaf_driftmark_tourney_grounds", "environment_event_bp1_plains"),
+    ("iaf_driftmark_jousting_arena", "environment_ep2_melee"),
+    ("iaf_driftmark_tourney_grounds", "environment_ep2_melee"),
     ("segrellion_castle_black_courtyard", "environment_hunt_snowy_forest"),
     ("segrellion_castle_black_great_hall", "environment_event_study"),
-    ("segrellion_winterfell_great_hall", "environment_frontend_west_main"),
+    ("segrellion_winterfell_great_hall", "environment_cw_west"),
     ("segrellion_winterfell_council", "environment_event_councilchamber"),
     ("segrellion_wall_tunnel", "environment_hunt_forest_cave"),
     ("segrellion_beyond_the_wall", "environment_hunt_snowy_forest"),
@@ -68,11 +69,11 @@ BACKGROUNDS = [
     ("segrellion_ruins", "environment_event_courtyard"),
     ("beacon_emergency_provisions", "environment_event_study"),
     ("beacon_household_refuge", "environment_event_study"),
-    ("segrellion_red_keep_throne_room_event_background", "environment_frontend_west_main"),
-    ("segrellion_storms_end_throne_hall_event_background", "environment_frontend_west_main"),
-    ("segrellion_casterly_rock_throne_hall_event_background", "environment_frontend_west_main"),
-    ("segrellion_eyrie_throne_hall_event_background", "environment_frontend_west_main"),
-    ("segrellion_dragonstone_throne_hall_event_background", "environment_frontend_west_main"),
+    ("segrellion_red_keep_throne_room_event_background", "environment_cw_west"),
+    ("segrellion_storms_end_throne_hall_event_background", "environment_cw_west"),
+    ("segrellion_casterly_rock_throne_hall_event_background", "environment_cw_west"),
+    ("segrellion_eyrie_throne_hall_event_background", "environment_cw_west"),
+    ("segrellion_dragonstone_throne_hall_event_background", "environment_cw_west"),
     ("segrellion_dragonstone_arrival", "environment_bp3_coast"),
 ]
 
