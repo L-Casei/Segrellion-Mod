@@ -1,0 +1,263 @@
+namespace = iaf_icebringer_darkness
+
+# 8700-8799: encounters in the living world.
+# No teleportation, invented fighters or forced player consent.
+iaf_icebringer_darkness.8700 = {
+	type = character_event
+	title = iaf_ice_v2_hunter_8700_t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = segrellion_azor_ahai_trait }
+				desc = iaf_ice_v2_hunter_8700_azor
+			}
+			triggered_desc = {
+				trigger = {
+					OR = {
+						has_trait = segrellion_the_guardian_trait
+						has_trait = segrellion_truest_warrior_trait
+					}
+				}
+				desc = iaf_ice_v2_hunter_8700_guardian
+			}
+			desc = iaf_ice_v2_hunter_8700_desc
+		}
+	}
+	theme = martial
+	override_background = { reference = wilderness }
+	override_header_background = {
+		reference = "gfx/interface/window_event/event_header_blue.dds"
+	}
+	left_portrait = { character = root animation = marshal }
+	right_portrait = { character = scope:iaf_darkness_target animation = personality_bold }
+
+	trigger = {
+		iaf_ice_v2_hunter_available_trigger = yes
+		scope:iaf_darkness_target ?= { iaf_ice_v2_hunter_encounter_target_trigger = yes }
+		location.county = scope:iaf_darkness_encounter_county
+		scope:iaf_darkness_target.domicile.domicile_location.county = scope:iaf_darkness_encounter_county
+	}
+
+	immediate = { save_scope_as = iaf_darkness_hunter }
+
+	option = {
+		name = iaf_ice_v2_hunter_8700_a
+		custom_tooltip = iaf_ice_v2_hunter_challenge_tt
+		add_internal_flag = dangerous
+		hidden_effect = {
+			if = {
+				limit = {
+					iaf_ice_v2_hunter_available_trigger = yes
+					scope:iaf_darkness_target ?= { iaf_ice_v2_hunter_encounter_target_trigger = yes }
+				}
+				add_character_flag = { flag = iaf_ice_v2_hunter_cooldown years = 5 }
+				scope:iaf_darkness_target = { trigger_event = iaf_icebringer_darkness.8701 }
+			}
+		}
+		ai_chance = {
+			base = 15
+			modifier = { add = 30 has_trait = brave }
+			modifier = { add = 50 has_trait = segrellion_azor_ahai_trait }
+			modifier = { add = 50 has_trait = segrellion_the_guardian_trait }
+			modifier = { add = 50 has_trait = segrellion_truest_warrior_trait }
+			modifier = { factor = 0 prowess < 15 }
+		}
+	}
+
+	option = {
+		name = iaf_ice_v2_hunter_8700_b
+		custom_tooltip = iaf_ice_v2_hunter_decline_tt
+		hidden_effect = {
+			add_character_flag = { flag = iaf_ice_v2_hunter_cooldown years = 5 }
+			scope:iaf_darkness_target ?= {
+				root = {
+					add_opinion = {
+						target = scope:iaf_darkness_target
+						modifier = iaf_ice_v2_hunter_opinion
+						years = 10
+					}
+				}
+			}
+		}
+		ai_chance = { base = 70 }
+	}
+}
+
+iaf_icebringer_darkness.8701 = {
+	type = character_event
+	title = iaf_ice_v2_hunter_8701_t
+	desc = iaf_ice_v2_hunter_8701_desc
+	theme = martial
+	override_background = { reference = wilderness }
+	override_header_background = {
+		reference = "gfx/interface/window_event/event_header_blue.dds"
+	}
+	left_portrait = { character = root animation = personality_bold }
+	right_portrait = { character = scope:iaf_darkness_hunter animation = marshal }
+
+	trigger = {
+		iaf_ice_v2_hunter_encounter_target_trigger = yes
+		scope:iaf_darkness_hunter ?= {
+			is_available_adult = yes
+			is_alive = yes
+			is_imprisoned = no
+			NOT = { has_variable = engaged_in_single_combat }
+			location.county = scope:iaf_darkness_encounter_county
+		}
+		domicile.domicile_location.county = scope:iaf_darkness_encounter_county
+	}
+
+	option = {
+		name = iaf_ice_v2_hunter_8701_a
+		custom_tooltip = iaf_ice_v2_hunter_duel_tt
+		add_internal_flag = dangerous
+		hidden_effect = {
+			if = {
+				limit = {
+					iaf_ice_v2_hunter_encounter_target_trigger = yes
+					scope:iaf_darkness_hunter ?= {
+						is_alive = yes
+						is_available_adult = yes
+						is_imprisoned = no
+						NOT = { has_variable = engaged_in_single_combat }
+						location.county = scope:iaf_darkness_encounter_county
+					}
+					domicile.domicile_location.county = scope:iaf_darkness_encounter_county
+				}
+				configure_start_single_combat_effect = {
+					SC_INITIATOR = scope:iaf_darkness_hunter
+					SC_ATTACKER = scope:iaf_darkness_hunter
+					SC_DEFENDER = root
+					FATALITY = no
+					FIXED = no
+					LOCALE = terrain_scope
+					OUTPUT_EVENT = iaf_icebringer_darkness.8702
+					INVALIDATION_EVENT = iaf_icebringer_darkness.8709
+				}
+			}
+		}
+		ai_chance = { base = 90 }
+	}
+
+	option = {
+		name = iaf_ice_v2_hunter_8701_b
+		custom_tooltip = iaf_ice_v2_hunter_avoid_tt
+		add_prestige = -150
+		hidden_effect = {
+			scope:iaf_darkness_hunter ?= { trigger_event = iaf_icebringer_darkness.8708 }
+		}
+		ai_chance = { base = 10 }
+	}
+}
+
+# The native single-combat engine reports its winner to the challenger.
+iaf_icebringer_darkness.8702 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		if = {
+			limit = {
+				exists = scope:sc_victor
+				scope:iaf_darkness_hunter ?= { is_alive = yes }
+				scope:iaf_darkness_target ?= { is_alive = yes }
+			}
+			if = {
+				limit = { scope:sc_victor = scope:iaf_darkness_hunter }
+				scope:iaf_darkness_hunter = { trigger_event = iaf_icebringer_darkness.8703 }
+			}
+			else_if = {
+				limit = { scope:sc_victor = scope:iaf_darkness_target }
+				scope:iaf_darkness_target = { trigger_event = iaf_icebringer_darkness.8704 }
+			}
+		}
+	}
+}
+
+iaf_icebringer_darkness.8703 = {
+	type = character_event
+	title = iaf_ice_v2_hunter_8703_t
+	desc = iaf_ice_v2_hunter_8703_desc
+	theme = martial
+	override_background = { reference = wilderness }
+	left_portrait = { character = root animation = marshal }
+	right_portrait = { character = scope:iaf_darkness_target animation = pain }
+
+	option = {
+		name = iaf_ice_v2_hunter_8703_a
+		trigger = {
+			scope:iaf_darkness_target ?= { is_alive = yes has_trait = iaf_ice_v2_darkness_trait }
+		}
+		custom_tooltip = iaf_ice_v2_hunter_destroy_tt
+		add_internal_flag = dangerous
+		add_prestige = 500
+		hidden_effect = {
+			scope:iaf_darkness_target = {
+				add_character_flag = iaf_ice_v2_reset_relic
+				death = { death_reason = death_battle killer = root }
+			}
+		}
+		ai_chance = { base = 90 }
+	}
+
+	option = {
+		name = iaf_ice_v2_hunter_8703_b
+		custom_tooltip = iaf_ice_v2_hunter_spare_tt
+		add_prestige = 150
+		ai_chance = { base = 10 }
+	}
+}
+
+iaf_icebringer_darkness.8704 = {
+	type = character_event
+	title = iaf_ice_v2_hunter_8704_t
+	desc = iaf_ice_v2_hunter_8704_desc
+	theme = martial
+	override_background = { reference = wilderness }
+	left_portrait = { character = root animation = personality_bold }
+	right_portrait = { character = scope:iaf_darkness_hunter animation = pain }
+
+	option = {
+		name = iaf_ice_v2_hunter_8704_a
+		trigger = { scope:iaf_darkness_hunter ?= { is_alive = yes } }
+		custom_tooltip = iaf_ice_v2_hunter_kill_tt
+		add_internal_flag = dangerous
+		add_prestige = 250
+		hidden_effect = {
+			scope:iaf_darkness_hunter = {
+				death = { death_reason = death_battle killer = root }
+			}
+		}
+		ai_chance = { base = 80 }
+	}
+
+	option = {
+		name = iaf_ice_v2_hunter_8704_b
+		custom_tooltip = iaf_ice_v2_hunter_spare_tt
+		add_prestige = 100
+		ai_chance = { base = 20 }
+	}
+}
+
+iaf_icebringer_darkness.8708 = {
+	type = character_event
+	title = iaf_ice_v2_hunter_8708_t
+	desc = iaf_ice_v2_hunter_8708_desc
+	theme = martial
+	left_portrait = { character = root animation = marshal }
+	option = {
+		name = iaf_ice_v2_hunter_8708_a
+		add_prestige = 100
+	}
+}
+
+iaf_icebringer_darkness.8709 = {
+	type = character_event
+	title = iaf_ice_v2_hunter_8709_t
+	desc = iaf_ice_v2_hunter_8709_desc
+	theme = martial
+	left_portrait = { character = root animation = worry }
+	option = {
+		name = iaf_ice_v2_hunter_8709_a
+	}
+}
