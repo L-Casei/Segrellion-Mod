@@ -2891,7 +2891,7 @@ types DomicileWindowTypes {
 		widget = {
 			visible = "[DomicileBuildingSlot.IsUnderConstruction]"
 			parentanchor = bottom|hcenter
-			size = { 94 22 }
+			size = { 84% 22 }
 			position = { 0 8 }
 
 			allow_outside = yes
@@ -2909,7 +2909,8 @@ types DomicileWindowTypes {
 
 		hbox = {
 			set_parent_size_to_minimum = yes
-			minimumsize = { 84 0 }
+			minimumsize = { 172 0 }
+			spacing = 4
 			margin_right = 8
 
 			background = {
@@ -2924,13 +2925,13 @@ types DomicileWindowTypes {
 
 			widget = {
 				visible = "[Or( DomicileBuildingSlot.IsUnderConstruction, Not( DomicileBuildingSlot.IsFree ) )]"
-				size = { 44 44 }
+				size = { 38 38 }
 
 				### Icon background tier 1
 				icon = {
 					visible = "[LessThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)2' )]"
 					parentanchor = center
-					size = { 44 44 }
+					size = { 38 38 }
 					texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_01.dds"
 				}
 
@@ -2938,7 +2939,7 @@ types DomicileWindowTypes {
 				icon = {
 					visible = "[And( GreaterThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)3' ), Not( EqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)5' ) ) )]"
 					parentanchor = center
-					size = { 44 44 }
+					size = { 38 38 }
 					texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_02.dds"
 				}
 
@@ -2946,7 +2947,7 @@ types DomicileWindowTypes {
 				icon = {
 					visible = "[GreaterThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)5' )]"
 					parentanchor = center
-					size = { 44 44 }
+					size = { 38 38 }
 					texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_03.dds"
 				}
 
@@ -2965,17 +2966,34 @@ types DomicileWindowTypes {
 				}
 			}
 
-			### Banner level
-			text_single = {
-				visible = "[Not( DomicileBuildingSlot.IsFree )]"
-				layoutpolicy_vertical = expanding
+			# Keep the localized building name visible in both panorama modes.
+			# Reserve a separate text column so the icon and level cannot squeeze it.
+			vbox = {
+				minimumsize = { 120 0 }
+				layoutpolicy_horizontal = expanding
+				spacing = 1
 
-				text = "[DomicileBuildingSlot.GetLevelText]"
-				max_width = 48
-				alpha = 0.8
-				default_format = "#light_background"
-				using = Font_Size_Tiny
-				margin_bottom = 3
+				text_multi = {
+					visible = "[Or( DomicileBuildingSlot.IsUnderConstruction, Not( DomicileBuildingSlot.IsFree ) )]"
+					text = "[DomicileBuildingSlot.GetName]"
+					layoutpolicy_horizontal = expanding
+					minimumsize = { 120 0 }
+					max_width = 120
+					autoresize = yes
+					default_format = "#light_background"
+					using = Font_Size_Small
+				}
+
+				text_single = {
+					visible = "[Not( DomicileBuildingSlot.IsFree )]"
+					text = "[DomicileBuildingSlot.GetLevelText]"
+					layoutpolicy_horizontal = expanding
+					max_width = 120
+					alpha = 0.8
+					default_format = "#light_background"
+					using = Font_Size_Tiny
+					margin_bottom = 3
+				}
 			}
 		}
 	}
