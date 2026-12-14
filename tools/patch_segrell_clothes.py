@@ -27,6 +27,7 @@ AUTO = 'gfx/portraits/portrait_modifiers/zz_iaf_segrell_plate.txt'
 ACC = 'gfx/portraits/accessories/iaf_segrell_plate.txt'
 KEY = 'iaf_plate_segrell_v1'
 ITEM = 'male_clothes_segrell_v1'
+VARIANTS = ((KEY, ITEM), ('iaf_plate_segrell_v2', 'male_clothes_segrell_v2'))
 PATCH = 'iaf_plate_compat'
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|#[^\n]*|[{}=]|[^\s{}=#"]+')
 
@@ -51,23 +52,29 @@ def blocks(text, path):
     return result
 
 
-def entries(text, key):
+def entries(text, key, template=KEY):
     is_gene = key == GENE
     path = ('special_genes', 'accessory_genes', 'clothes') if is_gene else ('custom_clothes',)
     parent = blocks(text, path)
     if len(parent) != 1:
         raise ValueError(f'No hay un único bloque {path[-1]} en {key}')
     _, end, tokens = parent[0]
-    child = KEY if is_gene else 'add_accessory_modifiers'
-    found = [b for b in blocks(text, path + (child,)) if is_gene or KEY in b[2]]
+    child = template if is_gene else 'add_accessory_modifiers'
+    found = [b for b in blocks(text, path + (child,)) if is_gene or template in b[2]]
     if len(found) > 1:
         raise ValueError(f'Plantilla repetida en {key}')
     return end, tokens, found
 
 
 def merge(text, key, stock):
-    end, tokens, found = entries(text, key)
-    _, _, ref = entries(stock, key)
+    for template, _ in VARIANTS:
+        text = merge_variant(text, key, stock, template)
+    return text
+
+
+def merge_variant(text, key, stock, template):
+    end, tokens, found = entries(text, key, template)
+    _, _, ref = entries(stock, key, template)
     (start, stop, expected), = ref
     snippet = stock[start:stop+1].replace('\r\n', '\n')
     if key == GENE:
@@ -136,7 +143,8 @@ def installed(home):
         if key not in winners:
             raise ValueError(f'Falta {key} en la selección de mods')
         print('Último proveedor de', Path(key).name, '->', winners[key][0])
-    if KEY not in winners[AUTO][1] or ITEM not in winners[ACC][1]:
+    if any(template not in winners[AUTO][1] or item not in winners[ACC][1]
+           for template, item in VARIANTS):
         raise ValueError('Actualiza y activa Segrellion antes de generar el parche')
     return {key: winners[key][1] for key in (GENE, MENU)}
 
@@ -153,7 +161,7 @@ def build(target, active):
             files[key] = updated.encode('utf-8-sig')
             print('Incluir', key)
     if not files:
-        print('Los dos catálogos ya incluyen la Plate. No se ha generado otro parche.')
+        print('Los dos catálogos ya incluyen ambas versiones de la Plate. No se ha generado otro parche.')
         return
     version = next(l for l in (ROOT/'descriptor.mod').read_text().splitlines()
                    if l.startswith('supported_version='))
