@@ -6,7 +6,7 @@ iaf_beacon_embezzle_decision = {
  confirm_text = iaf_beacon_embezzle_decision_confirm
  is_shown = { iaf_beacon_corruption_access_trigger = yes }
  is_valid = {
-  iaf_beacon_corruption_access_trigger = yes
+  custom_description = { text = iaf_beacon_ui_corruption_access_req iaf_beacon_corruption_access_trigger = yes }
   custom_description = {
    text = iaf_beacon_embezzle_access_tt
    NOT = { has_variable = iaf_beacon_stolen_gold }
@@ -41,7 +41,10 @@ iaf_beacon_investigate_accounts_decision = {
  confirm_text = iaf_beacon_investigate_accounts_decision_confirm
  is_shown = { iaf_beacon_residence_owned_trigger = yes }
  is_valid = {
-  iaf_beacon_audit_ready_trigger = yes
+  custom_description = { text = iaf_beacon_ui_available_req iaf_beacon_household_decision_ready_trigger = yes }
+  custom_description = { text = iaf_beacon_ui_keep2_req domicile ?= { has_domicile_building_or_higher = iaf_beacon_estate_ancestral_keep_02 } }
+  custom_description = { text = iaf_beacon_ui_servants2_req domicile ?= { has_domicile_building_or_higher = iaf_beacon_estate_servants_quarters_02 } }
+  custom_description = { text = iaf_beacon_ui_advisers1_req any_councillor = { iaf_beacon_household_adviser_trigger = yes } }
   custom_description = {
    text = iaf_beacon_audit_cooldown_tt
    title:b_castle_farring = {
@@ -83,15 +86,18 @@ iaf_beacon_repay_household_decision = {
  confirm_text = iaf_beacon_repay_household_decision_confirm
  is_shown = { has_variable = iaf_beacon_restitution_debt }
  is_valid = {
-  has_variable = iaf_beacon_restitution_debt
-  exists = title:b_castle_farring.holder
-  NOT = { this = title:b_castle_farring.holder }
-  gold >= var:iaf_beacon_restitution_debt
+  custom_description = { text = iaf_beacon_ui_debt_req has_variable = iaf_beacon_restitution_debt exists = title:b_castle_farring.holder NOT = { this = title:b_castle_farring.holder } }
+  custom_description = { text = iaf_beacon_ui_debt_gold_req gold >= var:iaf_beacon_restitution_debt }
  }
  effect = {
-  pay_short_term_gold = { target = title:b_castle_farring.holder gold = var:iaf_beacon_restitution_debt }
-  remove_variable = iaf_beacon_restitution_debt
-  remove_character_modifier = iaf_beacon_restitution_modifier
+  custom_tooltip = iaf_beacon_ui_debt_pay_tt
+  hidden_effect = {
+   if = { limit = { has_variable = iaf_beacon_restitution_debt exists = title:b_castle_farring.holder NOT = { this = title:b_castle_farring.holder } gold >= var:iaf_beacon_restitution_debt }
+    pay_short_term_gold = { target = title:b_castle_farring.holder gold = var:iaf_beacon_restitution_debt }
+    remove_variable = iaf_beacon_restitution_debt
+    remove_character_modifier = iaf_beacon_restitution_modifier
+   }
+  }
  }
  ai_check_interval = 6
  ai_potential = { has_variable = iaf_beacon_restitution_debt }
