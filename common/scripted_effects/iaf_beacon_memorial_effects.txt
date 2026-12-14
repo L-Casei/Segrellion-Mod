@@ -1,0 +1,103 @@
+# Complete a paid commission for the current holder, even after succession.
+iaf_beacon_memorial_monthly_effect = {
+ if = {
+  limit = {
+   title:b_castle_farring = { has_variable = iaf_beacon_memorial_subject has_variable = iaf_beacon_memorial_kind NOT = { has_variable = iaf_beacon_memorial_working } }
+   title:b_castle_farring.holder ?= { iaf_beacon_residence_owned_trigger = yes }
+  }
+  title:b_castle_farring.var:iaf_beacon_memorial_subject = { save_scope_as = iaf_beacon_ancestor }
+  title:b_castle_farring.holder = {
+   save_scope_as = owner
+   save_scope_value_as = { name = quality value = 45 }
+   save_scope_value_as = { name = wealth value = 45 }
+   if = {
+    limit = { title:b_castle_farring = { var:iaf_beacon_memorial_kind = 1 } }
+    create_artifact = {
+     name = iaf_beacon_memorial_urn_name
+     description = iaf_beacon_memorial_urn_desc
+     type = pedestal
+     visuals = iaf_beacon_memorial_urn_visuals
+     template = iaf_beacon_memorial_template
+     quality = scope:quality
+     wealth = scope:wealth
+     modifier = iaf_beacon_memorial_urn_modifier
+     save_scope_as = newly_created_artifact
+    }
+    scope:newly_created_artifact ?= { set_variable = { name = iaf_beacon_memorial_honouree value = scope:iaf_beacon_ancestor } }
+    if = { limit = { exists = scope:newly_created_artifact } scope:iaf_beacon_ancestor = { set_variable = { name = iaf_beacon_memorial_urn_created value = yes } } }
+   }
+   else_if = {
+    limit = { title:b_castle_farring = { var:iaf_beacon_memorial_kind = 2 } }
+    create_artifact = {
+     name = iaf_beacon_memorial_medallion_name
+     description = iaf_beacon_memorial_medallion_desc
+     type = miscellaneous
+     visuals = iaf_beacon_memorial_medallion_visuals
+     template = iaf_beacon_memorial_template
+     quality = scope:quality
+     wealth = scope:wealth
+     modifier = iaf_beacon_memorial_medallion_modifier
+     save_scope_as = newly_created_artifact
+    }
+    scope:newly_created_artifact ?= { set_variable = { name = iaf_beacon_memorial_honouree value = scope:iaf_beacon_ancestor } }
+    if = { limit = { exists = scope:newly_created_artifact } scope:iaf_beacon_ancestor = { set_variable = { name = iaf_beacon_memorial_medallion_created value = yes } } }
+   }
+   else_if = {
+    limit = { title:b_castle_farring = { var:iaf_beacon_memorial_kind = 3 } }
+    create_artifact = {
+     name = iaf_beacon_memorial_book_name
+     description = iaf_beacon_memorial_book_desc
+     type = journal
+     visuals = iaf_beacon_memorial_book_visuals
+     template = iaf_beacon_memorial_template
+     quality = scope:quality
+     wealth = scope:wealth
+     modifier = iaf_beacon_memorial_book_modifier
+     save_scope_as = newly_created_artifact
+    }
+    scope:newly_created_artifact ?= { set_variable = { name = iaf_beacon_memorial_honouree value = scope:iaf_beacon_ancestor } }
+    if = { limit = { exists = scope:newly_created_artifact } scope:iaf_beacon_ancestor = { set_variable = { name = iaf_beacon_memorial_book_created value = yes } } }
+   }
+   else_if = {
+    limit = { title:b_castle_farring = { var:iaf_beacon_memorial_kind = 4 } }
+    create_artifact = {
+     name = iaf_beacon_memorial_bust_name
+     description = iaf_beacon_memorial_bust_desc
+     type = pedestal
+     visuals = iaf_beacon_memorial_bust_visuals
+     template = iaf_beacon_memorial_template
+     quality = scope:quality
+     wealth = scope:wealth
+     modifier = iaf_beacon_memorial_bust_modifier
+     save_scope_as = newly_created_artifact
+    }
+    scope:newly_created_artifact ?= { set_variable = { name = iaf_beacon_memorial_honouree value = scope:iaf_beacon_ancestor } }
+    if = { limit = { exists = scope:newly_created_artifact } scope:iaf_beacon_ancestor = { set_variable = { name = iaf_beacon_memorial_bust_created value = yes } } }
+   }
+   else_if = {
+    limit = { title:b_castle_farring = { var:iaf_beacon_memorial_kind = 5 } }
+    create_artifact = {
+     name = iaf_beacon_memorial_tapestry_name
+     description = iaf_beacon_memorial_tapestry_desc
+     type = wall_icon_court_small
+     visuals = iaf_beacon_memorial_tapestry_visuals
+     template = iaf_beacon_memorial_template
+     quality = scope:quality
+     wealth = scope:wealth
+     modifier = iaf_beacon_memorial_tapestry_modifier
+     save_scope_as = newly_created_artifact
+    }
+    scope:newly_created_artifact ?= { set_variable = { name = iaf_beacon_memorial_honouree value = scope:iaf_beacon_ancestor } }
+    if = { limit = { exists = scope:newly_created_artifact } scope:iaf_beacon_ancestor = { set_variable = { name = iaf_beacon_memorial_tapestry_created value = yes } } }
+   }
+   if = { limit = { is_ai = no exists = scope:newly_created_artifact } trigger_event = iaf_beacon_ancestral.1101 }
+  }
+  if = {
+   limit = { exists = scope:newly_created_artifact }
+   title:b_castle_farring = { remove_variable = iaf_beacon_memorial_subject remove_variable = iaf_beacon_memorial_kind }
+  }
+  else = {
+   title:b_castle_farring = { set_variable = { name = iaf_beacon_memorial_working value = yes days = 30 } }
+  }
+ }
+}

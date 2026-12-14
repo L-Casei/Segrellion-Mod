@@ -2,14 +2,21 @@ iaf_dance_transfer_flamelands_effect = {
 if = {
  limit = { character:Segrellion_18 ?= { is_alive = yes } character:Segrellion_19 ?= { is_alive = yes has_title = title:k_flamelands } }
  create_title_and_vassal_change = { type = conquest save_scope_as = iaf_dance_transfer add_claim_on_loss = yes }
- title:k_flamelands = { change_title_holder_include_vassals = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer government_base = character:Segrellion_19 } }
+ if = {
+  limit = { title:e_flamelands.holder ?= { this = character:Segrellion_19 } }
+  title:e_flamelands = { change_title_holder_include_vassals = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer government_base = character:Segrellion_19 } }
+  title:k_flamelands = { change_title_holder = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer } }
+ }
+ else = {
+  title:k_flamelands = { change_title_holder_include_vassals = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer government_base = character:Segrellion_19 } }
+ }
  title:d_wendwater_forest ?= { if = { limit = { holder = character:Segrellion_19 } change_title_holder = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer } } }
  title:d_the_baywater_woods ?= { if = { limit = { holder = character:Segrellion_19 } change_title_holder = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer } } }
  title:b_castle_farring ?= { if = { limit = { holder = character:Segrellion_19 } change_title_holder = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer } } }
  title:c_farring_cross ?= { if = { limit = { holder = character:Segrellion_19 } change_title_holder = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer } } }
  title:b_wine_shield ?= { if = { limit = { holder = character:Segrellion_19 } change_title_holder = { holder = character:Segrellion_18 change = scope:iaf_dance_transfer } } }
  resolve_title_and_vassal_change = scope:iaf_dance_transfer
- character:Segrellion_18 = { set_primary_title_to = title:k_flamelands if = { limit = { has_title = title:c_farring_cross } set_realm_capital = title:c_farring_cross } if = { limit = { has_trait = disinherited } remove_trait = disinherited } }
+ character:Segrellion_18 = { if = { limit = { has_title = title:e_flamelands } set_primary_title_to = title:e_flamelands } else = { set_primary_title_to = title:k_flamelands } if = { limit = { has_title = title:c_farring_cross } set_realm_capital = title:c_farring_cross } if = { limit = { has_trait = disinherited } remove_trait = disinherited } }
 }
 }
 
@@ -53,7 +60,7 @@ iaf_dance_confiscate_and_wards_effect = {
     }
     resolve_title_and_vassal_change = scope:iaf_dance_sentence_change
    }
-   if = { limit = { has_claim_on = title:k_flamelands } remove_claim = title:k_flamelands }
+   iaf_dance_remove_flamelands_claims_effect = yes
    if = { limit = { has_claim_on = title:c_winded_glade } remove_claim = title:c_winded_glade }
   }
   set_global_variable = { name = iaf_dance_sentence_confiscated value = yes }
@@ -118,7 +125,7 @@ character:Segrellion_Benjen_Snow ?= { remove_character_flag = iaf_dance_defender
 }
 
 iaf_dance_peaceful_resolution_effect = {
-if = { limit = { NOT = { has_global_variable = iaf_dance_resolved } NOT = { has_global_variable = iaf_dance_active } } set_global_variable = { name = iaf_dance_resolved value = yes } set_global_variable = { name = iaf_dance_result value = 4 } character:Segrellion_18 ?= { if = { limit = { has_claim_on = title:k_flamelands } remove_claim = title:k_flamelands } add_character_modifier = { modifier = iaf_dance_settled years = 5 } } iaf_dance_cleanup_effect = yes }
+if = { limit = { NOT = { has_global_variable = iaf_dance_resolved } NOT = { has_global_variable = iaf_dance_active } } set_global_variable = { name = iaf_dance_resolved value = yes } set_global_variable = { name = iaf_dance_result value = 4 } character:Segrellion_18 ?= { iaf_dance_remove_flamelands_claims_effect = yes add_character_modifier = { modifier = iaf_dance_settled years = 5 } } iaf_dance_cleanup_effect = yes }
 }
 
 iaf_dance_peaceful_transfer_effect = {
@@ -126,7 +133,7 @@ if = { limit = { iaf_dance_ready_trigger = yes NOT = { has_global_variable = iaf
 }
 
 iaf_dance_start_war_effect = {
-if = { limit = { iaf_dance_ready_trigger = yes NOT = { has_global_variable = iaf_dance_active } } set_global_variable = { name = iaf_dance_authorized value = yes } character:Segrellion_18 = { if = { limit = { NOT = { has_claim_on = title:k_flamelands } } add_pressed_claim = title:k_flamelands } start_war = { cb = iaf_second_dance_cb target = character:Segrellion_19 claimant = character:Segrellion_18 target_title = title:k_flamelands } } }
+if = { limit = { iaf_dance_ready_trigger = yes NOT = { has_global_variable = iaf_dance_active } } set_global_variable = { name = iaf_dance_authorized value = yes } character:Segrellion_18 = { iaf_dance_add_flamelands_claim_effect = yes if = { limit = { title:e_flamelands.holder ?= { this = character:Segrellion_19 } } start_war = { cb = iaf_second_dance_cb target = character:Segrellion_19 claimant = character:Segrellion_18 target_title = title:e_flamelands } } else = { start_war = { cb = iaf_second_dance_cb target = character:Segrellion_19 claimant = character:Segrellion_18 target_title = title:k_flamelands } } } }
 }
 
 iaf_dance_join_pledges_effect = {
@@ -173,4 +180,60 @@ iaf_dance_request_defender_aid_effect = {
 iaf_dance_external_join_defender_effect = {
  save_scope_as = iaf_dance_external_lord
  character:Segrellion_19 ?= { random_character_war = { limit = { using_cb = iaf_second_dance_cb NOT = { is_participant = scope:iaf_dance_external_lord } } add_defender = scope:iaf_dance_external_lord } }
+}
+
+# Character scope: Valerion. Never create or take a blade held by a third party.
+iaf_dance_recover_trueflame_effect = {
+ if = {
+  limit = {
+   this = character:Segrellion_19
+   is_alive = yes
+   global_var:iaf_dance_result = 2
+   NOT = { has_character_flag = iaf_dance_trueflame_queued }
+   NOT = { has_character_flag = iaf_dance_trueflame_distributed }
+  }
+  segrellion_find_trueflame_effect = yes
+  if = {
+   limit = { global_var:segrellion_trueflame ?= { artifact_owner = character:Segrellion_18 } }
+   global_var:segrellion_trueflame = {
+    set_owner = { target = character:Segrellion_19 generate_history = yes }
+   }
+   set_global_variable = { name = segrellion_trueflame_last_owner value = character:Segrellion_19 }
+   add_character_flag = iaf_dance_trueflame_confiscated
+  }
+  if = {
+   limit = { global_var:segrellion_trueflame ?= { artifact_owner = character:Segrellion_19 } }
+   add_character_flag = iaf_dance_trueflame_queued
+   trigger_event = { id = iaf_second_dance.0341 days = 1 }
+  }
+ }
+}
+
+# Transfer ownership without equipping the sword on a child or replacing Icebringer.
+iaf_dance_gift_trueflame_effect = {
+ if = {
+  limit = {
+   global_var:segrellion_trueflame ?= { artifact_owner = character:Segrellion_19 }
+   $RECIPIENT$ ?= { is_alive = yes }
+   NOT = { has_character_flag = iaf_dance_trueflame_distributed }
+  }
+  global_var:segrellion_trueflame = {
+   set_owner = { target = $RECIPIENT$ generate_history = yes }
+  }
+  set_global_variable = { name = segrellion_trueflame_last_owner value = $RECIPIENT$ }
+  add_character_flag = iaf_dance_trueflame_distributed
+ }
+}
+
+# The contested crown is the Paramountcy if Valerion holds it.
+iaf_dance_add_flamelands_claim_effect = {
+ if = {
+  limit = { title:e_flamelands.holder ?= { this = character:Segrellion_19 } }
+  if = { limit = { NOT = { has_claim_on = title:e_flamelands } } add_pressed_claim = title:e_flamelands }
+ }
+ else = { if = { limit = { NOT = { has_claim_on = title:k_flamelands } } add_pressed_claim = title:k_flamelands } }
+}
+iaf_dance_remove_flamelands_claims_effect = {
+ if = { limit = { has_claim_on = title:k_flamelands } remove_claim = title:k_flamelands }
+ if = { limit = { has_claim_on = title:e_flamelands } remove_claim = title:e_flamelands }
 }

@@ -35,7 +35,7 @@ iaf_second_dance.0102 = {
  option = {
   name = iaf_second_dance.0102.a
   
-  if = { limit = { NOT = { has_claim_on = title:k_flamelands } } add_pressed_claim = title:k_flamelands } set_global_variable = { name = iaf_dance_challenge value = yes }
+  iaf_dance_add_flamelands_claim_effect = yes set_global_variable = { name = iaf_dance_challenge value = yes }
   hidden_effect = { add_character_flag = iaf_dance_choice_0102_1 }
   ai_chance = { base = 75 modifier = { factor = 20 has_game_rule = iaf_dance_historical } }
  }
@@ -105,14 +105,14 @@ iaf_second_dance.0104 = {
  option = {
   name = iaf_second_dance.0104.a
   
-  if = { limit = { NOT = { has_claim_on = title:k_flamelands } } add_pressed_claim = title:k_flamelands } add_character_modifier = { modifier = iaf_dance_firstborn } if = { limit = { character:Segrellion_19 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_19 modifier = iaf_sons_family_bitter_opinion years = 5 } }
+  iaf_dance_add_flamelands_claim_effect = yes add_character_modifier = { modifier = iaf_dance_firstborn } if = { limit = { character:Segrellion_19 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_19 modifier = iaf_sons_family_bitter_opinion years = 5 } }
   hidden_effect = { add_character_flag = iaf_dance_choice_0104_1 }
   ai_chance = { base = 75 modifier = { factor = 20 has_game_rule = iaf_dance_historical } }
  }
  option = {
   name = iaf_second_dance.0104.b
   
-  if = { limit = { NOT = { has_claim_on = title:k_flamelands } } add_pressed_claim = title:k_flamelands } add_character_modifier = { modifier = iaf_dance_firstborn }
+  iaf_dance_add_flamelands_claim_effect = yes add_character_modifier = { modifier = iaf_dance_firstborn }
   hidden_effect = { add_character_flag = iaf_dance_choice_0104_2 }
   ai_chance = { base = 15 modifier = { factor = 0 has_game_rule = iaf_dance_historical } }
  }
@@ -612,20 +612,21 @@ iaf_second_dance.0117 = {
   name = iaf_second_dance.0117.a
   trigger = { character:Segrellion_18 ?= { is_alive = yes } title:k_the_wall.holder ?= { is_alive = yes } }
   custom_tooltip = iaf_dance_sentence_wall_tt
-  hidden_effect = { iaf_dance_exile_rhaegar_effect = yes add_character_flag = iaf_dance_choice_0117_1 }
+  hidden_effect = { iaf_dance_recover_trueflame_effect = yes iaf_dance_exile_rhaegar_effect = yes add_character_flag = iaf_dance_choice_0117_1 }
   ai_chance = { base = 95 modifier = { factor = 20 has_game_rule = iaf_dance_historical } }
  }
  option = {
   name = iaf_second_dance.0117.d
   trigger = { character:Segrellion_18 ?= { is_alive = yes } }
   custom_tooltip = iaf_dance_sentence_execute_tt
-  hidden_effect = { iaf_dance_execute_rhaegar_effect = yes add_character_flag = iaf_dance_choice_0117_4 }
+  hidden_effect = { iaf_dance_recover_trueflame_effect = yes iaf_dance_execute_rhaegar_effect = yes add_character_flag = iaf_dance_choice_0117_4 }
   ai_chance = { base = 5 modifier = { factor = 0 has_game_rule = iaf_dance_historical title:k_the_wall.holder ?= { is_alive = yes } } }
  }
  option = {
   name = iaf_second_dance.0117.e
   trigger = { NOT = { character:Segrellion_18 ?= { is_alive = yes } } }
   add_prestige = 25
+   hidden_effect = { iaf_dance_recover_trueflame_effect = yes }
  }
 }
 
@@ -1074,4 +1075,53 @@ iaf_second_dance.0340 = {
  hidden = yes
  trigger = { this = character:Segrellion_19 is_alive = yes has_global_variable = iaf_dance_sentence_confiscated has_global_variable = iaf_dance_exile_ordered NOT = { has_global_variable = iaf_dance_exile_completed } }
  immediate = { iaf_dance_complete_exile_effect = yes }
+}
+
+# The mother's blade is recovered before the sentence is carried out.
+iaf_second_dance.0341 = {
+ type = character_event
+ title = iaf_second_dance.0341.t
+ desc = {
+  desc = iaf_second_dance.0341.desc
+  triggered_desc = {
+   trigger = { has_character_flag = iaf_dance_trueflame_confiscated }
+   desc = iaf_second_dance.0341.confiscated
+  }
+  desc = iaf_second_dance.0341.choice
+ }
+ theme = realm
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ right_portrait = { character = character:Segrellion_21 trigger = { character:Segrellion_21 ?= { is_alive = yes } } }
+ trigger = {
+  this = character:Segrellion_19
+  is_alive = yes
+  global_var:iaf_dance_result = 2
+  global_var:segrellion_trueflame ?= { artifact_owner = root }
+  NOT = { has_character_flag = iaf_dance_trueflame_distributed }
+ }
+ option = {
+  name = iaf_second_dance.0341.a
+  trigger = { character:Segrellion_21 ?= { is_alive = yes } }
+  custom_tooltip = iaf_dance_trueflame_aegon_tt
+  hidden_effect = { iaf_dance_gift_trueflame_effect = { RECIPIENT = character:Segrellion_21 } }
+  ai_chance = { base = 99 }
+ }
+ option = {
+  name = iaf_second_dance.0341.b
+  trigger = { character:Segrellion_20 ?= { is_alive = yes } }
+  custom_tooltip = iaf_dance_trueflame_aemma_tt
+  hidden_effect = { iaf_dance_gift_trueflame_effect = { RECIPIENT = character:Segrellion_20 } }
+  ai_chance = { base = 1 }
+ }
+ option = {
+  name = iaf_second_dance.0341.c
+  trigger = {
+   NOT = { character:Segrellion_21 ?= { is_alive = yes } }
+   NOT = { character:Segrellion_20 ?= { is_alive = yes } }
+  }
+  hidden_effect = { add_character_flag = iaf_dance_trueflame_distributed }
+ }
 }

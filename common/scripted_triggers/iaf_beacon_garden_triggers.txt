@@ -1,0 +1,46 @@
+# Character scope: the actual owner, physically at the Beacon.
+iaf_beacon_garden_present_trigger = {
+ iaf_beacon_household_decision_ready_trigger = yes
+ is_travelling = no
+ location = province:4373
+ domicile ?= { has_domicile_building_or_higher = iaf_beacon_estate_moonbloom_gardens_02 }
+ title:b_castle_farring = {
+  var:iaf_beacon_native_moonbloom_gardens_condition >= 15
+  NOT = { has_variable = iaf_beacon_native_moonbloom_gardens_repair_pending }
+ }
+}
+iaf_beacon_garden_ready_trigger = {
+ iaf_beacon_garden_present_trigger = yes
+ NOT = { has_variable = iaf_beacon_garden_cooldown }
+}
+iaf_beacon_garden_moonbloom_available_trigger = {
+ title:b_castle_farring = {
+  has_variable = iaf_beacon_moonblooms_introduced
+  NOT = { has_variable = iaf_beacon_garden_rare_flower_cooldown }
+ }
+}
+# Character scope: a companion. Explicit parameter prevents root drift across events.
+iaf_beacon_garden_companion_trigger = {
+ is_alive = yes
+ is_adult = yes
+ is_imprisoned = no
+ is_incapable = no
+ is_travelling = no
+ location = province:4373
+ this != $HOST$
+}
+iaf_beacon_garden_romantic_candidate_trigger = {
+ iaf_beacon_garden_companion_trigger = { HOST = $HOST$ }
+ is_attracted_to_gender_of = $HOST$
+ $HOST$ = { is_attracted_to_gender_of = prev }
+ opinion = { target = $HOST$ value >= 30 }
+ OR = {
+  is_consort_of = $HOST$
+  has_relation_lover = $HOST$
+  AND = {
+   is_married = no
+   $HOST$ = { is_married = no }
+   NOT = { is_close_family_of = $HOST$ }
+  }
+ }
+}

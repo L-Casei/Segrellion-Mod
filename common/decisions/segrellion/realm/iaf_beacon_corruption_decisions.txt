@@ -1,0 +1,99 @@
+iaf_beacon_embezzle_decision = {
+ picture = { reference = "gfx/interface/illustrations/decisions/segrellion_beacon_decision.dds" }
+ decision_group_type = iaf_dynasty
+ desc = iaf_beacon_embezzle_decision_desc
+ selection_tooltip = iaf_beacon_embezzle_decision_tooltip
+ confirm_text = iaf_beacon_embezzle_decision_confirm
+ is_shown = { iaf_beacon_corruption_access_trigger = yes }
+ is_valid = {
+  iaf_beacon_corruption_access_trigger = yes
+  custom_description = {
+   text = iaf_beacon_embezzle_access_tt
+   NOT = { has_variable = iaf_beacon_stolen_gold }
+   NOT = { has_variable = iaf_beacon_restitution_debt }
+   NOT = { has_variable = iaf_beacon_embezzle_cooldown }
+   title:b_castle_farring = {
+    NOT = { has_variable = iaf_beacon_embezzle_reserve_cooldown }
+    NOT = { has_variable = iaf_beacon_audit_active }
+   }
+  }
+ }
+ effect = {
+  custom_tooltip = iaf_beacon_embezzle_decision_effect_tt
+  hidden_effect = { trigger_event = iaf_beacon_corruption.1000 }
+ }
+ ai_check_interval = 24
+ ai_potential = { iaf_beacon_corruption_access_trigger = yes }
+ ai_will_do = {
+  base = 0
+  modifier = { add = 30 has_trait = greedy }
+  modifier = { add = 15 has_trait = deceitful }
+  modifier = { add = 10 gold < 50 }
+  modifier = { factor = 0 has_trait = honest }
+  modifier = { factor = 0 has_trait = just }
+ }
+}
+iaf_beacon_investigate_accounts_decision = {
+ picture = { reference = "gfx/interface/illustrations/decisions/segrellion_beacon_decision.dds" }
+ decision_group_type = iaf_dynasty
+ desc = iaf_beacon_investigate_accounts_decision_desc
+ selection_tooltip = iaf_beacon_investigate_accounts_decision_tooltip
+ confirm_text = iaf_beacon_investigate_accounts_decision_confirm
+ is_shown = { iaf_beacon_residence_owned_trigger = yes }
+ is_valid = {
+  iaf_beacon_audit_ready_trigger = yes
+  custom_description = {
+   text = iaf_beacon_audit_cooldown_tt
+   title:b_castle_farring = {
+    NOT = { has_variable = iaf_beacon_audit_active }
+    NOT = { has_variable = iaf_beacon_audit_cooldown }
+   }
+  }
+ }
+ cost = { gold = 25 }
+ effect = {
+  custom_tooltip = iaf_beacon_investigate_accounts_decision_effect_tt
+  hidden_effect = {
+   save_scope_as = iaf_beacon_investigator
+   title:b_castle_farring = {
+    set_variable = { name = iaf_beacon_audit_active value = yes days = 180 }
+    set_variable = { name = iaf_beacon_audit_cooldown value = yes years = 3 }
+    set_variable = { name = iaf_beacon_audit_investigator value = scope:iaf_beacon_investigator days = 180 }
+    set_variable = { name = iaf_beacon_audit_count value = 0 days = 180 }
+    set_variable = { name = iaf_beacon_audit_bonus value = 0 days = 180 }
+   }
+   trigger_event = iaf_beacon_corruption.1100
+  }
+ }
+ ai_check_interval = 36
+ ai_potential = { iaf_beacon_residence_owned_trigger = yes }
+ ai_will_do = {
+  base = 0
+  modifier = { add = 15 gold >= 250 }
+  modifier = { add = 20 has_trait = diligent }
+  modifier = { add = 15 has_trait = just }
+  modifier = { factor = 0 gold < 100 }
+ }
+}
+iaf_beacon_repay_household_decision = {
+ picture = { reference = "gfx/interface/illustrations/decisions/segrellion_beacon_decision.dds" }
+ decision_group_type = iaf_dynasty
+ desc = iaf_beacon_repay_household_decision_desc
+ selection_tooltip = iaf_beacon_repay_household_decision_tooltip
+ confirm_text = iaf_beacon_repay_household_decision_confirm
+ is_shown = { has_variable = iaf_beacon_restitution_debt }
+ is_valid = {
+  has_variable = iaf_beacon_restitution_debt
+  exists = title:b_castle_farring.holder
+  NOT = { this = title:b_castle_farring.holder }
+  gold >= var:iaf_beacon_restitution_debt
+ }
+ effect = {
+  pay_short_term_gold = { target = title:b_castle_farring.holder gold = var:iaf_beacon_restitution_debt }
+  remove_variable = iaf_beacon_restitution_debt
+  remove_character_modifier = iaf_beacon_restitution_modifier
+ }
+ ai_check_interval = 6
+ ai_potential = { has_variable = iaf_beacon_restitution_debt }
+ ai_will_do = { base = 100 }
+}

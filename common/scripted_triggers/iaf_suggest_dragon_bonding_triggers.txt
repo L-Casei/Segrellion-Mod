@@ -21,8 +21,23 @@ iaf_suggest_bond_rider_trigger = {
   any_relation = { type = agot_dragon }
   any_scheme = { scheme_type = bond_with_dragon_scheme }
  }
- OR = { has_game_rule = dragons_anyone agot_has_dragonblood_heritage = yes }
+ # Blood is mandatory for this interaction, even with unrestricted native taming.
+ agot_has_dragonblood_heritage = yes
 }
+# Only relatives or members of the same dynasty can receive a suggestion.
+iaf_suggest_bond_relative_trigger = {
+ OR = {
+  is_close_family_of = $LORD$
+  is_extended_family_of = $LORD$
+  is_spouse_of = $LORD$
+  AND = {
+   exists = dynasty
+   $LORD$ = { exists = dynasty }
+   dynasty ?= $LORD$.dynasty
+  }
+ }
+}
+
 iaf_suggest_bond_candidate_trigger = {
  is_alive = yes
  has_trait = dragon
@@ -35,6 +50,7 @@ iaf_suggest_bond_candidate_trigger = {
  $RIDER$ = {
   save_temporary_scope_as = iaf_suggest_candidate_rider
   iaf_suggest_bond_rider_trigger = yes
+  iaf_suggest_bond_relative_trigger = { LORD = $LORD$ }
   can_use_bond_with_dragon_scheme = { TARGET = scope:iaf_suggest_candidate_dragon }
   can_start_scheme = { type = bond_with_dragon_scheme target_character = scope:iaf_suggest_candidate_dragon }
  }
