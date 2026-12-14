@@ -1,0 +1,32 @@
+on_game_start_after_lobby = { on_actions = { iaf_beacon_ancestral_startup } }
+monthly_global_pulse = { on_actions = { iaf_beacon_ancestral_monthly } }
+on_title_gain = { on_actions = { iaf_beacon_ancestral_title_gain } }
+on_death = { on_actions = { iaf_beacon_ancestral_death } }
+iaf_beacon_ancestral_startup = {
+ effect = { iaf_beacon_ancestral_initialize_effect = yes iaf_beacon_track_current_lord_effect = yes }
+}
+iaf_beacon_ancestral_monthly = {
+ effect = { iaf_beacon_track_current_lord_effect = yes iaf_beacon_memorial_monthly_effect = yes iaf_beacon_remembrance_monthly_effect = yes }
+}
+iaf_beacon_ancestral_title_gain = {
+ trigger = { has_title = title:b_castle_farring }
+ effect = { iaf_beacon_track_current_lord_effect = yes }
+}
+iaf_beacon_ancestral_death = {
+ trigger = {
+  OR = {
+   has_variable = iaf_beacon_was_lord
+   AND = { has_title = title:b_castle_farring province:4373 = { has_building_or_higher = segrellion_beacon_01 } }
+   AND = {
+    title:b_castle_farring = { has_variable_list = iaf_beacon_recorded_lords }
+    title:b_castle_farring = {
+     any_in_list = { variable = iaf_beacon_recorded_lords has_variable = iaf_beacon_was_lord is_close_family_of = root }
+    }
+   }
+  }
+ }
+ effect = {
+  if = { limit = { has_title = title:b_castle_farring } iaf_beacon_register_lord_effect = yes }
+  else = { iaf_beacon_add_remembered_effect = yes }
+ }
+}
