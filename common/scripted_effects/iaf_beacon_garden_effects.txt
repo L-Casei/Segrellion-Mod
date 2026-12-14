@@ -1,0 +1,42 @@
+# Character scope: the visitor. Weighted rolls always sum to 100.
+iaf_beacon_garden_choose_companion_effect = {
+ save_scope_as = iaf_beacon_garden_host
+ random_courtier = {
+  limit = { iaf_beacon_garden_companion_trigger = { HOST = scope:iaf_beacon_garden_host } }
+  save_scope_as = iaf_beacon_garden_companion
+ }
+}
+iaf_beacon_garden_choose_romance_effect = {
+ save_scope_as = iaf_beacon_garden_host
+ if = {
+  limit = { primary_spouse ?= { iaf_beacon_garden_romantic_candidate_trigger = { HOST = scope:iaf_beacon_garden_host } } }
+  primary_spouse = { save_scope_as = iaf_beacon_garden_companion }
+ }
+ else = {
+  random_courtier = {
+   limit = { iaf_beacon_garden_romantic_candidate_trigger = { HOST = scope:iaf_beacon_garden_host } }
+   save_scope_as = iaf_beacon_garden_companion
+  }
+ }
+}
+iaf_beacon_garden_roll_effect = {
+ random_list = {
+  55 = { trigger_event = iaf_beacon_garden.1001 }
+  20 = { trigger_event = iaf_beacon_garden.1002 }
+  13 = {
+   iaf_beacon_garden_choose_companion_effect = yes
+   if = { limit = { exists = scope:iaf_beacon_garden_companion } trigger_event = iaf_beacon_garden.1003 }
+   else = { trigger_event = iaf_beacon_garden.1001 }
+  }
+  7 = { trigger_event = iaf_beacon_garden.1004 }
+  3 = {
+   if = { limit = { iaf_beacon_garden_moonbloom_available_trigger = yes } trigger_event = iaf_beacon_garden.1005 }
+   else = { trigger_event = iaf_beacon_garden.1001 }
+  }
+  2 = {
+   iaf_beacon_garden_choose_romance_effect = yes
+   if = { limit = { exists = scope:iaf_beacon_garden_companion } trigger_event = iaf_beacon_garden.1006 }
+   else = { trigger_event = iaf_beacon_garden.1001 }
+  }
+ }
+}
