@@ -7,7 +7,12 @@ iaf_second_dance_cb = {
  allowed_for_character = { this = character:Segrellion_18 has_global_variable = iaf_dance_authorized NOT = { has_global_variable = iaf_dance_resolved } NOT = { has_global_variable = iaf_dance_active } }
  allowed_against_character = { scope:defender = character:Segrellion_19 }
  valid_to_start = { iaf_dance_ready_trigger = yes scope:attacker = character:Segrellion_18 scope:defender = character:Segrellion_19 }
- is_allowed_claim_title = { this = title:k_flamelands }
+ is_allowed_claim_title = {
+  OR = {
+   AND = { this = title:e_flamelands title:e_flamelands.holder ?= { this = character:Segrellion_19 } }
+   AND = { this = title:k_flamelands NOT = { title:e_flamelands.holder ?= { this = character:Segrellion_19 } } }
+  }
+ }
  cost = {}
  on_declaration = {
   on_declared_war = yes
@@ -33,7 +38,7 @@ iaf_second_dance_cb = {
  on_defeat = {
   set_global_variable = { name = iaf_dance_resolved value = yes } set_global_variable = { name = iaf_dance_result value = 2 }
   iaf_dragonspear_schedule_return_effect = yes
-  scope:attacker = { if = { limit = { has_claim_on = title:k_flamelands } remove_claim = title:k_flamelands } add_prestige = -200 }
+  scope:attacker = { iaf_dance_remove_flamelands_claims_effect = yes add_prestige = -200 }
   scope:defender = { add_prestige = 300 }
   add_truce_attacker_defeat_effect = yes
   iaf_dance_cleanup_effect = yes
