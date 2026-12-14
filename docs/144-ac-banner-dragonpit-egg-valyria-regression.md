@@ -6,3 +6,5 @@
 - Trueflame: decision first appears in 153 AC (Mella born 150). Return with the relic; native major typhus outbreak begins. Mella, not Daisy, receives blindness and nickname. Historical blindness at 154.1.1. Canon Segrellions and Mella receive high disease health resistance and daily typhus removal from a cached list while the outbreak is active. No blanket immortality. Verify named family survives the outbreak, ordinary courtiers still become ill, protection disappears after epidemic ends. Native scripted death events are not overridden; engine testing is required.
 
 Static structural checks only; CK3/AGOT runtime not available in the authoring environment.
+
+- Banner Caller Rank: default Kingdom or higher. Check that dukes and counts cannot summon, kings/emperors can summon their direct eligible vassals, and rebellious dukes do not cascade responses to their counts. County/Duchy/Empire alternatives and master switch remain functional. Queued human/AI responses must recheck the selected rule. Voluntary liege-war interactions remain separate.

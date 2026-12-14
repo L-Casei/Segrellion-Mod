@@ -790,46 +790,51 @@ segrellion_banner_joined_enemy_effect = {
 # =========================================================
 
 segrellion_banner_resolve_traitor_vassals_effect = {
-
-	save_scope_as = segrellion_banner_rebel_liege
-
-
-	every_vassal = {
-
-		limit = {
-
-			is_alive = yes
-			is_landed = yes
-
-			is_imprisoned = no
-			is_incapable = no
-
-			highest_held_title_tier > tier_barony
-
-			NOT = {
-				government_has_flag = government_is_nw
-			}
-		}
+	# Respect minimum caller rank before iterating subordinate vassals.
+	if = {
+		limit = { iaf_call_banners_allowed_rank_trigger = yes }
 
 
-		save_scope_as = segrellion_banner_traitor_vassal
+		save_scope_as = segrellion_banner_rebel_liege
 
 
-		if = {
+		every_vassal = {
 
 			limit = {
-				is_ai = no
+
+				is_alive = yes
+				is_landed = yes
+
+				is_imprisoned = no
+				is_incapable = no
+
+				iaf_call_banners_vassal_rank_trigger = yes
+
+				NOT = {
+					government_has_flag = government_is_nw
+				}
 			}
 
-			trigger_event = {
-				id = segrellion_banners.0024
+
+			save_scope_as = segrellion_banner_traitor_vassal
+
+
+			if = {
+
+				limit = {
+					is_ai = no
+				}
+
+				trigger_event = {
+					id = segrellion_banners.0024
+				}
 			}
-		}
 
 
-		else = {
+			else = {
 
-			segrellion_resolve_traitor_vassal_ai_effect = yes
+				segrellion_resolve_traitor_vassal_ai_effect = yes
+			}
 		}
 	}
 }
