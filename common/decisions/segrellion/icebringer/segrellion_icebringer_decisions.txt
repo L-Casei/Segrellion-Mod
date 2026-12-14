@@ -43,8 +43,9 @@ segrellion_attempt_to_awaken_icebringer_decision = {
 					NOT = {
 						has_character_flag = segrellion_icebringer_awaken_path_closed
 					}
-					NOT = {
-						has_character_flag = segrellion_icebringer_stage5_entry_reached
+					OR = {
+						NOT = { has_character_flag = segrellion_icebringer_stage5_entry_reached }
+						has_character_flag = segrellion_icebringer_stage5_guardian_locked
 					}
 				}
 			}
@@ -69,7 +70,7 @@ segrellion_attempt_to_awaken_icebringer_decision = {
 		}
 		custom_description = {
 			text = iaf_decision_ui_segrellion_icebringer_holder_requirement
-			global_var:segrellion_icebringer = {
+			global_var:segrellion_icebringer ?= {
 				artifact_owner = root
 			}
 		}
@@ -79,10 +80,7 @@ segrellion_attempt_to_awaken_icebringer_decision = {
 		}
 	}
 	is_valid_showing_failures_only = {
-		trigger_if = {
-			limit = { NOT = { debug_only = yes } }
-			is_adult = yes
-		}
+		is_adult = yes
 	}
 
 
@@ -124,6 +122,18 @@ segrellion_attempt_to_awaken_icebringer_decision = {
 			# ---------------------------------------------------------
 
 			if = {
+                limit = { has_character_flag = segrellion_icebringer_stage5_guardian_locked }
+                if = {
+                    limit = { has_character_flag = segrellion_icebringer_stage5_truest_warrior }
+                    trigger_event = { id = segrellion_icebringer.8001 days = 1 }
+                }
+                else = { trigger_event = { id = segrellion_icebringer.8000 days = 1 } }
+            }
+            else_if = {
+                limit = { has_character_flag = segrellion_icebringer_stage5_azor_locked }
+                trigger_event = { id = segrellion_icebringer.8100 days = 1 }
+            }
+			else_if = {
 				limit = {
 					has_character_flag = segrellion_icebringer_stage4_guardian_locked
 				}

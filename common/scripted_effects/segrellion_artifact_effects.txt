@@ -20,7 +20,7 @@ segrellion_create_artifact_icebringer_effect = {
 	}
 
 	scope:newly_created_artifact ?= {
-		equip_artifact_to_owner_replace = yes
+		if = { limit = { artifact_owner ?= { is_adult = yes } } equip_artifact_to_owner_replace = yes }
 		set_global_variable = {
 			name = segrellion_icebringer
 			value = this
@@ -428,9 +428,12 @@ segrellion_create_artifact_dragon_egg_effect = {
 
 segrellion_setup_icebringer_history_effect = {
 
+    segrellion_find_icebringer_effect = yes
     if = {
         limit = {
             NOT = { exists = global_var:segrellion_icebringer }
+            NOT = { has_global_variable = segrellion_icebringer_has_awakened }
+            NOT = { has_global_variable = segrellion_icebringer_lost_forever }
         }
 
         if = {
@@ -1208,6 +1211,14 @@ segrellion_setup_trueflame_history_effect = {
 
 segrellion_setup_dragonspear_lance_history_effect = {
 
+    # Repair old saves before the historical creation check.
+    if = {
+        limit = { NOT = { exists = global_var:segrellion_dragonspear_lance } NOT = { has_global_variable = iaf_dragonspear_lance_forged } }
+        every_artifact = {
+            limit = { has_variable = segrellion_dragonspear_lance_artifact }
+            set_global_variable = { name = segrellion_dragonspear_lance value = this }
+        }
+    }
     # Historical starts reconstruct the already-forged weapon. Earlier starts use the decision.
     if = {
         limit = { exists = global_var:segrellion_dragonspear_lance NOT = { has_global_variable = iaf_dragonspear_lance_forged } }
@@ -1255,6 +1266,7 @@ segrellion_setup_dragonspear_lance_history_effect = {
 		}
 
 		destroy_artifact = global_var:segrellion_dragonspear_lance
+		remove_global_variable = segrellion_dragonspear_lance
 	}
 }
 
@@ -1654,9 +1666,9 @@ segrellion_create_artifact_awakened_icebringer_effect = {
 	}
 
 
-	scope:newly_created_artifact = {
+	scope:newly_created_artifact ?= {
 
-		equip_artifact_to_owner_replace = yes
+		if = { limit = { artifact_owner ?= { is_adult = yes } } equip_artifact_to_owner_replace = yes }
 
 		set_global_variable = {
 			name = segrellion_awakened_icebringer
@@ -1743,6 +1755,7 @@ segrellion_awaken_icebringer_effect = {
 	add_character_flag = segrellion_icebringer_state_awakened
 
 	remove_character_flag = segrellion_icebringer_awakening_chain_active
+	remove_character_flag = segrellion_icebringer_stage5_guardian_locked
 
 	remove_character_modifier = segrellion_beyond_waking_veil_modifier
 	remove_character_modifier = segrellion_icebringer_rejection_modifier
@@ -1845,9 +1858,9 @@ segrellion_create_artifact_corrupted_icebringer_effect = {
 	}
 
 
-	scope:newly_created_artifact = {
+	scope:newly_created_artifact ?= {
 
-		equip_artifact_to_owner_replace = yes
+		if = { limit = { artifact_owner ?= { is_adult = yes } } equip_artifact_to_owner_replace = yes }
 
 
 		# =================================================
