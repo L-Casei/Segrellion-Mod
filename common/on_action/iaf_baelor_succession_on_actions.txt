@@ -1,0 +1,36 @@
+# Apply to historical starts, existing saves before Baelor's death, and his accession.
+on_game_start_after_lobby = { on_actions = { iaf_baelor_succession_check } }
+monthly_global_pulse = { on_actions = { iaf_baelor_succession_check } }
+on_title_gain = { on_actions = { iaf_baelor_succession_accession } }
+on_title_gain_inheritance = { on_actions = { iaf_baelor_succession_inherited } }
+
+iaf_baelor_succession_check = {
+ trigger = { title:h_the_iron_throne.holder ?= { this = character:Targaryen_82 } }
+ effect = { iaf_baelor_designate_viserys_effect = yes }
+}
+iaf_baelor_succession_accession = {
+ trigger = {
+  this = character:Targaryen_82
+  scope:title ?= { this = title:h_the_iron_throne }
+ }
+ effect = { iaf_baelor_designate_viserys_effect = yes }
+}
+iaf_baelor_succession_inherited = {
+ trigger = {
+  iaf_elaena_child_trigger = yes
+  scope:previous_holder ?= {
+   this = character:Targaryen_82
+   iaf_baelor_has_no_living_issue_trigger = yes
+  }
+  exists = scope:title
+  character:Targaryen_79 ?= { is_alive = yes is_adult = yes }
+ }
+ effect = {
+  scope:title = { set_variable = { name = iaf_baelor_misdirected_inheritance value = yes } }
+  if = {
+   limit = { NOT = { has_character_flag = iaf_baelor_succession_repair_queued } }
+   add_character_flag = iaf_baelor_succession_repair_queued
+   trigger_event = { id = iaf_baelor_succession.0001 days = 1 }
+  }
+ }
+}

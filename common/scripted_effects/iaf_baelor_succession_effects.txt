@@ -1,0 +1,69 @@
+# Scope: any. Only designate Viserys while Baelor I actually holds the Iron Throne.
+# Never disinherit Elaena's children from their father's lands or change realm laws.
+iaf_baelor_designate_viserys_effect = {
+ character:Targaryen_82 ?= {
+  if = {
+   limit = {
+    is_alive = yes
+    has_title = title:h_the_iron_throne
+    iaf_baelor_has_no_living_issue_trigger = yes
+    character:Targaryen_79 ?= { is_alive = yes is_adult = yes }
+    NOT = { primary_heir ?= { this = character:Targaryen_79 } }
+   }
+   set_designated_heir_unsafe = character:Targaryen_79
+  }
+ }
+}
+
+# Scope: accidental heir. The inheritance hook marks only titles actually
+# inherited from Baelor. A delayed transaction lets native succession finish.
+iaf_baelor_repair_viserys_inheritance_effect = {
+ if = {
+  limit = {
+   is_alive = yes
+   iaf_elaena_child_trigger = yes
+   has_title = title:h_the_iron_throne
+   title:h_the_iron_throne = { has_variable = iaf_baelor_misdirected_inheritance }
+   character:Targaryen_82 ?= { is_alive = no iaf_baelor_has_no_living_issue_trigger = yes }
+   character:Targaryen_79 ?= { is_alive = yes is_adult = yes }
+  }
+  create_title_and_vassal_change = {
+   type = inheritance
+   save_scope_as = iaf_baelor_corrected_succession
+   add_claim_on_loss = no
+  }
+  title:h_the_iron_throne = {
+   remove_variable = iaf_baelor_misdirected_inheritance
+   change_title_holder_include_vassals = {
+    holder = character:Targaryen_79
+    change = scope:iaf_baelor_corrected_succession
+    government_base = root
+   }
+  }
+  every_held_title = {
+   limit = {
+    this != title:h_the_iron_throne
+    has_variable = iaf_baelor_misdirected_inheritance
+   }
+   remove_variable = iaf_baelor_misdirected_inheritance
+   change_title_holder = {
+    holder = character:Targaryen_79
+    change = scope:iaf_baelor_corrected_succession
+   }
+  }
+  resolve_title_and_vassal_change = scope:iaf_baelor_corrected_succession
+  character:Targaryen_79 = {
+   if = {
+    limit = { has_title = title:h_the_iron_throne }
+    set_primary_title_to = title:h_the_iron_throne
+    if = { limit = { has_title = title:c_kings_landing } set_realm_capital = title:c_kings_landing }
+   }
+  }
+ }
+ # If another title was inherited without the throne, clear its temporary marker.
+ every_held_title = {
+  limit = { has_variable = iaf_baelor_misdirected_inheritance }
+  remove_variable = iaf_baelor_misdirected_inheritance
+ }
+ remove_character_flag = iaf_baelor_succession_repair_queued
+}
