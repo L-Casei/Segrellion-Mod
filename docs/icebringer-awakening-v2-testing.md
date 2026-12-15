@@ -54,3 +54,22 @@ Use a disposable game, debug mode, and a copy of the current AGOT version. Check
 - Some chronological memories require additional links to the corresponding historical events, especially Alex's defence of Alyssa.
 - Final form-specific visual assets and icons will be added when supplied.
 - A legacy save already in a previous in-progress event may not migrate perfectly. Test on a fresh game first.
+
+## Presentation pass
+
+97 visible V2 events now use the house Ice and Fire event icon, the established blue header, an explicit background, and a character portrait. 47 scenes have been reassigned to more appropriate existing artwork. The 19 memory scenes are differentiated by setting. No new DDS are required for these provisional references. The blue header and wilderness are inherited from the game/mod stack; they are not shipped by this repository.
+
+### Final artwork slots (not yet supplied)
+
+| Asset | Current fallback | Intended use |
+| --- | --- | --- |
+| Justice blade icon and weapon model texture | Awakened Icebringer | Justice artifact and equipped sword |
+| Darkness final trait icon | Touched by the Darkness | Separate completed transformation from corruption track |
+| Five Judgements scene illustrations | Vhalerion throne room, bedchamber | Fisherman, complaint, winter stores, sanctuary, greyscale |
+| Guardian trials | Ruins, blizzard, insidious castle | Burning village, final door, oath |
+| Justice trials | Barren expanse, Icebringer event | Unarmed adversary, mirror duel, silver-white awakening |
+| Historical memories | Existing thematic backgrounds | Dedicated historical scenes if supplied |
+| Darkness powers and descent decisions | Awaken Icebringer decision art | Individual decision illustrations |
+| Darkness final scenes | Darkness, barren expanse | Last death, final transformation, aftermath |
+
+Check the exact displayed conditional chance in 8591, the visible blackout modifier and its cleanup, and the final transformation text. The actual screenshots and rendering of the DDS remain runtime checks.
