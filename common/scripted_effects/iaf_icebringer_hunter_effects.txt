@@ -1,0 +1,43 @@
+# Only inspect the current camp county; do not scan the entire world.
+iaf_ice_v2_find_darkness_hunter_effect = {
+	if = {
+		limit = {
+			iaf_ice_v2_hunter_encounter_target_trigger = yes
+			exists = domicile
+		}
+		save_scope_as = iaf_darkness_target
+		domicile.domicile_location.county ?= {
+			save_scope_as = iaf_darkness_encounter_county
+			holder ?= {
+				if = {
+					limit = {
+						iaf_ice_v2_hunter_available_trigger = yes
+						location.county = scope:iaf_darkness_encounter_county
+					}
+					save_scope_as = iaf_darkness_hunter
+				}
+				else_if = {
+					limit = {
+						any_courtier = {
+							iaf_ice_v2_hunter_available_trigger = yes
+							location.county = scope:iaf_darkness_encounter_county
+						}
+					}
+					random_courtier = {
+						limit = {
+							iaf_ice_v2_hunter_available_trigger = yes
+							location.county = scope:iaf_darkness_encounter_county
+						}
+						save_scope_as = iaf_darkness_hunter
+					}
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:iaf_darkness_hunter }
+			scope:iaf_darkness_hunter = {
+				trigger_event = iaf_icebringer_darkness.8700
+			}
+		}
+	}
+}

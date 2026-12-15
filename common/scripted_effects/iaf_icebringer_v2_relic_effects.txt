@@ -1,0 +1,192 @@
+# In-place evolution preserves the artifact identity and history.
+iaf_ice_v2_awaken_relic_effect = {
+	global_var:segrellion_icebringer ?= {
+		clear_artifact_modifiers = yes
+		reforge_artifact = {
+			name = segrellion_awakened_icebringer_name
+			description = segrellion_awakened_icebringer_desc
+			type = sword
+			visuals = segrellion_awakened_icebringer_visuals
+			template = segrellion_awakened_icebringer_template
+			modifier = segrellion_awakened_icebringer_modifier
+			decaying = no
+		}
+		remove_variable = segrellion_icebringer_artifact
+		set_variable = {
+			name = segrellion_awakened_icebringer_artifact
+			value = yes
+		}
+		set_variable = {
+			name = iaf_ice_v2_relic
+			value = yes
+		}
+		set_variable = {
+			name = iaf_ice_v2_chosen_owner
+			value = root
+		}
+		set_global_variable = {
+			name = segrellion_awakened_icebringer
+			value = this
+		}
+	}
+	remove_global_variable = segrellion_icebringer
+	set_global_variable = {
+		name = segrellion_icebringer_has_awakened
+		value = yes
+	}
+	add_character_flag = segrellion_icebringer_awakening_succeeded
+	add_character_flag = segrellion_icebringer_awakened_bearer
+	add_character_flag = segrellion_icebringer_state_awakened
+	add_trait = segrellion_the_guardian_trait
+}
+
+iaf_ice_v2_corrupt_relic_effect = {
+	global_var:segrellion_icebringer ?= {
+		clear_artifact_modifiers = yes
+		reforge_artifact = {
+			name = segrellion_corrupted_icebringer_name
+			description = segrellion_corrupted_icebringer_desc
+			type = sword
+			visuals = segrellion_corrupted_icebringer_visuals
+			template = segrellion_corrupted_icebringer_template
+			modifier = segrellion_corrupted_icebringer_modifier
+			decaying = no
+		}
+		remove_variable = segrellion_icebringer_artifact
+		set_variable = {
+			name = segrellion_corrupted_icebringer_artifact
+			value = yes
+		}
+		set_variable = {
+			name = iaf_ice_v2_relic
+			value = yes
+		}
+		set_variable = {
+			name = iaf_ice_v2_chosen_owner
+			value = root
+		}
+		set_global_variable = {
+			name = segrellion_corrupted_icebringer
+			value = this
+		}
+	}
+	remove_global_variable = segrellion_icebringer
+	set_global_variable = {
+		name = segrellion_icebringer_has_awakened
+		value = yes
+	}
+	add_character_flag = segrellion_icebringer_corrupted_bearer
+	add_character_flag = segrellion_icebringer_state_corrupted
+}
+
+# The wielder's powers are personal. An heir receives the dormant relic.
+iaf_ice_v2_reset_relic_effect = {
+	var:iaf_ice_v2_chosen_owner ?= {
+		remove_trait = segrellion_the_guardian_trait
+		remove_trait = segrellion_truest_warrior_trait
+		remove_trait = iaf_ice_v2_darkness_trait
+		remove_trait = segrellion_touched_by_darkness_trait
+		remove_character_flag = iaf_ice_v2_powers_unlocked
+		remove_character_flag = iaf_ice_v2_descent
+		remove_character_flag = iaf_ice_v2_blackout
+		remove_character_flag = iaf_ice_v2_kill_enabled
+		remove_character_flag = segrellion_icebringer_awakened_bearer
+		remove_character_flag = segrellion_icebringer_corrupted_bearer
+		remove_character_flag = segrellion_icebringer_state_awakened
+		remove_character_flag = segrellion_icebringer_state_corrupted
+		remove_character_flag = iaf_ice_v2_reset_relic
+		remove_character_modifier = iaf_ice_v2_exile_modifier
+	}
+	clear_artifact_modifiers = yes
+	reforge_artifact = {
+		name = segrellion_icebringer_name
+		description = segrellion_icebringer_desc
+		type = sword
+		visuals = segrellion_icebringer_visuals
+		template = segrellion_icebringer_template
+		modifier = segrellion_icebringer_modifier
+		decaying = no
+	}
+	remove_variable = segrellion_awakened_icebringer_artifact
+	remove_variable = segrellion_corrupted_icebringer_artifact
+	remove_variable = iaf_ice_v2_justice_artifact
+	remove_variable = iaf_ice_v2_relic
+	remove_variable = iaf_ice_v2_chosen_owner
+	set_variable = {
+		name = segrellion_icebringer_artifact
+		value = yes
+	}
+	set_global_variable = {
+		name = segrellion_icebringer
+		value = this
+	}
+	remove_global_variable = segrellion_awakened_icebringer
+	remove_global_variable = segrellion_corrupted_icebringer
+	remove_global_variable = segrellion_icebringer_has_awakened
+}
+
+iaf_ice_v2_relic_monthly_effect = {
+	global_var:iaf_ice_v2_trial_owner ?= {
+		save_scope_as = iaf_ice_v2_check_trial_owner
+		if = {
+			limit = {
+				OR = {
+					is_alive = no
+					NOT = {
+						has_character_flag = segrellion_icebringer_awakening_chain_active
+					}
+				}
+			}
+			remove_global_variable = iaf_ice_v2_trial_owner
+		}
+		else_if = {
+			limit = {
+				NOT = {
+					global_var:segrellion_icebringer ?= {
+						artifact_owner = scope:iaf_ice_v2_check_trial_owner
+					}
+				}
+			}
+			iaf_ice_v2_close_effect = yes
+			remove_global_variable = iaf_ice_v2_trial_owner
+		}
+	}
+	global_var:segrellion_awakened_icebringer ?= {
+		if = {
+			limit = {
+				has_variable = iaf_ice_v2_relic
+				artifact_owner ?= {
+					is_alive = yes
+				}
+				OR = {
+					NOT = {
+						artifact_owner = var:iaf_ice_v2_chosen_owner
+					}
+					var:iaf_ice_v2_chosen_owner ?= {
+						has_character_flag = iaf_ice_v2_reset_relic
+					}
+				}
+			}
+			iaf_ice_v2_reset_relic_effect = yes
+		}
+	}
+	global_var:segrellion_corrupted_icebringer ?= {
+		if = {
+			limit = {
+				has_variable = iaf_ice_v2_relic
+				artifact_owner ?= {
+					is_alive = yes
+				}
+				OR = {
+					NOT = {
+						artifact_owner = var:iaf_ice_v2_chosen_owner
+					}
+					var:iaf_ice_v2_chosen_owner ?= {
+						has_character_flag = iaf_ice_v2_reset_relic
+					}
+				}
+			}
+			iaf_ice_v2_reset_relic_effect = yes
+		}
+	}
+}
