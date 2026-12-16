@@ -73,14 +73,27 @@ iaf_beacon_historical.2002 = {
  
  option = {
   name = iaf_beacon_historical.2002.name
-  custom_tooltip = iaf_beacon_historical.2002.name_ui_tt
+  if = {
+   limit = { iaf_beacon_hist_bookmark_naming_trigger = yes }
+   custom_tooltip = iaf_beacon_hist_bookmark_naming_tt
+  }
+  else = { custom_tooltip = iaf_beacon_historical.2002.name_ui_tt }
   hidden_effect = {
    if = {
       limit = { iaf_beacon_hist_new_name_ready_trigger = yes NOT = { has_variable = iaf_beacon_hist_new_name_done }  }
-      remove_short_term_gold = 1000
-      add_prestige = -500
-   
-      hidden_effect = { title:b_castle_farring = { set_variable = { name = iaf_beacon_hist_named value = yes } } trigger_event = segrellion_decision.0004 }
+      title:b_castle_farring = { set_variable = { name = iaf_beacon_hist_named value = yes } }
+      if = {
+       limit = { iaf_beacon_hist_bookmark_naming_trigger = yes }
+       title:c_farring_cross = { set_title_name = segrellion_the_beacon_name }
+       title:b_castle_farring = { set_title_name = segrellion_the_beacon_name }
+       title:d_wendwater_forest = { set_title_name = segrellion_blue_forest_name }
+       add_character_flag = segrellion_established_the_beacon
+      }
+      else = {
+       remove_short_term_gold = 1000
+       add_prestige = -500
+       trigger_event = segrellion_decision.0004
+      }
       hidden_effect = { set_variable = { name = iaf_beacon_hist_new_name_done value = yes } }
      }
   }
