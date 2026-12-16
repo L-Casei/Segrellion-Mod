@@ -2,7 +2,7 @@
 
 ## Scope
 
-Event scene artwork remains provisional. The supplied Justice icon, final Darkness trait icon, and Unleash/Renounce decision illustrations are now integrated. The Azor Ahai narrative and its pre-existing Lightbringer transformation are not redesigned.
+Event scene artwork remains provisional. The supplied Justice icon, final Darkness trait icon, and all four Darkness decision illustrations are now integrated. The Azor Ahai narrative and its pre-existing Lightbringer transformation are not redesigned.
 
 Darkness has its own `iaf_icebringer_darkness` namespace. The original `segrellion_icebringer.8500` through `.8510` training events remain untouched. Do not copy the new Darkness events into that namespace.
 
@@ -68,7 +68,6 @@ Use a disposable game, debug mode, and a copy of the current AGOT version. Check
 | Guardian trials | Ruins, blizzard, insidious castle | Burning village, final door, oath |
 | Justice trials | Barren expanse, Icebringer event | Unarmed adversary, mirror duel, silver-white awakening |
 | Historical memories | Existing thematic backgrounds | Dedicated historical scenes if supplied |
-| Embrace Darkness and Contemplate the Descent | Awaken Icebringer decision art | Individual decision illustrations |
 | Darkness final scenes | Darkness, barren expanse | Last death, final transformation, aftermath |
 
 Check the exact displayed conditional chance in 8591, the visible blackout modifier and its cleanup, and the final transformation text. The actual screenshots and rendering of the DDS remain runtime checks.
