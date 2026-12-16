@@ -2,7 +2,7 @@
 
 ## Scope
 
-All artwork remains provisional. The revised Guardian, Justice, and Darkness chains use existing DDS references. The Azor Ahai narrative and its pre-existing Lightbringer transformation are not redesigned.
+Event scene artwork remains provisional. The supplied Justice icon, final Darkness trait icon, and Unleash/Renounce decision illustrations are now integrated. The Azor Ahai narrative and its pre-existing Lightbringer transformation are not redesigned.
 
 Darkness has its own `iaf_icebringer_darkness` namespace. The original `segrellion_icebringer.8500` through `.8510` training events remain untouched. Do not copy the new Darkness events into that namespace.
 
@@ -59,17 +59,16 @@ Use a disposable game, debug mode, and a copy of the current AGOT version. Check
 
 97 visible V2 events now use the house Ice and Fire event icon, the established blue header, an explicit background, and a character portrait. 47 scenes have been reassigned to more appropriate existing artwork. The 19 memory scenes are differentiated by setting. No new DDS are required for these provisional references. The blue header and wilderness are inherited from the game/mod stack; they are not shipped by this repository.
 
-### Final artwork slots (not yet supplied)
+### Remaining artwork slots
 
 | Asset | Current fallback | Intended use |
 | --- | --- | --- |
-| Justice blade icon and weapon model texture | Awakened Icebringer | Justice artifact and equipped sword |
-| Darkness final trait icon | Touched by the Darkness | Separate completed transformation from corruption track |
+| Justice weapon model texture | Awakened Icebringer 3D model (Justice inventory icon integrated) | Equipped sword |
 | Five Judgements scene illustrations | Vhalerion throne room, bedchamber | Fisherman, complaint, winter stores, sanctuary, greyscale |
 | Guardian trials | Ruins, blizzard, insidious castle | Burning village, final door, oath |
 | Justice trials | Barren expanse, Icebringer event | Unarmed adversary, mirror duel, silver-white awakening |
 | Historical memories | Existing thematic backgrounds | Dedicated historical scenes if supplied |
-| Darkness powers and descent decisions | Awaken Icebringer decision art | Individual decision illustrations |
+| Embrace Darkness and Contemplate the Descent | Awaken Icebringer decision art | Individual decision illustrations |
 | Darkness final scenes | Darkness, barren expanse | Last death, final transformation, aftermath |
 
 Check the exact displayed conditional chance in 8591, the visible blackout modifier and its cleanup, and the final transformation text. The actual screenshots and rendering of the DDS remain runtime checks.
