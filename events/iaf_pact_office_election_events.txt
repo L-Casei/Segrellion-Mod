@@ -9,13 +9,12 @@ iaf_pact_office_election.0001 = {
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  trigger = { iaf_pact_office_voter_trigger = yes }
+ immediate = { iaf_pact_prepare_office_page_effect = yes }
  option = { name = iaf_pact_office_election.vote_1 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes exists = scope:iaf_office_candidate_1 scope:iaf_office_candidate_1 = { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_1 } } }
  option = { name = iaf_pact_office_election.vote_2 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes exists = scope:iaf_office_candidate_2 scope:iaf_office_candidate_2 = { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_2 } } }
  option = { name = iaf_pact_office_election.vote_3 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes exists = scope:iaf_office_candidate_3 scope:iaf_office_candidate_3 = { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_3 } } }
- option = { name = iaf_pact_office_election.vote_4 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes exists = scope:iaf_office_candidate_4 scope:iaf_office_candidate_4 = { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_4 } } }
- option = { name = iaf_pact_office_election.vote_5 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes exists = scope:iaf_office_candidate_5 scope:iaf_office_candidate_5 = { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_5 } } }
- option = { name = iaf_pact_office_election.vote_6 custom_tooltip = iaf_pact_office_election.cast_tt trigger = { iaf_pact_office_voter_trigger = yes exists = scope:iaf_office_candidate_6 scope:iaf_office_candidate_6 = { iaf_pact_office_ballot_candidate_trigger = yes } } hidden_effect = { iaf_pact_office_cast_vote_effect = { CANDIDATE = scope:iaf_office_candidate_6 } } }
- option = { name = iaf_pact_office_election.next trigger = { var:iaf_office_page_remaining > 0 iaf_pact_office_voter_trigger = yes } hidden_effect = { iaf_pact_prepare_office_page_effect = yes trigger_event = iaf_pact_office_election.0001 } }
+ option = { name = iaf_pact_office_election.next trigger = { var:iaf_office_page_remaining > 0 iaf_pact_office_voter_trigger = yes } hidden_effect = { trigger_event = iaf_pact_office_election.0001 } }
+ option = { name = iaf_pact_office_election.review trigger = { var:iaf_office_page_remaining = 0 var:iaf_office_page_number > 1 iaf_pact_office_voter_trigger = yes } hidden_effect = { clear_variable_list = iaf_pact_office_seen remove_variable = iaf_office_page_number trigger_event = iaf_pact_office_election.0001 } }
  option = { name = iaf_pact_office_election.abstain custom_tooltip = iaf_pact_office_election.abstain_tt hidden_effect = { iaf_pact_office_abstain_effect = yes } }
 }
 iaf_pact_office_election.0002 = {
@@ -26,6 +25,7 @@ iaf_pact_office_election.0002 = {
   triggered_desc = { trigger = { scope:iaf_office_result_type = 1 } desc = iaf_pact_office_election.result_leader }
   triggered_desc = { trigger = { scope:iaf_office_result_type = 2 } desc = iaf_pact_office_election.result_treasurer }
   desc = iaf_pact_office_election.result_roll
+  triggered_desc = { trigger = { scope:iaf_office_result_total > 20 } desc = iaf_pact_office_election.result_overflow }
   first_valid = {
    triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_1 exists = scope:iaf_office_result_choice_1 } desc = iaf_pact_office_election.result_1_vote }
    triggered_desc = { trigger = { exists = scope:iaf_office_result_voter_1 scope:iaf_office_result_status_1 = 1 } desc = iaf_pact_office_election.result_1_abstain }
@@ -146,6 +146,6 @@ iaf_pact_office_election.0004 = {
  trigger = { iaf_pact_office_voter_trigger = yes }
  immediate = {
   if = { limit = { is_ai = yes } iaf_pact_office_ai_vote_effect = yes }
-  else = { iaf_pact_prepare_office_page_effect = yes trigger_event = iaf_pact_office_election.0001 }
+  else = { trigger_event = iaf_pact_office_election.0001 }
  }
 }

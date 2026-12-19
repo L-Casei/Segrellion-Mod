@@ -183,6 +183,7 @@ segrellion_decision.0004 = {
 		add_legitimacy = 250
 		dynasty = { add_dynasty_prestige = 500 }
 		add_character_flag = segrellion_established_the_beacon
+		hidden_effect = { iaf_beacon_native_reconcile_effect = yes }
 	}
 }
 
@@ -248,104 +249,13 @@ segrellion_decision.0006 = {
 			set_coa = title:k_flamelands
 			segrellion_initialize_flamelands_legitimate_house_effect = yes
 		}
+		# A promotion in rank, not a territorial reorganisation.
+		# Keep every duchy's existing de jure kingdom and every other kingdom's liege.
 		title:k_flamelands = {
 			set_de_jure_liege_title = title:e_flamelands
-			add_to_list = segrellion_paramountcy_moved_kingdoms
-		}
-		# =========================================================
-		# PERMANENT DE JURE CROWNS OF THE GREATER FLAMELANDS
-		# =========================================================
-
-		# Dragonstone and its entire existing de jure structure.
-		title:k_dragonstone = {
-			set_de_jure_liege_title = title:e_flamelands
-			add_to_list = segrellion_paramountcy_moved_kingdoms
-		}
-
-		# The Claw and its entire existing de jure structure.
-		title:k_the_hook = {
-			set_de_jure_liege_title = title:e_flamelands
-			add_to_list = segrellion_paramountcy_moved_kingdoms
 		}
 		set_primary_title_to = title:e_flamelands
 		add_character_flag = segrellion_proclaimed_paramountcy_of_the_flamelands
-		hidden_effect = {
-			every_held_title = {
-				limit = {
-					title_tier = kingdom
-					NOT = { this = title:k_flamelands }
-				}
-				set_de_jure_liege_title = title:e_flamelands
-				add_to_list = segrellion_paramountcy_moved_kingdoms
-			}
-			every_sub_realm_county = {
-				limit = {
-					exists = kingdom
-					kingdom = {
-						save_temporary_scope_as = segrellion_paramountcy_test_kingdom
-					}
-					root = {
-						completely_controls = scope:segrellion_paramountcy_test_kingdom
-					}
-				}
-				if = {
-					limit = {
-						NOT = {
-							kingdom = {
-								is_in_list = segrellion_paramountcy_additional_kingdoms
-							}
-						}
-					}
-					kingdom = {
-						set_de_jure_liege_title = title:e_flamelands
-						add_to_list = segrellion_paramountcy_additional_kingdoms
-						add_to_list = segrellion_paramountcy_moved_kingdoms
-					}
-				}
-			}
-			every_held_title = {
-				limit = {
-					title_tier = duchy
-					OR = {
-						NOT = { exists = kingdom }
-						kingdom = {
-							NOT = { is_in_list = segrellion_paramountcy_moved_kingdoms }
-						}
-					}
-				}
-				set_de_jure_liege_title = title:k_flamelands
-			}
-			every_sub_realm_county = {
-				limit = {
-					exists = duchy
-					OR = {
-						NOT = { exists = kingdom }
-						kingdom = {
-							NOT = { is_in_list = segrellion_paramountcy_moved_kingdoms }
-						}
-					}
-					duchy = {
-						save_temporary_scope_as = segrellion_paramountcy_test_duchy
-					}
-					root = {
-						completely_controls = scope:segrellion_paramountcy_test_duchy
-					}
-				}
-				if = {
-					limit = {
-						NOT = {
-							duchy = {
-								is_in_list = segrellion_paramountcy_additional_duchies
-							}
-						}
-					}
-					duchy = {
-						set_de_jure_liege_title = title:k_flamelands
-						add_to_list = segrellion_paramountcy_additional_duchies
-					}
-				}
-			}
-		}
 		add_legitimacy = 5000
 		add_prestige = 10000
 		add_piety = 5000

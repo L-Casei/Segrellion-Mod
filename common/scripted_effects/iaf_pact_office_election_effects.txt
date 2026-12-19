@@ -45,6 +45,7 @@ iaf_pact_start_office_election_effect = {
     remove_character_flag = iaf_pact_office_voted
     remove_variable = iaf_pact_office_choice
     clear_variable_list = iaf_pact_office_seen
+    remove_variable = iaf_office_page_number
     change_global_variable = { name = iaf_pact_office_total add = 1 }
     if = { limit = { iaf_pact_office_candidate_trigger = yes } set_variable = { name = iaf_pact_office_candidate_ticket value = global_var:iaf_pact_office_serial } set_variable = { name = iaf_pact_office_votes value = 0 } }
    }
@@ -63,6 +64,8 @@ iaf_pact_start_office_election_effect = {
   else = { remove_global_variable = iaf_pact_office_type remove_global_variable = iaf_pact_office_retiring }
  }
 }
+# Three candidate buttons plus navigation and abstention fit the event UI.
+# The list is not capped: the elector can cycle through all registered candidates.
 iaf_pact_prepare_office_page_effect = {
  save_scope_as = iaf_office_voter
  clear_saved_scope = iaf_office_candidate_1
@@ -71,6 +74,8 @@ iaf_pact_prepare_office_page_effect = {
  clear_saved_scope = iaf_office_candidate_4
  clear_saved_scope = iaf_office_candidate_5
  clear_saved_scope = iaf_office_candidate_6
+ if = { limit = { NOT = { has_variable = iaf_office_page_number } } set_variable = { name = iaf_office_page_number value = 0 } }
+ change_variable = { name = iaf_office_page_number add = 1 }
  set_variable = { name = iaf_office_page_remaining value = 0 }
  every_ruler = {
   limit = { iaf_pact_office_ballot_candidate_trigger = yes }
@@ -78,13 +83,10 @@ iaf_pact_prepare_office_page_effect = {
   if = {
    limit = { scope:iaf_office_voter = { NOT = { is_target_in_variable_list = { name = iaf_pact_office_seen target = scope:iaf_office_page_candidate } } } }
    if = {
-    limit = { NOT = { exists = scope:iaf_office_candidate_6 } }
+    limit = { NOT = { exists = scope:iaf_office_candidate_3 } }
     if = { limit = { NOT = { exists = scope:iaf_office_candidate_1 } } save_scope_as = iaf_office_candidate_1 }
     else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_2 } } save_scope_as = iaf_office_candidate_2 }
-    else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_3 } } save_scope_as = iaf_office_candidate_3 }
-    else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_4 } } save_scope_as = iaf_office_candidate_4 }
-    else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_5 } } save_scope_as = iaf_office_candidate_5 }
-    else_if = { limit = { NOT = { exists = scope:iaf_office_candidate_6 } } save_scope_as = iaf_office_candidate_6 }
+    else = { save_scope_as = iaf_office_candidate_3 }
     scope:iaf_office_voter = { add_to_variable_list = { name = iaf_pact_office_seen target = scope:iaf_office_page_candidate } }
    }
    else = { scope:iaf_office_voter = { change_variable = { name = iaf_office_page_remaining add = 1 } } }
