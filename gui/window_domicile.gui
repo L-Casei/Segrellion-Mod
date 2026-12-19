@@ -2839,7 +2839,7 @@ types DomicileWindowTypes {
 
 	type iaf_beacon_building_banner_button = button {
 		name = "iaf_beacon_compact_banner"
-		tooltip = "[DomicileBuildingSlot.GetName]"
+		tooltip = "[DomicileBuildingSlot.GetName] - [DomicileBuildingSlot.GetLevelText]"
 		using = tooltip_ne
 		onclick = "[GetVariableSystem.Set( 'show_building_panel', 'true' )]"
 		onclick = "[GetVariableSystem.Clear( 'iaf_beacon_panel_history' )]"
@@ -2851,8 +2851,8 @@ types DomicileWindowTypes {
 		onclick = "[DomicileWindow.ClearNewBuildingEffectFor( DomicileBuildingSlot.Self )]"
 		alwaystransparent = "[And( And( Not( DomicileBuildingSlot.CanBuild ), DomicileBuildingSlot.IsFree), Not( DomicileBuildingSlot.IsUnderConstruction ) )]"
 
-		# Explicit footprint: no child can expand the banner beyond this size.
-		size = { 174 66 }
+		# Slim marker: preserve the illustration and keep all text inside the parchment.
+		size = { 168 52 }
 		allow_outside = yes
 
 		### Hover animation - used when hovering banner texture
@@ -2909,7 +2909,7 @@ types DomicileWindowTypes {
 			}
 		}
 
-		# Full-height parchment, without the negative vertical margins of the native strip.
+		# Native parchment texture. Its transparent margins leave the center for the label.
 		background = {
 			texture = "gfx/interface/window_domiciles/domicile_banner.dds"
 			spriteType = Corneredtiled
@@ -2919,14 +2919,14 @@ types DomicileWindowTypes {
 
 		widget = {
 			visible = "[Or( DomicileBuildingSlot.IsUnderConstruction, Not( DomicileBuildingSlot.IsFree ) )]"
-			position = { 4 14 }
-			size = { 38 38 }
+			position = { 4 10 }
+			size = { 32 32 }
 
 			### Icon background tier 1
 			icon = {
 				visible = "[LessThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)2' )]"
 				parentanchor = center
-				size = { 38 38 }
+				size = { 32 32 }
 				texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_01.dds"
 			}
 
@@ -2934,7 +2934,7 @@ types DomicileWindowTypes {
 			icon = {
 				visible = "[And( GreaterThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)3' ), Not( EqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)5' ) ) )]"
 				parentanchor = center
-				size = { 38 38 }
+				size = { 32 32 }
 				texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_02.dds"
 			}
 
@@ -2942,7 +2942,7 @@ types DomicileWindowTypes {
 			icon = {
 				visible = "[GreaterThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)5' )]"
 				parentanchor = center
-				size = { 38 38 }
+				size = { 32 32 }
 				texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_03.dds"
 			}
 
@@ -2951,22 +2951,22 @@ types DomicileWindowTypes {
 				datacontext = "[DomicileBuildingSlot.GetBuilding]"
 				datacontext = "[DomicileBuilding.GetAsset( DomicileWindow.GetDomicile.Self )]"
 				visible = "[DomicileBuildingSlot.CanBuild]"
-				size = { 25 25 }
+				size = { 22 22 }
 			}
 			button_domicile_building_cannot_upgrade = {
 				datacontext = "[DomicileBuildingSlot.GetBuilding]"
 				datacontext = "[DomicileBuilding.GetAsset( DomicileWindow.GetDomicile.Self )]"
 				visible = "[Not( DomicileBuildingSlot.CanBuild )]"
-				size = { 25 25 }
+				size = { 22 22 }
 			}
 		}
 
 		# The name wraps inside a fixed text area, independent of icon and tier.
 		text_multi = {
 			visible = "[Or( DomicileBuildingSlot.IsUnderConstruction, Not( DomicileBuildingSlot.IsFree ) )]"
-			position = { 46 4 }
-			size = { 122 42 }
-			max_width = 122
+			position = { 38 8 }
+			size = { 126 36 }
+			max_width = 126
 			autoresize = no
 			align = center
 			text = "[DomicileBuildingSlot.GetName]"
@@ -2974,17 +2974,7 @@ types DomicileWindowTypes {
 			using = Font_Size_Tiny
 		}
 
-		text_single = {
-			visible = "[Not( DomicileBuildingSlot.IsFree )]"
-			position = { 46 47 }
-			size = { 122 15 }
-			max_width = 122
-			align = center
-			text = "[DomicileBuildingSlot.GetLevelText]"
-			default_format = "#light_background"
-			using = Font_Size_Tiny
-			alpha = 0.8
-		}
+		# Level is shown in the hover tooltip and building details rather than outside the strip.
 	}
 
 	type domicile_building_banner_asia_button = button {
