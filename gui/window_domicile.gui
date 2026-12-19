@@ -2839,8 +2839,19 @@ types DomicileWindowTypes {
 
 	type iaf_beacon_building_banner_button = button {
 		name = "iaf_beacon_compact_banner"
-		tooltip = "[DomicileBuildingSlot.GetName] - [DomicileBuildingSlot.GetLevelText]"
-		using = tooltip_ne
+		# Native tooltip, same live slot/building context as the standard domicile map.
+		# Displays the actual tier's description, modifiers and construction status.
+		tooltipwidget = {
+			container = {
+				name = "BeaconBuildingSlotTooltip"
+				datacontext = "[DomicileBuildingSlot.GetBuilding]"
+				alwaystransparent = no
+
+				using = domicile_building_slot_tooltip
+			}
+		}
+		tooltip_visible = "[Or( DomicileBuildingSlot.IsUnderConstruction, Not( DomicileBuildingSlot.IsFree ) )]"
+		using = tooltip_ws
 		onclick = "[GetVariableSystem.Set( 'show_building_panel', 'true' )]"
 		onclick = "[GetVariableSystem.Clear( 'iaf_beacon_panel_history' )]"
 		onclick = "[GetVariableSystem.Clear( 'iaf_beacon_panel_accounts' )]"
@@ -3344,6 +3355,15 @@ types DomicileWindowTypes {
 
 				size = { 45 45 }
 				texture = "[DomicileBuildingAsset.GetIcon]"
+
+				# Beacon: describe the exact building being previewed, including unbuilt tiers.
+				tooltipwidget = {
+					container = {
+						using = domicile_building_tooltip
+					}
+				}
+				tooltip_visible = "[Or( DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_lp_feudal_government' ), DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_feudal_government' ) )]"
+				using = tooltip_ne
 			}
 
 			text_single = {
@@ -3956,6 +3976,15 @@ types DomicileWindowTypes {
 
 					size = { 48 48 }
 					texture = "[DomicileBuildingAsset.GetIcon]"
+
+					# Beacon: describe the exact building being previewed, including unbuilt tiers.
+					tooltipwidget = {
+						container = {
+							using = domicile_building_tooltip
+						}
+					}
+					tooltip_visible = "[Or( DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_lp_feudal_government' ), DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_feudal_government' ) )]"
+					using = tooltip_ne
 				}
 
 				text_single = {
