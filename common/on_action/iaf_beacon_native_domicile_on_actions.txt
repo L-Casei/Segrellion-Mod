@@ -1,6 +1,6 @@
 # All hooks converge on the same guarded reconciliation effect.
 on_game_start = { on_actions = { iaf_beacon_native_startup } }
-on_game_start_after_lobby = { on_actions = { iaf_beacon_native_startup iaf_beacon_native_startup_retry } }
+ # Final after-lobby pass is registered in zzz_iaf_beacon_startup_on_actions.txt.
 monthly_global_pulse = { on_actions = { iaf_beacon_native_monthly } }
 on_building_completed = { on_actions = { iaf_beacon_native_building_completed } }
 on_title_gain = { on_actions = { iaf_beacon_native_title_gain } }
@@ -8,15 +8,23 @@ on_title_lost = { on_actions = { iaf_beacon_native_title_lost } }
 
 iaf_beacon_native_startup = {
  effect = {
+  iaf_beacon_native_prepare_site_effect = yes
   iaf_beacon_native_initialize_bookmark_architecture_effect = yes
   iaf_beacon_native_reconcile_effect = yes
  }
 }
 iaf_beacon_native_startup_retry = {
  effect = {
+  # Run after all base-game and AGOT setup, while the game is still paused.
+  iaf_beacon_fix_166_city_ownership_effect = yes
+  iaf_beacon_native_prepare_site_effect = yes
+  iaf_beacon_native_initialize_bookmark_architecture_effect = yes
+  iaf_beacon_native_reconcile_effect = yes
   title:b_castle_farring.holder ?= {
    if = {
-    limit = { iaf_beacon_domicile_owner_trigger = yes }
+    limit = { iaf_beacon_domicile_owner_trigger = yes NOT = { domicile ?= { is_domicile_type = iaf_beacon_estate } } }
+    trigger_event = { id = iaf_beacon_native.0001 }
+    # Engine fallback if the title or government transaction finishes next day.
     trigger_event = { id = iaf_beacon_native.0001 days = 1 }
    }
   }
@@ -34,6 +42,7 @@ iaf_beacon_native_building_completed = {
  trigger = { this = province:4373 has_building_or_higher = segrellion_beacon_01 }
  effect = {
   title:b_castle_farring.holder ?= {
+   iaf_beacon_native_reconcile_effect = yes
    trigger_event = { id = iaf_beacon_native.0001 days = 1 }
   }
  }

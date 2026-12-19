@@ -1,0 +1,57 @@
+# Expose the first construction tier without building the fortress for free.
+# Never replace another existing special-building slot or change holding type.
+iaf_beacon_native_prepare_site_effect = {
+ province:4373 = {
+  if = {
+   limit = { has_holding_type = castle_holding has_special_building_slot = no }
+   add_special_building_slot = segrellion_beacon_01
+  }
+ }
+}
+
+# 166 start only: Gerald Fair's expired historical grant must not cause
+# Aeryn to acquire city holdings. Preserve every other title and every
+# existing mayor. Each barony receives a separate, local lowborn mayor.
+iaf_beacon_fix_166_city_ownership_effect = {
+ if = {
+  limit = { game_start_date = 8166.1.1 character:Segrellion_12 ?= { is_alive = yes } }
+  iaf_beacon_fix_166_city_effect = { CITY = title:b_trackingway }
+  iaf_beacon_fix_166_city_effect = { CITY = title:b_swordswood }
+ }
+}
+
+iaf_beacon_fix_166_city_effect = {
+ $CITY$ ?= {
+  if = {
+   limit = {
+    holder ?= { this = character:Segrellion_12 }
+    title_province = { has_holding_type = city_holding }
+   }
+   save_scope_as = iaf_beacon_city
+   holder = {
+    create_character = {
+     age = 30
+     gender = male
+     dynasty = none
+     location = scope:iaf_beacon_city.title_province
+     culture = scope:iaf_beacon_city.title_province.culture
+     faith = scope:iaf_beacon_city.title_province.faith
+     random_traits = yes
+     save_scope_as = iaf_beacon_city_mayor
+    }
+    create_title_and_vassal_change = {
+     type = granted
+     save_scope_as = iaf_beacon_city_grant
+     add_claim_on_loss = no
+    }
+    scope:iaf_beacon_city = {
+     change_title_holder = { holder = scope:iaf_beacon_city_mayor change = scope:iaf_beacon_city_grant }
+    }
+    resolve_title_and_vassal_change = scope:iaf_beacon_city_grant
+    scope:iaf_beacon_city_mayor ?= {
+     if = { limit = { has_title = scope:iaf_beacon_city NOT = { has_government = republic_government } } change_government = republic_government }
+    }
+   }
+  }
+ }
+}

@@ -1,7 +1,7 @@
 # The Beacon: native royal domicile (CK3 1.19.0.6)
 
 ## Eligibility and activation
-The direct holder of b_castle_farring must hold a kingdom or empire and have the completed special building segrellion_beacon_01 or any higher tier in province 4373. No dynasty, independence or capital requirement. No activation decision or additional foundation price.
+The direct holder of b_castle_farring must hold at least a county and have the completed special building segrellion_beacon_01 or any higher tier in province 4373. No dynasty, independence or capital requirement. No activation decision or additional foundation price.
 Native activation initially supports feudal_government and lp_feudal_government, and the two corresponding Beacon variants. A character with an unrelated domicile or a different government is not forcibly converted. The old prototype decision stays debug-only and uses separate progress.
 
 ## Reference implementation inspected
@@ -12,8 +12,8 @@ Startup and a single monthly global check reconcile the recorded title and castl
 Completed native building levels are stored on b_castle_farring, with on_complete and reconciliation snapshots, and restored if a residence is created or transferred. All fourteen physical wings now start at level 1; White Guard Quarters represent empty barracks until the institution is active. Upgrades to the barracks still require the active order. Monotonic levels intentionally do not support demolition as a permanent loss in this prototype.
 
 ## Test matrix
-1. 144 AC: a direct holder with king tier and completed Beacon receives the native domicile automatically; otherwise wait for eligibility.
-2. Count/duke with completed Beacon: no residence; gain kingdom and receive it. A king with unfinished special building receives nothing until completion.
+1. 144 AC and every later historical start: the eligible direct holder of the completed Beacon receives the residence during after-lobby initialization.
+2. A feudal count or duke with completed Beacon receives the residence. An unfinished special building does not grant one, regardless of rank. Completion or the foundation event invokes reconciliation directly.
 3. Inherit/conquer the Beacon while royal: new owner receives the recorded native title; prior owner retains all ordinary titles.
 4. Save/reload, unrelated title gain, rank loss, regain, death and successor not yet royal. Verify primary title, government, succession, contracts, liege, vassals, ordinary domain, and completed building levels.
 5. Check native UI and map location; the exact location after a capital move and fixed visual slot behavior still need runtime verification.

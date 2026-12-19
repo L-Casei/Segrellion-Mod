@@ -54,17 +54,23 @@ segrellion_aeryn_update_illness_effect = {
 	if = {
 		limit = { iaf_canon_family_identity_trigger = { ID = Segrellion_12 } is_alive = yes }
 		segrellion_aeryn_remove_legacy_illness_effect = yes
+		# Retire the old visible immortality trait in existing saves.
+		if = { limit = { has_trait = segrellion_aeryn_illness_canon_guard } remove_trait = segrellion_aeryn_illness_canon_guard }
 		if = {
 			limit = { has_game_rule = segrellion_aeryn_illness_full_canon }
+			remove_character_modifier = segrellion_aeryn_uncertain_fate_modifier
 			segrellion_aeryn_canon_guard_effect = yes
 		}
 		else = {
 			segrellion_aeryn_remove_canon_guard_effect = yes
 			if = {
 				limit = { has_game_rule = segrellion_aeryn_illness_random }
+				if = { limit = { current_date < 8158.1.1 NOT = { has_character_modifier = segrellion_aeryn_uncertain_fate_modifier } } add_character_modifier = { modifier = segrellion_aeryn_uncertain_fate_modifier } }
+				else_if = { limit = { current_date >= 8158.1.1 } remove_character_modifier = segrellion_aeryn_uncertain_fate_modifier }
 				segrellion_aeryn_random_illness_effect = yes
 			}
 			else = {
+				remove_character_modifier = segrellion_aeryn_uncertain_fate_modifier
 				if = { limit = { has_trait = segrellion_aeryn_illness } remove_trait = segrellion_aeryn_illness }
 			}
 		}
@@ -79,57 +85,17 @@ segrellion_aeryn_remove_legacy_illness_effect = {
 
 segrellion_aeryn_remove_canon_guard_effect = {
 	if = { limit = { has_trait = segrellion_aeryn_illness_canon_guard } remove_trait = segrellion_aeryn_illness_canon_guard }
+	if = { limit = { has_character_modifier = segrellion_aeryn_canon_fate_modifier } remove_character_modifier = segrellion_aeryn_canon_fate_modifier }
 }
 
-# Immortality is an engine-level natural death guard, not a health bonus.
-# Maintain actual visual aging so the guard cannot freeze his portrait.
+# Retained compatibility entry point: natural aging no longer needs a correction.
 segrellion_aeryn_sync_visual_age_effect = {
-	if = { limit = { has_trait = segrellion_aeryn_illness_canon_guard } 
-		if = { limit = { age >= 39 } set_immortal_age = 39 }
-		else_if = { limit = { age >= 38 } set_immortal_age = 38 }
-		else_if = { limit = { age >= 37 } set_immortal_age = 37 }
-		else_if = { limit = { age >= 36 } set_immortal_age = 36 }
-		else_if = { limit = { age >= 35 } set_immortal_age = 35 }
-		else_if = { limit = { age >= 34 } set_immortal_age = 34 }
-		else_if = { limit = { age >= 33 } set_immortal_age = 33 }
-		else_if = { limit = { age >= 32 } set_immortal_age = 32 }
-		else_if = { limit = { age >= 31 } set_immortal_age = 31 }
-		else_if = { limit = { age >= 30 } set_immortal_age = 30 }
-		else_if = { limit = { age >= 29 } set_immortal_age = 29 }
-		else_if = { limit = { age >= 28 } set_immortal_age = 28 }
-		else_if = { limit = { age >= 27 } set_immortal_age = 27 }
-		else_if = { limit = { age >= 26 } set_immortal_age = 26 }
-		else_if = { limit = { age >= 25 } set_immortal_age = 25 }
-		else_if = { limit = { age >= 24 } set_immortal_age = 24 }
-		else_if = { limit = { age >= 23 } set_immortal_age = 23 }
-		else_if = { limit = { age >= 22 } set_immortal_age = 22 }
-		else_if = { limit = { age >= 21 } set_immortal_age = 21 }
-		else_if = { limit = { age >= 20 } set_immortal_age = 20 }
-		else_if = { limit = { age >= 19 } set_immortal_age = 19 }
-		else_if = { limit = { age >= 18 } set_immortal_age = 18 }
-		else_if = { limit = { age >= 17 } set_immortal_age = 17 }
-		else_if = { limit = { age >= 16 } set_immortal_age = 16 }
-		else_if = { limit = { age >= 15 } set_immortal_age = 15 }
-		else_if = { limit = { age >= 14 } set_immortal_age = 14 }
-		else_if = { limit = { age >= 13 } set_immortal_age = 13 }
-		else_if = { limit = { age >= 12 } set_immortal_age = 12 }
-		else_if = { limit = { age >= 11 } set_immortal_age = 11 }
-		else_if = { limit = { age >= 10 } set_immortal_age = 10 }
-		else_if = { limit = { age >= 9 } set_immortal_age = 9 }
-		else_if = { limit = { age >= 8 } set_immortal_age = 8 }
-		else_if = { limit = { age >= 7 } set_immortal_age = 7 }
-		else_if = { limit = { age >= 6 } set_immortal_age = 6 }
-		else_if = { limit = { age >= 5 } set_immortal_age = 5 }
-		else_if = { limit = { age >= 4 } set_immortal_age = 4 }
-		else_if = { limit = { age >= 3 } set_immortal_age = 3 }
-		else_if = { limit = { age >= 2 } set_immortal_age = 2 }
-		else_if = { limit = { age >= 1 } set_immortal_age = 1 }
-	}
+	if = { limit = { has_trait = segrellion_aeryn_illness_canon_guard } remove_trait = segrellion_aeryn_illness_canon_guard }
 }
 
 segrellion_aeryn_canon_illness_stage_effect = {
 	if = {
-		limit = { current_date >= 8157.1.1 }
+		limit = { current_date >= 8158.1.1 }
 		if = { limit = { NOT = { has_trait = segrellion_aeryn_illness } } add_trait = segrellion_aeryn_illness }
 		if = {
 			limit = { current_date >= 8160.1.1 NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 25 } } }
@@ -162,9 +128,8 @@ segrellion_aeryn_canon_guard_effect = {
 		}
 		else = {
 			if = {
-				limit = { NOT = { has_trait = segrellion_aeryn_illness_canon_guard } }
-				add_trait = segrellion_aeryn_illness_canon_guard
-				segrellion_aeryn_sync_visual_age_effect = yes
+				limit = { NOT = { has_character_modifier = segrellion_aeryn_canon_fate_modifier } }
+				add_character_modifier = { modifier = segrellion_aeryn_canon_fate_modifier }
 			}
 			segrellion_aeryn_canon_illness_stage_effect = yes
 		}
@@ -175,7 +140,7 @@ segrellion_aeryn_canon_guard_effect = {
 # persists in saves. No canon guard or forced date is used.
 segrellion_aeryn_random_illness_effect = {
 	if = {
-		limit = { current_date >= 8157.1.1 }
+		limit = { current_date >= 8158.1.1 }
 		if = {
 			limit = { NOT = { has_character_flag = segrellion_aeryn_random_illness_resolved } }
 			add_character_flag = segrellion_aeryn_random_illness_resolved
