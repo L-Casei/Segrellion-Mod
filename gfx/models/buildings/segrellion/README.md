@@ -17,21 +17,34 @@ bridge is clear, and the masonry and slate remain distinct in sunlight.
 
 # Vhal
 
-The four castle tiers select `segrellion_vhal_mesh` in province 4427
+Castle tiers 1–4 select `segrellion_vhal_mesh` in province 4427
 (`b_berryport`). Keep the three Vhal special buildings free of map assets.
 The existing illustration is shared across all four tiers.
 
-The model includes the White Horn on the northwestern rise, Blackmark,
-the southern wood, and the eastern harbour. It is one static mesh with
-22,212 triangles, one material and three 2048 × 2048 textures. The sea
-in the Blender preview is excluded from the game mesh.
+White Horn stands on the northwestern rise. The western and southern
+slopes are clear for AGOT's existing trees. Blackmark sits on a raised
+terrace with white limestone walls, a horned gate, a market and a lower
+eastern quay. Only the small orchard trees and castle gardens are baked
+into the model. The static mesh uses 25,077 triangles, one material and
+three 2048 × 2048 textures. The preview sea is excluded.
+
+The palisade is a graphical background building. The local override of
+`common/buildings/99_background_graphics_buildings.txt` selects `walls_00`
+and excludes `walls_01_tribal` and `walls_01` through `walls_04` when
+`iaf_vhal_has_custom_walls_trigger` matches a tier 1–4 castle in province 4427.
+AGOT defines tier 5 separately, so it retains its original graphics.
+This changes only the graphics. When merging a new version of that file,
+preserve all six trigger calls. Other mods replacing the same file can
+restore the stock wall if they load later.
 
 The pivot uses the AGOT building locator at (1932.107910, 0, 3131.504883)
 with quaternion (0, -0.662440, 0, 0.749115). The export translates the
 north-up Blender model by (-3.91, +3.23, 0) × 0.536 and then rotates it by
 +82.972453 degrees around Blender Z. This compensates for the locator
-rotation. Adjust the overall size with `scale` in `segrellion_vhal.asset`.
+rotation. Keep `scale = 1.0` to preserve the fit with the shore and trees.
 
-For an in-game check, inspect the harbour waterline and the castle above
-the town with north up. Confirm that there is only one castle before and
-after upgrading the holding or the special building.
+For an in-game check, inspect Vhal from both sides with the province
+selected and deselected. Check the road between the gates, trees near
+the west gallery, waterline at the quays and visibility of the timber
+fence. Repeat after a castle or fortification upgrade, as the external
+wall may change height. Verify that only one castle appears.
