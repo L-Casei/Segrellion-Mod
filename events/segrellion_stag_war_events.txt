@@ -9,20 +9,36 @@ segrellion_stag_war.0001 = {
 	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
 	override_background = { reference = segrellion_the_beacon_inside_event_background }
 	left_portrait = root
-	right_portrait = character:Segrellion_17
-	lower_left_portrait = character:IAF_Maester_Sandeman
+	right_portrait = { character = character:IAF_Baratheon_1 animation = anger }
+	lower_left_portrait = character:Baratheon_38
+	immediate = {
+		character:IAF_Baratheon_1 = { save_scope_as = iaf_argella }
+		character:Baratheon_38 = { save_scope_as = iaf_orys }
+	}
 	trigger = { this = character:Segrellion_12 is_alive = yes game_start_date = 8144.4.27 character:Segrellion_12 ?= { is_alive = yes is_landed = yes } character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes } NOR = { has_global_variable = stag_dragon_crisis_resolved has_global_variable = stag_dragon_war_started } }
 	
 	option = { name = segrellion_stag_war.0001.a add_prestige = 100 hidden_effect = { set_global_variable = { name = aeryn_preparing_for_war value = yes } } ai_chance = { base = 100 } }
 	option = { name = segrellion_stag_war.0001.b hidden_effect = { set_global_variable = { name = aeryn_hears_grievances value = yes } } custom_tooltip = segrellion_stag_war.grievances_heard_tt hidden_effect = { every_vassal = { add_opinion = { target = root modifier = stag_dragon_grievances_heard_opinion } } } ai_chance = { base = 0 } }
-	option = { name = segrellion_stag_war.0001.c hidden_effect = { set_global_variable = { name = aeryn_petitioned_crown value = yes } } title:h_the_iron_throne.holder ?= { add_opinion = { target = root modifier = stag_dragon_royal_restraint_opinion } } ai_chance = { base = 0 } }
+	option = { name = segrellion_stag_war.0001.c hidden_effect = { set_global_variable = { name = aeryn_petitioned_crown value = yes } } character:Targaryen_78 ?= { add_opinion = { target = root modifier = stag_dragon_royal_restraint_opinion } } ai_chance = { base = 0 } }
 	after = { trigger_event = { id = segrellion_stag_war.0002 days = 17 } }
 }
 
 segrellion_stag_war.0002 = {
 	type = character_event
 	title = segrellion_stag_war.0002.t
-	desc = segrellion_stag_war.0002.desc
+	desc = {
+		desc = segrellion_stag_war.0002.desc
+		first_valid = {
+			triggered_desc = { trigger = { has_global_variable = aeryn_petitioned_crown } desc = segrellion_stag_war.0002.letter }
+			triggered_desc = { trigger = { has_global_variable = aeryn_hears_grievances } desc = segrellion_stag_war.0002.hearing }
+			desc = segrellion_stag_war.0002.watch
+		}
+		desc = segrellion_stag_war.0002.council
+	}
+	immediate = {
+		character:IAF_Pyle_Josuah_1 = { save_scope_as = iaf_josuah }
+		character:Segrellion_Daeryn_Younger_Braavosi = { save_scope_as = iaf_daeryn }
+	}
 	theme = war
 	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
 	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
@@ -34,10 +50,15 @@ segrellion_stag_war.0002 = {
 	lower_right_portrait = character:Segrellion_Daeryn_Younger_Braavosi
 	trigger = { this = character:Segrellion_12 is_alive = yes game_start_date = 8144.4.27 character:Segrellion_12 ?= { is_alive = yes is_landed = yes } character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes } NOR = { has_global_variable = stag_dragon_crisis_resolved has_global_variable = stag_dragon_war_started } }
 	
-	option = { name = segrellion_stag_war.0002.a hidden_effect = { set_global_variable = { name = aeryn_preparing_for_war value = yes } } add_character_modifier = { modifier = stag_dragon_prepared months = 6 } ai_chance = { base = 100 } }
+	option = { name = segrellion_stag_war.0002.a hidden_effect = { set_global_variable = { name = aeryn_preparing_for_war value = yes } add_character_flag = iaf_greyhelm_muster } add_character_modifier = { modifier = stag_dragon_prepared months = 6 } ai_chance = { base = 100 } }
 	option = { name = segrellion_stag_war.0002.b title:c_greyhelm.holder ?= { add_opinion = { target = root modifier = stag_dragon_hostility_opinion } } add_prestige = 50 hidden_effect = { set_global_variable = { name = aeryn_ultimatum value = yes } } ai_chance = { base = 0 } }
 	option = { name = segrellion_stag_war.0002.c hidden_effect = { set_global_variable = { name = aeryn_hears_grievances value = yes } } custom_tooltip = segrellion_stag_war.grievances_heard_tt hidden_effect = { every_vassal = { add_opinion = { target = root modifier = stag_dragon_grievances_heard_opinion } } } ai_chance = { base = 0 } }
-	after = { if = { limit = { has_global_variable = aeryn_petitioned_crown } trigger_event = { id = segrellion_stag_war.0003 days = 13 } } else = { trigger_event = { id = segrellion_stag_war.0003 days = 17 } } }
+	after = {
+		# The report and the envoys travel independently. A missed report cannot strand the story.
+		trigger_event = { id = segrellion_stag_war.0010 days = 6 }
+		if = { limit = { has_global_variable = aeryn_petitioned_crown } trigger_event = { id = segrellion_stag_war.0003 days = 13 } }
+		else = { trigger_event = { id = segrellion_stag_war.0003 days = 17 } }
+	}
 }
 
 segrellion_stag_war.0003 = {
@@ -48,16 +69,51 @@ segrellion_stag_war.0003 = {
 	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
 	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
 	override_background = { reference = segrellion_the_beacon_throne_room }
-	left_portrait = root
+	left_portrait = character:Stark_86
 	right_portrait = character:IAF_Tully_Edmure_1
-	lower_left_portrait = character:Stark_86
-	lower_center_portrait = character:Segrellion_17
+	immediate = {
+		character:Stark_86 = { save_scope_as = iaf_cregan }
+		character:IAF_Tully_Edmure_1 = { save_scope_as = iaf_edmure }
+	}
 	trigger = { this = character:Segrellion_12 is_alive = yes game_start_date = 8144.4.27 character:Segrellion_12 ?= { is_alive = yes is_landed = yes } character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes } NOR = { has_global_variable = stag_dragon_crisis_resolved has_global_variable = stag_dragon_war_started } }
 	
-	option = { name = segrellion_stag_war.0003.a custom_tooltip = iaf_stag_war_edmure_political_tt hidden_effect = { segrellion_stag_dragon_request_edmure_political_effect = yes } character:Stark_86 ?= { add_opinion = { target = root modifier = stag_dragon_royal_restraint_opinion } } ai_chance = { base = 100 } }
-	option = { name = segrellion_stag_war.0003.b custom_tooltip = iaf_stag_war_edmure_audience_tt hidden_effect = { segrellion_stag_dragon_request_edmure_audience_effect = yes } ai_chance = { base = 0 } }
-	option = { name = segrellion_stag_war.0003.c hidden_effect = { set_global_variable = { name = aeryn_petitioned_crown value = yes } } title:h_the_iron_throne.holder ?= { add_opinion = { target = root modifier = stag_dragon_royal_restraint_opinion } } title:h_the_iron_throne.holder ?= { trigger_event = { id = segrellion_stag_war.0301 days = 3 } } ai_chance = { base = 0 } }
-	option = { name = segrellion_stag_war.0003.d hidden_effect = { set_global_variable = { name = aeryn_accepts_concessions value = yes } } if = { limit = { has_global_variable = argella_accepts_negotiations } custom_tooltip = iaf_stag_war_peace_tt hidden_effect = { segrellion_stag_dragon_peace_effect = yes } } ai_chance = { base = 0 } }
+	option = {
+		name = segrellion_stag_war.0003.a
+		custom_tooltip = segrellion_stag_war.0003.mediation_tt
+		character:Stark_86 ?= { add_opinion = { target = root modifier = stag_dragon_royal_restraint_opinion } }
+		hidden_effect = { set_global_variable = { name = iaf_stag_public_mediation value = yes } }
+		ai_chance = {
+			base = 100
+			modifier = { factor = 0 NOT = { has_global_variable = stag_dragon_edmure_audience_seen } character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no } }
+		}
+	}
+	option = {
+		name = segrellion_stag_war.0003.b
+		trigger = { NOT = { has_global_variable = stag_dragon_edmure_audience_seen } character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no } }
+		custom_tooltip = segrellion_stag_war.0003.private_tt
+		hidden_effect = { trigger_event = segrellion_stag_war.0011 }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = segrellion_stag_war.0003.c
+		trigger = { title:h_the_iron_throne.holder ?= { is_alive = yes } NOT = { has_global_variable = stag_dragon_royal_petition_decided } }
+		custom_tooltip = segrellion_stag_war.0003.crown_tt
+		title:h_the_iron_throne.holder = { add_opinion = { target = root modifier = stag_dragon_royal_restraint_opinion } }
+		hidden_effect = {
+			set_global_variable = { name = aeryn_petitioned_crown value = yes }
+			title:h_the_iron_throne.holder = { trigger_event = { id = segrellion_stag_war.0301 days = 3 } }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = segrellion_stag_war.0003.d
+		custom_tooltip = segrellion_stag_war.0003.terms_tt
+		hidden_effect = {
+			set_global_variable = { name = aeryn_accepts_concessions value = yes }
+			if = { limit = { has_global_variable = argella_accepts_negotiations } segrellion_stag_dragon_peace_effect = yes }
+		}
+		ai_chance = { base = 0 }
+	}
 	after = { set_global_variable = { name = royal_mediation_attempted value = yes } }
 }
 
@@ -101,7 +157,11 @@ segrellion_stag_war.0102 = {
 segrellion_stag_war.0103 = {
 	type = character_event
 	title = segrellion_stag_war.0103.t
-	desc = segrellion_stag_war.0103.desc
+	desc = {
+		desc = segrellion_stag_war.0103.desc
+		triggered_desc = { trigger = { has_global_variable = iaf_stag_public_mediation } desc = segrellion_stag_war.0103.mediation }
+		triggered_desc = { trigger = { has_global_variable = aeryn_accepts_concessions } desc = segrellion_stag_war.0103.terms }
+	}
 	theme = realm
 	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
 	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
@@ -112,9 +172,36 @@ segrellion_stag_war.0103 = {
 	
 	option = { name = segrellion_stag_war.0103.a add_prestige = 75 ai_chance = { base = 100 } }
 	option = { name = segrellion_stag_war.0103.b hidden_effect = { set_global_variable = { name = argella_demands_investigation value = yes } } title:h_the_iron_throne.holder ?= { add_opinion = { target = root modifier = stag_dragon_royal_restraint_opinion } } title:h_the_iron_throne.holder ?= { trigger_event = { id = segrellion_stag_war.0301 days = 3 } } ai_chance = { base = 0 } }
-	option = { name = segrellion_stag_war.0103.c hidden_effect = { set_global_variable = { name = argella_accepts_negotiations value = yes } } if = { limit = { has_global_variable = aeryn_accepts_concessions } custom_tooltip = iaf_stag_war_peace_tt hidden_effect = { segrellion_stag_dragon_peace_effect = yes } } else = { character:Segrellion_12 = { hidden_effect = { trigger_event = { id = segrellion_stag_war.0008 days = 5 } } } } ai_chance = { base = 0 } }
+	option = {
+		name = segrellion_stag_war.0103.c
+		hidden_effect = { set_global_variable = { name = argella_accepts_negotiations value = yes } }
+		if = {
+			limit = { has_global_variable = aeryn_accepts_concessions }
+			custom_tooltip = iaf_stag_war_peace_tt
+			hidden_effect = { segrellion_stag_dragon_peace_effect = yes }
+		}
+		else = { hidden_effect = { character:Segrellion_12 = { trigger_event = { id = segrellion_stag_war.0008 days = 5 } } } }
+		ai_chance = {
+			base = 0
+			modifier = { add = 50 has_global_variable = iaf_stag_public_mediation }
+			modifier = { add = 150 has_global_variable = aeryn_accepts_concessions }
+		}
+	}
 	option = { name = segrellion_stag_war.0103.d title:h_the_iron_throne.holder ?= { add_opinion = { target = root modifier = stag_dragon_royal_restraint_opinion } } custom_tooltip = iaf_stag_war_peace_tt hidden_effect = { segrellion_stag_dragon_peace_effect = yes } ai_chance = { base = 0 } }
-	after = { if = { limit = { NOT = { has_global_variable = stag_dragon_crisis_resolved } } if = { limit = { has_global_variable = argella_delays_war } trigger_event = { id = segrellion_stag_war.0104 days = 30 } } else = { trigger_event = { id = segrellion_stag_war.0104 days = 15 } } } }
+	after = {
+		if = {
+			limit = { NOT = { has_global_variable = stag_dragon_crisis_resolved } }
+			if = {
+				limit = {
+					OR = { has_global_variable = iaf_stag_public_mediation has_global_variable = aeryn_accepts_concessions }
+					NOR = { has_global_variable = argella_accepts_negotiations has_global_variable = argella_demands_investigation }
+				}
+				character:Segrellion_12 = { trigger_event = { id = segrellion_stag_war.0012 days = 2 } }
+			}
+			if = { limit = { has_global_variable = argella_delays_war } trigger_event = { id = segrellion_stag_war.0110 days = 30 } }
+			else = { trigger_event = { id = segrellion_stag_war.0110 days = 15 } }
+		}
+	}
 }
 
 segrellion_stag_war.0104 = {
@@ -149,7 +236,7 @@ segrellion_stag_war.0004 = {
 	trigger = { this = character:Segrellion_12 is_alive = yes any_character_war = { using_cb = segrellion_argella_revenge_war } }
 	
 	option = { name = segrellion_stag_war.0004.a add_character_modifier = { modifier = stag_dragon_defensive_morale months = 12 } ai_chance = { base = 100 } }
-	option = { name = segrellion_stag_war.0004.b trigger = { NOR = { has_global_variable = stag_dragon_edmure_audience_seen has_global_variable = stag_dragon_edmure_audience_queued has_global_variable = edmure_military_support has_global_variable = edmure_declined_military_support } } custom_tooltip = iaf_stag_war_edmure_audience_tt hidden_effect = { segrellion_stag_dragon_request_edmure_audience_effect = yes } ai_chance = { base = 0 } }
+	option = { name = segrellion_stag_war.0004.b trigger = { character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no } NOR = { has_global_variable = stag_dragon_edmure_audience_seen has_global_variable = stag_dragon_edmure_audience_queued has_global_variable = edmure_military_support has_global_variable = edmure_declined_military_support } } custom_tooltip = iaf_stag_war_edmure_audience_tt hidden_effect = { segrellion_stag_dragon_request_edmure_audience_effect = yes } ai_chance = { base = 0 } }
 	option = { name = segrellion_stag_war.0004.c character:IAF_Baratheon_1 = { hidden_effect = { trigger_event = { id = segrellion_stag_war.0107 days = 3 } } } ai_chance = { base = 0 } }
 }
 
@@ -163,9 +250,9 @@ segrellion_stag_war.0005 = {
 	override_background = { reference = segrellion_the_beacon_inside_event_background }
 	left_portrait = root
 	right_portrait = character:IAF_Tully_Edmure_1
-	trigger = { this = character:Segrellion_12 is_alive = yes character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes } NOR = { has_global_variable = stag_dragon_edmure_audience_seen has_global_variable = edmure_military_support has_global_variable = edmure_declined_military_support } }
+	trigger = { this = character:Segrellion_12 is_alive = yes character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes } NOT = { has_global_variable = stag_dragon_crisis_resolved } NOR = { has_global_variable = stag_dragon_edmure_audience_seen has_global_variable = edmure_military_support has_global_variable = edmure_declined_military_support } NOT = { has_global_variable = iaf_stag_first_war_ended } }
 	immediate = { set_global_variable = { name = stag_dragon_edmure_audience_seen value = yes } remove_global_variable = stag_dragon_edmure_audience_queued }
-	option = { name = segrellion_stag_war.0005.a custom_tooltip = iaf_stag_war_edmure_political_tt hidden_effect = { segrellion_stag_dragon_request_edmure_political_effect = yes } ai_chance = { base = 100 } }
+	option = { name = segrellion_stag_war.0005.a trigger = { NOR = { has_global_variable = edmure_political_response_resolved has_global_variable = edmure_political_response_pending } } custom_tooltip = iaf_stag_war_edmure_political_tt hidden_effect = { segrellion_stag_dragon_request_edmure_political_effect = yes } ai_chance = { base = 100 } }
 	option = { name = segrellion_stag_war.0005.b character:IAF_Tully_Edmure_1 = { hidden_effect = { trigger_event = { id = segrellion_stag_war.0202 days = 2 } } } ai_chance = { base = 0 } }
 	option = { name = segrellion_stag_war.0005.c character:IAF_Tully_Edmure_1 = { hidden_effect = { trigger_event = { id = segrellion_stag_war.0201 days = 2 } } } ai_chance = { base = 0 } }
 }
@@ -293,7 +380,7 @@ segrellion_stag_war.0107 = {
 	trigger = { this = character:IAF_Baratheon_1 is_alive = yes any_character_war = { using_cb = segrellion_argella_revenge_war } }
 	
 	option = { name = segrellion_stag_war.0107.a random_character_war = { limit = { using_cb = segrellion_argella_revenge_war } end_war = white_peace } ai_chance = { base = 0 } }
-	option = { name = segrellion_stag_war.0107.b add_prestige = 50 ai_chance = { base = 100 } }
+	option = { name = segrellion_stag_war.0107.b add_prestige = 50 hidden_effect = { save_scope_value_as = { name = iaf_stag_reply value = 7 } character:Segrellion_12 ?= { trigger_event = { id = segrellion_stag_war.0013 days = 1 } } } ai_chance = { base = 100 } }
 }
 
 segrellion_stag_war.0201 = {
@@ -306,10 +393,10 @@ segrellion_stag_war.0201 = {
 	
 	left_portrait = root
 	right_portrait = character:Segrellion_12
-	trigger = { this = character:IAF_Tully_Edmure_1 is_alive = yes is_landed = yes character:Segrellion_12 ?= { is_alive = yes is_landed = yes } }
+	trigger = { this = character:IAF_Tully_Edmure_1 is_alive = yes is_landed = yes character:Segrellion_12 ?= { is_alive = yes is_landed = yes } NOT = { has_global_variable = iaf_stag_first_war_ended } }
 	
-	option = { name = segrellion_stag_war.0201.a character:Segrellion_12 = { random_character_war = { limit = { using_cb = segrellion_argella_revenge_war } if = { limit = { NOT = { was_called = root } } set_called_to = root } if = { limit = { NOT = { is_participant = root } } add_defender = root } } hidden_effect = { set_global_variable = { name = edmure_military_support value = yes } } hidden_effect = { remove_global_variable = edmure_declined_military_support } } ai_chance = { base = 35 } }
-	option = { name = segrellion_stag_war.0201.b hidden_effect = { set_global_variable = { name = edmure_declined_military_support value = yes } } segrellion_stag_dragon_edmure_political_effect = yes ai_chance = { base = 65 } }
+	option = { name = segrellion_stag_war.0201.a character:Segrellion_12 = { random_character_war = { limit = { using_cb = segrellion_argella_revenge_war } if = { limit = { NOT = { was_called = root } } set_called_to = root } if = { limit = { NOT = { is_participant = root } } add_defender = root } } hidden_effect = { set_global_variable = { name = edmure_military_support value = yes } } hidden_effect = { remove_global_variable = edmure_declined_military_support } } hidden_effect = { save_scope_value_as = { name = iaf_stag_reply value = 1 } character:Segrellion_12 ?= { trigger_event = { id = segrellion_stag_war.0013 days = 1 } } } ai_chance = { base = 35 } }
+	option = { name = segrellion_stag_war.0201.b hidden_effect = { set_global_variable = { name = edmure_declined_military_support value = yes } } segrellion_stag_dragon_edmure_political_effect = yes hidden_effect = { save_scope_value_as = { name = iaf_stag_reply value = 2 } character:Segrellion_12 ?= { trigger_event = { id = segrellion_stag_war.0013 days = 1 } } } ai_chance = { base = 65 } }
 }
 
 segrellion_stag_war.0202 = {
@@ -322,10 +409,10 @@ segrellion_stag_war.0202 = {
 	
 	left_portrait = root
 	right_portrait = character:Segrellion_12
-	trigger = { this = character:IAF_Tully_Edmure_1 is_alive = yes character:Segrellion_12 ?= { is_alive = yes is_landed = yes } }
+	trigger = { this = character:IAF_Tully_Edmure_1 is_alive = yes character:Segrellion_12 ?= { is_alive = yes is_landed = yes } NOT = { has_global_variable = iaf_stag_first_war_ended } }
 	
-	option = { name = segrellion_stag_war.0202.a trigger = { gold >= 100 } add_gold = -100 character:Segrellion_12 = { add_gold = 100 } segrellion_stag_dragon_edmure_political_effect = yes ai_chance = { base = 100 } }
-	option = { name = segrellion_stag_war.0202.b ai_chance = { base = 0 } }
+	option = { name = segrellion_stag_war.0202.a trigger = { gold >= 100 } add_gold = -100 character:Segrellion_12 = { add_gold = 100 } segrellion_stag_dragon_edmure_political_effect = yes hidden_effect = { save_scope_value_as = { name = iaf_stag_reply value = 3 } character:Segrellion_12 ?= { trigger_event = { id = segrellion_stag_war.0013 days = 1 } } } ai_chance = { base = 100 } }
+	option = { name = segrellion_stag_war.0202.b hidden_effect = { save_scope_value_as = { name = iaf_stag_reply value = 4 } character:Segrellion_12 ?= { trigger_event = { id = segrellion_stag_war.0013 days = 1 } } } ai_chance = { base = 100 modifier = { factor = 0 gold >= 100 } } }
 }
 
 segrellion_stag_war.0301 = {
@@ -355,6 +442,10 @@ segrellion_stag_war.0301 = {
 	option = {
 		name = segrellion_stag_war.0301.b
 		add_prestige = -25
+		hidden_effect = {
+			set_global_variable = { name = iaf_stag_crown_stands_aside value = yes }
+			character:Segrellion_12 ?= { trigger_event = { id = segrellion_stag_war.0012 days = 2 } }
+		}
 		ai_chance = { base = 65 }
 	}
 }
@@ -368,19 +459,21 @@ segrellion_stag_war.0203 = {
 	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
 	left_portrait = root
 	right_portrait = character:Segrellion_12
-	trigger = { this = character:IAF_Tully_Edmure_1 is_alive = yes is_landed = yes character:Segrellion_12 ?= { is_alive = yes is_landed = yes } }
+	trigger = { this = character:IAF_Tully_Edmure_1 is_alive = yes is_landed = yes character:Segrellion_12 ?= { is_alive = yes is_landed = yes } NOT = { has_global_variable = iaf_stag_first_war_ended } }
 	immediate = { remove_global_variable = edmure_political_response_pending set_global_variable = { name = edmure_political_response_resolved value = yes } }
 	option = {
 		name = segrellion_stag_war.0203.a
 		segrellion_stag_dragon_edmure_political_effect = yes
-		set_relation_friend = character:Segrellion_12
+		if = { limit = { NOT = { has_relation_friend = character:Segrellion_12 } } set_relation_friend = character:Segrellion_12 }
 		hidden_effect = { remove_global_variable = edmure_declined_political_support }
+		hidden_effect = { save_scope_value_as = { name = iaf_stag_reply value = 5 } character:Segrellion_12 ?= { trigger_event = { id = segrellion_stag_war.0013 days = 1 } } }
 		ai_chance = { base = 90 modifier = { factor = 0.1 opinion = { target = character:Segrellion_12 value < 0 } } }
 	}
 	option = {
 		name = segrellion_stag_war.0203.b
 		hidden_effect = { set_global_variable = { name = edmure_declined_political_support value = yes } }
 		if = { limit = { NOT = { has_global_variable = edmure_military_support } } hidden_effect = { remove_global_variable = edmure_supports_aeryn } }
+		hidden_effect = { save_scope_value_as = { name = iaf_stag_reply value = 6 } character:Segrellion_12 ?= { trigger_event = { id = segrellion_stag_war.0013 days = 1 } } }
 		ai_chance = { base = 10 }
 	}
 }
@@ -429,4 +522,199 @@ segrellion_stag_war.0009 = {
 		name = segrellion_stag_war.0009.a
 		ai_chance = { base = 100 }
 	}
+}
+
+segrellion_stag_war.0010 = {
+	type = character_event
+	title = segrellion_stag_war.0010.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { has_global_variable = aeryn_ultimatum } desc = segrellion_stag_war.0010.summons }
+			triggered_desc = { trigger = { has_character_flag = iaf_greyhelm_muster } desc = segrellion_stag_war.0010.muster }
+			desc = segrellion_stag_war.0010.terms
+		}
+	}
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Hugh_Correy
+	trigger = {
+		this = character:Segrellion_12
+		is_alive = yes
+		game_start_date = 8144.4.27
+		is_landed = yes
+		character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes }
+		NOR = { has_global_variable = stag_dragon_crisis_resolved has_global_variable = stag_dragon_war_started }
+	}
+	option = { name = segrellion_stag_war.0010.a }
+}
+
+segrellion_stag_war.0011 = {
+	type = character_event
+	title = segrellion_stag_war.0011.t
+	desc = {
+		desc = segrellion_stag_war.0011.desc
+		first_valid = {
+			triggered_desc = { trigger = { iaf_stag_original_founders_available_trigger = yes } desc = segrellion_stag_war.0011.pact }
+			desc = segrellion_stag_war.0011.unavailable
+		}
+	}
+	theme = diplomacy
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Tully_Edmure_1
+	trigger = {
+		this = character:Segrellion_12
+		is_alive = yes
+		game_start_date = 8144.4.27
+		is_landed = yes
+		character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes }
+		NOR = { has_global_variable = stag_dragon_crisis_resolved has_global_variable = stag_dragon_war_started }
+		character:IAF_Tully_Edmure_1 ?= { is_alive = yes is_landed = yes is_imprisoned = no }
+		NOT = { has_global_variable = stag_dragon_edmure_audience_seen }
+	}
+	immediate = {
+		set_global_variable = { name = stag_dragon_edmure_audience_seen value = yes }
+		character:IAF_Tully_Edmure_1 = { save_scope_as = iaf_edmure }
+		character:Segrellion_1 = { save_scope_as = iaf_alex }
+		character:Arryn_90 = { save_scope_as = iaf_joffrey }
+		character:Vladwyn_2 = { save_scope_as = iaf_eldric }
+	}
+	option = {
+		name = segrellion_stag_war.0011.a
+		trigger = { iaf_stag_original_founders_available_trigger = yes }
+		custom_tooltip = segrellion_pact_found_tt
+		hidden_effect = {
+			# This conversation replaces the normal .0040 confirmation, never the consent of the signatories.
+			segrellion_pact_begin_unanimous_foundation_effect = yes
+		}
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = segrellion_stag_war.0011.b
+		custom_tooltip = segrellion_stag_war.0011.trident_tt
+		hidden_effect = { character:IAF_Tully_Edmure_1 = { trigger_event = { id = segrellion_stag_war.0201 days = 1 } } }
+		ai_chance = { base = 100 modifier = { factor = 0 iaf_stag_original_founders_available_trigger = yes } }
+	}
+	option = {
+		name = segrellion_stag_war.0011.c
+		custom_tooltip = segrellion_stag_war.0011.court_tt
+		hidden_effect = { segrellion_stag_dragon_request_edmure_political_effect = yes }
+		ai_chance = { base = 0 }
+	}
+}
+
+segrellion_stag_war.0012 = {
+	type = character_event
+	title = segrellion_stag_war.0012.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { has_global_variable = iaf_stag_crown_stands_aside } desc = segrellion_stag_war.0012.crown }
+			triggered_desc = { trigger = { has_global_variable = aeryn_accepts_concessions } desc = segrellion_stag_war.0012.terms }
+			desc = segrellion_stag_war.0012.mediation
+		}
+	}
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Maester_Sandeman
+	trigger = {
+		this = character:Segrellion_12
+		is_alive = yes
+		game_start_date = 8144.4.27
+		is_landed = yes
+		character:IAF_Baratheon_1 ?= { is_alive = yes is_landed = yes }
+		NOR = { has_global_variable = stag_dragon_crisis_resolved has_global_variable = stag_dragon_war_started }
+	}
+	option = { name = segrellion_stag_war.0012.a }
+}
+
+# Delay only a pending founding round. Its 61-day character flag bounds the wait
+# even if the charter times out or a signatory dies before the last reply.
+segrellion_stag_war.0110 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		this = character:IAF_Baratheon_1
+		is_alive = yes
+		is_landed = yes
+		game_start_date = 8144.4.27
+		character:Segrellion_12 ?= { is_alive = yes is_landed = yes }
+		NOR = { has_global_variable = stag_dragon_war_started has_global_variable = stag_dragon_crisis_resolved }
+	}
+	immediate = {
+		if = {
+			limit = {
+				has_global_variable = segrellion_pact_founding_open
+				character:Segrellion_12 = { has_character_flag = segrellion_pact_founding_pending }
+			}
+			trigger_event = { id = segrellion_stag_war.0110 days = 3 }
+		}
+		else = { trigger_event = segrellion_stag_war.0104 }
+	}
+}
+
+segrellion_stag_war.0013 = {
+	type = character_event
+	title = segrellion_stag_war.0013.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:iaf_stag_reply = 1 } desc = segrellion_stag_war.0013.arms }
+			triggered_desc = { trigger = { scope:iaf_stag_reply = 2 } desc = segrellion_stag_war.0013.court_only }
+			triggered_desc = { trigger = { scope:iaf_stag_reply = 3 } desc = segrellion_stag_war.0013.coin }
+			triggered_desc = { trigger = { scope:iaf_stag_reply = 4 } desc = segrellion_stag_war.0013.no_coin }
+			triggered_desc = { trigger = { scope:iaf_stag_reply = 5 } desc = segrellion_stag_war.0013.court }
+			triggered_desc = { trigger = { scope:iaf_stag_reply = 6 } desc = segrellion_stag_war.0013.neutral }
+			desc = segrellion_stag_war.0013.no_truce
+		}
+	}
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Maester_Sandeman
+	trigger = {
+		this = character:Segrellion_12
+		is_alive = yes
+		game_start_date = 8144.4.27
+		exists = scope:iaf_stag_reply
+		NOR = { has_global_variable = iaf_stag_first_war_ended has_global_variable = stag_dragon_crisis_resolved }
+	}
+	option = { name = segrellion_stag_war.0013.a }
+}
+
+segrellion_stag_war.0014 = {
+	type = character_event
+	title = segrellion_stag_war.0014.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { has_global_variable = iaf_stag_white_peace } desc = segrellion_stag_war.0014.truce }
+			triggered_desc = { trigger = { has_global_variable = iaf_stag_limited_defeat } desc = segrellion_stag_war.0014.defeat }
+			triggered_desc = { trigger = { has_global_variable = rolland_contract_paid } desc = segrellion_stag_war.0014.paid }
+			triggered_desc = { trigger = { has_global_variable = rolland_offer_rejected } desc = segrellion_stag_war.0014.refused }
+			desc = segrellion_stag_war.0014.held
+		}
+	}
+	theme = realm
+	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+	override_background = { reference = segrellion_the_beacon_inside_event_background }
+	left_portrait = root
+	right_portrait = character:IAF_Baratheon_1
+	trigger = {
+		this = character:Segrellion_12
+		is_alive = yes
+		game_start_date = 8144.4.27
+		has_global_variable = iaf_stag_first_war_ended
+		NOR = { has_global_variable = segrellion_argella_deposed has_character_flag = iaf_stag_settlement_seen has_global_variable = rolland_royal_petition_refused }
+	}
+	immediate = { add_character_flag = iaf_stag_settlement_seen }
+	option = { name = segrellion_stag_war.0014.a }
 }

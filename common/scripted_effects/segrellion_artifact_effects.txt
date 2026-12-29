@@ -2709,6 +2709,18 @@ segrellion_create_artifact_winterfell_vhalyrax_egg_effect = {
 
 	scope:newly_created_artifact ?= {
 
+		# Link the historical or runtime mother without changing hatching rules.
+		if = {
+			limit = { global_var:segrellion_historical_vhalyrax ?= { has_trait = dragon } }
+			global_var:segrellion_historical_vhalyrax = { save_scope_as = dragon_parent }
+			set_artifact_description = segrellion_winterfell_vhalyrax_egg_desc_linked
+		}
+		else_if = {
+			limit = { character:dragon_vhalyrax ?= { has_trait = dragon } }
+			character:dragon_vhalyrax = { save_scope_as = dragon_parent }
+			set_artifact_description = segrellion_winterfell_vhalyrax_egg_desc_linked
+		}
+
 		# Completely separate global from Alex's egg.
 		set_global_variable = {
 			name = segrellion_winterfell_vhalyrax_egg
@@ -3308,6 +3320,13 @@ segrellion_create_vhalyrax_lost_egg_effect = {
 
 		segrellion_set_vhalyrax_egg_parent_effect = {
 			EGG = scope:segrellion_vhalyrax_lost_egg_created
+		}
+		scope:segrellion_vhalyrax_lost_egg_created ?= {
+			if = {
+				limit = { exists = var:dragon_parent }
+				var:dragon_parent = { save_scope_as = dragon_parent }
+				set_artifact_description = segrellion_vhalyrax_lost_egg_description_linked
+			}
 		}
 	}
 }
