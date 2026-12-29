@@ -4,7 +4,7 @@
 Run from this checkout with Python 3.9+ after launching CK3 with the desired
 playset. Pass the CK3 documents folder if it is not detected. --stock builds
 from this checkout alone. Extract the output in the CK3 documents 'mod' folder.
-Only the two shared catalogue paths are resolved, not arbitrary renamed files.
+Resolves the four clothes and legwear catalogues at their standard paths.
 Install the .mod and folder together, after Segrellion and clothing mods.
 Regenerate when changing the playset. Remove the previous generated patch
 folder before extracting a new one, as unchanged catalogues are omitted.
@@ -23,11 +23,16 @@ from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 GENE = 'common/genes/05_genes_special_accessories_clothes.txt'
 MENU = 'gfx/portraits/portrait_modifiers/00_custom_clothes.txt'
+LEG_GENE = 'common/genes/07_genes_special_accessories_misc.txt'
+LEG_MENU = 'gfx/portraits/portrait_modifiers/00_custom_legwear.txt'
+CATALOGUES = (GENE, MENU, LEG_GENE, LEG_MENU)
 AUTO = 'gfx/portraits/portrait_modifiers/zz_iaf_segrell_plate.txt'
 ACC = 'gfx/portraits/accessories/iaf_segrell_plate.txt'
 KEY = 'iaf_plate_segrell_v1'
 ITEM = 'male_clothes_segrell_v1'
 VARIANTS = ((KEY, ITEM), ('iaf_plate_segrell_v2', 'male_clothes_segrell_v2'))
+LEG_VARIANTS = (('iaf_segrell_greaves_v1', 'male_legwear_segrell_v1'),
+                ('iaf_segrell_greaves_v2', 'male_legwear_segrell_v2'))
 PATCH = 'iaf_plate_compat'
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|#[^\n]*|[{}=]|[^\s{}=#"]+')
 
@@ -53,8 +58,9 @@ def blocks(text, path):
 
 
 def entries(text, key, template=KEY):
-    is_gene = key == GENE
-    path = ('special_genes', 'accessory_genes', 'clothes') if is_gene else ('custom_clothes',)
+    is_gene = key in (GENE, LEG_GENE)
+    slot = 'legwear' if key in (LEG_GENE, LEG_MENU) else 'clothes'
+    path = ('special_genes', 'accessory_genes', slot) if is_gene else ('custom_' + slot,)
     parent = blocks(text, path)
     if len(parent) != 1:
         raise ValueError(f'No hay un único bloque {path[-1]} en {key}')
@@ -67,7 +73,8 @@ def entries(text, key, template=KEY):
 
 
 def merge(text, key, stock):
-    for template, _ in VARIANTS:
+    variants = LEG_VARIANTS if key in (LEG_GENE, LEG_MENU) else VARIANTS
+    for template, _ in variants:
         text = merge_variant(text, key, stock, template)
     return text
 
@@ -77,9 +84,10 @@ def merge_variant(text, key, stock, template):
     _, _, ref = entries(stock, key, template)
     (start, stop, expected), = ref
     snippet = stock[start:stop+1].replace('\r\n', '\n')
-    if key == GENE:
+    if key in (GENE, LEG_GENE):
         indices = [int(tokens[i+2]) for i, v in enumerate(tokens) if v == 'index']
-        if 'agot_all_armors' not in tokens:
+        required = 'agot_all_legwear' if key == LEG_GENE else 'agot_all_armors'
+        if required not in tokens:
             raise ValueError('El catálogo de ropa no corresponde a AGOT')
         if found:
             actual = found[0][2]
@@ -97,7 +105,7 @@ def merge_variant(text, key, stock, template):
             raise ValueError(f'Definición de Segrell distinta en {key}. Revisar a mano.')
         return text
     nl = '\r\n' if '\r\n' in text else '\n'
-    indent = '\t' * (3 if key == GENE else 1)
+    indent = '\t' * {GENE: 3, LEG_GENE: 2}.get(key, 1)
     line = text.rfind('\n', 0, end)+1
     pos = end if text[line:end].strip() else line
     return text[:pos] + nl + indent + snippet.replace('\n', nl) + nl + text[pos:]
@@ -121,7 +129,7 @@ def installed(home):
             raise ValueError(f'Ruta inaccesible para {label}: {root}')
         archive = ZipFile(root) if root.is_file() else None
         try:
-            for key in (GENE, MENU, AUTO, ACC):
+            for key in (*CATALOGUES, AUTO, ACC):
                 for k, folder in fields:
                     if k == 'replace_path' and key.startswith(folder.rstrip('/')+'/'):
                         winners.pop(key, None)
@@ -139,19 +147,19 @@ def installed(home):
         finally:
             if archive:
                 archive.close()
-    for key in (GENE, MENU, AUTO, ACC):
+    for key in (*CATALOGUES, AUTO, ACC):
         if key not in winners:
             raise ValueError(f'Falta {key} en la selección de mods')
         print('Último proveedor de', Path(key).name, '->', winners[key][0])
     if any(template not in winners[AUTO][1] or item not in winners[ACC][1]
-           for template, item in VARIANTS):
+           for template, item in VARIANTS + LEG_VARIANTS):
         raise ValueError('Actualiza y activa Segrellion antes de generar el parche')
-    return {key: winners[key][1] for key in (GENE, MENU)}
+    return {key: winners[key][1] for key in CATALOGUES}
 
 
 def build(target, active):
     files = {}
-    for key in (GENE, MENU):
+    for key in CATALOGUES:
         stock = (ROOT/key).read_bytes().decode('utf-8-sig')
         original = active[key] if active is not None else stock
         updated = merge(original, key, stock)
@@ -161,7 +169,7 @@ def build(target, active):
             files[key] = updated.encode('utf-8-sig')
             print('Incluir', key)
     if not files:
-        print('Los dos catálogos ya incluyen ambas versiones de la Plate. No se ha generado otro parche.')
+        print('Los catálogos ya incluyen las dos armaduras y sus grebas. No se ha generado otro parche.')
         return
     version = next(l for l in (ROOT/'descriptor.mod').read_text().splitlines()
                    if l.startswith('supported_version='))
