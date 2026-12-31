@@ -48,3 +48,22 @@ selected and deselected. Check the road between the gates, trees near
 the west gallery, waterline at the quays and visibility of the timber
 fence. Repeat after a castle or fortification upgrade, as the external
 wall may change height. Verify that only one castle appears.
+
+# Starfort
+
+Castle tiers 1–4 in Noblewood (province 4385) use the Starfort mesh and
+holding illustration. The map depicts the family seat even before the
+founding decision. The decision, cost, name and special building levels
+remain independent of its appearance. Keep the special building free of a
+second mesh. The six checks of `iaf_starfort_has_custom_walls_trigger`
+in `99_background_graphics_buildings.txt` hide the generic wall at these tiers.
+
+The AGOT locator is (1923.544312, 0, 2925.321289) with quaternion
+(0, 0.279474, 0, -0.960154). The gateway and stone bridge face southeast
+along the west bank of the river. The exported mesh compensates for the
+locator rotation. Its 22,726 triangles include the cliff, bridge and
+stone steps. The surrounding forest and water belong to the game.
+
+Check the bridge landing against the river, and check tree clearance on
+the western slope. Verify that upgrading the castle retains a single
+curtain wall. Check that the normal wall still appears in nearby holdings.
