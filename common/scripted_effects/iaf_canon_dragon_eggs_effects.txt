@@ -1,3 +1,16 @@
+# Artifact scope. Only undo the old scripted dormancy once. A later failed
+# incubation must not be reset by a reload or monthly maintenance.
+iaf_vhal_free_egg_effect = {
+	if = {
+		limit = { has_variable = iaf_canon_vhal_$COLOR$_egg NOT = { has_variable = iaf_vhal_free_egg } }
+		set_variable = { name = dragon_egg value = yes }
+		if = { limit = { NOT = { has_variable = dragon_egg_color } } set_variable = { name = dragon_egg_color value = flag:$COLOR$ } }
+		if = { limit = { has_variable = dud_egg } remove_variable = dud_egg }
+		if = { limit = { has_variable = agot_artifact_cannot_gift } remove_variable = agot_artifact_cannot_gift }
+		set_variable = { name = iaf_vhal_free_egg value = yes }
+	}
+}
+
 # Canonical clutches and one-time egg ownership; no historical egg respawns after destruction/hatch.
 iaf_create_maenor_canon_egg_effect = {
 	$OWNER$ = { save_scope_as = iaf_egg_owner }
@@ -67,9 +80,7 @@ iaf_create_vhal_teal_canon_egg_effect = {
 			if = { limit = { has_variable = dragon_parent_other } remove_variable = dragon_parent_other }
 			set_variable = { name = iaf_canon_clutch_egg value = yes }
 			set_variable = { name = iaf_canon_vhal_teal_egg value = yes }
-			if = { limit = { has_game_rule = iaf_canon_egg_hatching_historical } set_variable = { name = dud_egg value = yes } }
-
-			if = { limit = { has_game_rule = iaf_canon_egg_hatching_historical } set_variable = { name = agot_artifact_cannot_gift value = yes } }
+			iaf_vhal_free_egg_effect = { COLOR = teal }
 			set_artifact_description = iaf_canon_vhal_teal_egg_desc
 			set_global_variable = { name = iaf_canon_vhal_teal_egg value = this }
 			set_global_variable = { name = iaf_canon_vhal_teal_egg_created value = yes }
@@ -91,9 +102,7 @@ iaf_create_vhal_silver_canon_egg_effect = {
 			if = { limit = { has_variable = dragon_parent_other } remove_variable = dragon_parent_other }
 			set_variable = { name = iaf_canon_clutch_egg value = yes }
 			set_variable = { name = iaf_canon_vhal_silver_egg value = yes }
-			if = { limit = { has_game_rule = iaf_canon_egg_hatching_historical } set_variable = { name = dud_egg value = yes } }
-
-			if = { limit = { has_game_rule = iaf_canon_egg_hatching_historical } set_variable = { name = agot_artifact_cannot_gift value = yes } }
+			iaf_vhal_free_egg_effect = { COLOR = silver }
 			set_artifact_description = iaf_canon_vhal_silver_egg_desc
 			set_global_variable = { name = iaf_canon_vhal_silver_egg value = this }
 			set_global_variable = { name = iaf_canon_vhal_silver_egg_created value = yes }
@@ -115,9 +124,7 @@ iaf_create_vhal_sunburst_canon_egg_effect = {
 			if = { limit = { has_variable = dragon_parent_other } remove_variable = dragon_parent_other }
 			set_variable = { name = iaf_canon_clutch_egg value = yes }
 			set_variable = { name = iaf_canon_vhal_sunburst_egg value = yes }
-			if = { limit = { has_game_rule = iaf_canon_egg_hatching_historical } set_variable = { name = dud_egg value = yes } }
-
-			if = { limit = { has_game_rule = iaf_canon_egg_hatching_historical } set_variable = { name = agot_artifact_cannot_gift value = yes } }
+			iaf_vhal_free_egg_effect = { COLOR = sunburst }
 			set_artifact_description = iaf_canon_vhal_sunburst_egg_desc
 			set_global_variable = { name = iaf_canon_vhal_sunburst_egg value = this }
 			set_global_variable = { name = iaf_canon_vhal_sunburst_egg_created value = yes }
@@ -297,6 +304,7 @@ iaf_canon_egg_progression_effect = {
 	# vhal_teal: historical starts never recreate an already hatched egg.
 	if = {
 		limit = { exists = global_var:iaf_canon_vhal_teal_egg }
+		global_var:iaf_canon_vhal_teal_egg = { iaf_vhal_free_egg_effect = { COLOR = teal } }
 		set_global_variable = { name = iaf_canon_vhal_teal_egg_created value = yes }
 	}
 	else_if = {
@@ -318,6 +326,7 @@ iaf_canon_egg_progression_effect = {
 	# vhal_silver: historical starts never recreate an already hatched egg.
 	if = {
 		limit = { exists = global_var:iaf_canon_vhal_silver_egg }
+		global_var:iaf_canon_vhal_silver_egg = { iaf_vhal_free_egg_effect = { COLOR = silver } }
 		set_global_variable = { name = iaf_canon_vhal_silver_egg_created value = yes }
 	}
 	else_if = {
@@ -339,6 +348,7 @@ iaf_canon_egg_progression_effect = {
 	# vhal_sunburst: historical starts never recreate an already hatched egg.
 	if = {
 		limit = { exists = global_var:iaf_canon_vhal_sunburst_egg }
+		global_var:iaf_canon_vhal_sunburst_egg = { iaf_vhal_free_egg_effect = { COLOR = sunburst } }
 		set_global_variable = { name = iaf_canon_vhal_sunburst_egg_created value = yes }
 	}
 	else_if = {
@@ -478,24 +488,6 @@ iaf_canon_egg_progression_effect = {
 				set_owner = scope:iaf_canon_egg_custodian
 			}
 		}
-		global_var:iaf_canon_vhal_teal_egg ?= {
-			if = {
-				limit = { NOT = { artifact_owner ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion } } }
-				set_owner = scope:iaf_canon_egg_custodian
-			}
-		}
-		global_var:iaf_canon_vhal_silver_egg ?= {
-			if = {
-				limit = { NOT = { artifact_owner ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion } } }
-				set_owner = scope:iaf_canon_egg_custodian
-			}
-		}
-		global_var:iaf_canon_vhal_sunburst_egg ?= {
-			if = {
-				limit = { NOT = { artifact_owner ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion } } }
-				set_owner = scope:iaf_canon_egg_custodian
-			}
-		}
 		global_var:iaf_canon_valor_egg ?= {
 			if = {
 				limit = { NOT = { artifact_owner ?= { is_alive = yes dynasty = dynasty:dynn_Segrellion } } }
@@ -539,28 +531,37 @@ iaf_canon_egg_progression_effect = {
 		}
 		global_var:iaf_canon_vhal_teal_egg ?= {
 			if = {
-				limit = { NOT = { has_variable = iaf_black_moon_egg_transferred } }
+				limit = {
+					NOT = { has_variable = iaf_black_moon_egg_transferred }
+					NOT = { has_variable = cradled_egg }
+					artifact_owner ?= { dynasty = dynasty:dynn_Segrellion }
+					OR = { game_start_date >= 8284.1.8 artifact_owner ?= scope:iaf_canon_egg_custodian }
+				}
 				set_owner = { target = character:Black_Unicorn_1 generate_history = yes }
-				if = { limit = { has_variable = cradled_egg } remove_variable = cradled_egg }
-				if = { limit = { has_variable = cradled_egg_year } remove_variable = cradled_egg_year }
 				set_variable = { name = iaf_black_moon_egg_transferred value = yes }
 			}
 		}
 		global_var:iaf_canon_vhal_silver_egg ?= {
 			if = {
-				limit = { NOT = { has_variable = iaf_black_moon_egg_transferred } }
+				limit = {
+					NOT = { has_variable = iaf_black_moon_egg_transferred }
+					NOT = { has_variable = cradled_egg }
+					artifact_owner ?= { dynasty = dynasty:dynn_Segrellion }
+					OR = { game_start_date >= 8284.1.8 artifact_owner ?= scope:iaf_canon_egg_custodian }
+				}
 				set_owner = { target = character:Black_Unicorn_1 generate_history = yes }
-				if = { limit = { has_variable = cradled_egg } remove_variable = cradled_egg }
-				if = { limit = { has_variable = cradled_egg_year } remove_variable = cradled_egg_year }
 				set_variable = { name = iaf_black_moon_egg_transferred value = yes }
 			}
 		}
 		global_var:iaf_canon_vhal_sunburst_egg ?= {
 			if = {
-				limit = { NOT = { has_variable = iaf_black_moon_egg_transferred } }
+				limit = {
+					NOT = { has_variable = iaf_black_moon_egg_transferred }
+					NOT = { has_variable = cradled_egg }
+					artifact_owner ?= { dynasty = dynasty:dynn_Segrellion }
+					OR = { game_start_date >= 8284.1.8 artifact_owner ?= scope:iaf_canon_egg_custodian }
+				}
 				set_owner = { target = character:Black_Unicorn_1 generate_history = yes }
-				if = { limit = { has_variable = cradled_egg } remove_variable = cradled_egg }
-				if = { limit = { has_variable = cradled_egg_year } remove_variable = cradled_egg_year }
 				set_variable = { name = iaf_black_moon_egg_transferred value = yes }
 			}
 		}

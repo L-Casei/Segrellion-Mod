@@ -115,6 +115,25 @@ iaf_dance_execute_rhaegar_effect = {
 }
 
 iaf_dance_cleanup_effect = {
+character:Segrellion_19 ?= {
+ if = { limit = { has_character_modifier = iaf_dance_slow_muster } remove_character_modifier = iaf_dance_slow_muster }
+}
+if = {
+ limit = {
+  has_global_variable = iaf_dance_active
+  OR = { global_var:iaf_dance_result = 1 global_var:iaf_dance_result = 2 global_var:iaf_dance_result = 3 }
+ }
+ if = {
+  limit = { has_global_variable = iaf_dance_benjen_stayed }
+  set_global_variable = { name = iaf_benjen_recovering value = yes days = 90 }
+ }
+ if = {
+  limit = { NOT = { has_global_variable = iaf_noblewood_settled } }
+  set_global_variable = { name = iaf_noblewood_pending value = yes }
+  set_global_variable = { name = iaf_noblewood_mourning value = yes days = 120 }
+  title:k_flamelands.holder ?= { trigger_event = { id = iaf_dance_settlement.0002 days = 121 } }
+ }
+}
 remove_global_variable = iaf_dance_active
 remove_global_variable = iaf_dance_authorized
 remove_global_variable = iaf_dance_challenge
@@ -142,6 +161,24 @@ character:Segrellion_18 ?= { random_character_war = { limit = { using_cb = iaf_s
 if = {
  limit = { exists = scope:iaf_dance_war }
  set_global_variable = { name = iaf_dance_pledges_joined value = yes }
+ # One levy host bound to this war. Count the claimant's own soldiers first.
+ character:Segrellion_18 = {
+  if = {
+   limit = { current_military_strength < 5000 exists = capital_province }
+   set_variable = { name = iaf_dance_missing_levies value = { value = 5000 subtract = current_military_strength min = 0 } }
+   spawn_army = {
+    name = iaf_dance_white_hall_host
+    levies = var:iaf_dance_missing_levies
+    location = capital_province
+    origin = capital_province
+    inheritable = no
+    uses_supply = yes
+    war = scope:iaf_dance_war
+   }
+   remove_variable = iaf_dance_missing_levies
+  }
+ }
+
  every_ruler = {
   limit = { OR = { has_character_flag = iaf_dance_attacker_pledge has_character_flag = iaf_dance_defender_pledge } this != character:Segrellion_18 this != character:Segrellion_19 }
   save_scope_as = iaf_dance_pledged_lord

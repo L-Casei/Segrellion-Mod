@@ -20,6 +20,14 @@ iaf_beacon_native_startup_retry = {
   iaf_beacon_native_prepare_site_effect = yes
   iaf_beacon_native_initialize_bookmark_architecture_effect = yes
   iaf_beacon_native_reconcile_effect = yes
+  # Backfill completed estates in saves that predate the proclamation.
+  if = {
+   limit = {
+    province:4373 = { has_building_or_higher = segrellion_beacon_01 }
+    title:b_castle_farring = { NOT = { has_variable = iaf_beacon_hist_named } }
+   }
+   iaf_beacon_set_foundation_name_effect = yes
+  }
   title:b_castle_farring.holder ?= {
    if = {
     limit = { iaf_beacon_domicile_owner_trigger = yes NOT = { domicile ?= { is_domicile_type = iaf_beacon_estate } } }
@@ -42,6 +50,7 @@ iaf_beacon_native_building_completed = {
  trigger = { this = province:4373 has_building_or_higher = segrellion_beacon_01 }
  effect = {
   title:b_castle_farring.holder ?= {
+   iaf_beacon_proclaim_foundation_effect = yes
    iaf_beacon_native_reconcile_effect = yes
    trigger_event = { id = iaf_beacon_native.0001 days = 1 }
   }

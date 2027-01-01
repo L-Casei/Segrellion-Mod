@@ -1,0 +1,31 @@
+﻿# One scheduled check after peace. Retry on succession or an unavailable
+# recipient, and finish a childhood betrothal as soon as both parties are free.
+monthly_global_pulse = { on_actions = { iaf_dance_settlement_tick } }
+on_birthday = { on_actions = { iaf_hugh_match_adulthood } }
+iaf_hugh_match_adulthood = {
+ trigger = {
+  has_global_variable = iaf_noblewood_wedding_pending
+  is_adult = yes
+  OR = {
+   iaf_canon_family_identity_trigger = { ID = IAF_Ethelide }
+   iaf_canon_family_identity_trigger = { ID = Starborn_1 }
+  }
+ }
+ effect = {
+  iaf_noblewood_resolve_pair_effect = yes
+  iaf_hugh_charter_match_effect = yes
+ }
+}
+iaf_dance_settlement_tick = {
+ trigger = {
+  OR = {
+   AND = {
+    has_global_variable = iaf_noblewood_pending
+    NOT = { has_global_variable = iaf_noblewood_mourning }
+    NOT = { has_global_variable = iaf_noblewood_event_open }
+   }
+   has_global_variable = iaf_noblewood_wedding_pending
+  }
+ }
+ effect = { iaf_dance_settlement_check_effect = yes }
+}

@@ -3,15 +3,38 @@ namespace = iaf_canon_dragon_tragedies
 iaf_canon_dragon_tragedies.0001 = {
  type = character_event
  title = iaf_canon_dragon_tragedies.0001.t
- desc = iaf_canon_dragon_tragedies.0001.desc
+ desc = {
+  first_valid = {
+   triggered_desc = { trigger = { this = character:Segrellion_18 } desc = iaf_canon_dragon_tragedies.0001.rhaegar }
+   desc = iaf_canon_dragon_tragedies.0001.valerion
+  }
+  first_valid = {
+   triggered_desc = { trigger = { has_global_variable = iaf_dance_benjen_followed } desc = iaf_canon_dragon_tragedies.0001.escort }
+   desc = iaf_canon_dragon_tragedies.0001.alone
+  }
+  desc = iaf_canon_dragon_tragedies.0001.desc
+ }
  theme = war
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  override_background = { reference = segrellion_the_beacon_throne_room }
- left_portrait = root
+ left_portrait = { character = root animation = worry }
  trigger = { is_alive = yes has_global_variable = iaf_dance_collision_done NOT = { has_character_flag = iaf_dance_collision_news_seen } }
  immediate = { add_character_flag = iaf_dance_collision_news_seen }
- option = { name = iaf_canon_dragon_tragedies.0001.a add_stress = 25 }
+ option = {
+  name = iaf_canon_dragon_tragedies.0001.a
+  add_stress = 25
+  if = {
+   limit = { has_global_variable = iaf_dance_benjen_followed scope:iaf_flight_benjen ?= { is_alive = yes } }
+   custom_tooltip = iaf_dance_benjen_blame_tt
+   hidden_effect = {
+    if = {
+     limit = { this = character:Segrellion_19 }
+     trigger_event = iaf_canon_dragon_tragedies.0006
+    }
+   }
+  }
+ }
 }
 
 iaf_canon_dragon_tragedies.0002 = {
@@ -22,14 +45,143 @@ iaf_canon_dragon_tragedies.0002 = {
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
  override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
  override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = { character = root animation = worry }
+ right_portrait = {
+  character = scope:iaf_duel_benjen
+  trigger = { exists = scope:iaf_duel_benjen }
+ }
  trigger = { is_alive = yes has_global_variable = iaf_benjen_final_duel_completed NOT = { has_character_flag = iaf_benjen_final_duel_news_seen } }
  immediate = { add_character_flag = iaf_benjen_final_duel_news_seen }
  option = { name = iaf_canon_dragon_tragedies.0002.a }
 }
 
-# A short delayed controller avoids changing rider state inside CB declaration.
+# Compatibility for previously queued war openings.
 iaf_canon_dragon_tragedies.0003 = {
  type = character_event
  hidden = yes
  immediate = { iaf_dance_early_collision_effect = yes }
+}
+
+iaf_canon_dragon_tragedies.0004 = {
+ type = character_event
+ title = iaf_canon_dragon_tragedies.0004.t
+ desc = iaf_canon_dragon_tragedies.0004.desc
+ theme = family
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = { character = root animation = personality_rational }
+ right_portrait = { character = scope:iaf_collision_rhaenys animation = personality_bold }
+ trigger = { this = character:Segrellion_19 iaf_dance_flight_possible_trigger = yes }
+ option = {
+  name = iaf_canon_dragon_tragedies.0004.a
+  hidden_effect = {
+   if = {
+    limit = { iaf_dance_benjen_available_trigger = yes }
+    trigger_event = iaf_canon_dragon_tragedies.0005
+   }
+   else = { iaf_dance_warn_white_hall_effect = { ESCORT = no } }
+  }
+ }
+}
+
+iaf_canon_dragon_tragedies.0005 = {
+ type = character_event
+ title = iaf_canon_dragon_tragedies.0005.t
+ desc = iaf_canon_dragon_tragedies.0005.desc
+ theme = war
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = root
+ right_portrait = { character = scope:iaf_flight_benjen animation = personality_bold }
+ trigger = { this = character:Segrellion_19 iaf_dance_flight_possible_trigger = yes iaf_dance_benjen_available_trigger = yes }
+ option = {
+  name = iaf_canon_dragon_tragedies.0005.a
+  custom_tooltip = iaf_dance_escort_tt
+  hidden_effect = { iaf_dance_warn_white_hall_effect = { ESCORT = yes } }
+  ai_chance = { base = 75 }
+ }
+ option = {
+  name = iaf_canon_dragon_tragedies.0005.b
+  custom_tooltip = iaf_dance_alone_tt
+  hidden_effect = { iaf_dance_warn_white_hall_effect = { ESCORT = no } }
+  ai_chance = { base = 25 modifier = { factor = 0 has_game_rule = iaf_dance_historical } }
+ }
+}
+
+iaf_canon_dragon_tragedies.0006 = {
+ type = character_event
+ title = iaf_canon_dragon_tragedies.0006.t
+ desc = iaf_canon_dragon_tragedies.0006.desc
+ theme = war
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = { character = root animation = personality_rational }
+ right_portrait = { character = scope:iaf_flight_benjen animation = worry }
+ trigger = {
+  this = character:Segrellion_19
+  has_global_variable = iaf_dance_benjen_followed
+  NOT = { has_global_variable = iaf_dance_benjen_judged }
+  scope:iaf_flight_benjen ?= { is_alive = yes }
+ }
+ immediate = {
+  set_global_variable = { name = iaf_dance_benjen_judged value = yes }
+  clear_saved_scope = iaf_northern_host
+  if = {
+   limit = { character:Stark_86 ?= { is_alive = yes is_landed = yes has_title = title:c_winterfell } }
+   character:Stark_86 = { save_scope_as = iaf_northern_host }
+  }
+  else = { title:c_winterfell.holder ?= { save_scope_as = iaf_northern_host } }
+ }
+ option = {
+  name = iaf_canon_dragon_tragedies.0006.stay
+  custom_tooltip = iaf_dance_stay_tt
+  hidden_effect = {
+   set_global_variable = { name = iaf_dance_benjen_stayed value = yes }
+   if = {
+    limit = { scope:iaf_flight_benjen = { is_landed = no is_imprisoned = no NOT = { is_courtier_of = root } } }
+    add_courtier = scope:iaf_flight_benjen
+   }
+  }
+  ai_chance = { base = 55 }
+ }
+ option = {
+  name = iaf_canon_dragon_tragedies.0006.pardon
+  add_opinion = { target = scope:iaf_flight_benjen modifier = iaf_dance_benjen_mercy_opinion }
+  ai_chance = { base = 25 modifier = { factor = 0 has_game_rule = iaf_dance_historical } }
+ }
+ option = {
+  name = iaf_canon_dragon_tragedies.0006.exile
+  trigger = { exists = scope:iaf_northern_host scope:iaf_flight_benjen ?= { is_landed = no is_imprisoned = no } }
+  custom_tooltip = iaf_dance_exile_tt
+  hidden_effect = { iaf_dance_send_benjen_north_effect = yes }
+  ai_chance = { base = 20 modifier = { factor = 0 has_game_rule = iaf_dance_historical } }
+ }
+}
+
+# Rhaegar sees Elaena leave before either rider is killed, even when Valerion
+# is controlled by the AI. Only this option can resolve the collision.
+iaf_canon_dragon_tragedies.0007 = {
+ type = character_event
+ theme = war
+ title = iaf_canon_dragon_tragedies.0007.t
+ desc = iaf_canon_dragon_tragedies.0007.desc
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_white_hall_inside_event_background }
+ left_portrait = { character = root animation = worry }
+ right_portrait = { character = scope:iaf_collision_elaena animation = personality_bold }
+ trigger = { this = character:Segrellion_18 iaf_dance_flight_possible_trigger = yes }
+ option = {
+  name = iaf_canon_dragon_tragedies.0007.a
+  hidden_effect = {
+   if = {
+    limit = { has_global_variable = iaf_dance_escort_ordered }
+    iaf_dance_resolve_flight_effect = { ESCORT = yes }
+   }
+   else = { iaf_dance_resolve_flight_effect = { ESCORT = no } }
+  }
+ }
 }

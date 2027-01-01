@@ -1,0 +1,51 @@
+﻿# Shared by scripted construction and the native building completion hook.
+iaf_beacon_set_foundation_name_effect = {
+ title:b_castle_farring = {
+  set_variable = { name = iaf_beacon_hist_named value = yes }
+  set_title_name = segrellion_the_beacon_name
+ }
+ title:c_farring_cross = { set_title_name = segrellion_the_beacon_name }
+ title:d_wendwater_forest = { set_title_name = segrellion_the_beacon_name }
+}
+
+iaf_beacon_proclaim_foundation_effect = {
+ if = {
+  limit = {
+   is_alive = yes
+   title:b_castle_farring = { NOT = { has_variable = iaf_beacon_hist_named } }
+   province:4373 = { has_building_or_higher = segrellion_beacon_01 }
+  }
+  iaf_beacon_set_foundation_name_effect = yes
+  trigger_event = iaf_beacon_historical.2002
+ }
+}
+
+# Always resolve speakers against the person opening the event, even if a
+# delayed follow-up inherited a speaker from another court.
+iaf_beacon_family_speaker_effect = {
+ if = {
+  limit = { NOT = { exists = scope:iaf_beacon_voice } }
+  primary_spouse ?= {
+   if = { limit = { is_alive = yes is_adult = yes is_imprisoned = no } save_scope_as = iaf_beacon_voice }
+  }
+ }
+ if = {
+  limit = { NOT = { exists = scope:iaf_beacon_voice } }
+  random_child = { limit = { is_alive = yes is_adult = yes is_imprisoned = no } save_scope_as = iaf_beacon_voice }
+ }
+ if = {
+  limit = { NOT = { exists = scope:iaf_beacon_voice } }
+  random_close_family_member = { limit = { is_alive = yes is_adult = yes is_imprisoned = no this != root } save_scope_as = iaf_beacon_voice }
+ }
+ if = {
+  limit = { NOT = { exists = scope:iaf_beacon_voice } }
+  random_courtier = { limit = { is_alive = yes is_adult = yes is_imprisoned = no this != root } save_scope_as = iaf_beacon_voice }
+ }
+}
+
+iaf_beacon_council_speaker_effect = {
+ cp:$OFFICE$ ?= {
+  if = { limit = { is_alive = yes is_imprisoned = no this != root } save_scope_as = iaf_beacon_voice }
+ }
+ iaf_beacon_family_speaker_effect = yes
+}

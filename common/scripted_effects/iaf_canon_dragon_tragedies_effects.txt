@@ -1,35 +1,88 @@
-# Resolve the collision at the opening of the civil war, before armies meet.
-# Never kill a substitute rider or invent a duel after one participant died.
+# Only open the story after both brothers have answered the declaration. No deaths
+# in the daily pulse. Recheck both pairs when the final option is taken.
 iaf_dance_early_collision_effect = {
  if = {
   limit = {
    has_global_variable = iaf_dance_active
-   NOT = { has_global_variable = iaf_dance_collision_done }
-   NOT = { has_global_variable = iaf_dance_collision_resolved }
-   NOT = { has_game_rule = iaf_dance_off }
+   NOT = { has_global_variable = iaf_dance_flight_started }
    character:dragon_silverwing ?= { is_alive = yes }
    character:dragon_stormcloud ?= { is_alive = yes }
+   NOT = { has_global_variable = iaf_dance_flight_checked }
+   NOT = { has_global_variable = iaf_dance_collision_done }
+   NOT = { has_global_variable = iaf_sons_collision_resolved }
+   character:Segrellion_19 ?= { has_character_flag = iaf_dance_choice_0112_1 }
+   character:Segrellion_18 ?= { has_character_flag = iaf_dance_choice_0113_1 }
   }
-  clear_saved_scope = iaf_collision_rhaenys
-  clear_saved_scope = iaf_collision_elaena
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_17 ID = Segrellion_17 SCOPE = iaf_collision_rhaenys }
-  agot_canon_children_get_character_scope_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_collision_elaena }
+  set_global_variable = { name = iaf_dance_flight_checked value = yes days = 7 }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:Segrellion_17 ID = Segrellion_17 SCOPE = iaf_collision_rhaenys }
+  iaf_resolve_canon_marriage_character_effect = { TARGET = character:Targaryen_85 ID = Targaryen_85 SCOPE = iaf_collision_elaena }
   if = {
-   limit = {
-    scope:iaf_collision_rhaenys ?= { is_alive = yes var:current_dragon ?= character:dragon_silverwing }
-    scope:iaf_collision_elaena ?= { is_alive = yes var:current_dragon ?= character:dragon_stormcloud }
+   limit = { iaf_dance_flight_possible_trigger = yes }
+   set_global_variable = { name = iaf_dance_flight_started value = yes }
+   clear_saved_scope = iaf_flight_benjen
+   global_var:segrellion_historical_vhalyrax ?= {
+    var:current_rider ?= { save_scope_as = iaf_flight_benjen }
    }
-   set_global_variable = { name = iaf_dance_collision_done value = yes }
-   set_global_variable = { name = iaf_dance_collision_resolved value = yes }
-   remove_global_variable = iaf_dance_collision_timer_started
-   character:Segrellion_18 ?= { remove_character_flag = iaf_dance_collision_wait }
-   character:dragon_silverwing = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
-   character:dragon_stormcloud = { death = { death_reason = death_segrellion_dragon_collision_dragon } }
-   scope:iaf_collision_rhaenys ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_rider } } }
-   scope:iaf_collision_elaena ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_rider } } }
-   character:Segrellion_18 ?= { if = { limit = { is_alive = yes } trigger_event = { id = iaf_canon_dragon_tragedies.0001 days = 1 } } }
-   character:Segrellion_19 ?= { if = { limit = { is_alive = yes } trigger_event = { id = iaf_canon_dragon_tragedies.0001 days = 1 } } }
+   character:Segrellion_19 = { trigger_event = iaf_canon_dragon_tragedies.0004 }
   }
+ }
+}
+
+iaf_dance_warn_white_hall_effect = {
+ if = {
+  limit = {
+   iaf_dance_flight_possible_trigger = yes
+   NOT = { has_global_variable = iaf_dance_white_hall_warned }
+  }
+  set_global_variable = { name = iaf_dance_white_hall_warned value = yes }
+  if = {
+   limit = { always = $ESCORT$ iaf_dance_benjen_available_trigger = yes }
+   set_global_variable = { name = iaf_dance_escort_ordered value = yes }
+  }
+  character:Segrellion_18 = { trigger_event = iaf_canon_dragon_tragedies.0007 }
+ }
+}
+
+iaf_dance_resolve_flight_effect = {
+ if = {
+  limit = { iaf_dance_flight_possible_trigger = yes }
+  set_global_variable = { name = iaf_dance_collision_done value = yes }
+  set_global_variable = { name = iaf_dance_collision_resolved value = yes }
+  set_global_variable = { name = iaf_sons_collision_resolved value = yes }
+  if = {
+   limit = { always = $ESCORT$ iaf_dance_benjen_available_trigger = yes }
+   set_global_variable = { name = iaf_dance_benjen_followed value = yes }
+   character:Segrellion_18 = { add_opinion = { target = scope:iaf_flight_benjen modifier = iaf_dance_benjen_blame_opinion } }
+   character:Segrellion_19 = { add_opinion = { target = scope:iaf_flight_benjen modifier = iaf_dance_benjen_blame_opinion } }
+  }
+  scope:iaf_collision_rhaenys = { death = { death_reason = death_segrellion_dragon_collision_rider } }
+  scope:iaf_collision_elaena ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_rider } } }
+  character:dragon_silverwing ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_dragon } } }
+  character:dragon_stormcloud ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_dragon } } }
+  character:Segrellion_18 = { trigger_event = iaf_canon_dragon_tragedies.0001 }
+  character:Segrellion_19 = { trigger_event = iaf_canon_dragon_tragedies.0001 }
+ }
+}
+
+# Move Benjen and his unlanded household together. Never revoke family titles.
+iaf_dance_send_benjen_north_effect = {
+ set_global_variable = { name = iaf_dance_benjen_exiled value = yes }
+ scope:iaf_flight_benjen = {
+  iaf_dance_external_withdraw_effect = yes
+  remove_character_flag = iaf_dance_defender_pledge
+  remove_character_flag = iaf_dance_attacker_pledge
+  remove_character_flag = iaf_dance_neutral_pledge
+  every_spouse = {
+   limit = { is_alive = yes is_landed = no is_imprisoned = no }
+   save_scope_as = iaf_northern_kin
+   scope:iaf_northern_host = { add_courtier = scope:iaf_northern_kin }
+  }
+  every_child = {
+   limit = { is_alive = yes is_landed = no is_imprisoned = no }
+   save_scope_as = iaf_northern_kin
+   scope:iaf_northern_host = { add_courtier = scope:iaf_northern_kin }
+  }
+  scope:iaf_northern_host = { add_courtier = scope:iaf_flight_benjen }
  }
 }
 
@@ -38,7 +91,11 @@ iaf_dance_early_collision_effect = {
 iaf_benjen_final_duel_effect = {
  if = {
   limit = {
-   current_date >= 8170.1.1 current_date < 8173.1.1
+   current_date >= 8170.1.1
+   OR = { current_date < 8173.1.1 has_global_variable = iaf_dance_benjen_stayed }
+   NOT = { has_global_variable = iaf_dance_active }
+   NOT = { has_global_variable = iaf_benjen_recovering }
+   NOT = { has_global_variable = iaf_dance_benjen_exiled }
    game_start_date < 8170.1.1
    NOT = { has_global_variable = iaf_benjen_final_duel_completed }
    global_var:segrellion_historical_vhalyrax ?= { is_alive = yes }
@@ -79,7 +136,7 @@ iaf_benjen_final_duel_effect = {
      highest_held_title_tier >= tier_county
      capital_province ?= { geographical_region = world_westeros }
     }
-    trigger_event = { id = iaf_canon_dragon_tragedies.0002 days = 3 }
+    trigger_event = iaf_canon_dragon_tragedies.0002
    }
   }
  }

@@ -1,0 +1,64 @@
+﻿iaf_dance_flight_possible_trigger = {
+ has_global_variable = iaf_dance_active
+ NOT = { has_game_rule = iaf_dance_off }
+ NOT = { has_global_variable = iaf_dance_collision_done }
+ NOT = { has_global_variable = iaf_dance_collision_resolved }
+ NOT = { has_global_variable = iaf_sons_collision_resolved }
+ character:Segrellion_19 ?= { is_alive = yes }
+ character:Segrellion_18 ?= { is_alive = yes }
+ exists = scope:iaf_collision_rhaenys
+ exists = scope:iaf_collision_elaena
+ scope:iaf_collision_rhaenys ?= { is_alive = yes is_imprisoned = no var:current_dragon ?= character:dragon_silverwing }
+ scope:iaf_collision_elaena ?= { is_alive = yes is_imprisoned = no var:current_dragon ?= character:dragon_stormcloud }
+ character:dragon_silverwing ?= { is_alive = yes var:current_rider ?= scope:iaf_collision_rhaenys }
+ character:dragon_stormcloud ?= { is_alive = yes var:current_rider ?= scope:iaf_collision_elaena }
+}
+
+iaf_dance_benjen_available_trigger = {
+ exists = scope:iaf_flight_benjen
+ scope:iaf_flight_benjen ?= {
+  is_alive = yes
+  is_imprisoned = no
+  OR = {
+   this = character:Segrellion_Benjen_Snow
+   has_character_flag = is_Segrellion_Benjen_Snow
+   this = global_var:segrellion_runtime_benjen
+  }
+ }
+ global_var:segrellion_historical_vhalyrax ?= { is_alive = yes var:current_rider ?= scope:iaf_flight_benjen }
+}
+
+# Do not dispossess an unrelated lord if Noblewood has changed hands.
+iaf_noblewood_grantable_trigger = {
+ is_alive = yes
+ has_title = title:k_flamelands
+ scope:iaf_grant_hugh ?= {
+  is_alive = yes
+  is_imprisoned = no
+  this != scope:iaf_noblewood_sovereign
+  OR = { is_landed = no liege ?= scope:iaf_noblewood_sovereign }
+ }
+ title:c_noblewood.holder ?= {
+  OR = {
+   this = scope:iaf_noblewood_sovereign
+   AND = {
+    iaf_canon_family_identity_trigger = { ID = IAF_Maegor_Correy }
+    OR = { liege ?= scope:iaf_noblewood_sovereign liege.liege ?= scope:iaf_noblewood_sovereign liege.liege.liege ?= scope:iaf_noblewood_sovereign }
+   }
+  }
+ }
+ title:b_noblewood.holder ?= { OR = { this = title:c_noblewood.holder this = scope:iaf_noblewood_sovereign this = scope:iaf_grant_hugh } }
+}
+
+iaf_hugh_match_available_trigger = {
+ exists = scope:iaf_grant_hugh
+ exists = scope:iaf_grant_ethelide
+ scope:iaf_grant_hugh ?= {
+  is_alive = yes is_married = no
+  OR = { is_betrothed = no betrothed ?= scope:iaf_grant_ethelide }
+ }
+ scope:iaf_grant_ethelide ?= {
+  is_alive = yes is_married = no
+  OR = { is_betrothed = no betrothed ?= scope:iaf_grant_hugh }
+ }
+}

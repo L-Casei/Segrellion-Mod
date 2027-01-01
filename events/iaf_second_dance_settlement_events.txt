@@ -1,0 +1,45 @@
+﻿namespace = iaf_dance_settlement
+
+iaf_dance_settlement.0001 = {
+ type = character_event
+ theme = realm
+ title = iaf_dance_settlement.0001.t
+ desc = {
+  desc = iaf_dance_settlement.0001.desc
+  triggered_desc = { trigger = { iaf_hugh_match_available_trigger = yes } desc = iaf_dance_settlement.0001.match }
+ }
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ override_background = { reference = segrellion_the_beacon_throne_room }
+ left_portrait = { character = root animation = personality_rational }
+ right_portrait = { character = scope:iaf_grant_hugh }
+ trigger = {
+  has_global_variable = iaf_noblewood_pending
+  NOT = { has_global_variable = iaf_noblewood_settled }
+  iaf_noblewood_grantable_trigger = yes
+ }
+ option = {
+  name = iaf_dance_settlement.0001.a
+  custom_tooltip = iaf_noblewood_charter_tt
+  if = {
+   limit = { iaf_hugh_match_available_trigger = yes }
+   if = {
+    limit = { scope:iaf_grant_hugh = { is_adult = yes } scope:iaf_grant_ethelide = { is_adult = yes is_imprisoned = no } }
+    custom_tooltip = iaf_noblewood_marriage_tt
+   }
+   else = { custom_tooltip = iaf_noblewood_betrothal_tt }
+  }
+  hidden_effect = { iaf_noblewood_charter_effect = yes }
+ }
+}
+
+iaf_dance_settlement.0002 = {
+ type = character_event
+ hidden = yes
+ trigger = {
+  has_global_variable = iaf_noblewood_pending
+  NOT = { has_global_variable = iaf_noblewood_event_open }
+  NOT = { has_global_variable = iaf_noblewood_settled }
+ }
+ immediate = { iaf_dance_settlement_check_effect = yes }
+}

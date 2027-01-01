@@ -1,0 +1,100 @@
+﻿iaf_noblewood_resolve_pair_effect = {
+ iaf_resolve_canon_marriage_character_effect = { TARGET = character:Starborn_1 ID = Starborn_1 SCOPE = iaf_grant_hugh }
+ iaf_resolve_canon_marriage_character_effect = { TARGET = character:IAF_Ethelide ID = IAF_Ethelide SCOPE = iaf_grant_ethelide }
+}
+
+# The charter itself is a specific match, independent of automatic marriages.
+# Do not replace an existing spouse or a different engagement.
+iaf_hugh_charter_match_effect = {
+ if = {
+  limit = {
+   iaf_hugh_match_available_trigger = yes
+   scope:iaf_grant_hugh = { is_adult = yes is_imprisoned = no }
+   scope:iaf_grant_ethelide = { is_adult = yes is_imprisoned = no }
+  }
+  scope:iaf_grant_hugh = { iaf_canon_union_unlock_effect = yes }
+  scope:iaf_grant_ethelide = { iaf_canon_union_unlock_effect = yes }
+  scope:iaf_grant_hugh = { marry = scope:iaf_grant_ethelide }
+ }
+ else_if = {
+  limit = {
+   iaf_hugh_match_available_trigger = yes
+   scope:iaf_grant_hugh = { is_betrothed = no }
+   OR = { scope:iaf_grant_hugh = { is_adult = no } scope:iaf_grant_ethelide = { is_adult = no } }
+  }
+  scope:iaf_grant_hugh = { iaf_canon_union_unlock_effect = yes }
+  scope:iaf_grant_ethelide = { iaf_canon_union_unlock_effect = yes }
+  scope:iaf_grant_hugh = { create_betrothal = scope:iaf_grant_ethelide }
+ }
+ if = {
+  limit = { scope:iaf_grant_hugh ?= { is_spouse_of = scope:iaf_grant_ethelide } }
+  scope:iaf_grant_hugh = { add_character_flag = iaf_lineage_union_2 }
+  scope:iaf_grant_ethelide = { add_character_flag = iaf_lineage_union_2 }
+  remove_global_variable = iaf_noblewood_wedding_pending
+ }
+}
+
+iaf_noblewood_charter_effect = {
+ if = {
+  limit = { iaf_noblewood_grantable_trigger = yes NOT = { has_global_variable = iaf_noblewood_settled } }
+  save_scope_as = iaf_noblewood_liege
+  create_title_and_vassal_change = { type = granted save_scope_as = iaf_noblewood_grant add_claim_on_loss = no }
+  title:c_noblewood = { change_title_holder = { holder = scope:iaf_grant_hugh change = scope:iaf_noblewood_grant } }
+  title:b_noblewood = {
+   if = {
+    limit = { NOT = { holder = scope:iaf_grant_hugh } }
+    change_title_holder = { holder = scope:iaf_grant_hugh change = scope:iaf_noblewood_grant }
+   }
+  }
+  resolve_title_and_vassal_change = scope:iaf_noblewood_grant
+  if = {
+   limit = { scope:iaf_grant_hugh = { has_title = title:c_noblewood } }
+   set_global_variable = { name = iaf_noblewood_settled value = yes }
+   remove_global_variable = iaf_noblewood_pending
+   scope:iaf_grant_hugh = {
+    if = {
+     limit = { NOT = { liege ?= scope:iaf_noblewood_liege } }
+     create_title_and_vassal_change = { type = granted save_scope_as = iaf_hugh_fealty add_claim_on_loss = no }
+     change_liege = { liege = scope:iaf_noblewood_liege change = scope:iaf_hugh_fealty }
+     resolve_title_and_vassal_change = scope:iaf_hugh_fealty
+    }
+    if = { limit = { has_trait = bastard } remove_trait = bastard add_trait = legitimized_bastard }
+    if = { limit = { NOT = { house ?= house:house_Starborn } } iaf_starfort_adopt_house_effect = yes }
+   }
+   if = {
+    limit = { iaf_hugh_match_available_trigger = yes }
+    set_global_variable = { name = iaf_noblewood_wedding_pending value = yes }
+    iaf_hugh_charter_match_effect = yes
+   }
+  }
+ }
+ remove_global_variable = iaf_noblewood_event_open
+}
+
+iaf_dance_settlement_check_effect = {
+ iaf_noblewood_resolve_pair_effect = yes
+ if = {
+  limit = { has_global_variable = iaf_noblewood_wedding_pending }
+  if = {
+   limit = { iaf_hugh_match_available_trigger = yes }
+   iaf_hugh_charter_match_effect = yes
+  }
+  else = { remove_global_variable = iaf_noblewood_wedding_pending }
+ }
+ else_if = {
+  limit = {
+   scope:iaf_grant_hugh ?= { is_alive = yes NOT = { has_title = title:c_noblewood } }
+   exists = title:k_flamelands.holder
+   OR = { title:c_noblewood.holder ?= { iaf_canon_family_identity_trigger = { ID = IAF_Maegor_Correy } } title:c_noblewood.holder ?= title:k_flamelands.holder }
+  }
+  title:k_flamelands.holder = {
+   save_scope_as = iaf_noblewood_sovereign
+   if = {
+    limit = { iaf_noblewood_grantable_trigger = yes }
+    set_global_variable = { name = iaf_noblewood_event_open value = yes days = 365 }
+    trigger_event = iaf_dance_settlement.0001
+   }
+  }
+ }
+ else = { remove_global_variable = iaf_noblewood_pending }
+}
