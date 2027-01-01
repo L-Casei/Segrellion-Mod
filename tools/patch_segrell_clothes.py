@@ -5,6 +5,8 @@ Run from this checkout with Python 3.9+ after launching CK3 with the desired
 playset. Pass the CK3 documents folder if it is not detected. --stock builds
 from this checkout alone. Extract the output in the CK3 documents 'mod' folder.
 Resolves the four clothes and legwear catalogues at their standard paths.
+If our stock catalogue shadows an AGOT + ASOIAF catalogue, use the latter
+as the base and add only the Plate variants. Other winners take precedence.
 Install the .mod and folder together, after Segrellion and clothing mods.
 Regenerate when changing the playset. Remove the previous generated patch
 folder before extracting a new one, as unchanged catalogues are omitted.
@@ -111,9 +113,27 @@ def merge_variant(text, key, stock, template):
     return text[:pos] + nl + indent + snippet.replace('\n', nl) + nl + text[pos:]
 
 
+def extends_agot(text, key):
+    """Recognize combined ASOIAF + AGOT catalogues, ignoring commented entries."""
+    is_leg = key in (LEG_GENE, LEG_MENU)
+    required = 'agot_all_legwear' if is_leg else 'agot_all_clothes'
+    addon = 'asoiaf_all_legwears' if is_leg else 'asoiaf_unique_clothes'
+    if key in (GENE, LEG_GENE):
+        slot = 'legwear' if is_leg else 'clothes'
+        path = ('special_genes', 'accessory_genes', slot)
+        return all(blocks(text, path + (name,)) for name in (required, addon))
+    root = 'custom_legwear' if is_leg else 'custom_clothes'
+    groups = blocks(text, (root, 'add_accessory_modifiers'))
+    return all(any(name in tokens for _, _, tokens in groups) for name in (required, addon))
+
+
 def installed(home):
     playset = json.loads((home/'dlc_load.json').read_text(encoding='utf-8-sig'))
     winners = {}
+    # Only look behind an exact copy of our own catalogues. Never bypass
+    # another mod's winning file or resurrect content behind replace_path.
+    stock = {key: (ROOT/key).read_text(encoding='utf-8-sig') for key in CATALOGUES}
+    providers = {}
     for number, rel in enumerate(playset['enabled_mods'], 1):
         if Path(rel).stem == PATCH:
             continue
@@ -133,6 +153,7 @@ def installed(home):
                 for k, folder in fields:
                     if k == 'replace_path' and key.startswith(folder.rstrip('/')+'/'):
                         winners.pop(key, None)
+                        providers.pop(key, None)
                         print(label, 'replace_path', folder)
                 if archive:
                     if key not in archive.namelist():
@@ -142,7 +163,10 @@ def installed(home):
                     if not (root/key).is_file():
                         continue
                     raw = (root/key).read_bytes()
-                winners[key] = label, raw.decode('utf-8-sig')
+                text = raw.decode('utf-8-sig')
+                if key in stock and text.replace('\r\n', '\n') != stock[key]:
+                    providers[key] = label, text
+                winners[key] = label, text
                 print(label, '->', key)
         finally:
             if archive:
@@ -154,15 +178,21 @@ def installed(home):
     if any(template not in winners[AUTO][1] or item not in winners[ACC][1]
            for template, item in VARIANTS + LEG_VARIANTS):
         raise ValueError('Actualiza y activa Segrellion antes de generar el parche')
-    return {key: winners[key][1] for key in CATALOGUES}
+    active = {key: winners[key][1] for key in CATALOGUES}
+    bases = {}
+    for key, (label, text) in providers.items():
+        if active[key].replace('\r\n', '\n') == stock[key] and extends_agot(text, key):
+            bases[key] = text
+            print('Base compatible con ASOIAF para', Path(key).name, '->', label)
+    return active, bases
 
 
-def build(target, active):
+def build(target, active, bases=None):
     files = {}
     for key in CATALOGUES:
         stock = (ROOT/key).read_bytes().decode('utf-8-sig')
         original = active[key] if active is not None else stock
-        updated = merge(original, key, stock)
+        updated = merge((bases or {}).get(key, original), key, stock)
         if merge(updated, key, stock) != updated:
             raise ValueError(f'Fallo de validación en {key}')
         if active is None or updated != original:
@@ -203,6 +233,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, default=Path('Plate-Segrell-Compat.zip'))
     args = parser.parse_args()
     try:
-        build(args.output, None if args.stock else installed(args.folder or documents()))
+        active, bases = (None, {}) if args.stock else installed(args.folder or documents())
+        build(args.output, active, bases)
     except (OSError, ValueError, KeyError, IndexError, BadZipFile) as error:
         parser.exit(1, f'Error: {error}\n')

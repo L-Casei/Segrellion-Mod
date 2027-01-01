@@ -2217,6 +2217,13 @@ template domicile_building_slot_tooltip {
 					margin_top = 8
 					margin_left = -4
 
+					text_single = {
+						visible = "[And( Not( DomicileBuildingSlot.IsFree ), Or( DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_lp_feudal_government' ), DomicileWindow.GetCharacter.GetGovernment.IsType( 'iaf_beacon_feudal_government' ) ) )]"
+						text = "[DomicileBuildingSlot.GetLevelText]"
+						using = Font_Size_Tiny
+						margin_right = 6
+					}
+
 					icon_building = {
 						datacontext = "[DomicileBuilding.GetRandomAsset]"
 						size = { 52 52 }
@@ -2868,8 +2875,8 @@ types DomicileWindowTypes {
 		onclick = "[DomicileWindow.ClearNewBuildingEffectFor( DomicileBuildingSlot.Self )]"
 		alwaystransparent = "[And( And( Not( DomicileBuildingSlot.CanBuild ), DomicileBuildingSlot.IsFree), Not( DomicileBuildingSlot.IsUnderConstruction ) )]"
 
-		# Wider, shorter marker: give names horizontal space without obscuring more of the illustration.
-		size = { 204 44 }
+		# A single line of type with a projecting tier medallion.
+		size = { 212 44 }
 		allow_outside = yes
 
 		### Hover animation - used when hovering banner texture
@@ -2910,8 +2917,8 @@ types DomicileWindowTypes {
 		widget = {
 			visible = "[DomicileBuildingSlot.IsUnderConstruction]"
 			parentanchor = bottom|hcenter
-			size = { 182 22 }
-			position = { 0 2 }
+			size = { 170 18 }
+			position = { 12 11 }
 
 			allow_outside = yes
 
@@ -2936,14 +2943,14 @@ types DomicileWindowTypes {
 
 		widget = {
 			visible = "[Or( DomicileBuildingSlot.IsUnderConstruction, Not( DomicileBuildingSlot.IsFree ) )]"
-			position = { 6 6 }
-			size = { 32 32 }
+			position = { -10 -1 }
+			size = { 46 46 }
 
 			### Icon background tier 1
 			icon = {
 				visible = "[LessThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)2' )]"
 				parentanchor = center
-				size = { 32 32 }
+				size = { 46 46 }
 				texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_01.dds"
 			}
 
@@ -2951,7 +2958,7 @@ types DomicileWindowTypes {
 			icon = {
 				visible = "[And( GreaterThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)3' ), Not( EqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)5' ) ) )]"
 				parentanchor = center
-				size = { 32 32 }
+				size = { 46 46 }
 				texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_02.dds"
 			}
 
@@ -2959,39 +2966,46 @@ types DomicileWindowTypes {
 			icon = {
 				visible = "[GreaterThanOrEqualTo_int32( DomicileBuildingSlot.GetLevel, '(int32)5' )]"
 				parentanchor = center
-				size = { 32 32 }
+				size = { 46 46 }
 				texture = "gfx/interface/window_domiciles/domicile_icon_bg_level_03.dds"
 			}
 
-			### Can upgrade color
-			button_domicile_building_can_upgrade = {
+			# Beacon DDS icons already contain their bronze tones. Skip the additive vanilla overlay.
+			icon = {
 				datacontext = "[DomicileBuildingSlot.GetBuilding]"
 				datacontext = "[DomicileBuilding.GetAsset( DomicileWindow.GetDomicile.Self )]"
 				visible = "[DomicileBuildingSlot.CanBuild]"
-				size = { 22 22 }
+				parentanchor = center
+				alwaystransparent = yes
+				texture = "[DomicileBuildingAsset.GetIcon]"
+				color = { 1 0.96 0.90 1 }
+				size = { 23 23 }
 			}
-			button_domicile_building_cannot_upgrade = {
+			icon = {
 				datacontext = "[DomicileBuildingSlot.GetBuilding]"
 				datacontext = "[DomicileBuilding.GetAsset( DomicileWindow.GetDomicile.Self )]"
 				visible = "[Not( DomicileBuildingSlot.CanBuild )]"
-				size = { 22 22 }
+				parentanchor = center
+				alwaystransparent = yes
+				texture = "[DomicileBuildingAsset.GetIcon]"
+				color = { 0.86 0.84 0.82 1 }
+				size = { 23 23 }
 			}
 		}
 
-		# The name wraps inside a fixed text area, independent of icon and tier.
-		text_multi = {
+		# Reserve the whole parchment for the name. The tooltip retains the level.
+		text_single = {
 			visible = "[Or( DomicileBuildingSlot.IsUnderConstruction, Not( DomicileBuildingSlot.IsFree ) )]"
-			position = { 42 4 }
-			size = { 158 36 }
-			max_width = 158
-			autoresize = no
+			position = { 36 -1 }
+			size = { 168 44 }
+			max_width = 168
+			alwaystransparent = yes
 			align = center
 			text = "[DomicileBuildingSlot.GetName]"
 			default_format = "#light_background"
+			using = Font_Type_Flavor
 			using = Font_Size_Tiny
 		}
-
-		# Level is shown in the hover tooltip and building details rather than outside the strip.
 	}
 
 	type domicile_building_banner_asia_button = button {
