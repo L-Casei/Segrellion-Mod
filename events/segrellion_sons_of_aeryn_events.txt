@@ -533,19 +533,26 @@ iaf_sons_of_aeryn.0115 = {
 	type = character_event
 	title = iaf_sons_of_aeryn.0115.t
 	desc = iaf_sons_of_aeryn.0115.desc
-	theme = realm
+	theme = death
 	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
 	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
 	override_background = { reference = segrellion_the_beacon_inside_event_background }
 	left_portrait = { character = root triggered_animation = { trigger = { root = { is_alive = yes has_trait = segrellion_aeryn_illness } } animation = incapable } animation = idle }
-	right_portrait = { character = scope:iaf_sons_portrait }
+	right_portrait = { character = scope:iaf_sons_portrait animation = sadness }
+	lower_left_portrait = { character = character:Segrellion_19 trigger = { character:Segrellion_19 ?= { is_alive = yes } } }
+	lower_right_portrait = { character = character:Segrellion_20 trigger = { character:Segrellion_20 ?= { is_alive = yes } } }
 	trigger = { is_alive = yes NOT = { has_character_flag = iaf_sons_seen_15_0 } }
-	immediate = { add_character_flag = iaf_sons_seen_15_0 character:Segrellion_17 ?= { if = { limit = { is_alive = yes } save_scope_as = iaf_sons_portrait } } }
+	immediate = { add_character_flag = iaf_sons_seen_15_0 character:Segrellion_17 ?= { save_scope_as = iaf_sons_rhaenys if = { limit = { is_alive = yes } save_scope_as = iaf_sons_portrait } } }
 	option = {
 		name = iaf_sons_of_aeryn.0115.a
-		custom_tooltip = iaf_sons_of_aeryn.0115.a.tt
-		character:Segrellion_17 ?= { if = { limit = { is_alive = yes } add_character_modifier = { modifier = iaf_sons_last_farewell years = 2 } } } if = { limit = { character:Segrellion_17 ?= { is_alive = yes } } character:Segrellion_17 = { add_opinion = { target = root modifier = iaf_sons_family_good_opinion years = 5 } } }
-	hidden_effect = { add_character_flag = iaf_sons_choice_15_0_1 }
+		add_internal_flag = dangerous
+		hidden_effect = {
+			add_character_flag = iaf_sons_choice_15_0_1
+			character:Segrellion_17 ?= { if = { limit = { is_alive = yes } add_character_modifier = { modifier = iaf_sons_last_farewell years = 2 } } }
+			# Aeryn carries the story clock: hand it to his sons before he dies.
+			iaf_sons_clock_handoff_effect = yes
+		}
+		death = { death_reason = death_segrellion_lingering_curse }
 		ai_chance = { base = 85 }
 	}
 }

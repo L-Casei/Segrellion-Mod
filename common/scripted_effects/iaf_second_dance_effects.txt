@@ -279,3 +279,42 @@ iaf_dance_remove_flamelands_claims_effect = {
  if = { limit = { has_claim_on = title:k_flamelands } remove_claim = title:k_flamelands }
  if = { limit = { has_claim_on = title:e_flamelands } remove_claim = title:e_flamelands }
 }
+
+# Character scope: Valerion. 0103.b - a summons that Rhaegar must answer (0104).
+iaf_dance_summon_rhaegar_effect = {
+ if = {
+  limit = { iaf_dance_ready_trigger = yes NOT = { has_global_variable = iaf_dance_invitation } }
+  set_global_variable = { name = iaf_dance_invitation value = yes }
+  character:Segrellion_18 = { trigger_event = { id = iaf_second_dance.0104 days = 1 } }
+ }
+ # Rhaegar had already chosen peace: his answer is known.
+ else_if = {
+  limit = { has_global_variable = iaf_dance_resolved global_var:iaf_dance_result = 4 }
+  trigger_event = { id = iaf_second_dance.0344 days = 2 }
+ }
+}
+
+# Character scope: Valerion. 0103.c - oaths and an arrest demanded by force.
+iaf_dance_demand_oaths_effect = {
+ # Ordering the arrest breaks any peace Rhaegar had already accepted.
+ if = {
+  limit = { has_global_variable = iaf_dance_resolved global_var:iaf_dance_result = 4 }
+  remove_global_variable = iaf_dance_resolved
+  remove_global_variable = iaf_dance_result
+  character:Segrellion_18 ?= { if = { limit = { has_character_modifier = iaf_dance_settled } remove_character_modifier = iaf_dance_settled } }
+ }
+ if = {
+  limit = { iaf_dance_ready_trigger = yes NOT = { has_global_variable = iaf_dance_active } }
+  # The arrest order takes the place of the courteous invitation.
+  set_global_variable = { name = iaf_dance_invitation value = yes }
+  set_variable = { name = iaf_dance_oaths_sworn value = 0 }
+  set_variable = { name = iaf_dance_oaths_refused value = 0 }
+  set_variable = { name = iaf_dance_oaths_turned value = 0 }
+  every_vassal = {
+   limit = { is_alive = yes is_landed = yes is_adult = yes this != character:Segrellion_18 this != character:Segrellion_Benjen_Snow }
+   trigger_event = { id = iaf_second_dance.0342 days = 1 }
+  }
+  character:Segrellion_18 = { trigger_event = { id = iaf_second_dance.0343 days = 2 } }
+  trigger_event = { id = iaf_second_dance.0345 days = 4 }
+ }
+}
