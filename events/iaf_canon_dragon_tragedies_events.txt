@@ -1,4 +1,4 @@
-namespace = iaf_canon_dragon_tragedies
+﻿namespace = iaf_canon_dragon_tragedies
 
 iaf_canon_dragon_tragedies.0001 = {
  type = character_event
@@ -13,6 +13,7 @@ iaf_canon_dragon_tragedies.0001 = {
    desc = iaf_canon_dragon_tragedies.0001.alone
   }
   desc = iaf_canon_dragon_tragedies.0001.desc
+  triggered_desc = { trigger = { has_global_variable = iaf_white_hall_burned_in_flight } desc = iaf_white_hall_fire }
  }
  theme = war
  override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
@@ -156,6 +157,7 @@ iaf_canon_dragon_tragedies.0006 = {
   name = iaf_canon_dragon_tragedies.0006.exile
   trigger = { exists = scope:iaf_northern_host scope:iaf_flight_benjen ?= { is_landed = no is_imprisoned = no } }
   custom_tooltip = iaf_dance_exile_tt
+  show_as_tooltip = { scope:iaf_northern_host = { add_courtier = scope:iaf_flight_benjen } }
   hidden_effect = { iaf_dance_send_benjen_north_effect = yes }
   ai_chance = { base = 20 modifier = { factor = 0 has_game_rule = iaf_dance_historical } }
  }
@@ -176,6 +178,20 @@ iaf_canon_dragon_tragedies.0007 = {
  trigger = { this = character:Segrellion_18 iaf_dance_flight_possible_trigger = yes }
  option = {
   name = iaf_canon_dragon_tragedies.0007.a
+  show_as_tooltip = {
+   if = {
+    limit = { iaf_dance_flight_possible_trigger = yes }
+    if = {
+     limit = { has_global_variable = iaf_dance_escort_ordered iaf_dance_benjen_available_trigger = yes }
+     character:Segrellion_18 = { add_opinion = { target = scope:iaf_flight_benjen modifier = iaf_dance_benjen_blame_opinion } }
+     character:Segrellion_19 = { add_opinion = { target = scope:iaf_flight_benjen modifier = iaf_dance_benjen_blame_opinion } }
+    }
+    scope:iaf_collision_rhaenys = { death = { death_reason = death_segrellion_dragon_collision_rider } }
+    scope:iaf_collision_elaena ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_rider } } }
+    character:dragon_silverwing ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_dragon } } }
+    character:dragon_stormcloud ?= { if = { limit = { is_alive = yes } death = { death_reason = death_segrellion_dragon_collision_dragon } } }
+   }
+  }
   hidden_effect = {
    if = {
     limit = { has_global_variable = iaf_dance_escort_ordered }
@@ -184,4 +200,16 @@ iaf_canon_dragon_tragedies.0007 = {
    else = { iaf_dance_resolve_flight_effect = { ESCORT = no } }
   }
  }
+}
+
+iaf_canon_dragon_tragedies.0098 = {
+ type = character_event
+ title = iaf_canon_dragon_tragedies.0098.t
+ left_portrait = { character = root animation = worry }
+ override_background = { reference = segrellion_summerhall_ruins_event_background }
+ desc = iaf_canon_dragon_tragedies.0098.desc
+ theme = war
+ override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
+ override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
+ option = { name = iaf_canon_dragon_tragedies.0098.a }
 }

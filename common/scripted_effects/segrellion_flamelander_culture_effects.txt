@@ -1,4 +1,4 @@
-# =========================================================
+﻿# =========================================================
 # FLAMELANDER CULTURE
 # =========================================================
 
@@ -11,23 +11,19 @@ segrellion_apply_flamelander_culture_effect = {
 	segrellion_sync_flamelander_valyrian_name_lists_effect = yes
 
 	# The new culture begins with the technological knowledge of the two
-	# principal Westerosi cultures from which the region developed.
+	# parent cultures from which the region developed.
 	culture:flamelander = {
 		get_all_innovations_from = culture:crownlander
-		get_all_innovations_from = culture:stormlander_main
+		get_all_innovations_from = culture:high_valyrian
 	}
 
 	culture:high_flamelander = {
 		get_all_innovations_from = culture:flamelander
 	}
 
-	# Vhalerion is the dynastic heartland of House Segrellion.
-	# Like Dragonstone for the Targaryens, the island retains the
-	# elite Valyrian-derived High Flamelander culture.
+	# The duchy has a regional population outside the island seat.
 	title:d_vhalerion = {
-		every_de_jure_county = {
-			set_county_culture = culture:high_flamelander
-		}
+		every_de_jure_county = { set_county_culture = culture:flamelander }
 	}
 
 	# Massey's Hook
@@ -53,6 +49,8 @@ segrellion_apply_flamelander_culture_effect = {
 			set_county_culture = culture:flamelander
 		}
 	}
+
+	iaf_install_high_flamelander_seats_effect = yes
 
 	if = {
 		limit = { NOT = { has_global_variable = segrellion_flamelander_nobility_adopted } }
@@ -105,6 +103,21 @@ segrellion_create_flamelander_culture_historical_effect = {
 # Main progression check. It is intentionally independent of Aeryn's life,
 # so succession or an early death can never destroy the five-year timer.
 segrellion_flamelander_culture_progression_effect = {
+	if = {
+		limit = { has_global_variable = segrellion_flamelander_culture_created }
+		if = {
+			limit = { NOT = { has_global_variable = iaf_flamelander_seats_migrated } }
+			title:d_vhalerion = {
+				every_de_jure_county = {
+					limit = { this != title:c_blackmark culture = culture:high_flamelander }
+					set_county_culture = culture:flamelander
+				}
+			}
+			iaf_install_high_flamelander_seats_effect = yes
+		}
+		iaf_check_white_hall_culture_effect = yes
+	}
+
 
     # Historical adoption and migration for saves where the culture already exists.
     if = {
@@ -412,11 +425,8 @@ segrellion_apply_flamelander_nobility_effect = {
 # =========================================================
 # VALYRIAN NAME LIST SYNCHRONIZATION
 #
-# AGOT changes High Valyrian's active name list at game
-# start depending on the bookmark date. Flamelander and
-# High Flamelander deliberately mirror that exact naming
-# pool so generated characters receive the same Valyrian
-# names as contemporary High Valyrians.
+# Only High Flamelander follows AGOT's date-specific naming pool.
+# Regional Flamelander keeps the Crownlander list.
 # =========================================================
 
 segrellion_sync_flamelander_valyrian_name_lists_effect = {
@@ -453,3 +463,24 @@ segrellion_sync_flamelander_valyrian_name_lists_effect = {
 	}
 }
 
+
+iaf_install_high_flamelander_seats_effect = {
+	title:c_blackmark = { set_county_culture = culture:high_flamelander }
+	title:c_farring_cross = { set_county_culture = culture:high_flamelander }
+	set_global_variable = { name = iaf_flamelander_seats_migrated value = yes }
+	iaf_check_white_hall_culture_effect = yes
+}
+
+iaf_check_white_hall_culture_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = iaf_white_hall_high_culture }
+			OR = {
+				game_start_date >= 8164.1.1
+				title:c_winded_glade.holder ?= { iaf_is_canon_identity_trigger = { ID = Segrellion_18 } }
+			}
+		}
+		title:c_winded_glade = { set_county_culture = culture:high_flamelander }
+		set_global_variable = { name = iaf_white_hall_high_culture value = yes }
+	}
+}

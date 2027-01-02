@@ -1,4 +1,4 @@
-# Charter lifecycle. Aeryn is the founder, not an eternal leader.
+﻿# Charter lifecycle. Aeryn is the founder, not an eternal leader.
 segrellion_pact_enroll_effect = {
  if = {
   limit = { NOT = { segrellion_pact_signed_trigger = yes } is_alive = yes is_landed = yes exists = primary_title NOT = { has_global_variable = segrellion_pact_permanently_closed } }
@@ -280,13 +280,28 @@ segrellion_pact_accept_invitation_effect = {
   save_scope_as = segrellion_pact_new_signatory
   segrellion_pact_enroll_effect = yes
   iaf_pact_handle_accession_effect = yes
+  # Petitioners receive their own acceptance letter. Invitees get the feed entry.
+  # The proposer already acted. Inform the other players exactly once.
+  if = {
+   limit = { segrellion_pact_member_trigger = yes }
+   every_ruler = {
+    limit = {
+     is_ai = no segrellion_pact_member_trigger = yes
+     NOT = { this = scope:segrellion_pact_proposer }
+     NOT = { AND = { this = scope:segrellion_pact_new_signatory has_character_flag = iaf_pact_petition_pending } }
+    }
+    send_interface_message = {
+     type = iaf_pact_accession_feed left_icon = scope:segrellion_pact_new_signatory
+     custom_tooltip = iaf_pact_accession_body
+    }
+   }
+  }
   if = { limit = { NOT = { has_character_flag = iaf_pact_petition_pending } } iaf_pact_record_effect = { TYPE = 20 ACTOR = scope:segrellion_pact_proposer TARGET = scope:segrellion_pact_new_signatory AMOUNT = 0 DETAIL = 0 RESULT = 1 EXTRA = 0 } }
   add_prestige = 100
   add_opinion = { target = scope:segrellion_pact_proposer modifier = segrellion_pact_signed_opinion }
   scope:segrellion_pact_proposer = {
    add_prestige = 50
    add_opinion = { target = scope:segrellion_pact_new_signatory modifier = segrellion_pact_signed_opinion }
-   if = { limit = { scope:segrellion_pact_new_signatory ?= { NOT = { has_character_flag = iaf_pact_petition_pending } } } trigger_event = { id = segrellion_four_banners.0002 days = 1 } }
   }
   segrellion_pact_check_lifecycle_effect = yes
  }
@@ -887,10 +902,14 @@ segrellion_pact_prepare_result_page_effect = {
   save_scope_value_as = { name = iaf_pact_result_total_display value = var:segrellion_pact_result_total }
  }
  if = {
-  limit = { has_variable = segrellion_pact_result_no has_variable = segrellion_pact_result_abstain has_variable = segrellion_pact_result_unanswered }
+  limit = { has_variable = segrellion_pact_result_yes has_variable = segrellion_pact_result_total has_variable = segrellion_pact_result_no has_variable = segrellion_pact_result_abstain has_variable = segrellion_pact_result_unanswered }
   save_scope_value_as = { name = iaf_pact_result_no_display value = var:segrellion_pact_result_no }
   save_scope_value_as = { name = iaf_pact_result_abstain_display value = var:segrellion_pact_result_abstain }
   save_scope_value_as = { name = iaf_pact_result_unanswered_display value = var:segrellion_pact_result_unanswered }
+  save_scope_value_as = { name = iaf_pct_yes value = { value = var:segrellion_pact_result_yes multiply = 100 divide = { value = var:segrellion_pact_result_total min = 1 } } }
+  save_scope_value_as = { name = iaf_pct_no value = { value = var:segrellion_pact_result_no multiply = 100 divide = { value = var:segrellion_pact_result_total min = 1 } } }
+  save_scope_value_as = { name = iaf_pct_abstain value = { value = var:segrellion_pact_result_abstain multiply = 100 divide = { value = var:segrellion_pact_result_total min = 1 } } }
+  save_scope_value_as = { name = iaf_pct_unanswered value = { value = var:segrellion_pact_result_unanswered multiply = 100 divide = { value = var:segrellion_pact_result_total min = 1 } } }
  }
  clear_saved_scope = segrellion_pact_result_proposer
  var:segrellion_pact_result_proposer ?= { save_scope_as = segrellion_pact_result_proposer }

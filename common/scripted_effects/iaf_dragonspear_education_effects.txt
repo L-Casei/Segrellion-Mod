@@ -1,4 +1,4 @@
-# All ward, spouse and heir effects target the resolved canon-born actors.
+﻿# All ward, spouse and heir effects target the resolved canon-born actors.
 iaf_dragonspear_resolve_effect = {
  clear_saved_scope = iaf_ds_aegon
  clear_saved_scope = iaf_ds_sammy
@@ -13,7 +13,7 @@ iaf_dragonspear_match_effect = {
   scope:iaf_ds_sammy = { iaf_lineage_release_partner_effect = yes remove_trait = refusing_marriage }
   if = {
    limit = { current_date >= 8181.11.10 scope:iaf_ds_aegon = { is_adult = yes } scope:iaf_ds_sammy = { is_adult = yes } }
-   scope:iaf_ds_aegon = { add_spouse = scope:iaf_ds_sammy if = { limit = { is_married = no scope:iaf_ds_sammy = { is_married = no } } marry = scope:iaf_ds_sammy } }
+   scope:iaf_ds_aegon = { if = { limit = { is_married = no scope:iaf_ds_sammy = { is_married = no } } marry = scope:iaf_ds_sammy } }
   }
   else_if = {
    limit = { scope:iaf_ds_aegon = { is_betrothed = no } scope:iaf_ds_sammy = { is_betrothed = no } OR = { scope:iaf_ds_aegon = { is_adult = no } scope:iaf_ds_sammy = { is_adult = no } } }
@@ -38,7 +38,7 @@ iaf_dragonspear_return_effect = {
  scope:iaf_ds_aegon ?= {
   if = {
    limit = { is_alive = yes }
-   if = { limit = { exists = guardian } remove_relation_guardian = guardian }
+   iaf_ds_clear_guardian_effect = yes
    if = { limit = { is_landed = no } scope:iaf_ds_return_lord = { add_courtier = scope:iaf_ds_aegon } }
    if = { limit = { is_adult = no } set_relation_guardian = scope:iaf_ds_return_lord }
    add_character_flag = iaf_ds_returned
@@ -71,12 +71,51 @@ iaf_dragonspear_progress_effect = {
   limit = { current_date >= 8164.1.1 current_date < 8186.1.1 }
   iaf_dragonspear_resolve_effect = yes
   if = {
-   limit = { current_date >= 8166.2.15 current_date < 8170.12.1 scope:iaf_ds_aegon ?= { is_alive = yes age >= 6 is_adult = no NOT = { has_character_flag = iaf_ds_returned } NOT = { has_character_flag = iaf_ds_ward_sent } is_landed = no } character:Targaryen_79 ?= { is_alive = yes } }
-   scope:iaf_ds_aegon = {
-    if = { limit = { exists = guardian } remove_relation_guardian = guardian }
-    character:Targaryen_79 = { add_courtier = scope:iaf_ds_aegon }
-    set_relation_guardian = character:Targaryen_79
-    add_character_flag = iaf_ds_ward_sent
+   limit = {
+    current_date >= 8166.1.1 current_date < 8170.12.1
+    title:h_the_iron_throne.holder ?= { is_alive = yes }
+    scope:iaf_ds_aegon ?= {
+     is_alive = yes is_adult = no is_landed = no is_imprisoned = no
+     NOT = { has_character_flag = iaf_ds_returned }
+    }
+   }
+   clear_saved_scope = iaf_ds_royal_tutor
+   title:h_the_iron_throne.holder = { save_scope_as = iaf_ds_royal_host }
+   if = {
+    limit = { character:Targaryen_81 ?= { is_alive = yes is_adult = yes is_imprisoned = no is_incapable = no } }
+    character:Targaryen_81 = { save_scope_as = iaf_ds_royal_tutor }
+   }
+   else_if = {
+    limit = { character:Targaryen_82 ?= { is_alive = yes is_adult = yes is_imprisoned = no is_incapable = no } }
+    character:Targaryen_82 = { save_scope_as = iaf_ds_royal_tutor }
+   }
+   else_if = {
+    limit = { character:Targaryen_88 ?= { is_alive = yes is_adult = yes is_imprisoned = no is_incapable = no } }
+    character:Targaryen_88 = { save_scope_as = iaf_ds_royal_tutor }
+   }
+   if = {
+    limit = { exists = scope:iaf_ds_royal_tutor }
+    scope:iaf_ds_aegon = {
+     if = {
+      limit = { NOT = { is_courtier_of = scope:iaf_ds_royal_host } }
+      scope:iaf_ds_royal_host = { add_courtier = scope:iaf_ds_aegon }
+     }
+     if = {
+      limit = { NOT = { has_relation_guardian = scope:iaf_ds_royal_tutor } }
+      iaf_ds_clear_guardian_effect = yes
+      set_relation_guardian = scope:iaf_ds_royal_tutor
+     }
+     if = {
+      limit = {
+       NOT = { exists = current_travel_plan }
+       exists = scope:iaf_ds_royal_host.capital_province
+       NOT = { location ?= scope:iaf_ds_royal_host.capital_province }
+       OR = { NOT = { has_character_flag = iaf_ds_ward_sent } location ?= province:4373 }
+      }
+      set_location = scope:iaf_ds_royal_host.capital_province
+     }
+     add_character_flag = iaf_ds_ward_sent
+    }
    }
   }
   if = {
@@ -114,8 +153,21 @@ iaf_dragonspear_progress_effect = {
    limit = { scope:iaf_ds_benjen ?= { is_alive = yes is_married = no OR = { is_betrothed = no betrothed = scope:iaf_ds_alysanne } } scope:iaf_ds_alysanne ?= { is_alive = yes is_married = no OR = { is_betrothed = no betrothed = scope:iaf_ds_benjen } } }
    scope:iaf_ds_benjen = { iaf_lineage_release_partner_effect = yes remove_trait = refusing_marriage }
    scope:iaf_ds_alysanne = { iaf_lineage_release_partner_effect = yes remove_trait = refusing_marriage }
-   if = { limit = { current_date >= 8168.1.1 scope:iaf_ds_alysanne = { is_adult = yes } scope:iaf_ds_benjen = { is_adult = yes } } scope:iaf_ds_benjen = { add_spouse = scope:iaf_ds_alysanne if = { limit = { is_married = no } marry = scope:iaf_ds_alysanne } } }
+   if = { limit = { current_date >= 8168.1.1 scope:iaf_ds_alysanne = { is_adult = yes } scope:iaf_ds_benjen = { is_adult = yes } } scope:iaf_ds_benjen = { if = { limit = { is_married = no } marry = scope:iaf_ds_alysanne } } }
    else_if = { limit = { scope:iaf_ds_benjen = { is_betrothed = no } scope:iaf_ds_alysanne = { is_betrothed = no } } scope:iaf_ds_benjen = { create_betrothal = scope:iaf_ds_alysanne } }
   }
+ }
+}
+
+# Guardian is a relation, not a character scope link.
+iaf_ds_clear_guardian_effect = {
+ clear_saved_scope = iaf_ds_old_tutor
+ random_relation = {
+  type = guardian
+  save_scope_as = iaf_ds_old_tutor
+ }
+ if = {
+  limit = { exists = scope:iaf_ds_old_tutor }
+  remove_relation_guardian = scope:iaf_ds_old_tutor
  }
 }

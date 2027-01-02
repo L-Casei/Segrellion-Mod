@@ -1,4 +1,4 @@
-# Historical only. The 155 transition is provisional.
+﻿# Historical only. The 155 transition is provisional.
 iaf_pact_seed_historical_offices_effect = {
  set_global_variable = { name = iaf_pact_treasury_election_initialized value = yes }
  if = { limit = { iaf_pact_financial_support_trigger = yes game_start_date < 8155.1.1 character:IAF_Tully_Edmure_1 ?= { iaf_pact_treasurer_holds_office_trigger = yes } } set_global_variable = { name = iaf_pact_treasurer value = character:IAF_Tully_Edmure_1 } }
@@ -178,8 +178,13 @@ iaf_pact_finish_office_election_effect = {
   clear_saved_scope = iaf_office_result_choice_19
   clear_saved_scope = iaf_office_result_voter_20
   clear_saved_scope = iaf_office_result_choice_20
+  save_scope_value_as = { name = iaf_office_cast value = 0 }
   every_ruler = {
    limit = { has_variable = iaf_pact_office_ticket var:iaf_pact_office_ticket = global_var:iaf_pact_office_serial }
+   if = {
+    limit = { has_character_flag = iaf_pact_office_voted exists = var:iaf_pact_office_choice }
+    save_scope_value_as = { name = iaf_office_cast value = { value = scope:iaf_office_cast add = 1 } }
+   }
    if = {
     limit = { NOT = { exists = scope:iaf_office_result_voter_1 } }
     save_scope_as = iaf_office_result_voter_1
@@ -324,6 +329,11 @@ iaf_pact_finish_office_election_effect = {
   # Release the lock before showing the immutable result.
   if = { limit = { scope:iaf_office_result_type = 1 NOT = { exists = scope:iaf_office_winner } NOT = { exists = global_var:segrellion_pact_leader } } global_var:segrellion_pact_founder ?= { add_character_flag = { flag = iaf_pact_leader_election_retry months = 6 } } }
   iaf_pact_clear_office_election_effect = yes
+  # A tie is reported as the highest share and the remaining candidates.
+  save_scope_value_as = { name = iaf_pct_first value = { value = scope:iaf_office_best_votes multiply = 100 divide = { value = scope:iaf_office_result_total min = 1 } } }
+  save_scope_value_as = { name = iaf_pct_other value = { value = scope:iaf_office_cast subtract = scope:iaf_office_best_votes min = 0 multiply = 100 divide = { value = scope:iaf_office_result_total min = 1 } } }
+  save_scope_value_as = { name = iaf_pct_blank value = { value = scope:iaf_office_result_received subtract = scope:iaf_office_cast min = 0 multiply = 100 divide = { value = scope:iaf_office_result_total min = 1 } } }
+  save_scope_value_as = { name = iaf_pct_absent value = { value = scope:iaf_office_result_total subtract = scope:iaf_office_result_received min = 0 multiply = 100 divide = { value = scope:iaf_office_result_total min = 1 } } }
   every_ruler = { limit = { segrellion_pact_member_trigger = yes is_ai = no } trigger_event = iaf_pact_office_election.0002 }
  }
 }

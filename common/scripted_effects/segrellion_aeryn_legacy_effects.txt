@@ -1,4 +1,4 @@
-# The three introductory events are retrospective. This helper is also used
+﻿# The three introductory events are retrospective. This helper is also used
 # by later historical bookmarks; it never duplicates existing modifiers.
 segrellion_aeryn_apply_legacy_modifiers_effect = {
 	if = { limit = { NOT = { has_character_modifier = segrellion_aeryn_heir_to_the_honourable_modifier } } add_character_modifier = { modifier = segrellion_aeryn_heir_to_the_honourable_modifier } }
@@ -71,7 +71,7 @@ segrellion_aeryn_update_illness_effect = {
 			}
 			else = {
 				remove_character_modifier = segrellion_aeryn_uncertain_fate_modifier
-				if = { limit = { has_trait = segrellion_aeryn_illness } remove_trait = segrellion_aeryn_illness }
+				iaf_aeryn_clear_affliction_effect = yes
 			}
 		}
 	}
@@ -96,9 +96,13 @@ segrellion_aeryn_sync_visual_age_effect = {
 segrellion_aeryn_canon_illness_stage_effect = {
 	if = {
 		limit = { current_date >= 8158.1.1 }
-		if = { limit = { NOT = { has_trait = segrellion_aeryn_illness } } add_trait = segrellion_aeryn_illness }
+		iaf_aeryn_ensure_affliction_effect = yes
 		if = {
-			limit = { current_date >= 8160.1.1 NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 25 } } }
+			limit = { current_date >= 8162.6.9 has_trait = segrellion_aeryn_illness_onset }
+			iaf_aeryn_lose_capacity_effect = yes
+		}
+		if = {
+			limit = { current_date >= 8162.6.9 NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 25 } } }
 			add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 25 }
 		}
 		if = {
@@ -148,26 +152,79 @@ segrellion_aeryn_random_illness_effect = {
 				60 = {
 					add_character_flag = segrellion_aeryn_random_illness_selected
 					# Historical bookmarks that already show symptoms keep their initial stage.
-					if = { limit = { NOT = { has_trait = segrellion_aeryn_illness } } add_trait = segrellion_aeryn_illness }
+					iaf_aeryn_ensure_affliction_effect = yes
 				}
 				40 = {
-					if = { limit = { has_trait = segrellion_aeryn_illness } remove_trait = segrellion_aeryn_illness }
+					iaf_aeryn_clear_affliction_effect = yes
 				}
 			}
 		}
 		else_if = {
 			limit = { has_character_flag = segrellion_aeryn_random_illness_selected }
-			if = { limit = { NOT = { has_trait = segrellion_aeryn_illness } } add_trait = segrellion_aeryn_illness }
+			iaf_aeryn_ensure_affliction_effect = yes
 			if = {
-				limit = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 100 } }
+				limit = { has_trait = segrellion_aeryn_illness has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 100 } }
 				random = { chance = 10 death = { death_reason = death_segrellion_lingering_curse } }
 			}
 			else = {
-				random = { chance = 18 add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 5 } }
+				random = {
+					chance = 18
+					if = {
+						limit = { has_trait = segrellion_aeryn_illness_onset }
+						change_variable = { name = iaf_aeryn_onset_xp add = 5 }
+						if = { limit = { var:iaf_aeryn_onset_xp >= 25 } iaf_aeryn_lose_capacity_effect = yes }
+					}
+					else = { add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 5 } }
+				}
 			}
 		}
 		else = {
-			if = { limit = { has_trait = segrellion_aeryn_illness } remove_trait = segrellion_aeryn_illness }
+			iaf_aeryn_clear_affliction_effect = yes
+		}
+	}
+}
+
+iaf_aeryn_clear_affliction_effect = {
+	if = { limit = { has_trait = segrellion_aeryn_illness_onset } remove_trait = segrellion_aeryn_illness_onset }
+	if = { limit = { has_trait = segrellion_aeryn_illness } remove_trait = segrellion_aeryn_illness }
+	if = { limit = { has_variable = iaf_aeryn_onset_xp } remove_variable = iaf_aeryn_onset_xp }
+}
+
+iaf_aeryn_ensure_affliction_effect = {
+	# Convert an old first-stage save without reversing actual incapacity (25+).
+	if = {
+		limit = { has_trait = segrellion_aeryn_illness NOT = { has_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value >= 25 } } }
+		remove_trait = segrellion_aeryn_illness
+	}
+	if = {
+		limit = { NOR = { has_trait = segrellion_aeryn_illness has_trait = segrellion_aeryn_illness_onset } }
+		add_trait = segrellion_aeryn_illness_onset
+	}
+	if = { limit = { has_trait = segrellion_aeryn_illness_onset NOT = { has_variable = iaf_aeryn_onset_xp } } set_variable = { name = iaf_aeryn_onset_xp value = 0 } }
+}
+
+iaf_aeryn_lose_capacity_effect = {
+	remove_trait = segrellion_aeryn_illness_onset
+	remove_variable = iaf_aeryn_onset_xp
+	add_trait = segrellion_aeryn_illness
+	add_trait_xp = { trait = segrellion_aeryn_illness track = segrellion_aeryn_illness_progression value = 25 }
+}
+
+iaf_aeryn_ensure_regent_effect = {
+	if = {
+		limit = { is_alive = yes is_landed = yes has_trait = segrellion_aeryn_illness is_incapable = yes }
+		clear_saved_scope = iaf_aeryn_regent
+		agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_19 ID = Segrellion_19 SCOPE = iaf_aeryn_regent }
+		if = {
+			limit = {
+				scope:iaf_aeryn_regent ?= { is_alive = yes is_adult = yes is_incapable = no is_imprisoned = no }
+				NOT = { diarch ?= scope:iaf_aeryn_regent }
+			}
+			if = { limit = { has_active_diarchy = no } designate_diarch = scope:iaf_aeryn_regent try_start_diarchy = regency }
+			if = {
+				limit = { OR = { has_diarchy_type = regency has_diarchy_type = temporary_regency } NOT = { diarch ?= scope:iaf_aeryn_regent } }
+				set_diarch = scope:iaf_aeryn_regent
+			}
 		}
 	}
 }

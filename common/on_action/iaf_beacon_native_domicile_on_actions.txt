@@ -1,4 +1,4 @@
-# All hooks converge on the same guarded reconciliation effect.
+﻿# All hooks converge on the same guarded reconciliation effect.
 on_game_start = { on_actions = { iaf_beacon_native_startup } }
  # Final after-lobby pass is registered in zzz_iaf_beacon_startup_on_actions.txt.
 monthly_global_pulse = { on_actions = { iaf_beacon_native_monthly } }
@@ -20,6 +20,7 @@ iaf_beacon_native_startup_retry = {
   iaf_beacon_native_prepare_site_effect = yes
   iaf_beacon_native_initialize_bookmark_architecture_effect = yes
   iaf_beacon_native_reconcile_effect = yes
+  title:b_castle_farring.holder ?= { if = { limit = { iaf_def_owner_trigger = yes } iaf_def_setup_effect = yes iaf_def_modifiers_effect = yes } }
   # Backfill completed estates in saves that predate the proclamation.
   if = {
    limit = {
@@ -42,6 +43,7 @@ iaf_beacon_native_monthly = {
  effect = {
   iaf_beacon_native_reconcile_effect = yes
   iaf_beacon_native_condition_monthly_effect = yes
+  title:b_castle_farring.holder ?= { if = { limit = { iaf_def_owner_trigger = yes } iaf_def_month_effect = yes } }
  }
 }
 
@@ -86,5 +88,28 @@ iaf_beacon_native_title_lost = {
   title:b_castle_farring.holder ?= {
    trigger_event = { id = iaf_beacon_native.0001 days = 1 }
   }
+ }
+}
+
+on_siege_completion = { on_actions = { iaf_def_fall iaf_dance_white_hall_siege } }
+iaf_def_fall = {
+ trigger = { scope:barony ?= title:b_castle_farring title:b_castle_farring = { has_variable = iaf_beacon_native_trust_condition } }
+ effect = {
+  title:b_castle_farring = { set_variable = { name = iaf_beacon_native_main_gate_condition value = { value = var:iaf_beacon_native_main_gate_condition add = -25 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_tower_condition value = { value = var:iaf_beacon_native_tower_condition add = -20 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_training_grounds_condition value = { value = var:iaf_beacon_native_training_grounds_condition add = -30 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_ancestral_keep_condition value = { value = var:iaf_beacon_native_ancestral_keep_condition add = -30 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_morale_condition value = { value = var:iaf_beacon_native_morale_condition add = -20 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_trust_condition value = { value = var:iaf_beacon_native_trust_condition add = -15 min = 0 max = 100 } } }
+  title:b_castle_farring.holder ?= { iaf_def_modifiers_effect = yes }
+ }
+}
+iaf_dance_white_hall_siege = {
+ trigger = {
+  scope:barony ?= title:b_benthill_dale
+  has_global_variable = iaf_dance_active
+  this = character:Segrellion_19
+  province:4412 = { has_building = segrellion_white_hall_01 }
+  NOT = { has_global_variable = segrellion_white_hall_ruined_v3 }
+ }
+ effect = {
+  iaf_ruin_white_hall_effect = yes
+  character:Segrellion_19 ?= { if = { limit = { is_alive = yes } trigger_event = iaf_canon_dragon_tragedies.0098 } }
+  character:Segrellion_18 ?= { if = { limit = { is_alive = yes } trigger_event = iaf_canon_dragon_tragedies.0098 } }
  }
 }

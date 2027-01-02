@@ -1,0 +1,178 @@
+﻿# Root is the present owner, records belong to the castle, effects to the holding.
+iaf_def_setup_effect = {
+ title:b_castle_farring = {
+  if = { limit = { NOT = { has_variable = iaf_beacon_native_main_gate_condition } } set_variable = { name = iaf_beacon_native_main_gate_condition value = 75 } }
+  if = { limit = { NOT = { has_variable = iaf_beacon_native_tower_condition } } set_variable = { name = iaf_beacon_native_tower_condition value = 75 } }
+  if = { limit = { NOT = { has_variable = iaf_beacon_native_training_grounds_condition } } set_variable = { name = iaf_beacon_native_training_grounds_condition value = 75 } }
+  if = { limit = { NOT = { has_variable = iaf_beacon_native_ancestral_keep_condition } } set_variable = { name = iaf_beacon_native_ancestral_keep_condition value = 75 } }
+  if = { limit = { NOT = { has_variable = iaf_beacon_native_morale_condition } } set_variable = { name = iaf_beacon_native_morale_condition value = 75 } }
+  if = { limit = { NOT = { has_variable = iaf_beacon_native_trust_condition } } set_variable = { name = iaf_beacon_native_trust_condition value = 75 } }
+ }
+}
+iaf_def_officers_effect = {
+ save_scope_as = iaf_def_lord
+ clear_saved_scope = iaf_def_marshal
+ clear_saved_scope = iaf_def_first
+ clear_saved_scope = iaf_def_second
+ clear_saved_scope = iaf_def_suspect
+ cp:councillor_marshal ?= { save_scope_as = iaf_def_marshal }
+ ordered_knight = {
+  limit = {
+   is_alive = yes is_imprisoned = no
+   NOT = { AND = { exists = scope:iaf_def_marshal this = scope:iaf_def_marshal } }
+  }
+  order_by = prowess position = 0 check_range_bounds = no
+  save_scope_as = iaf_def_first
+ }
+ ordered_knight = {
+  limit = {
+   is_alive = yes is_imprisoned = no
+   NOT = { AND = { exists = scope:iaf_def_marshal this = scope:iaf_def_marshal } }
+   NOT = { AND = { exists = scope:iaf_def_first this = scope:iaf_def_first } }
+  }
+  order_by = prowess position = 0 check_range_bounds = no
+  save_scope_as = iaf_def_second
+ }
+ if = {
+  limit = { scope:iaf_def_marshal ?= { opinion = { target = scope:iaf_def_lord value <= 0 } is_imprisoned = no } }
+  scope:iaf_def_marshal = { save_scope_as = iaf_def_suspect }
+ }
+ else_if = {
+  limit = { scope:iaf_def_first ?= { opinion = { target = scope:iaf_def_lord value <= 0 } is_imprisoned = no } }
+  scope:iaf_def_first = { save_scope_as = iaf_def_suspect }
+ }
+ else_if = {
+  limit = { scope:iaf_def_second ?= { opinion = { target = scope:iaf_def_lord value <= 0 } is_imprisoned = no } }
+  scope:iaf_def_second = { save_scope_as = iaf_def_suspect }
+ }
+}
+iaf_def_modifiers_effect = {
+ province:4373 = {
+  if = {
+   limit = { has_province_modifier = iaf_def_strong_mod }
+   remove_province_modifier = iaf_def_strong_mod
+  }
+  if = {
+   limit = { iaf_def_strong_trigger = yes is_occupied = no }
+   add_province_modifier = { modifier = iaf_def_strong_mod days = 45 }
+  }
+  if = {
+   limit = { has_province_modifier = iaf_def_weak_mod }
+   remove_province_modifier = iaf_def_weak_mod
+  }
+  if = {
+   limit = { iaf_def_weak_trigger = yes is_occupied = no }
+   add_province_modifier = { modifier = iaf_def_weak_mod days = 45 }
+  }
+ }
+}
+iaf_def_month_effect = {
+ iaf_def_setup_effect = yes
+ title:b_castle_farring = {
+  if = {
+   limit = { NOT = { has_variable = iaf_def_year } }
+   set_variable = { name = iaf_def_year value = yes days = 365 }
+   if = {
+    limit = { has_variable = iaf_def_muster_started }
+    if = { limit = { holder ?= { gold < 0 } } set_variable = { name = iaf_beacon_native_main_gate_condition value = { value = var:iaf_beacon_native_main_gate_condition add = -10 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_tower_condition value = { value = var:iaf_beacon_native_tower_condition add = -10 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_training_grounds_condition value = { value = var:iaf_beacon_native_training_grounds_condition add = -10 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_ancestral_keep_condition value = { value = var:iaf_beacon_native_ancestral_keep_condition add = -10 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_morale_condition value = { value = var:iaf_beacon_native_morale_condition add = -10 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_trust_condition value = { value = var:iaf_beacon_native_trust_condition add = -10 min = 0 max = 100 } } }
+    else = { set_variable = { name = iaf_beacon_native_main_gate_condition value = { value = var:iaf_beacon_native_main_gate_condition add = -5 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_tower_condition value = { value = var:iaf_beacon_native_tower_condition add = -5 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_training_grounds_condition value = { value = var:iaf_beacon_native_training_grounds_condition add = -5 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_ancestral_keep_condition value = { value = var:iaf_beacon_native_ancestral_keep_condition add = -5 min = 0 max = 100 } } }
+   }
+   set_variable = { name = iaf_def_muster_started value = yes }
+  }
+  if = {
+   limit = { iaf_def_siege_trigger = yes }
+   set_variable = { name = iaf_beacon_native_main_gate_condition value = { value = var:iaf_beacon_native_main_gate_condition add = -10 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_tower_condition value = { value = var:iaf_beacon_native_tower_condition add = -5 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_training_grounds_condition value = { value = var:iaf_beacon_native_training_grounds_condition add = -10 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_ancestral_keep_condition value = { value = var:iaf_beacon_native_ancestral_keep_condition add = -5 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_morale_condition value = { value = var:iaf_beacon_native_morale_condition add = -5 min = 0 max = 100 } }
+   if = {
+    limit = { OR = { var:iaf_beacon_native_training_grounds_condition < 35 var:iaf_beacon_native_ancestral_keep_condition < 35 } }
+    set_variable = { name = iaf_beacon_native_morale_condition value = { value = var:iaf_beacon_native_morale_condition add = -10 min = 0 max = 100 } } set_variable = { name = iaf_beacon_native_trust_condition value = { value = var:iaf_beacon_native_trust_condition add = -10 min = 0 max = 100 } }
+   }
+  }
+  if = {
+   limit = { has_variable = iaf_def_main_gate_work province:4373 = { is_occupied = no } }
+   change_variable = { name = iaf_def_main_gate_work add = 25 }
+   set_variable = { name = iaf_beacon_native_main_gate_condition value = { value = var:iaf_beacon_native_main_gate_condition add = 15 min = 0 max = 100 } }
+   if = {
+    limit = { OR = { var:iaf_def_main_gate_work >= 100 var:iaf_beacon_native_main_gate_condition >= 100 } }
+    remove_variable = iaf_def_main_gate_work
+   }
+  }
+  if = {
+   limit = { has_variable = iaf_def_tower_work province:4373 = { is_occupied = no } }
+   change_variable = { name = iaf_def_tower_work add = 25 }
+   set_variable = { name = iaf_beacon_native_tower_condition value = { value = var:iaf_beacon_native_tower_condition add = 15 min = 0 max = 100 } }
+   if = {
+    limit = { OR = { var:iaf_def_tower_work >= 100 var:iaf_beacon_native_tower_condition >= 100 } }
+    remove_variable = iaf_def_tower_work
+   }
+  }
+  if = {
+   limit = { has_variable = iaf_def_training_grounds_work province:4373 = { is_occupied = no } }
+   change_variable = { name = iaf_def_training_grounds_work add = 25 }
+   set_variable = { name = iaf_beacon_native_training_grounds_condition value = { value = var:iaf_beacon_native_training_grounds_condition add = 15 min = 0 max = 100 } }
+   if = {
+    limit = { OR = { var:iaf_def_training_grounds_work >= 100 var:iaf_beacon_native_training_grounds_condition >= 100 } }
+    remove_variable = iaf_def_training_grounds_work
+   }
+  }
+  if = {
+   limit = { has_variable = iaf_def_ancestral_keep_work province:4373 = { is_occupied = no } }
+   change_variable = { name = iaf_def_ancestral_keep_work add = 25 }
+   set_variable = { name = iaf_beacon_native_ancestral_keep_condition value = { value = var:iaf_beacon_native_ancestral_keep_condition add = 15 min = 0 max = 100 } }
+   if = {
+    limit = { OR = { var:iaf_def_ancestral_keep_work >= 100 var:iaf_beacon_native_ancestral_keep_condition >= 100 } }
+    remove_variable = iaf_def_ancestral_keep_work
+   }
+  }
+  if = {
+   limit = { has_variable = iaf_def_morale_work province:4373 = { is_occupied = no } }
+   change_variable = { name = iaf_def_morale_work add = 25 }
+   set_variable = { name = iaf_beacon_native_morale_condition value = { value = var:iaf_beacon_native_morale_condition add = 15 min = 0 max = 100 } }
+   if = {
+    limit = { OR = { var:iaf_def_morale_work >= 100 var:iaf_beacon_native_morale_condition >= 100 } }
+    remove_variable = iaf_def_morale_work
+   }
+  }
+  if = {
+   limit = { has_variable = iaf_def_trust_work province:4373 = { is_occupied = no } }
+   change_variable = { name = iaf_def_trust_work add = 25 }
+   set_variable = { name = iaf_beacon_native_trust_condition value = { value = var:iaf_beacon_native_trust_condition add = 15 min = 0 max = 100 } }
+   if = {
+    limit = { OR = { var:iaf_def_trust_work >= 100 var:iaf_beacon_native_trust_condition >= 100 } }
+    remove_variable = iaf_def_trust_work
+   }
+  }
+ }
+ if = {
+  limit = { iaf_def_siege_trigger = yes }
+  iaf_def_officers_effect = yes
+  if = {
+   limit = {
+    exists = scope:iaf_def_suspect
+    title:b_castle_farring = {
+     NOT = { has_variable = iaf_def_watch_lock }
+     OR = { var:iaf_beacon_native_trust_condition < 55 var:iaf_beacon_native_morale_condition < 35 }
+    }
+   }
+   title:b_castle_farring = { set_variable = { name = iaf_def_watch_lock value = yes months = 6 } }
+   trigger_event = iaf_defence.0004
+  }
+  else_if = {
+   limit = { title:b_castle_farring = { NOT = { has_variable = iaf_def_siege_lock } } }
+   title:b_castle_farring = { set_variable = { name = iaf_def_siege_lock value = yes months = 4 } }
+   trigger_event = iaf_defence.0003
+  }
+ }
+ else_if = {
+  limit = {
+   province:4373 = { is_occupied = no }
+   title:b_castle_farring = {
+    NOT = { has_variable = iaf_def_warning_lock }
+    OR = { var:iaf_beacon_native_main_gate_condition < 50 var:iaf_beacon_native_tower_condition < 50 }
+   }
+  }
+  title:b_castle_farring = { set_variable = { name = iaf_def_warning_lock value = yes years = 2 } }
+  iaf_def_officers_effect = yes
+  trigger_event = iaf_defence.0002
+ }
+ iaf_def_modifiers_effect = yes
+}

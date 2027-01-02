@@ -1,4 +1,4 @@
-# Valerion has exactly the four authored adult traits. Only childhood and
+﻿# Valerion has exactly the four authored adult traits. Only childhood and
 # the first adult repair are normalized; adult gameplay changes remain free.
 iaf_valerion_personality_repair_effect = {
  if = {
@@ -76,6 +76,42 @@ iaf_elaena_trim_personality_effect = {
  if = { limit = { number_of_personality_traits > $MAX$ has_trait = rude } remove_trait = rude }
  if = { limit = { number_of_personality_traits > $MAX$ has_trait = loyal } remove_trait = loyal }
  if = { limit = { number_of_personality_traits > $MAX$ has_trait = disloyal } remove_trait = disloyal }
- if = { limit = { number_of_personality_traits > $MAX$ has_trait = moderate } remove_trait = moderate }
  if = { limit = { number_of_personality_traits > $MAX$ has_trait = inquisitive } remove_trait = inquisitive }
+}
+
+# Aemma, including her dynamic birth, follows her own four historical traits.
+iaf_aemma_personality_repair_effect = {
+ if = {
+  limit = { is_alive = yes iaf_canon_family_identity_trigger = { ID = Segrellion_20 } NOT = { has_character_flag = iaf_aemma_personality_finalized_v3 } }
+  if = {
+   limit = {
+    OR = {
+     NOT = { has_character_flag = iaf_aemma_personality_initialized_v3 }
+     AND = { age < 6 number_of_personality_traits > 0 }
+     AND = { age >= 6 age < 8 OR = { number_of_personality_traits > 1 NOT = { has_trait = diligent } } }
+     AND = { age >= 8 age < 10 OR = { number_of_personality_traits > 2 NOT = { has_trait = diligent } NOT = { has_trait = temperate } } }
+     AND = { age >= 10 age < 12 OR = { number_of_personality_traits > 3 NOT = { has_trait = diligent } NOT = { has_trait = temperate } NOT = { has_trait = calm } } }
+     AND = { age >= 12 OR = { number_of_personality_traits > 4 NOT = { has_trait = diligent } NOT = { has_trait = temperate } NOT = { has_trait = calm } NOT = { has_trait = compassionate } } }
+    }
+   }
+   segrellion_remove_standard_personality_traits_effect = yes
+   # Two personality traits omitted by the old shared cleanup.
+   if = { limit = { has_trait = gluttonous } remove_trait = gluttonous }
+   if = { limit = { has_trait = inquisitive } remove_trait = inquisitive }
+   if = { limit = { age >= 6 } add_trait = diligent }
+   if = { limit = { age >= 8 } add_trait = temperate }
+   if = { limit = { age >= 10 } add_trait = calm }
+   if = { limit = { age >= 12 } add_trait = compassionate }
+   add_character_flag = iaf_aemma_personality_initialized_v3
+  }
+  if = { limit = { is_adult = yes } add_character_flag = iaf_aemma_personality_finalized_v3 }
+ }
+}
+iaf_aemma_targeted_personality_world_effect = {
+ if = {
+  limit = { current_date >= 8148.1.1 }
+  clear_saved_scope = iaf_personality_actual_aemma
+  agot_canon_children_get_character_scope_effect = { TARGET = character:Segrellion_20 ID = Segrellion_20 SCOPE = iaf_personality_actual_aemma }
+  scope:iaf_personality_actual_aemma ?= { iaf_aemma_personality_repair_effect = yes }
+ }
 }

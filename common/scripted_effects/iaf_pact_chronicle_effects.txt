@@ -87,7 +87,15 @@ iaf_pact_write_log_slot_effect = {
 iaf_pact_read_log_effect = {
  clear_saved_scope = iaf_pact_log_actor
  clear_saved_scope = iaf_pact_log_target
- if = { limit = { var:iaf_pact_log_cursor = 1 } iaf_pact_read_log_slot_effect = { SLOT = 1 } }
+ if = { limit = { var:iaf_pact_log_cursor = 1 } iaf_pact_read_log_slot_effect = { SLOT = 1  if = {
+  limit = { scope:iaf_pact_log_type = 1 }
+  save_scope_value_as = { name = iaf_pact_log_unanswered value = { value = scope:iaf_pact_log_detail subtract = scope:iaf_pact_log_amount subtract = scope:iaf_pact_log_no subtract = scope:iaf_pact_log_abstain min = 0 } }
+  save_scope_value_as = { name = iaf_log_pct_yes value = { value = scope:iaf_pact_log_amount multiply = 100 divide = { value = scope:iaf_pact_log_detail min = 1 } } }
+  save_scope_value_as = { name = iaf_log_pct_no value = { value = scope:iaf_pact_log_no multiply = 100 divide = { value = scope:iaf_pact_log_detail min = 1 } } }
+  save_scope_value_as = { name = iaf_log_pct_abstain value = { value = scope:iaf_pact_log_abstain multiply = 100 divide = { value = scope:iaf_pact_log_detail min = 1 } } }
+  save_scope_value_as = { name = iaf_log_pct_unanswered value = { value = scope:iaf_pact_log_unanswered multiply = 100 divide = { value = scope:iaf_pact_log_detail min = 1 } } }
+ }
+} }
  else_if = { limit = { var:iaf_pact_log_cursor = 2 } iaf_pact_read_log_slot_effect = { SLOT = 2 } }
  else_if = { limit = { var:iaf_pact_log_cursor = 3 } iaf_pact_read_log_slot_effect = { SLOT = 3 } }
  else_if = { limit = { var:iaf_pact_log_cursor = 4 } iaf_pact_read_log_slot_effect = { SLOT = 4 } }
