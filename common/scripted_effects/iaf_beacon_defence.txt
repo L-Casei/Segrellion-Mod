@@ -11,40 +11,181 @@ iaf_def_setup_effect = {
 }
 iaf_def_officers_effect = {
  save_scope_as = iaf_def_lord
- clear_saved_scope = iaf_def_marshal
- clear_saved_scope = iaf_def_first
- clear_saved_scope = iaf_def_second
  clear_saved_scope = iaf_def_suspect
- cp:councillor_marshal ?= { save_scope_as = iaf_def_marshal }
+ clear_saved_scope = iaf_def_marshal
+ cp:councillor_marshal ?= { if = { limit = { is_alive = yes is_imprisoned = no } save_scope_as = iaf_def_marshal } }
+ if = {
+  limit = { exists = scope:iaf_def_marshal }
+  title:b_castle_farring = { set_variable = { name = iaf_def_marshal value = scope:iaf_def_marshal } }
+  scope:iaf_def_marshal = {
+   if = {
+    limit = {
+     NOT = { exists = scope:iaf_def_suspect }
+     NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+     opinion = { target = scope:iaf_def_lord value <= 0 }
+     iaf_watch_loyalty < 50
+    }
+    save_scope_as = iaf_def_suspect
+   }
+  }
+ }
+ else = { title:b_castle_farring = { if = { limit = { has_variable = iaf_def_marshal } remove_variable = iaf_def_marshal } } }
+ clear_saved_scope = iaf_def_first
  ordered_knight = {
   limit = {
    is_alive = yes is_imprisoned = no
+   NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
    NOT = { AND = { exists = scope:iaf_def_marshal this = scope:iaf_def_marshal } }
   }
   order_by = prowess position = 0 check_range_bounds = no
   save_scope_as = iaf_def_first
  }
+ if = {
+  limit = { exists = scope:iaf_def_first }
+  title:b_castle_farring = { set_variable = { name = iaf_def_first value = scope:iaf_def_first } }
+  scope:iaf_def_first = {
+   if = {
+    limit = {
+     NOT = { exists = scope:iaf_def_suspect }
+     NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+     opinion = { target = scope:iaf_def_lord value <= 0 }
+     iaf_watch_loyalty < 50
+    }
+    save_scope_as = iaf_def_suspect
+   }
+  }
+ }
+ else = { title:b_castle_farring = { if = { limit = { has_variable = iaf_def_first } remove_variable = iaf_def_first } } }
+ clear_saved_scope = iaf_def_second
  ordered_knight = {
   limit = {
    is_alive = yes is_imprisoned = no
+   NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
    NOT = { AND = { exists = scope:iaf_def_marshal this = scope:iaf_def_marshal } }
-   NOT = { AND = { exists = scope:iaf_def_first this = scope:iaf_def_first } }
   }
-  order_by = prowess position = 0 check_range_bounds = no
+  order_by = prowess position = 1 check_range_bounds = no
   save_scope_as = iaf_def_second
  }
  if = {
-  limit = { scope:iaf_def_marshal ?= { opinion = { target = scope:iaf_def_lord value <= 0 } is_imprisoned = no } }
-  scope:iaf_def_marshal = { save_scope_as = iaf_def_suspect }
+  limit = { exists = scope:iaf_def_second }
+  title:b_castle_farring = { set_variable = { name = iaf_def_second value = scope:iaf_def_second } }
+  scope:iaf_def_second = {
+   if = {
+    limit = {
+     NOT = { exists = scope:iaf_def_suspect }
+     NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+     opinion = { target = scope:iaf_def_lord value <= 0 }
+     iaf_watch_loyalty < 50
+    }
+    save_scope_as = iaf_def_suspect
+   }
+  }
  }
- else_if = {
-  limit = { scope:iaf_def_first ?= { opinion = { target = scope:iaf_def_lord value <= 0 } is_imprisoned = no } }
-  scope:iaf_def_first = { save_scope_as = iaf_def_suspect }
+ else = { title:b_castle_farring = { if = { limit = { has_variable = iaf_def_second } remove_variable = iaf_def_second } } }
+ clear_saved_scope = iaf_def_third
+ ordered_knight = {
+  limit = {
+   is_alive = yes is_imprisoned = no
+   NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+   NOT = { AND = { exists = scope:iaf_def_marshal this = scope:iaf_def_marshal } }
+  }
+  order_by = prowess position = 2 check_range_bounds = no
+  save_scope_as = iaf_def_third
  }
- else_if = {
-  limit = { scope:iaf_def_second ?= { opinion = { target = scope:iaf_def_lord value <= 0 } is_imprisoned = no } }
-  scope:iaf_def_second = { save_scope_as = iaf_def_suspect }
+ if = {
+  limit = { exists = scope:iaf_def_third }
+  title:b_castle_farring = { set_variable = { name = iaf_def_third value = scope:iaf_def_third } }
+  scope:iaf_def_third = {
+   if = {
+    limit = {
+     NOT = { exists = scope:iaf_def_suspect }
+     NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+     opinion = { target = scope:iaf_def_lord value <= 0 }
+     iaf_watch_loyalty < 50
+    }
+    save_scope_as = iaf_def_suspect
+   }
+  }
  }
+ else = { title:b_castle_farring = { if = { limit = { has_variable = iaf_def_third } remove_variable = iaf_def_third } } }
+ clear_saved_scope = iaf_def_fourth
+ ordered_knight = {
+  limit = {
+   is_alive = yes is_imprisoned = no
+   NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+   NOT = { AND = { exists = scope:iaf_def_marshal this = scope:iaf_def_marshal } }
+  }
+  order_by = prowess position = 3 check_range_bounds = no
+  save_scope_as = iaf_def_fourth
+ }
+ if = {
+  limit = { exists = scope:iaf_def_fourth }
+  title:b_castle_farring = { set_variable = { name = iaf_def_fourth value = scope:iaf_def_fourth } }
+  scope:iaf_def_fourth = {
+   if = {
+    limit = {
+     NOT = { exists = scope:iaf_def_suspect }
+     NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+     opinion = { target = scope:iaf_def_lord value <= 0 }
+     iaf_watch_loyalty < 50
+    }
+    save_scope_as = iaf_def_suspect
+   }
+  }
+ }
+ else = { title:b_castle_farring = { if = { limit = { has_variable = iaf_def_fourth } remove_variable = iaf_def_fourth } } }
+ clear_saved_scope = iaf_def_fifth
+ ordered_knight = {
+  limit = {
+   is_alive = yes is_imprisoned = no
+   NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+   NOT = { AND = { exists = scope:iaf_def_marshal this = scope:iaf_def_marshal } }
+  }
+  order_by = prowess position = 4 check_range_bounds = no
+  save_scope_as = iaf_def_fifth
+ }
+ if = {
+  limit = { exists = scope:iaf_def_fifth }
+  title:b_castle_farring = { set_variable = { name = iaf_def_fifth value = scope:iaf_def_fifth } }
+  scope:iaf_def_fifth = {
+   if = {
+    limit = {
+     NOT = { exists = scope:iaf_def_suspect }
+     NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+     opinion = { target = scope:iaf_def_lord value <= 0 }
+     iaf_watch_loyalty < 50
+    }
+    save_scope_as = iaf_def_suspect
+   }
+  }
+ }
+ else = { title:b_castle_farring = { if = { limit = { has_variable = iaf_def_fifth } remove_variable = iaf_def_fifth } } }
+ clear_saved_scope = iaf_def_sixth
+ ordered_knight = {
+  limit = {
+   is_alive = yes is_imprisoned = no
+   NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+   NOT = { AND = { exists = scope:iaf_def_marshal this = scope:iaf_def_marshal } }
+  }
+  order_by = prowess position = 5 check_range_bounds = no
+  save_scope_as = iaf_def_sixth
+ }
+ if = {
+  limit = { exists = scope:iaf_def_sixth }
+  title:b_castle_farring = { set_variable = { name = iaf_def_sixth value = scope:iaf_def_sixth } }
+  scope:iaf_def_sixth = {
+   if = {
+    limit = {
+     NOT = { exists = scope:iaf_def_suspect }
+     NOT = { is_close_or_extended_family_of = scope:iaf_def_lord }
+     opinion = { target = scope:iaf_def_lord value <= 0 }
+     iaf_watch_loyalty < 50
+    }
+    save_scope_as = iaf_def_suspect
+   }
+  }
+ }
+ else = { title:b_castle_farring = { if = { limit = { has_variable = iaf_def_sixth } remove_variable = iaf_def_sixth } } }
 }
 iaf_def_modifiers_effect = {
  province:4373 = {
@@ -68,6 +209,7 @@ iaf_def_modifiers_effect = {
 }
 iaf_def_month_effect = {
  iaf_def_setup_effect = yes
+ iaf_def_officers_effect = yes
  title:b_castle_farring = {
   if = {
    limit = { NOT = { has_variable = iaf_def_year } }
@@ -144,7 +286,6 @@ iaf_def_month_effect = {
  }
  if = {
   limit = { iaf_def_siege_trigger = yes }
-  iaf_def_officers_effect = yes
   if = {
    limit = {
     exists = scope:iaf_def_suspect
@@ -171,7 +312,6 @@ iaf_def_month_effect = {
    }
   }
   title:b_castle_farring = { set_variable = { name = iaf_def_warning_lock value = yes years = 2 } }
-  iaf_def_officers_effect = yes
   trigger_event = iaf_defence.0002
  }
  iaf_def_modifiers_effect = yes

@@ -1,0 +1,38 @@
+﻿on_game_start_after_lobby = { on_actions = { iaf_kinship_milestones } }
+monthly_global_pulse = { on_actions = { iaf_kinship_milestones } }
+iaf_kinship_milestones = {
+ trigger = { current_date >= 8150.1.1 current_date < 8178.11.1 NOT = { has_global_variable = iaf_connington_bond_done } }
+ effect = {
+  if = {
+   limit = {
+    NOT = { has_global_variable = iaf_maenor_bond_done }
+    character:dragon_maenor ?= { is_alive = yes }
+    character:dragon_azuron ?= { is_alive = yes }
+   }
+   set_global_variable = { name = iaf_maenor_bond_done value = yes }
+   character:dragon_azuron = {
+    if = {
+     limit = {
+      NOT = { any_relation = { type = soulmate count > 0 } }
+      character:dragon_maenor = { NOT = { any_relation = { type = soulmate count > 0 } } }
+     }
+     set_relation_soulmate = character:dragon_maenor
+    }
+   }
+  }
+  if = {
+   limit = {
+    current_date >= 8158.3.1
+    character:Segrellion_19 ?= { is_alive = yes }
+    character:Segrellion_Benjen_Snow ?= { is_alive = yes }
+   }
+   set_global_variable = { name = iaf_connington_bond_done value = yes }
+   character:Segrellion_19 = {
+    if = {
+     limit = { NOR = { has_relation_friend = character:Segrellion_Benjen_Snow has_relation_rival = character:Segrellion_Benjen_Snow } }
+     set_relation_friend = character:Segrellion_Benjen_Snow
+    }
+   }
+  }
+ }
+}

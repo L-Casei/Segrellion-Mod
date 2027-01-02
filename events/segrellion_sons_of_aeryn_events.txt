@@ -1,4 +1,4 @@
-namespace = iaf_sons_of_aeryn
+﻿namespace = iaf_sons_of_aeryn
 iaf_sons_of_aeryn.0003 = {
 	type = character_event
 	title = iaf_sons_of_aeryn.0003.t
@@ -55,13 +55,14 @@ iaf_sons_of_aeryn.0102 = {
 		name = iaf_sons_of_aeryn.0102.a
 		custom_tooltip = iaf_sons_of_aeryn.0102.a.tt
 		add_prestige = 25 if = { limit = { character:Segrellion_19 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_19 modifier = iaf_sons_family_good_opinion years = 5 } } if = { limit = { character:Segrellion_19 ?= { is_alive = yes } } character:Segrellion_19 = { add_opinion = { target = root modifier = iaf_sons_family_good_opinion years = 5 } } }
+
+		trigger_event = iaf_vows.0001
 	hidden_effect = { add_character_flag = iaf_sons_choice_2_0_1 }
 		ai_chance = { base = 85 }
 	}
 	option = {
 		name = iaf_sons_of_aeryn.0102.b
-		custom_tooltip = iaf_sons_of_aeryn.0102.b.tt
-		character:Segrellion_19 ?= { if = { limit = { is_alive = yes } if = { limit = { character:Segrellion_18 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_18 modifier = iaf_sons_family_good_opinion years = 5 } } } } if = { limit = { character:Segrellion_19 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_19 modifier = iaf_sons_family_good_opinion years = 5 } }
+		character:Segrellion_19 = { trigger_event = iaf_vows.0002 }
 	hidden_effect = { add_character_flag = iaf_sons_choice_2_0_2 }
 		ai_chance = { base = 15 }
 	}
@@ -152,9 +153,9 @@ iaf_sons_of_aeryn.0105 = {
 	override_header_background = { reference = "gfx/interface/window_event/event_header_blue.dds" }
 	override_icon = { reference = "gfx/interface/icons/event_types/segrellion_ice_and_fire_event_icon.dds" }
 	override_background = { reference = segrellion_the_beacon_inside_event_background }
-	left_portrait = { character = root triggered_animation = { trigger = { root = { is_alive = yes has_trait = segrellion_aeryn_illness } } animation = incapable } animation = idle }
+	left_portrait = { character = character:Segrellion_17 animation = worry }
 	right_portrait = { character = scope:iaf_sons_portrait }
-	trigger = { is_alive = yes NOT = { has_character_flag = iaf_sons_seen_5_0 } }
+	trigger = { is_alive = yes character:Segrellion_17 ?= { is_alive = yes } NOT = { has_character_flag = iaf_sons_seen_5_0 } }
 	immediate = { add_character_flag = iaf_sons_seen_5_0 character:Segrellion_20 ?= { if = { limit = { is_alive = yes } save_scope_as = iaf_sons_portrait } } }
 	option = {
 		name = iaf_sons_of_aeryn.0105.a
@@ -167,6 +168,11 @@ iaf_sons_of_aeryn.0105 = {
 		name = iaf_sons_of_aeryn.0105.b
 		custom_tooltip = iaf_sons_of_aeryn.0105.b.tt
 		character:Segrellion_17 ?= { if = { limit = { is_alive = yes } add_character_modifier = { modifier = iaf_sons_hope years = 2 } add_stress = 50 } } if = { limit = { character:Segrellion_17 ?= { is_alive = yes } } character:Segrellion_17 = { add_opinion = { target = root modifier = iaf_sons_family_good_opinion years = 5 } } } add_stress = 25
+
+		hidden_effect = {
+			if = { limit = { has_game_rule = segrellion_aeryn_illness_semi } random = { chance = 5 trigger_event = { id = iaf_vows.0005 days = 21 } } }
+			else_if = { limit = { has_game_rule = segrellion_aeryn_illness_random } random = { chance = 15 trigger_event = { id = iaf_vows.0005 days = 21 } } }
+		}
 	hidden_effect = { add_character_flag = iaf_sons_choice_5_0_2 }
 		ai_chance = { base = 15 }
 	}
@@ -174,7 +180,12 @@ iaf_sons_of_aeryn.0105 = {
 		name = iaf_sons_of_aeryn.0105.c
 		trigger = { gold >= 100 }
 		custom_tooltip = iaf_sons_of_aeryn.0105.c.tt
-		add_gold = -100 character:Segrellion_17 ?= { if = { limit = { is_alive = yes } add_character_modifier = { modifier = iaf_sons_hope years = 2 } } } add_stress = 10
+		remove_short_term_gold = 100 character:Segrellion_17 ?= { if = { limit = { is_alive = yes } add_character_modifier = { modifier = iaf_sons_hope years = 2 } } } add_stress = 10
+
+		hidden_effect = {
+			if = { limit = { has_game_rule = segrellion_aeryn_illness_semi } random = { chance = 15 trigger_event = { id = iaf_vows.0005 days = 21 } } }
+			else_if = { limit = { has_game_rule = segrellion_aeryn_illness_random } random = { chance = 40 trigger_event = { id = iaf_vows.0005 days = 21 } } }
+		}
 	hidden_effect = { add_character_flag = iaf_sons_choice_5_0_3 }
 		ai_chance = { base = 15 }
 	}
@@ -260,28 +271,29 @@ iaf_sons_of_aeryn.0108 = {
 	left_portrait = { character = root triggered_animation = { trigger = { root = { is_alive = yes has_trait = segrellion_aeryn_illness } } animation = incapable } animation = idle }
 	right_portrait = { character = scope:iaf_sons_portrait }
 	lower_left_portrait = character:Segrellion_Benjen_Snow
-	trigger = { is_alive = yes NOT = { has_character_flag = iaf_sons_seen_8_0 } }
+	trigger = { character:Segrellion_Benjen_Snow ?= { is_alive = yes is_imprisoned = no is_landed = no } character:Segrellion_18 ?= { is_alive = yes }  is_alive = yes NOT = { has_character_flag = iaf_sons_seen_8_0 } }
 	immediate = { add_character_flag = iaf_sons_seen_8_0 character:Segrellion_19 ?= { if = { limit = { is_alive = yes } save_scope_as = iaf_sons_portrait } } }
 	option = {
 		name = iaf_sons_of_aeryn.0108.a
-		custom_tooltip = iaf_sons_of_aeryn.0108.a.tt
 		character:Segrellion_Benjen_Snow ?= { if = { limit = { is_alive = yes } if = { limit = { character:Segrellion_19 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_19 modifier = iaf_sons_family_good_opinion years = 5 } } add_character_flag = iaf_sons_benjen_guardian_pledge } } if = { limit = { character:Segrellion_Benjen_Snow ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_Benjen_Snow modifier = iaf_sons_family_good_opinion years = 5 } }
+		custom_tooltip = iaf_sons_of_aeryn.0108.a.tt
+		iaf_watch_valerion_effect = yes
 	hidden_effect = { add_character_flag = iaf_sons_choice_8_0_1 }
 		ai_chance = { base = 85 }
 	}
 	option = {
 		name = iaf_sons_of_aeryn.0108.b
 		custom_tooltip = iaf_sons_of_aeryn.0108.b.tt
-		character:Segrellion_Benjen_Snow ?= { if = { limit = { is_alive = yes } if = { limit = { character:Segrellion_18 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_18 modifier = iaf_sons_family_good_opinion years = 5 } } if = { limit = { character:Segrellion_19 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_19 modifier = iaf_sons_family_good_opinion years = 5 } } } } character:Segrellion_18 ?= { if = { limit = { is_alive = yes } trigger_event = { id = iaf_sons_of_aeryn.0301 days = 3 } } }
+		character:Segrellion_18 = { trigger_event = { id = iaf_vows.0006 days = 3 } }
 	hidden_effect = { add_character_flag = iaf_sons_choice_8_0_2 }
-		ai_chance = { base = 15 }
+		ai_chance = { base = 15 modifier = { factor = 0 has_game_rule = iaf_dance_historical } }
 	}
 	option = {
 		name = iaf_sons_of_aeryn.0108.c
 		custom_tooltip = iaf_sons_of_aeryn.0108.c.tt
-		if = { limit = { character:Segrellion_Benjen_Snow ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_Benjen_Snow modifier = iaf_sons_family_good_opinion years = 5 } } add_prestige = 25
+		iaf_watch_rhaegar_effect = yes
 	hidden_effect = { add_character_flag = iaf_sons_choice_8_0_3 }
-		ai_chance = { base = 15 }
+		ai_chance = { base = 15 modifier = { factor = 0 has_game_rule = iaf_dance_historical } }
 	}
 }
 
@@ -315,10 +327,22 @@ iaf_sons_of_aeryn.0109 = {
 	}
 	option = {
 		name = iaf_sons_of_aeryn.0109.c
+		trigger = { character:Segrellion_18 ?= { is_alive = yes } }
+		character:Segrellion_18 = { if = { limit = { has_trait = disinherited } remove_trait = disinherited } }
+		set_designated_heir_unsafe = character:Segrellion_18
+		set_global_variable = { name = iaf_firstborn_restored value = yes }
+		character:Segrellion_19 ?= { if = { limit = { is_alive = yes } add_opinion = { target = root modifier = iaf_vows_betrayed years = 10 } } }
+		character:Segrellion_17 ?= { if = { limit = { is_alive = yes } add_opinion = { target = root modifier = iaf_vows_broken years = 10 } } }
+		character:Segrellion_20 ?= { if = { limit = { is_alive = yes } add_opinion = { target = root modifier = iaf_vows_broken years = 10 } } }
 		custom_tooltip = iaf_sons_of_aeryn.0109.c.tt
-		if = { limit = { character:Segrellion_18 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_18 modifier = iaf_sons_family_good_opinion years = 5 } } if = { limit = { character:Segrellion_18 ?= { is_alive = yes } } character:Segrellion_18 = { add_opinion = { target = root modifier = iaf_sons_family_good_opinion years = 5 } } } character:Segrellion_19 ?= { if = { limit = { is_alive = yes } if = { limit = { character:Segrellion_12 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_12 modifier = iaf_sons_family_bitter_opinion years = 5 } } } }
+		hidden_effect = {
+			every_vassal = {
+				limit = { this != character:Segrellion_18 this != character:Segrellion_19 this != character:Segrellion_17 this != character:Segrellion_20 }
+				add_opinion = { target = root modifier = iaf_vows_uncertain years = 5 }
+			}
+		}
 	hidden_effect = { add_character_flag = iaf_sons_choice_9_0_3 }
-		ai_chance = { base = 15 }
+		ai_chance = { base = 0 }
 	}
 }
 
@@ -393,21 +417,18 @@ iaf_sons_of_aeryn.0111 = {
 	immediate = { add_character_flag = iaf_sons_seen_11_0 character:Segrellion_21 ?= { if = { limit = { is_alive = yes } save_scope_as = iaf_sons_portrait } } }
 	option = {
 		name = iaf_sons_of_aeryn.0111.a
-		custom_tooltip = iaf_sons_of_aeryn.0111.a.tt
 		character:Segrellion_21 ?= { if = { limit = { is_alive = yes } add_character_modifier = { modifier = iaf_sons_fathers_courage years = 10 } } } if = { limit = { character:Segrellion_21 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_21 modifier = iaf_sons_family_good_opinion years = 5 } }
 	hidden_effect = { add_character_flag = iaf_sons_choice_11_0_1 }
 		ai_chance = { base = 85 }
 	}
 	option = {
 		name = iaf_sons_of_aeryn.0111.b
-		custom_tooltip = iaf_sons_of_aeryn.0111.b.tt
 		character:Segrellion_21 ?= { if = { limit = { is_alive = yes } add_character_modifier = { modifier = iaf_sons_fathers_honour years = 10 } } } if = { limit = { character:Segrellion_21 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_21 modifier = iaf_sons_family_good_opinion years = 5 } }
 	hidden_effect = { add_character_flag = iaf_sons_choice_11_0_2 }
 		ai_chance = { base = 15 }
 	}
 	option = {
 		name = iaf_sons_of_aeryn.0111.c
-		custom_tooltip = iaf_sons_of_aeryn.0111.c.tt
 		character:Segrellion_21 ?= { if = { limit = { is_alive = yes } add_character_modifier = { modifier = iaf_sons_fathers_wisdom years = 10 } } } if = { limit = { character:Segrellion_21 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_21 modifier = iaf_sons_family_good_opinion years = 5 } }
 	hidden_effect = { add_character_flag = iaf_sons_choice_11_0_3 }
 		ai_chance = { base = 15 }
@@ -433,7 +454,6 @@ iaf_sons_of_aeryn.0112 = {
 	immediate = { add_character_flag = iaf_sons_seen_12_0 character:Segrellion_20 ?= { if = { limit = { is_alive = yes } save_scope_as = iaf_sons_portrait } } }
 	option = {
 		name = iaf_sons_of_aeryn.0112.a
-		custom_tooltip = iaf_sons_of_aeryn.0112.a.tt
 		add_stress = -20 if = { limit = { character:Segrellion_20 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_20 modifier = iaf_sons_family_good_opinion years = 5 } } character:Segrellion_20 ?= { if = { limit = { is_alive = yes } add_character_modifier = { modifier = iaf_sons_beloved_daughter years = 5 } } }
 	hidden_effect = { add_character_flag = iaf_sons_choice_12_0_1 }
 		ai_chance = { base = 85 }
@@ -452,22 +472,22 @@ iaf_sons_of_aeryn.0113 = {
 	trigger = { is_alive = yes NOT = { has_character_flag = iaf_sons_seen_13_0 } }
 	immediate = { add_character_flag = iaf_sons_seen_13_0 }
 	option = {
+		name = iaf_sons_of_aeryn.0113.b
+		trait = family_first
+		add_stress = 25
+		add_prestige = 250
+		add_diplomacy_skill = 1
+	hidden_effect = { add_character_flag = iaf_sons_choice_13_0_2 }
+		ai_chance = { base = 15 }
+	}
+	option = {
 		name = iaf_sons_of_aeryn.0113.a
-		custom_tooltip = iaf_sons_of_aeryn.0113.a.tt
 		add_stress = 35 character:Segrellion_18 ?= { if = { limit = { is_alive = yes } if = { limit = { character:Segrellion_12 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_12 modifier = iaf_sons_family_good_opinion years = 5 } } } } character:Segrellion_19 ?= { if = { limit = { is_alive = yes } if = { limit = { character:Segrellion_12 ?= { is_alive = yes } } add_opinion = { target = character:Segrellion_12 modifier = iaf_sons_family_good_opinion years = 5 } } } }
 	hidden_effect = { add_character_flag = iaf_sons_choice_13_0_1 }
 		ai_chance = { base = 85 }
 	}
 	option = {
-		name = iaf_sons_of_aeryn.0113.b
-		custom_tooltip = iaf_sons_of_aeryn.0113.b.tt
-		add_stress = 10 add_prestige = 50
-	hidden_effect = { add_character_flag = iaf_sons_choice_13_0_2 }
-		ai_chance = { base = 15 }
-	}
-	option = {
 		name = iaf_sons_of_aeryn.0113.c
-		custom_tooltip = iaf_sons_of_aeryn.0113.c.tt
 		character:Segrellion_18 ?= { if = { limit = { is_alive = yes } trigger_event = { id = iaf_sons_of_aeryn.0301 days = 3 } } } add_stress = -10
 	hidden_effect = { add_character_flag = iaf_sons_choice_13_0_3 }
 		ai_chance = { base = 15 }
@@ -724,7 +744,6 @@ iaf_sons_of_aeryn.0221 = {
 		ai_chance = { base = 90 }
 	}
 }
-
 
 iaf_sons_of_aeryn.0301 = {
 	type = character_event

@@ -53,8 +53,7 @@ iaf_beacon_historical.2001 = {
        title:b_castle_farring = { set_variable = { name = iaf_beacon_hist_garden_patron value = root } }
        title:b_castle_farring = { set_variable = { name = iaf_beacon_hist_garden_project value = yes } set_variable = { name = iaf_beacon_hist_garden_timer value = yes days = 365 } }
        if = { limit = { title:b_castle_farring = { var:iaf_beacon_native_moonbloom_gardens_level > 0 var:iaf_beacon_native_moonbloom_gardens_condition < 100 NOT = { has_variable = iaf_beacon_native_moonbloom_gardens_repair_pending } } } title:b_castle_farring = {
-       set_variable = { name = iaf_beacon_native_moonbloom_gardens_repair_pending value = yes }
-       set_variable = { name = iaf_beacon_native_moonbloom_gardens_repair_timer value = yes days = 180 }
+       set_variable = { name = iaf_beacon_native_moonbloom_gardens_condition value = 100 }
       } }
       }
       hidden_effect = { set_variable = { name = iaf_beacon_hist_mothers_dream_done value = yes } }
@@ -210,22 +209,20 @@ iaf_beacon_historical.2004 = {
  }
  option = {
   name = iaf_beacon_historical.2004.walls
-  trigger = { gold >= 150 custom_description = { text = iaf_beacon_ui_restore_walls_req OR = { title:b_castle_farring = { var:iaf_beacon_native_main_gate_level > 0 var:iaf_beacon_native_main_gate_condition < 100 NOT = { has_variable = iaf_beacon_native_main_gate_repair_pending } } title:b_castle_farring = { var:iaf_beacon_native_training_grounds_level > 0 var:iaf_beacon_native_training_grounds_condition < 100 NOT = { has_variable = iaf_beacon_native_training_grounds_repair_pending } } } } }
+  trigger = { gold >= 150 custom_description = { text = iaf_beacon_ui_restore_walls_req OR = { title:b_castle_farring = { var:iaf_beacon_native_main_gate_level > 0 var:iaf_beacon_native_main_gate_condition < 100 NOR = { has_variable = iaf_beacon_native_main_gate_repair_pending has_variable = iaf_def_main_gate_work } } title:b_castle_farring = { var:iaf_beacon_native_training_grounds_level > 0 var:iaf_beacon_native_training_grounds_condition < 100 NOR = { has_variable = iaf_beacon_native_training_grounds_repair_pending has_variable = iaf_def_training_grounds_work } } } } }
   show_as_unavailable = { always = yes }
   custom_tooltip = iaf_beacon_historical.2004.walls_ui_tt
   hidden_effect = {
    if = {
-      limit = { iaf_beacon_hist_restore_trigger = yes NOT = { has_variable = iaf_beacon_hist_restore_done } gold >= 150 OR = { title:b_castle_farring = { var:iaf_beacon_native_main_gate_level > 0 var:iaf_beacon_native_main_gate_condition < 100 NOT = { has_variable = iaf_beacon_native_main_gate_repair_pending } } title:b_castle_farring = { var:iaf_beacon_native_training_grounds_level > 0 var:iaf_beacon_native_training_grounds_condition < 100 NOT = { has_variable = iaf_beacon_native_training_grounds_repair_pending } } } }
+      limit = { iaf_beacon_hist_restore_trigger = yes NOT = { has_variable = iaf_beacon_hist_restore_done } gold >= 150 OR = { title:b_castle_farring = { var:iaf_beacon_native_main_gate_level > 0 var:iaf_beacon_native_main_gate_condition < 100 NOR = { has_variable = iaf_beacon_native_main_gate_repair_pending has_variable = iaf_def_main_gate_work } } title:b_castle_farring = { var:iaf_beacon_native_training_grounds_level > 0 var:iaf_beacon_native_training_grounds_condition < 100 NOR = { has_variable = iaf_beacon_native_training_grounds_repair_pending has_variable = iaf_def_training_grounds_work } } } }
       remove_short_term_gold = 150
    
       hidden_effect = {
-       if = { limit = { title:b_castle_farring = { var:iaf_beacon_native_main_gate_level > 0 var:iaf_beacon_native_main_gate_condition < 100 NOT = { has_variable = iaf_beacon_native_main_gate_repair_pending } } } title:b_castle_farring = {
-       set_variable = { name = iaf_beacon_native_main_gate_repair_pending value = yes }
-       set_variable = { name = iaf_beacon_native_main_gate_repair_timer value = yes days = 180 }
+       if = { limit = { title:b_castle_farring = { var:iaf_beacon_native_main_gate_level > 0 var:iaf_beacon_native_main_gate_condition < 100 NOR = { has_variable = iaf_beacon_native_main_gate_repair_pending has_variable = iaf_def_main_gate_work } } } title:b_castle_farring = {
+       if = { limit = { NOT = { has_variable = iaf_def_main_gate_work } } set_variable = { name = iaf_def_main_gate_work value = 0 } }
       } }
-       if = { limit = { title:b_castle_farring = { var:iaf_beacon_native_training_grounds_level > 0 var:iaf_beacon_native_training_grounds_condition < 100 NOT = { has_variable = iaf_beacon_native_training_grounds_repair_pending } } } title:b_castle_farring = {
-       set_variable = { name = iaf_beacon_native_training_grounds_repair_pending value = yes }
-       set_variable = { name = iaf_beacon_native_training_grounds_repair_timer value = yes days = 180 }
+       if = { limit = { title:b_castle_farring = { var:iaf_beacon_native_training_grounds_level > 0 var:iaf_beacon_native_training_grounds_condition < 100 NOR = { has_variable = iaf_beacon_native_training_grounds_repair_pending has_variable = iaf_def_training_grounds_work } } } title:b_castle_farring = {
+       if = { limit = { NOT = { has_variable = iaf_def_training_grounds_work } } set_variable = { name = iaf_def_training_grounds_work value = 0 } }
       } }
        title:b_castle_farring = { set_variable = { name = iaf_beacon_hist_restoration_patron value = root } }
       }
@@ -236,19 +233,18 @@ iaf_beacon_historical.2004 = {
  }
  option = {
   name = iaf_beacon_historical.2004.records
-  trigger = { gold >= 75 custom_description = { text = iaf_beacon_ui_restore_library_req title:b_castle_farring = { var:iaf_beacon_native_library_level > 0 var:iaf_beacon_native_library_condition < 100 NOT = { has_variable = iaf_beacon_native_library_repair_pending } } } }
+  trigger = { gold >= 75 custom_description = { text = iaf_beacon_ui_restore_library_req title:b_castle_farring = { var:iaf_beacon_native_library_level > 0 } } }
   show_as_unavailable = { always = yes }
   custom_tooltip = iaf_beacon_historical.2004.records_ui_tt
   hidden_effect = {
    if = {
-      limit = { iaf_beacon_hist_restore_trigger = yes NOT = { has_variable = iaf_beacon_hist_restore_done } gold >= 75 title:b_castle_farring = { var:iaf_beacon_native_library_level > 0 var:iaf_beacon_native_library_condition < 100 NOT = { has_variable = iaf_beacon_native_library_repair_pending } } }
+      limit = { iaf_beacon_hist_restore_trigger = yes NOT = { has_variable = iaf_beacon_hist_restore_done } gold >= 75 title:b_castle_farring = { var:iaf_beacon_native_library_level > 0 } }
       remove_short_term_gold = 75
       add_character_modifier = { modifier = iaf_beacon_hist_preserved_records_modifier years = 5 }
    
       hidden_effect = {
        title:b_castle_farring = {
-       set_variable = { name = iaf_beacon_native_library_repair_pending value = yes }
-       set_variable = { name = iaf_beacon_native_library_repair_timer value = yes days = 180 }
+       set_variable = { name = iaf_beacon_native_library_condition value = 100 }
       }
        title:b_castle_farring = { set_variable = { name = iaf_beacon_hist_restoration_patron value = root } }
        title:b_castle_farring = { set_variable = { name = iaf_beacon_hist_aeryn_records value = yes } }
@@ -307,17 +303,16 @@ iaf_beacon_historical.2005 = {
  }
  option = {
   name = iaf_beacon_historical.2005.strengthen
-  trigger = { gold >= 100 custom_description = { text = iaf_beacon_ui_tower_repair_req title:b_castle_farring = { var:iaf_beacon_native_tower_level > 0 var:iaf_beacon_native_tower_condition < 100 NOT = { has_variable = iaf_beacon_native_tower_repair_pending } } } }
+  trigger = { gold >= 100 custom_description = { text = iaf_beacon_ui_tower_repair_req title:b_castle_farring = { var:iaf_beacon_native_tower_level > 0 var:iaf_beacon_native_tower_condition < 100 NOR = { has_variable = iaf_beacon_native_tower_repair_pending has_variable = iaf_def_tower_work } } } }
   show_as_unavailable = { always = yes }
   custom_tooltip = iaf_beacon_historical.2005.strengthen_ui_tt
   hidden_effect = {
    if = {
-      limit = { iaf_beacon_hist_towers_trigger = yes NOT = { has_variable = iaf_beacon_hist_towers_done } gold >= 100 title:b_castle_farring = { var:iaf_beacon_native_tower_level > 0 var:iaf_beacon_native_tower_condition < 100 NOT = { has_variable = iaf_beacon_native_tower_repair_pending } } }
+      limit = { iaf_beacon_hist_towers_trigger = yes NOT = { has_variable = iaf_beacon_hist_towers_done } gold >= 100 title:b_castle_farring = { var:iaf_beacon_native_tower_level > 0 var:iaf_beacon_native_tower_condition < 100 NOR = { has_variable = iaf_beacon_native_tower_repair_pending has_variable = iaf_def_tower_work } } }
       remove_short_term_gold = 100
    
       hidden_effect = { title:b_castle_farring = {
-       set_variable = { name = iaf_beacon_native_tower_repair_pending value = yes }
-       set_variable = { name = iaf_beacon_native_tower_repair_timer value = yes days = 180 }
+       if = { limit = { NOT = { has_variable = iaf_def_tower_work } } set_variable = { name = iaf_def_tower_work value = 0 } }
       } title:b_castle_farring = { set_variable = { name = iaf_beacon_hist_tower_restoration_patron value = root } } }
       hidden_effect = { set_variable = { name = iaf_beacon_hist_towers_done value = yes } }
      }
