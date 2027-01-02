@@ -185,3 +185,55 @@ agot_change_dragonpit_status_ai = {
 		}
 	}
 }
+
+# Only the historical start, never a later escape or an ongoing campaign.
+iaf_mark_maenor_pit_start_effect = {
+ if = {
+  limit = { game_start_date >= 8160.1.1 game_start_date < 8178.11.1 }
+  set_global_variable = { name = iaf_maenor_pit_start value = yes days = 2 }
+ }
+}
+
+# AGOT can remove a dragon directly during court setup, bypassing the AI toggle.
+# Keep the registration intact in that case. Real releases use AGOT's own cleanup,
+# which saves removed_dragon and dragon_pit_location before clearing the pit data.
+agot_remove_from_dragonpit_effect = {
+ if = {
+  limit = {
+   NOT = {
+    AND = {
+     has_global_variable = iaf_maenor_pit_start
+     $DRAGON$ = {
+      OR = { this = character:dragon_maenor has_character_flag = segrellion_maenor_dragon }
+      is_alive = yes
+      has_character_flag = in_dragonpit
+      var:pitted_dragon_location ?= title:c_farring_cross
+      NOR = {
+       has_character_flag = iaf_dragonpit_manual_choice
+       has_character_flag = iaf_dragonpit_manual_choice_v2
+       owns_story_of_type = story_dragon_at_war
+       exists = current_travel_plan
+       var:current_rider ?= { exists = current_travel_plan }
+      }
+     }
+     $DRAGONPIT_COUNTY$ = { this = title:c_farring_cross }
+     title:c_farring_cross.holder ?= { dynasty = dynasty:dynn_Segrellion }
+     province:7263 = { segrellion_beacon_dragonpit_building_active_trigger = yes }
+    }
+   }
+  }
+  agot_remove_from_dragonpit_no_event = {
+   DRAGON = $DRAGON$
+   DRAGONPIT_COUNTY = $DRAGONPIT_COUNTY$
+  }
+  $DRAGONPIT_HOLDER$ = {
+   if = {
+    limit = {
+     scope:removed_dragon.age >= dragon_poses_a_danger_age
+     scope:dragon_pit_location = { NOT = { has_county_modifier = agot_roaming_dragon } }
+    }
+    trigger_event = agot_dragon_pits.1100
+   }
+  }
+ }
+}
